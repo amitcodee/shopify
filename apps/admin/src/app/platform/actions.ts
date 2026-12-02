@@ -18,7 +18,7 @@ export async function suspendStoreAction(
   } catch (error) {
     return toFormState(error, formData);
   }
-  revalidatePath('/platform/stores');
+  revalidatePath('/platform', 'layout');
   return { success: 'Store suspended.' };
 }
 
@@ -28,7 +28,7 @@ export async function reactivateStoreAction(storeId: string, _: FormState): Prom
   } catch (error) {
     return toFormState(error);
   }
-  revalidatePath('/platform/stores');
+  revalidatePath('/platform', 'layout');
   return { success: 'Store reactivated.' };
 }
 
@@ -45,7 +45,7 @@ export async function setStorePlanAction(
   } catch (error) {
     return toFormState(error, formData);
   }
-  revalidatePath('/platform/stores');
+  revalidatePath('/platform', 'layout');
   return { success: 'Plan assigned.' };
 }
 
@@ -106,7 +106,7 @@ export async function setUserDisabledAction(
   } catch (error) {
     return toFormState(error);
   }
-  revalidatePath('/platform/users');
+  revalidatePath('/platform', 'layout');
   return { success: disabled ? 'User disabled.' : 'User enabled.' };
 }
 

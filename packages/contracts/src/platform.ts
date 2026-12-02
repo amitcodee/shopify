@@ -269,3 +269,208 @@ export const platformAuditEntrySchema = z.object({
 });
 export type PlatformAuditEntry = z.infer<typeof platformAuditEntrySchema>;
 export const platformAuditPageSchema = paginated(platformAuditEntrySchema);
+
+// ── Platform admin: details and payments ───────────────────────────────────────
+
+const moneyByCurrencySchema = z.array(z.object({ currency: z.string(), amount: z.number().int() }));
+
+export const platformStoreDetailSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  subdomain: z.string(),
+  contactEmail: z.string(),
+  currency: z.string(),
+  timezone: z.string(),
+  status: z.enum(['ACTIVE', 'SUSPENDED', 'CLOSED']),
+  suspendedReason: z.string().nullable(),
+  billingLocked: z.boolean(),
+  closedAt: z.iso.datetime().nullable(),
+  deletionScheduledAt: z.iso.datetime().nullable(),
+  template: z.string(),
+  codEnabled: z.boolean(),
+  gstin: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  owner: z.object({ id: z.uuid(), email: z.string(), name: z.string() }),
+  domains: z.array(z.object({ hostname: z.string(), verified: z.boolean() })),
+  subscription: z
+    .object({
+      plan: z.string(),
+      status: subscriptionStatusSchema,
+      provider: z.string(),
+      providerRef: z.string().nullable(),
+      currentPeriodStart: z.iso.datetime(),
+      currentPeriodEnd: z.iso.datetime(),
+      trialEndsAt: z.iso.datetime().nullable(),
+      graceEndsAt: z.iso.datetime().nullable(),
+      cancelAtPeriodEnd: z.boolean(),
+      lastSyncedAt: z.iso.datetime().nullable(),
+    })
+    .nullable(),
+  /** Merchant-owned payment gateways (keys are never returned). */
+  gateways: z.array(
+    z.object({
+      provider: z.string(),
+      mode: z.string(),
+      keyHint: z.string(),
+      active: z.boolean(),
+      verifiedAt: z.iso.datetime(),
+    }),
+  ),
+  payoutAccount: z
+    .object({
+      provider: z.string(),
+      status: z.string(),
+      chargesEnabled: z.boolean(),
+      payoutsEnabled: z.boolean(),
+    })
+    .nullable(),
+  members: z.array(
+    z.object({
+      userId: z.uuid(),
+      email: z.string(),
+      name: z.string(),
+      role: z.enum(['OWNER', 'ADMIN', 'STAFF']),
+      joinedAt: z.iso.datetime(),
+    }),
+  ),
+  counts: z.object({
+    products: z.number().int(),
+    customers: z.number().int(),
+    orders: z.number().int(),
+    paidOrders: z.number().int(),
+    reviews: z.number().int(),
+  }),
+  salesAllTime: moneyByCurrencySchema,
+  sales30d: moneyByCurrencySchema,
+  refundedAllTime: moneyByCurrencySchema,
+  recentOrders: z.array(
+    z.object({
+      id: z.uuid(),
+      number: z.number().int(),
+      total: z.number().int(),
+      currency: z.string(),
+      status: z.string(),
+      financialStatus: z.string(),
+      paymentProvider: z.string(),
+      test: z.boolean(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  invoices: z.array(
+    z.object({
+      id: z.uuid(),
+      planName: z.string(),
+      amount: z.number().int(),
+      currency: z.string(),
+      status: z.enum(['OPEN', 'PAID', 'VOID']),
+      periodStart: z.iso.datetime(),
+      periodEnd: z.iso.datetime(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  templatePurchases: z.array(
+    z.object({
+      id: z.uuid(),
+      styleLabel: z.string(),
+      amount: z.number().int(),
+      currency: z.string(),
+      status: z.string(),
+      createdAt: z.iso.datetime(),
+      paidAt: z.iso.datetime().nullable(),
+    }),
+  ),
+  audit: z.array(
+    z.object({
+      action: z.string(),
+      actorEmail: z.string().nullable(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+});
+export type PlatformStoreDetail = z.infer<typeof platformStoreDetailSchema>;
+
+export const platformUserDetailSchema = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  name: z.string(),
+  platformRole: z.enum(['NONE', 'SUPPORT', 'SUPER_ADMIN']),
+  disabled: z.boolean(),
+  emailVerified: z.boolean(),
+  twoFactorEnabled: z.boolean(),
+  lockedUntil: z.iso.datetime().nullable(),
+  failedLoginCount: z.number().int(),
+  createdAt: z.iso.datetime(),
+  lastActiveAt: z.iso.datetime().nullable(),
+  stores: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      subdomain: z.string(),
+      role: z.enum(['OWNER', 'ADMIN', 'STAFF']),
+      status: z.enum(['ACTIVE', 'SUSPENDED', 'CLOSED']),
+      plan: z.string(),
+      subscriptionStatus: subscriptionStatusSchema,
+    }),
+  ),
+  sessions: z.array(
+    z.object({
+      createdAt: z.iso.datetime(),
+      lastUsedAt: z.iso.datetime(),
+      expiresAt: z.iso.datetime(),
+      ipAddress: z.string().nullable(),
+      userAgent: z.string().nullable(),
+    }),
+  ),
+  apiTokens: z.number().int(),
+});
+export type PlatformUserDetail = z.infer<typeof platformUserDetailSchema>;
+
+export const platformPaymentKindSchema = z.enum(['subscriptions', 'templates', 'sales']);
+export type PlatformPaymentKind = z.infer<typeof platformPaymentKindSchema>;
+
+export const platformPaymentQuerySchema = z.strictObject({
+  kind: platformPaymentKindSchema.default('subscriptions'),
+  q: z.string().trim().max(100).optional(),
+  status: z.string().trim().max(30).optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+/** One money movement: a subscription invoice, a template purchase or a store's sale. */
+export const platformPaymentSchema = z.object({
+  id: z.uuid(),
+  kind: platformPaymentKindSchema,
+  store: z.object({ id: z.uuid(), name: z.string(), subdomain: z.string() }).nullable(),
+  description: z.string(),
+  amount: z.number().int(),
+  currency: z.string(),
+  status: z.string(),
+  provider: z.string().nullable(),
+  providerRef: z.string().nullable(),
+  /** Platform fee taken on a sale (0 when the store uses its own gateway). */
+  fee: z.number().int(),
+  refunded: z.number().int(),
+  createdAt: z.iso.datetime(),
+});
+export type PlatformPayment = z.infer<typeof platformPaymentSchema>;
+
+export const platformPaymentSummarySchema = z.object({
+  /** What the platform earned: paid subscription invoices and template purchases. */
+  platformRevenueAllTime: moneyByCurrencySchema,
+  platformRevenue30d: moneyByCurrencySchema,
+  /** Merchants' successful live sales through any gateway (sandbox payments not counted). */
+  salesAllTime: moneyByCurrencySchema,
+  sales30d: moneyByCurrencySchema,
+  refundsAllTime: moneyByCurrencySchema,
+  counts: z.object({
+    subscriptions: z.number().int(),
+    templates: z.number().int(),
+    sales: z.number().int(),
+  }),
+});
+export type PlatformPaymentSummary = z.infer<typeof platformPaymentSummarySchema>;
+
+export const platformPaymentPageSchema = paginated(platformPaymentSchema).extend({
+  summary: platformPaymentSummarySchema,
+});
+export type PlatformPaymentPage = z.infer<typeof platformPaymentPageSchema>;

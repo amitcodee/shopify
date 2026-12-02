@@ -10,6 +10,7 @@ const ITEMS: NavItem[] = [
   { label: 'Stores', href: '/platform/stores' },
   { label: 'Plans', href: '/platform/plans' },
   { label: 'Users', href: '/platform/users' },
+  { label: 'Payments', href: '/platform/payments' },
   { label: 'Settings', href: '/platform/settings' },
   { label: 'Audit log', href: '/platform/audit' },
 ];

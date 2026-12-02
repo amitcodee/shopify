@@ -520,5 +520,113 @@ describe('Plans, billing, limits and platform admin', () => {
         /permission denied/,
       );
     });
+    it('shows one store and one user in full, and lists payments by type', async () => {
+      const merchant = await merchantWithStore(ctx);
+      const storeId = merchant.store.id;
+      await ctx.http().get(`/api/v1/platform/stores/${storeId}`).set(merchant.auth).expect(403);
+
+      const store = await ctx
+        .http()
+        .get(`/api/v1/platform/stores/${storeId}`)
+        .set(support)
+        .expect(200);
+      expect(store.body).toMatchObject({
+        id: storeId,
+        owner: { id: merchant.session.user.id, email: merchant.session.user.email },
+        subscription: { plan: 'Standard', status: 'TRIALING' },
+        counts: { products: 0, orders: 0 },
+        members: [{ userId: merchant.session.user.id, role: 'OWNER' }],
+        gateways: [],
+      });
+      await ctx.http().get(`/api/v1/platform/stores/${randomUUID()}`).set(admin).expect(404);
+
+      const user = await ctx
+        .http()
+        .get(`/api/v1/platform/users/${merchant.session.user.id}`)
+        .set(admin)
+        .expect(200);
+      expect(user.body).toMatchObject({
+        email: merchant.session.user.email,
+        disabled: false,
+        stores: [{ id: storeId, role: 'OWNER', plan: 'Standard' }],
+      });
+      expect(user.body.sessions.length).toBeGreaterThan(0);
+      expect(JSON.stringify(user.body)).not.toMatch(/passwordHash|tokenHash|totpSecret/);
+
+      const sub = await ctx.platform.subscription.findUniqueOrThrow({ where: { storeId } });
+      await ctx.platform.platformInvoice.create({
+        data: {
+          storeId,
+          subscriptionId: sub.id,
+          planName: 'Standard',
+          amount: 79_900,
+          currency: 'INR',
+          status: 'PAID',
+          periodStart: new Date(),
+          periodEnd: new Date(Date.now() + 30 * 86_400_000),
+        },
+      });
+      await ctx.platform.templatePurchase.create({
+        data: {
+          storeId,
+          styleId: 'gallery',
+          styleLabel: 'Gallery',
+          amount: 99_900,
+          status: 'PAID',
+          provider: 'razorpay',
+          paidAt: new Date(),
+        },
+      });
+
+      const subs = await ctx
+        .http()
+        .get('/api/v1/platform/payments')
+        .query({ kind: 'subscriptions', q: merchant.store.subdomain })
+        .set(support)
+        .expect(200);
+      expect(subs.body.items).toEqual([
+        expect.objectContaining({
+          kind: 'subscriptions',
+          amount: 79_900,
+          status: 'PAID',
+          store: expect.objectContaining({ id: storeId }),
+        }),
+      ]);
+      const inr = (list: { currency: string; amount: number }[]) =>
+        list.find((m) => m.currency === 'INR')?.amount ?? 0;
+      expect(inr(subs.body.summary.platformRevenueAllTime)).toBeGreaterThanOrEqual(179_800);
+
+      const templates = await ctx
+        .http()
+        .get('/api/v1/platform/payments')
+        .query({ kind: 'templates', q: merchant.store.subdomain, status: 'PAID' })
+        .set(admin)
+        .expect(200);
+      expect(templates.body.items).toEqual([
+        expect.objectContaining({ kind: 'templates', amount: 99_900, provider: 'razorpay' }),
+      ]);
+
+      const sales = await ctx
+        .http()
+        .get('/api/v1/platform/payments')
+        .query({ kind: 'sales', q: merchant.store.subdomain })
+        .set(admin)
+        .expect(200);
+      expect(sales.body).toMatchObject({ items: [], total: 0 });
+      await ctx
+        .http()
+        .get('/api/v1/platform/payments')
+        .query({ kind: 'bogus' })
+        .set(admin)
+        .expect(400);
+
+      const detail = await ctx
+        .http()
+        .get(`/api/v1/platform/stores/${storeId}`)
+        .set(admin)
+        .expect(200);
+      expect(detail.body.invoices).toHaveLength(1);
+      expect(detail.body.templatePurchases).toHaveLength(1);
+    });
   });
 });

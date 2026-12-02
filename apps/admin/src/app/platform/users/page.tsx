@@ -1,8 +1,10 @@
 import type { Paginated, PlatformUser } from '@repo/contracts';
+import Link from 'next/link';
 import {
   Badge,
   formatDateTime,
   inputClass,
+  linkClass,
   PageHeader,
   Pagination,
   Table,
@@ -44,7 +46,9 @@ export default async function PlatformUsersPage({
         {users.items.map((u) => (
           <tr key={u.id}>
             <Td>
-              <p className="font-medium text-slate-900">{u.name}</p>
+              <Link href={`/platform/users/${u.id}`} className={`${linkClass} font-medium`}>
+                {u.name}
+              </Link>
               <p className="text-xs text-slate-500">{u.email}</p>
             </Td>
             <Td>

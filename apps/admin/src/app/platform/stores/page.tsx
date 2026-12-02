@@ -1,4 +1,5 @@
 import type { CurrentUser, Paginated, Plan, PlatformStore } from '@repo/contracts';
+import Link from 'next/link';
 import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
 import {
   Badge,
@@ -6,6 +7,7 @@ import {
   EmptyState,
   formatDateTime,
   inputClass,
+  linkClass,
   PageHeader,
   Pagination,
   Table,
@@ -80,7 +82,9 @@ export default async function PlatformStoresPage({
             {stores.items.map((s) => (
               <tr key={s.id}>
                 <Td>
-                  <p className="font-medium text-slate-900">{s.name}</p>
+                  <Link href={`/platform/stores/${s.id}`} className={`${linkClass} font-medium`}>
+                    {s.name}
+                  </Link>
                   <p className="text-xs text-slate-500">
                     {s.subdomain} · {formatDateTime(s.createdAt)}
                   </p>

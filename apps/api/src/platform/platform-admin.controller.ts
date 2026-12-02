@@ -18,6 +18,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   paginationQuerySchema,
   planInputSchema,
+  platformPaymentQuerySchema,
   type PlatformSettings,
   platformSettingsSchema,
   platformStoreQuerySchema,
@@ -75,6 +76,19 @@ export class PlatformAdminController {
     @Query(new ZodPipe(platformStoreQuerySchema)) query: z.output<typeof platformStoreQuerySchema>,
   ) {
     return this.platform.stores(query);
+  }
+
+  @Get('stores/:storeId')
+  store(@Param('storeId', UuidParam) storeId: string) {
+    return this.platform.storeDetail(storeId);
+  }
+
+  @Get('payments')
+  payments(
+    @Query(new ZodPipe(platformPaymentQuerySchema))
+    query: z.output<typeof platformPaymentQuerySchema>,
+  ) {
+    return this.platform.payments(query);
   }
 
   @Post('stores/:storeId/suspend')
@@ -140,6 +154,11 @@ export class PlatformAdminController {
   @Get('users')
   users(@Query(new ZodPipe(userQuerySchema)) query: z.output<typeof userQuerySchema>) {
     return this.platform.users(query.q, query.page, query.pageSize);
+  }
+
+  @Get('users/:userId')
+  user(@Param('userId', UuidParam) userId: string) {
+    return this.platform.userDetail(userId);
   }
 
   @Post('users/:userId/disable')
