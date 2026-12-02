@@ -183,7 +183,8 @@ export default async function StoresPage() {
     getCurrentUser(),
     api<StoreOverview[]>('/admin/stores/overview'),
   ]);
-  if (stores.length === 0 && user.platformRole !== 'SUPER_ADMIN') redirect('/onboarding');
+  const isPlatformStaff = user.platformRole === 'SUPER_ADMIN' || user.platformRole === 'SUPPORT';
+  if (stores.length === 0 && !isPlatformStaff) redirect('/onboarding');
 
   const sum = (pick: (s: StoreOverview) => number | null) => {
     const values = stores.map(pick).filter((v) => v !== null);
@@ -201,11 +202,39 @@ export default async function StoresPage() {
           title="Your stores"
           description={`Signed in as ${user.name}`}
           actions={
-            <ButtonLink href="/onboarding" icon="plus">
-              Create store
-            </ButtonLink>
+            <>
+              {isPlatformStaff ? (
+                <ButtonLink href="/platform/stores" variant="secondary">
+                  All stores (platform)
+                </ButtonLink>
+              ) : null}
+              <ButtonLink href="/onboarding" icon="plus">
+                Create store
+              </ButtonLink>
+            </>
           }
         />
+
+        {stores.length === 0 ? (
+          <section className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-card">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+              <Icon name="onlineStore" className="h-5 w-5" />
+            </span>
+            <h2 className="mt-4 text-base font-semibold text-slate-900">
+              You are not a member of any store
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+              Merchants&apos; stores are managed from the platform console: plans, payments, team
+              and suspensions. Create a store only if you want one of your own.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <ButtonLink href="/platform/stores">Open platform stores</ButtonLink>
+              <ButtonLink href="/onboarding" variant="secondary" icon="plus">
+                Create a store
+              </ButtonLink>
+            </div>
+          </section>
+        ) : null}
 
         {stores.length > 0 ? (
           <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -235,33 +264,35 @@ export default async function StoresPage() {
           </div>
         ) : null}
 
-        <StoresBrowser
-          stores={stores.map((store) => ({
-            id: store.id,
-            name: store.name,
-            subdomain: store.subdomain,
-            createdAt: store.createdAt,
-            card: <StoreCard store={store} />,
-          }))}
-          trailing={
-            <Link
-              href="/onboarding"
-              className="flex h-full min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 p-6 text-center transition-colors hover:border-slate-500 hover:bg-white"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white">
-                <Icon name="plus" className="h-5 w-5" strokeWidth={2} />
-              </span>
-              <span>
-                <span className="block text-sm font-semibold text-slate-900">
-                  Add another store
+        {stores.length > 0 ? (
+          <StoresBrowser
+            stores={stores.map((store) => ({
+              id: store.id,
+              name: store.name,
+              subdomain: store.subdomain,
+              createdAt: store.createdAt,
+              card: <StoreCard store={store} />,
+            }))}
+            trailing={
+              <Link
+                href="/onboarding"
+                className="flex h-full min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 p-6 text-center transition-colors hover:border-slate-500 hover:bg-white"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white">
+                  <Icon name="plus" className="h-5 w-5" strokeWidth={2} />
                 </span>
-                <span className="mt-0.5 block text-[13px] text-slate-500">
-                  A new brand, market or test shop
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">
+                    Add another store
+                  </span>
+                  <span className="mt-0.5 block text-[13px] text-slate-500">
+                    A new brand, market or test shop
+                  </span>
                 </span>
-              </span>
-            </Link>
-          }
-        />
+              </Link>
+            }
+          />
+        ) : null}
       </main>
     </div>
   );

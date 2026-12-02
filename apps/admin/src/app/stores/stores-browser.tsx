@@ -67,7 +67,7 @@ export function StoresBrowser({
           </label>
         </div>
       ) : null}
-      {shown.length === 0 ? (
+      {shown.length === 0 && query.trim() ? (
         <p className="rounded-xl border border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-500">
           No stores match “{query}”.
         </p>
