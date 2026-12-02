@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type {
   Paginated,
+  PlatformStoreBillingFilter,
   Plan as PlanDto,
   PlatformAuditEntry,
   PlatformOverview,
@@ -15,6 +16,7 @@ import type {
   PlatformSettings,
   PlatformStore,
   PlatformStoreDetail,
+  PlatformSystem,
   PlatformUser,
   PlatformUserDetail,
   planInputSchema,
@@ -41,6 +43,21 @@ function isTestProvider(provider: string): boolean {
   return provider === 'mock' || /^own_.+_test$/.test(provider);
 }
 
+function addHours(date: Date, hours: number): Date {
+  return new Date(date.getTime() + hours * 3_600_000);
+}
+
+/** Adds up per-currency sums from several groupBy results. */
+function sumByCurrency(
+  ...lists: { currency: string; _sum: { amount: number | null } }[][]
+): { currency: string; amount: number }[] {
+  const totals = new Map<string, number>();
+  for (const list of lists)
+    for (const g of list)
+      totals.set(g.currency, (totals.get(g.currency) ?? 0) + (g._sum.amount ?? 0));
+  return [...totals].map(([currency, amount]) => ({ currency, amount }));
+}
+
 /** Excludes sandbox payments from money totals (they are listed, never counted). */
 const LIVE_PROVIDER = {
   NOT: [{ provider: 'mock' }, { provider: { endsWith: '_test' } }],
@@ -48,6 +65,37 @@ const LIVE_PROVIDER = {
 const LIVE_ORDER = {
   NOT: [{ paymentProvider: 'mock' }, { paymentProvider: { endsWith: '_test' } }],
 } satisfies Prisma.OrderWhereInput;
+
+function billingFilter(filter: PlatformStoreBillingFilter): Prisma.StoreWhereInput {
+  const now = new Date();
+  switch (filter) {
+    case 'trialing':
+      return {
+        OR: [{ subscription: { is: null } }, { subscription: { is: { status: 'TRIALING' } } }],
+      };
+    case 'trial_ending':
+      return {
+        subscription: {
+          is: {
+            status: 'TRIALING',
+            trialEndsAt: { gt: now, lte: new Date(now.getTime() + 7 * 86_400_000) },
+          },
+        },
+      };
+    case 'paying':
+      return { subscription: { is: { status: 'ACTIVE', provider: { not: 'manual' } } } };
+    case 'comped':
+      return { subscription: { is: { status: 'ACTIVE', provider: 'manual' } } };
+    case 'past_due':
+      return { subscription: { is: { status: 'PAST_DUE' } } };
+    case 'expired':
+      return { subscription: { is: { status: 'EXPIRED' } } };
+    case 'cancelled':
+      return { subscription: { is: { status: 'CANCELLED' } } };
+    case 'locked':
+      return { billingLocked: true };
+  }
+}
 
 /**
  * Cross-tenant platform administration. Uses the BYPASSRLS connection deliberately; every
@@ -84,30 +132,135 @@ export class PlatformAdminService {
 
   async overview(): Promise<PlatformOverview> {
     await this.plans.ensureDefaults(this.db);
-    const since = addDays(new Date(), -30);
-    const [stores, active, users, merchants, subscriptions, gmv, paidOrders, fees, accepting] =
-      await Promise.all([
-        this.db.store.count(),
-        this.db.store.count({ where: { status: 'ACTIVE' } }),
-        this.db.user.count(),
-        this.db.merchant.count(),
-        this.db.subscription.findMany({ include: { plan: true } }),
-        this.db.order.groupBy({
-          by: ['currency'],
-          where: { paidAt: { gte: since } },
-          _sum: { total: true },
-        }),
-        this.db.order.count({ where: { paidAt: { gte: since } } }),
-        this.db.payment.groupBy({
-          by: ['currency'],
-          where: { status: 'SUCCEEDED', order: { paidAt: { gte: since } } },
-          _sum: { applicationFee: true },
-        }),
-        this.db.paymentAccount.count({ where: { status: 'ACTIVE', chargesEnabled: true } }),
-      ]);
+    const now = new Date();
+    const since = addDays(now, -30);
+    const before = addDays(now, -60);
+    const liveInvoice = {
+      status: 'PAID',
+      NOT: { subscription: { is: { provider: 'mock' } } },
+    } satisfies Prisma.PlatformInvoiceWhereInput;
+    const liveTemplate = {
+      status: 'PAID',
+      provider: { not: 'mock' },
+    } satisfies Prisma.TemplatePurchaseWhereInput;
+    const [
+      stores,
+      active,
+      users,
+      merchants,
+      subscriptions,
+      gmv,
+      paidOrders,
+      fees,
+      accepting,
+      recentCreated,
+      inv30,
+      invPrev,
+      tpl30,
+      tplPrev,
+      live30,
+      livePrev,
+      billingLocked,
+      lockedUsers,
+      failedEmails,
+      failedWebhooks,
+      stuckRefunds,
+      recent,
+    ] = await Promise.all([
+      this.db.store.count(),
+      this.db.store.count({ where: { status: 'ACTIVE' } }),
+      this.db.user.count(),
+      this.db.merchant.count(),
+      this.db.subscription.findMany({ include: { plan: true } }),
+      this.db.order.groupBy({
+        by: ['currency'],
+        where: { paidAt: { gte: since } },
+        _sum: { total: true },
+      }),
+      this.db.order.count({ where: { paidAt: { gte: since } } }),
+      this.db.payment.groupBy({
+        by: ['currency'],
+        where: { status: 'SUCCEEDED', order: { paidAt: { gte: since } } },
+        _sum: { applicationFee: true },
+      }),
+      this.db.paymentAccount.count({ where: { status: 'ACTIVE', chargesEnabled: true } }),
+      this.db.store.findMany({
+        where: { createdAt: { gte: before } },
+        select: { createdAt: true },
+      }),
+      this.db.platformInvoice.groupBy({
+        by: ['currency'],
+        where: { ...liveInvoice, createdAt: { gte: since } },
+        _sum: { amount: true },
+      }),
+      this.db.platformInvoice.groupBy({
+        by: ['currency'],
+        where: { ...liveInvoice, createdAt: { gte: before, lt: since } },
+        _sum: { amount: true },
+      }),
+      this.db.templatePurchase.groupBy({
+        by: ['currency'],
+        where: { ...liveTemplate, paidAt: { gte: since } },
+        _sum: { amount: true },
+      }),
+      this.db.templatePurchase.groupBy({
+        by: ['currency'],
+        where: { ...liveTemplate, paidAt: { gte: before, lt: since } },
+        _sum: { amount: true },
+      }),
+      this.db.payment.groupBy({
+        by: ['currency'],
+        where: { status: 'SUCCEEDED', createdAt: { gte: since }, ...LIVE_PROVIDER },
+        _sum: { amount: true },
+      }),
+      this.db.payment.groupBy({
+        by: ['currency'],
+        where: { status: 'SUCCEEDED', createdAt: { gte: before, lt: since }, ...LIVE_PROVIDER },
+        _sum: { amount: true },
+      }),
+      this.db.store.count({ where: { billingLocked: true } }),
+      this.db.user.count({ where: { lockedUntil: { gt: now } } }),
+      this.db.outboxMessage.count({ where: { status: 'FAILED' } }),
+      this.db.webhookDelivery.count({ where: { status: 'FAILED' } }),
+      this.db.refund.count({ where: { status: 'PENDING', createdAt: { lt: addHours(now, -1) } } }),
+      this.db.store.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        include: {
+          merchant: { include: { owner: { select: { email: true } } } },
+          subscription: { include: { plan: { select: { name: true } } } },
+        },
+      }),
+    ]);
+
     const breakdown = new Map<string, number>();
     for (const s of subscriptions)
       breakdown.set(s.plan.name, (breakdown.get(s.plan.name) ?? 0) + 1);
+    const soon = addDays(now, 7);
+    const isComp = (s: { provider: string }) => s.provider === 'manual';
+    const funnel = {
+      // A store without a subscription row is on the default trial.
+      trialing:
+        subscriptions.filter((s) => s.status === 'TRIALING').length +
+        Math.max(0, stores - subscriptions.length),
+      paying: subscriptions.filter((s) => s.status === 'ACTIVE' && !isComp(s)).length,
+      comped: subscriptions.filter((s) => s.status === 'ACTIVE' && isComp(s)).length,
+      pastDue: subscriptions.filter((s) => s.status === 'PAST_DUE').length,
+      expired: subscriptions.filter((s) => s.status === 'EXPIRED').length,
+      cancelled: subscriptions.filter((s) => s.status === 'CANCELLED').length,
+    };
+
+    const day = (d: Date) => d.toISOString().slice(0, 10);
+    const counts = new Map<string, number>();
+    for (const s of recentCreated)
+      counts.set(day(s.createdAt), (counts.get(day(s.createdAt)) ?? 0) + 1);
+    const series = (endOffset: number) =>
+      Array.from({ length: 30 }, (_, i) => {
+        const date = day(addDays(now, endOffset - 29 + i));
+        return { date, count: counts.get(date) ?? 0 };
+      });
+    const newStores30d = recentCreated.filter((s) => s.createdAt >= since).length;
+
     return {
       stores: { total: stores, active, suspended: stores - active },
       users,
@@ -127,6 +280,183 @@ export class PlatformAdminService {
       fees30d: fees.map((f) => ({ currency: f.currency, amount: f._sum.applicationFee ?? 0 })),
       storesAcceptingPayments: accepting,
       planBreakdown: [...breakdown.entries()].map(([plan, count]) => ({ plan, stores: count })),
+      funnel,
+      newStores30d,
+      newStoresPrev30d: recentCreated.length - newStores30d,
+      signups: { current: series(0), previous: series(-30) },
+      platformRevenue30d: sumByCurrency(inv30, tpl30),
+      platformRevenuePrev30d: sumByCurrency(invPrev, tplPrev),
+      liveGmv30d: sumByCurrency(live30),
+      liveGmvPrev30d: sumByCurrency(livePrev),
+      attention: {
+        billingLocked,
+        pastDue: funnel.pastDue,
+        trialsEndingSoon: subscriptions.filter(
+          (s) =>
+            s.status === 'TRIALING' &&
+            s.trialEndsAt &&
+            s.trialEndsAt > now &&
+            s.trialEndsAt <= soon,
+        ).length,
+        suspended: stores - active,
+        lockedUsers,
+        failedEmails,
+        failedWebhooks,
+        stuckRefunds,
+      },
+      recentStores: recent.map((s) => ({
+        id: s.id,
+        name: s.name,
+        subdomain: s.subdomain,
+        ownerEmail: s.merchant.owner.email,
+        plan: s.subscription?.plan.name ?? '—',
+        subscriptionStatus: s.subscription?.status ?? 'TRIALING',
+        createdAt: s.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  async system(): Promise<PlatformSystem> {
+    const now = new Date();
+    const dayAgo = addHours(now, -24);
+    const [
+      outboxPending,
+      outboxFailed,
+      outboxSent,
+      oldestPending,
+      outboxFailures,
+      hooksPending,
+      hooksFailed,
+      hooksDelivered,
+      hookFailures,
+      events24h,
+      eventsUnprocessed,
+      lastEvents,
+      stuck,
+      lastSync,
+      stale,
+    ] = await Promise.all([
+      this.db.outboxMessage.count({ where: { status: 'PENDING' } }),
+      this.db.outboxMessage.count({ where: { status: 'FAILED' } }),
+      this.db.outboxMessage.count({ where: { status: 'SENT', sentAt: { gte: dayAgo } } }),
+      this.db.outboxMessage.findFirst({
+        where: { status: 'PENDING' },
+        orderBy: { createdAt: 'asc' },
+        select: { createdAt: true },
+      }),
+      this.db.outboxMessage.findMany({
+        where: { status: 'FAILED' },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: { id: true, type: true, attempts: true, lastError: true, createdAt: true },
+      }),
+      this.db.webhookDelivery.count({ where: { status: 'PENDING' } }),
+      this.db.webhookDelivery.count({ where: { status: 'FAILED' } }),
+      this.db.webhookDelivery.count({
+        where: { status: 'SUCCEEDED', deliveredAt: { gte: dayAgo } },
+      }),
+      this.db.webhookDelivery.findMany({
+        where: { status: 'FAILED' },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: {
+          id: true,
+          storeId: true,
+          topic: true,
+          attempts: true,
+          lastStatusCode: true,
+          lastError: true,
+          createdAt: true,
+        },
+      }),
+      this.db.webhookEvent.groupBy({
+        by: ['provider'],
+        where: { receivedAt: { gte: dayAgo } },
+        _count: { _all: true },
+      }),
+      this.db.webhookEvent.groupBy({
+        by: ['provider'],
+        where: { processedAt: null, receivedAt: { lt: addHours(now, -1) } },
+        _count: { _all: true },
+      }),
+      this.db.webhookEvent.groupBy({ by: ['provider'], _max: { receivedAt: true } }),
+      this.db.refund.findMany({
+        where: { status: 'PENDING', createdAt: { lt: addHours(now, -1) } },
+        orderBy: { createdAt: 'asc' },
+        take: 20,
+        select: {
+          id: true,
+          storeId: true,
+          amount: true,
+          createdAt: true,
+          payment: { select: { currency: true } },
+        },
+      }),
+      this.db.subscription.aggregate({ _max: { lastSyncedAt: true } }),
+      this.db.subscription.count({
+        where: {
+          provider: { notIn: ['manual', 'none', 'mock'] },
+          status: { in: ['ACTIVE', 'PAST_DUE', 'TRIALING'] },
+          OR: [{ lastSyncedAt: null }, { lastSyncedAt: { lt: dayAgo } }],
+        },
+      }),
+    ]);
+    const stores = await this.storeRefs([
+      ...hookFailures.map((h) => h.storeId),
+      ...stuck.map((r) => r.storeId),
+    ]);
+    const ref = (id: string) => {
+      const s = stores.get(id);
+      return s ? { id: s.id, name: s.name } : null;
+    };
+    const providers = new Set(lastEvents.map((e) => e.provider));
+    return {
+      generatedAt: now.toISOString(),
+      outbox: {
+        pending: outboxPending,
+        failed: outboxFailed,
+        sent24h: outboxSent,
+        oldestPendingAt: oldestPending?.createdAt.toISOString() ?? null,
+        recentFailures: outboxFailures.map((o) => ({
+          id: o.id,
+          type: o.type,
+          attempts: o.attempts,
+          lastError: o.lastError?.slice(0, 300) ?? null,
+          createdAt: o.createdAt.toISOString(),
+        })),
+      },
+      webhooks: {
+        pending: hooksPending,
+        failed: hooksFailed,
+        delivered24h: hooksDelivered,
+        recentFailures: hookFailures.map((h) => ({
+          id: h.id,
+          store: ref(h.storeId),
+          topic: h.topic,
+          attempts: h.attempts,
+          lastStatusCode: h.lastStatusCode,
+          lastError: h.lastError?.slice(0, 300) ?? null,
+          createdAt: h.createdAt.toISOString(),
+        })),
+      },
+      providerEvents: [...providers].sort().map((provider) => ({
+        provider,
+        received24h: events24h.find((e) => e.provider === provider)?._count._all ?? 0,
+        unprocessed: eventsUnprocessed.find((e) => e.provider === provider)?._count._all ?? 0,
+        lastReceivedAt:
+          lastEvents.find((e) => e.provider === provider)?._max.receivedAt?.toISOString() ?? null,
+      })),
+      stuckRefunds: stuck.map((r) => ({
+        id: r.id,
+        store: ref(r.storeId),
+        amount: r.amount,
+        currency: r.payment.currency,
+        createdAt: r.createdAt.toISOString(),
+      })),
+      billing: {
+        lastSyncedAt: lastSync._max.lastSyncedAt?.toISOString() ?? null,
+        staleSubscriptions: stale,
+      },
     };
   }
 
@@ -134,7 +464,11 @@ export class PlatformAdminService {
     query: z.output<typeof platformStoreQuerySchema>,
   ): Promise<Paginated<PlatformStore>> {
     const where: Prisma.StoreWhereInput = {};
+    const and: Prisma.StoreWhereInput[] = [];
     if (query.status) where.status = query.status;
+    if (query.planId) and.push({ subscription: { is: { planId: query.planId } } });
+    if (query.billing) and.push(billingFilter(query.billing));
+    if (and.length > 0) where.AND = and;
     if (query.q) {
       where.OR = [
         { name: { contains: query.q, mode: 'insensitive' } },
@@ -623,13 +957,7 @@ export class PlatformAdminService {
         this.db.templatePurchase.count(),
         this.db.payment.count(),
       ]);
-    const merge = (...lists: { currency: string; _sum: { amount: number | null } }[][]) => {
-      const totals = new Map<string, number>();
-      for (const list of lists)
-        for (const g of list)
-          totals.set(g.currency, (totals.get(g.currency) ?? 0) + (g._sum.amount ?? 0));
-      return [...totals].map(([currency, amount]) => ({ currency, amount }));
-    };
+    const merge = sumByCurrency;
     const refundTotals = new Map<string, number>();
     for (const r of refunds)
       refundTotals.set(r.payment.currency, (refundTotals.get(r.payment.currency) ?? 0) + r.amount);

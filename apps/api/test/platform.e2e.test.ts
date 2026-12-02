@@ -628,5 +628,64 @@ describe('Plans, billing, limits and platform admin', () => {
       expect(detail.body.invoices).toHaveLength(1);
       expect(detail.body.templatePurchases).toHaveLength(1);
     });
+    it('reports growth, billing funnel and attention items; filters stores by billing; shows system health', async () => {
+      const trial = await merchantWithStore(ctx);
+      const locked = await merchantWithStore(ctx);
+      await ctx.platform.subscription.update({
+        where: { storeId: trial.store.id },
+        data: { trialEndsAt: new Date(Date.now() + 2 * 86_400_000) },
+      });
+      await ctx.platform.subscription.update({
+        where: { storeId: locked.store.id },
+        data: { status: 'EXPIRED' },
+      });
+      await ctx.platform.store.update({
+        where: { id: locked.store.id },
+        data: { billingLocked: true },
+      });
+
+      const o = await ctx.http().get('/api/v1/platform/overview').set(support).expect(200);
+      expect(o.body.newStores30d).toBeGreaterThanOrEqual(2);
+      expect(o.body.signups.current).toHaveLength(30);
+      expect(o.body.signups.previous).toHaveLength(30);
+      const today = new Date().toISOString().slice(0, 10);
+      expect(o.body.signups.current.at(-1)).toMatchObject({ date: today });
+      expect(o.body.signups.current.at(-1).count).toBeGreaterThanOrEqual(2);
+      expect(o.body.funnel.expired).toBeGreaterThanOrEqual(1);
+      expect(o.body.attention.billingLocked).toBeGreaterThanOrEqual(1);
+      expect(o.body.attention.trialsEndingSoon).toBeGreaterThanOrEqual(1);
+      expect(o.body.recentStores.map((s: { id: string }) => s.id)).toEqual(
+        expect.arrayContaining([trial.store.id, locked.store.id]),
+      );
+
+      const ids = async (billing: string) =>
+        (
+          await ctx
+            .http()
+            .get('/api/v1/platform/stores')
+            .query({ billing, pageSize: 100 })
+            .set(admin)
+            .expect(200)
+        ).body.items.map((s: { id: string }) => s.id) as string[];
+      expect(await ids('locked')).toContain(locked.store.id);
+      expect(await ids('locked')).not.toContain(trial.store.id);
+      expect(await ids('trial_ending')).toContain(trial.store.id);
+      expect(await ids('expired')).toContain(locked.store.id);
+      expect(await ids('trialing')).not.toContain(locked.store.id);
+      await ctx
+        .http()
+        .get('/api/v1/platform/stores')
+        .query({ billing: 'nope' })
+        .set(admin)
+        .expect(400);
+
+      const sys = await ctx.http().get('/api/v1/platform/system').set(support).expect(200);
+      expect(sys.body).toMatchObject({
+        outbox: { failed: expect.any(Number), recentFailures: expect.any(Array) },
+        webhooks: { failed: expect.any(Number) },
+        billing: { staleSubscriptions: expect.any(Number) },
+      });
+      await ctx.http().get('/api/v1/platform/system').set(locked.auth).expect(403);
+    });
   });
 });

@@ -11,6 +11,7 @@ const ITEMS: NavItem[] = [
   { label: 'Plans', href: '/platform/plans' },
   { label: 'Users', href: '/platform/users' },
   { label: 'Payments', href: '/platform/payments' },
+  { label: 'System health', href: '/platform/system' },
   { label: 'Settings', href: '/platform/settings' },
   { label: 'Audit log', href: '/platform/audit' },
 ];

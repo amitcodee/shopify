@@ -71,6 +71,11 @@ export class PlatformAdminController {
     return this.platform.overview();
   }
 
+  @Get('system')
+  system() {
+    return this.platform.system();
+  }
+
   @Get('stores')
   stores(
     @Query(new ZodPipe(platformStoreQuerySchema)) query: z.output<typeof platformStoreQuerySchema>,

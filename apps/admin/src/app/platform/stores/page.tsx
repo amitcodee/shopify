@@ -18,16 +18,33 @@ import { getCurrentUser } from '@/lib/session';
 import { SmallAction } from '../../s/[storeId]/settings/small-action';
 import { reactivateStoreAction, setStorePlanAction, suspendStoreAction } from '../actions';
 
+const BILLING = [
+  { value: 'trialing', label: 'On trial' },
+  { value: 'trial_ending', label: 'Trial ends within 7 days' },
+  { value: 'paying', label: 'Paying' },
+  { value: 'comped', label: 'Free (assigned)' },
+  { value: 'past_due', label: 'Past due' },
+  { value: 'expired', label: 'Expired' },
+  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'locked', label: 'Paused (unpaid)' },
+];
+
 export default async function PlatformStoresPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    billing?: string;
+    planId?: string;
+    page?: string;
+  }>;
 }) {
-  const { q, status, page } = await searchParams;
+  const { q, status, billing, planId, page } = await searchParams;
   const [user, stores, plans]: [CurrentUser, Paginated<PlatformStore>, Plan[]] = await Promise.all([
     getCurrentUser(),
     api<Paginated<PlatformStore>>('/platform/stores', {
-      query: { q, status, page: Number(page) || 1 },
+      query: { q, status, billing, planId, page: Number(page) || 1 },
     }),
     api<Plan[]>('/platform/plans'),
   ]);
@@ -60,10 +77,50 @@ export default async function PlatformStoresPage({
           <option value="ACTIVE">Active</option>
           <option value="SUSPENDED">Suspended</option>
         </select>
+        <label htmlFor="store-billing" className="sr-only">
+          Billing
+        </label>
+        <select
+          id="store-billing"
+          name="billing"
+          defaultValue={billing ?? ''}
+          className={`${inputClass} w-auto`}
+        >
+          <option value="">Any billing state</option>
+          {BILLING.map((b) => (
+            <option key={b.value} value={b.value}>
+              {b.label}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="store-plan" className="sr-only">
+          Plan
+        </label>
+        <select
+          id="store-plan"
+          name="planId"
+          defaultValue={planId ?? ''}
+          className={`${inputClass} w-auto`}
+        >
+          <option value="">All plans</option>
+          {plans.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
         <button type="submit" className={buttonClass('secondary', 'sm')}>
           Filter
         </button>
+        {q || status || billing || planId ? (
+          <Link href="/platform/stores" className={buttonClass('ghost', 'sm')}>
+            Clear
+          </Link>
+        ) : null}
       </form>
+      <p className="mb-3 text-sm text-slate-500">
+        {stores.total} {stores.total === 1 ? 'store' : 'stores'}
+      </p>
       {stores.items.length === 0 ? (
         <EmptyState title="No stores found" />
       ) : (
@@ -170,7 +227,7 @@ export default async function PlatformStoresPage({
             pageSize={stores.pageSize}
             total={stores.total}
             hrefFor={(n) =>
-              `/platform/stores?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), page: String(n) })}`
+              `/platform/stores?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), ...(billing ? { billing } : {}), ...(planId ? { planId } : {}), page: String(n) })}`
             }
           />
         </>

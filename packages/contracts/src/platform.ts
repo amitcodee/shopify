@@ -177,6 +177,49 @@ export const platformOverviewSchema = z.object({
   /** Stores whose payout account can accept payments. */
   storesAcceptingPayments: z.number().int(),
   planBreakdown: z.array(z.object({ plan: z.string(), stores: z.number().int() })),
+  /** Stores by billing state. `comped` = plan assigned by the platform (no charge). */
+  funnel: z.object({
+    trialing: z.number().int(),
+    paying: z.number().int(),
+    comped: z.number().int(),
+    pastDue: z.number().int(),
+    expired: z.number().int(),
+    cancelled: z.number().int(),
+  }),
+  newStores30d: z.number().int(),
+  newStoresPrev30d: z.number().int(),
+  /** New stores per UTC day, oldest first: the last 30 days, then the 30 before them. */
+  signups: z.object({
+    current: z.array(z.object({ date: z.string(), count: z.number().int() })),
+    previous: z.array(z.object({ date: z.string(), count: z.number().int() })),
+  }),
+  /** Live (non-sandbox) amounts only. */
+  platformRevenue30d: z.array(z.object({ currency: z.string(), amount: z.number().int() })),
+  platformRevenuePrev30d: z.array(z.object({ currency: z.string(), amount: z.number().int() })),
+  liveGmv30d: z.array(z.object({ currency: z.string(), amount: z.number().int() })),
+  liveGmvPrev30d: z.array(z.object({ currency: z.string(), amount: z.number().int() })),
+  /** Things an operator should look at today; each is a count with a link target. */
+  attention: z.object({
+    billingLocked: z.number().int(),
+    pastDue: z.number().int(),
+    trialsEndingSoon: z.number().int(),
+    suspended: z.number().int(),
+    lockedUsers: z.number().int(),
+    failedEmails: z.number().int(),
+    failedWebhooks: z.number().int(),
+    stuckRefunds: z.number().int(),
+  }),
+  recentStores: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      subdomain: z.string(),
+      ownerEmail: z.string(),
+      plan: z.string(),
+      subscriptionStatus: subscriptionStatusSchema,
+      createdAt: z.iso.datetime(),
+    }),
+  ),
 });
 export type PlatformOverview = z.infer<typeof platformOverviewSchema>;
 
@@ -197,9 +240,24 @@ export const platformStoreSchema = z.object({
 export type PlatformStore = z.infer<typeof platformStoreSchema>;
 export const platformStoreListSchema = paginated(platformStoreSchema);
 
+/** Billing filters for the platform store list. */
+export const platformStoreBillingFilterSchema = z.enum([
+  'trialing',
+  'trial_ending',
+  'paying',
+  'comped',
+  'past_due',
+  'expired',
+  'cancelled',
+  'locked',
+]);
+export type PlatformStoreBillingFilter = z.infer<typeof platformStoreBillingFilterSchema>;
+
 export const platformStoreQuerySchema = z.strictObject({
   q: z.string().trim().max(100).optional(),
   status: z.enum(['ACTIVE', 'SUSPENDED', 'CLOSED']).optional(),
+  billing: platformStoreBillingFilterSchema.optional(),
+  planId: z.uuid().optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
@@ -474,3 +532,67 @@ export const platformPaymentPageSchema = paginated(platformPaymentSchema).extend
   summary: platformPaymentSummarySchema,
 });
 export type PlatformPaymentPage = z.infer<typeof platformPaymentPageSchema>;
+
+// ── Platform admin: system health ──────────────────────────────────────────────
+
+export const platformSystemSchema = z.object({
+  generatedAt: z.iso.datetime(),
+  /** Transactional outbox (emails and other side effects). */
+  outbox: z.object({
+    pending: z.number().int(),
+    failed: z.number().int(),
+    sent24h: z.number().int(),
+    oldestPendingAt: z.iso.datetime().nullable(),
+    recentFailures: z.array(
+      z.object({
+        id: z.uuid(),
+        type: z.string(),
+        attempts: z.number().int(),
+        lastError: z.string().nullable(),
+        createdAt: z.iso.datetime(),
+      }),
+    ),
+  }),
+  /** Merchants' outgoing webhooks. */
+  webhooks: z.object({
+    pending: z.number().int(),
+    failed: z.number().int(),
+    delivered24h: z.number().int(),
+    recentFailures: z.array(
+      z.object({
+        id: z.uuid(),
+        store: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+        topic: z.string(),
+        attempts: z.number().int(),
+        lastStatusCode: z.number().int().nullable(),
+        lastError: z.string().nullable(),
+        createdAt: z.iso.datetime(),
+      }),
+    ),
+  }),
+  /** Incoming payment-provider events in the last 24 hours. */
+  providerEvents: z.array(
+    z.object({
+      provider: z.string(),
+      received24h: z.number().int(),
+      unprocessed: z.number().int(),
+      lastReceivedAt: z.iso.datetime().nullable(),
+    }),
+  ),
+  /** Refunds still pending at the provider after an hour. */
+  stuckRefunds: z.array(
+    z.object({
+      id: z.uuid(),
+      store: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+      amount: z.number().int(),
+      currency: z.string(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  billing: z.object({
+    lastSyncedAt: z.iso.datetime().nullable(),
+    /** Provider-billed subscriptions not synced in the last 24 hours. */
+    staleSubscriptions: z.number().int(),
+  }),
+});
+export type PlatformSystem = z.infer<typeof platformSystemSchema>;
