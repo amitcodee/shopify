@@ -1,4 +1,6 @@
 import type { IncomingHttpHeaders } from 'node:http';
+import { CacheBus } from '../cache/cache.module.js';
+import { STORE_ROUTING } from '../storefront/store-resolver.js';
 import {
   BadRequestException,
   ConflictException,
@@ -59,6 +61,7 @@ export class BillingService implements OnApplicationBootstrap {
     @Inject(ENV) private readonly env: Env,
     private readonly templates: TemplatePurchasesService,
     @Optional() @Inject(RAZORPAY_BILLING) private readonly razorpay: RazorpayBilling | null = null,
+    @Optional() private readonly cache: CacheBus | null = null,
   ) {}
 
   /**
@@ -699,10 +702,12 @@ export class BillingService implements OnApplicationBootstrap {
     const sub = await this.platformDb.subscription.findUnique({ where: { storeId } });
     if (!sub) return false;
     const { locked } = billingState(sub);
-    await this.platformDb.store.updateMany({
+    const changed = await this.platformDb.store.updateMany({
       where: { id: storeId, billingLocked: !locked },
       data: { billingLocked: locked },
     });
+    // The worker usually makes this change: tell every API instance to re-route the store now.
+    if (changed.count > 0) await this.cache?.invalidate(STORE_ROUTING);
     return locked;
   }
 

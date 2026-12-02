@@ -18,10 +18,95 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    # Conservative tuning for a shared 2-4 GB host; raise shared_buffers to ~25% of RAM on a
+    # dedicated one. Slow statements (>1 s) and lock waits are logged for diagnosis.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=100
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - log_lock_waits=on
+      - -c
+      - idle_in_transaction_session_timeout=300000
+    shm_size: 256mb
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 5s
       retries: 20
+
+  # Shared cache, rate limits and cross-instance invalidation. Not a source of truth: the API
+  # falls back to PostgreSQL when it is down, so it needs no persistence. Never published.
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ''
+      - --appendonly
+      - 'no'
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      retries: 10
+
+  # Nightly logical backup (pg_dump custom format) kept for BACKUP_KEEP_DAYS days. Copy the
+  # `backups` volume off the server too (see docs/deployment.md: backups and restore).
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    env_file: env/postgres.env
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: shop
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        export PGPASSWORD="$$POSTGRES_PASSWORD"
+        while true; do
+          file=/backups/shop-$$(date -u +%Y%m%dT%H%M%SZ).dump
+          if pg_dump --format=custom --no-owner --file="$$file.partial"; then
+            mv "$$file.partial" "$$file"
+            echo "backup ok: $$file ($$(du -h "$$file" | cut -f1))"
+          else
+            rm -f "$$file.partial"
+            echo "backup FAILED" >&2
+          fi
+          find /backups -name 'shop-*.dump' -mtime +"$$BACKUP_KEEP_DAYS" -delete
+          sleep 86400
+        done
+    volumes:
+      - backups:/backups
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck:
+      # Healthy while the newest backup is under 26 hours old.
+      test:
+        - CMD-SHELL
+        - test -n "$$(find /backups -name 'shop-*.dump' -mmin -1560 | head -1)"
+      interval: 10m
+      start_period: 30m
 
   migrate:
     build: { context: .., target: migrate }
@@ -35,7 +120,9 @@ services:
     build: { context: .., target: api }
     environment: { RUN_JOBS: 'false' }
     volumes: [media:/app/storage]
-    depends_on: { migrate: { condition: service_completed_successfully } }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
 
   worker:
     env_file: env/api.env
@@ -54,7 +141,9 @@ services:
       timeout: 3s
       start_period: 30s
     volumes: [media:/app/storage]
-    depends_on: { migrate: { condition: service_completed_successfully } }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
 
   admin:
     env_file: env/admin.env
@@ -83,4 +172,5 @@ services:
 volumes:
   pgdata:
   media:
+  backups:
   caddy-data:

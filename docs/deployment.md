@@ -124,3 +124,37 @@ instead of Caddy:
 `APP_STAGE=staging` (the default in that file) keeps emails in the API's `storage/mailbox` folder
 instead of Postmark. For production set `APP_STAGE=production`, `EMAIL_TRANSPORT=postmark` and
 `POSTMARK_SERVER_TOKEN`, and live Razorpay keys.
+
+## Redis, database limits and backups (2026-12-02)
+
+**Redis** (`REDIS_URL`, service `redis` in both compose files) is a shared accelerator, never a
+source of truth:
+
+- Rate-limit counters (one Lua script per request, same fixed-window + block rules as the
+  PostgreSQL store). If Redis fails a request is counted in PostgreSQL instead, so limits never
+  switch off. `RATE_LIMIT_STORE` overrides the choice (`redis`, `postgres`, `memory`).
+- Store routing cache (host → store) shared by every API instance, keyed by a version that any
+  routing change bumps; a pub/sub message clears each instance's in-process copy at once. Billing
+  locks set by the worker therefore take the storefront offline (or back online) immediately.
+- `/api/v1/health/ready` reports `redis: up | down | disabled`; a Redis outage never fails
+  readiness.
+
+Without `REDIS_URL` everything works as before (PostgreSQL counters, 30-second local cache).
+Redis runs without persistence, with a password, an LRU memory cap and no published port.
+
+**Database limits** (per connection, set by the API): `statement_timeout` 30 s,
+`lock_timeout` 10 s, `idle_in_transaction_session_timeout` 60 s, pool of `DB_POOL_MAX` (10) per
+client with a 10 s connect timeout. Override with `DB_STATEMENT_TIMEOUT_MS`,
+`DB_LOCK_TIMEOUT_MS`, `DB_IDLE_IN_TRANSACTION_TIMEOUT_MS`, `DB_POOL_MAX`. The server logs
+statements slower than 1 s and lock waits; tuning flags are in the `postgres` service.
+
+**Backups:** the `backup` service runs `pg_dump --format=custom` at start and then every 24 hours
+into the `backups` volume, keeping `BACKUP_KEEP_DAYS` (14) days; its health check fails when the
+newest dump is over 26 hours old. Copy the volume off the server (object storage) as well: a
+backup on the same disk does not survive losing the disk. Restore:
+
+```sh
+docker compose exec -T postgres pg_restore -U postgres -d shop --clean --if-exists --no-owner < shop-<time>.dump
+```
+
+Rehearse a restore into a scratch database before relying on it.

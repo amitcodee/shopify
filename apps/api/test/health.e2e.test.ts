@@ -23,7 +23,7 @@ describe('API over HTTP', () => {
 
   it('GET /api/v1/health/ready reports the database as up', async () => {
     const res = await ctx.http().get('/api/v1/health/ready').expect(200);
-    expect(res.body).toEqual({ status: 'ok', database: 'up' });
+    expect(res.body).toEqual({ status: 'ok', database: 'up', redis: 'disabled' });
   });
 
   it('allows configured CORS origins and ignores others', async () => {

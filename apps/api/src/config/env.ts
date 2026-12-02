@@ -141,8 +141,24 @@ const envSchema = z
       .optional(),
     /** Days a store keeps working after a subscription payment fails, before billing locks it. */
     BILLING_GRACE_DAYS: z.coerce.number().int().min(0).max(30).default(7),
-    /** Where rate-limit counters live: PostgreSQL (shared by all instances) or process memory. */
-    RATE_LIMIT_STORE: z.enum(['postgres', 'memory']).default('postgres'),
+    /**
+     * Where rate-limit counters live. Redis when REDIS_URL is set (PostgreSQL as fallback),
+     * otherwise PostgreSQL; both are shared by all instances. `memory` is per process.
+     */
+    RATE_LIMIT_STORE: z.enum(['redis', 'postgres', 'memory']).optional(),
+    /** Redis (redis:// or rediss:// for TLS) for shared cache, rate limits and invalidation. */
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }).optional(),
+    /** Largest number of PostgreSQL connections per client (each process has two clients). */
+    DB_POOL_MAX: z.coerce.number().int().min(2).max(100).default(10),
+    /** Server-side limits so one slow query or stuck transaction cannot hold the database. */
+    DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(30_000),
+    DB_LOCK_TIMEOUT_MS: z.coerce.number().int().min(500).max(120_000).default(10_000),
+    DB_IDLE_IN_TRANSACTION_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(1000)
+      .max(600_000)
+      .default(60_000),
     /** Unpaid orders release reserved stock after this many minutes. */
     ORDER_PAYMENT_TIMEOUT_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
     /** Run background jobs (outbox delivery, order expiry) inside this process. */
@@ -190,6 +206,13 @@ const envSchema = z
           : ('mock' as const)),
   }))
   .superRefine((env, ctx) => {
+    if (env.RATE_LIMIT_STORE === 'redis' && !env.REDIS_URL) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['REDIS_URL'],
+        message: 'RATE_LIMIT_STORE=redis needs REDIS_URL',
+      });
+    }
     if (
       env.PAYMENT_PROVIDERS.includes('stripe') &&
       (!env.STRIPE_SECRET_KEY || !env.STRIPE_WEBHOOK_SECRET || !env.STRIPE_CONNECT_WEBHOOK_SECRET)

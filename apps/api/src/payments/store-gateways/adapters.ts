@@ -403,9 +403,7 @@ export class PayuAdapter implements StoreGatewayAdapter {
     // The entry is either { status } or keyed once more by PayU's transaction id.
     const entry = body.transaction_details?.[refund.refundRef];
     const pick = (value: unknown): string =>
-      value && typeof value === 'object' && 'status' in value
-        ? String((value).status)
-        : '';
+      value && typeof value === 'object' && 'status' in value ? String(value.status) : '';
     const status = (
       pick(entry) || (entry && typeof entry === 'object' ? pick(Object.values(entry)[0]) : '')
     ).toLowerCase();

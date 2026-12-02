@@ -1,6 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { parseStoreApps, parseTheme, type StoreApps, type Theme } from '@repo/contracts';
 import type { PrismaClient } from '@repo/db';
+import { CacheBus } from '../cache/cache.module.js';
 import { ENV, type Env } from '../config/env.js';
 import { APP_DB } from '../database/database.module.js';
 import {
@@ -55,6 +56,10 @@ export function withPresentment(shop: ShopContext, requested: string | undefined
 }
 
 const CACHE_TTL_MS = 30_000;
+/** Shared (Redis) entries live longer: every write that changes routing bumps their version. */
+const SHARED_TTL_MS = 5 * 60_000;
+/** Cache topic for host to store routing (status, billing lock, theme, domains). */
+export const STORE_ROUTING = 'store-routing';
 
 /** Normalizes a Host header value: lowercase, no port, no trailing dot. */
 export function normalizeHost(host: string): string {
@@ -65,7 +70,8 @@ export function normalizeHost(host: string): string {
 
 /**
  * Maps a storefront hostname to an ACTIVE store: `<subdomain>.<root domain>` or (Phase 6) a
- * verified custom domain. Results are cached briefly; suspensions take effect within 30s.
+ * verified custom domain. Results are cached in process (30s) and, with Redis, shared by all
+ * instances; any change that affects routing invalidates both everywhere at once.
  */
 @Injectable()
 export class StoreResolver {
@@ -75,8 +81,10 @@ export class StoreResolver {
   constructor(
     @Inject(APP_DB) private readonly db: PrismaClient,
     @Inject(ENV) env: Env,
+    @Optional() private readonly bus: CacheBus | null = null,
   ) {
     this.root = normalizeHost(env.STOREFRONT_ROOT_DOMAIN);
+    bus?.on(STORE_ROUTING, () => this.cache.clear());
   }
 
   async resolve(rawHost: string): Promise<ShopContext | null> {
@@ -84,14 +92,23 @@ export class StoreResolver {
     const cached = this.cache.get(host);
     if (cached && cached.expires > Date.now()) return cached.value;
 
-    const value = await this.lookup(host);
+    const version = this.bus ? await this.bus.version(STORE_ROUTING) : null;
+    const sharedKey = version === null ? null : `${STORE_ROUTING}:${version}:${host}`;
+    const shared = sharedKey
+      ? await this.bus?.getJson<{ v: ShopContext | null }>(sharedKey)
+      : undefined;
+    const value = shared ? shared.v : await this.lookup(host);
+    if (sharedKey && !shared) await this.bus?.setJson(sharedKey, { v: value }, SHARED_TTL_MS);
+
     this.cache.set(host, { value, expires: Date.now() + CACHE_TTL_MS });
     if (this.cache.size > 5000) this.cache.delete(this.cache.keys().next().value as string);
     return value;
   }
 
+  /** Forgets every cached route, on this instance and (with Redis) on all others. */
   invalidate(): void {
     this.cache.clear();
+    void this.bus?.invalidate(STORE_ROUTING);
   }
 
   private async lookup(host: string): Promise<ShopContext | null> {

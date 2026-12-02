@@ -1,11 +1,26 @@
 import { Global, Inject, Injectable, Module, type OnModuleDestroy } from '@nestjs/common';
-import { createPrismaClient, type PrismaClient, type TenantTx, withTenant } from '@repo/db';
+import {
+  createPrismaClient,
+  type DatabaseLimits,
+  type PrismaClient,
+  type TenantTx,
+  withTenant,
+} from '@repo/db';
 import { ENV, type Env } from '../config/env.js';
 
 /** RLS-restricted client (role `shop_app`). Tenant tables are only visible via TenantDb.run. */
 export const APP_DB = Symbol('APP_DB');
 /** BYPASSRLS client (role `shop_platform`). Only for platform admin and cross-tenant jobs. */
 export const PLATFORM_DB = Symbol('PLATFORM_DB');
+
+export function databaseLimits(env: Env): DatabaseLimits {
+  return {
+    poolMax: env.DB_POOL_MAX,
+    statementTimeoutMs: env.DB_STATEMENT_TIMEOUT_MS,
+    lockTimeoutMs: env.DB_LOCK_TIMEOUT_MS,
+    idleInTransactionTimeoutMs: env.DB_IDLE_IN_TRANSACTION_TIMEOUT_MS,
+  };
+}
 
 @Injectable()
 export class TenantDb {
@@ -35,12 +50,12 @@ class DatabaseLifecycle implements OnModuleDestroy {
     {
       provide: APP_DB,
       inject: [ENV],
-      useFactory: (env: Env) => createPrismaClient(env.DATABASE_URL),
+      useFactory: (env: Env) => createPrismaClient(env.DATABASE_URL, databaseLimits(env)),
     },
     {
       provide: PLATFORM_DB,
       inject: [ENV],
-      useFactory: (env: Env) => createPrismaClient(env.DATABASE_URL_PLATFORM),
+      useFactory: (env: Env) => createPrismaClient(env.DATABASE_URL_PLATFORM, databaseLimits(env)),
     },
     TenantDb,
     DatabaseLifecycle,
