@@ -100,7 +100,7 @@ export function FeaturesHub() {
       <PageHero
         eyebrow="Features"
         title="Everything you need to sell online, in one place"
-        subtitle="A storefront, checkout and back office that work together from day one. Every feature is included on every plan."
+        subtitle="A storefront, checkout and back office that work together from day one. Selling essentials are on every plan; Pro adds the developer API, webhooks and integrations."
         actions={
           <>
             <a href={signupUrl} className={buttonPrimary}>

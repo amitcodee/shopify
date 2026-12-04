@@ -6,6 +6,7 @@ import { RemoteImageFetcher } from '../src/catalog/image-fetcher.js';
 import {
   createTestApp,
   merchantWithStore,
+  usePlan,
   resetDatabase,
   storefrontClient,
   type TestContext,
@@ -992,6 +993,7 @@ describe('Product media, fields, scheduling, list and bulk actions', () => {
   describe('bulk actions', () => {
     it('applies status and tag actions in one go, with audit entries and webhooks', async () => {
       const m = await merchantWithStore(ctx);
+      await usePlan(ctx, m.store.id, 'pro');
       await ctx.platform.webhookSubscription.createMany({
         data: ['products/updated', 'products/deleted'].map((topic) => ({
           storeId: m.store.id,

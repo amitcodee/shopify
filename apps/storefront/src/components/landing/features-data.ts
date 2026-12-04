@@ -601,11 +601,11 @@ export const FEATURE_AREAS: FeatureArea[] = [
     slug: 'developers',
     name: 'Developers',
     icon: 'code',
-    summary: 'Admin API tokens, signed webhooks and OpenAPI docs.',
+    summary: 'Admin API tokens, signed webhooks and OpenAPI docs, on the Pro plan.',
     eyebrow: 'Developers',
     headline: 'Connect the tools you already use',
     subhead:
-      'A documented REST API with store-scoped access tokens, and signed webhooks to keep other systems in sync.',
+      'On the Pro plan: a documented REST API with store-scoped access tokens, and signed webhooks to keep other systems in sync.',
     capabilities: [
       {
         icon: 'code',

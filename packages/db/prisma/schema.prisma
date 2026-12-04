@@ -1324,6 +1324,8 @@ model Plan {
   maxOrdersPerMonth Int?
   /// Platform fee on store sales, in basis points (informational until payouts exist).
   transactionFeeBps Int      @default(0)
+  /// Paid features this plan unlocks: developer_api, webhooks, integrations.
+  features          String[] @default([])
   active            Boolean  @default(true)
   isDefault         Boolean  @default(false)
   sortOrder         Int      @default(0)

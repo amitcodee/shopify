@@ -1,5 +1,13 @@
 import { HttpException, Inject, Injectable } from '@nestjs/common';
-import type { BillingAction, Plan as PlanDto, PlanInput, Usage } from '@repo/contracts';
+import {
+  type BillingAction,
+  PLAN_FEATURES,
+  type Plan as PlanDto,
+  type PlanFeature,
+  planFeatureSchema,
+  type PlanInput,
+  type Usage,
+} from '@repo/contracts';
 import { type Plan, Prisma, type PrismaClient, type Subscription, type TenantTx } from '@repo/db';
 import { APP_DB } from '../database/database.module.js';
 
@@ -11,10 +19,11 @@ const RENEWAL_LEEWAY_MS = 2 * DAY_MS;
 /**
  * Plans every platform starts with (idempotently created when the table is empty).
  *
- * One plan, INR, everything included: a 7-day free trial without a card, ₹99/month for the first
- * 3 months, then ₹799/month. No free-forever plan and no platform fee on sales: merchants pay a
- * flat subscription whichever gateway (or cash on delivery) they use, so revenue does not leak
- * through own gateways or COD. Operators can add tiers in the platform console.
+ * Two INR plans with a 7-day free trial without a card. Standard: ₹99/month for the first 3
+ * months, then ₹799/month, everything a store needs to sell. Pro: ₹999/month, adds the developer
+ * API, webhooks and integrations. No free-forever plan and no platform fee on sales: merchants
+ * pay a flat subscription whichever gateway (or cash on delivery) they use. Operators can edit
+ * both and add tiers in the platform console.
  */
 export const DEFAULT_PLANS: Required<PlanInput>[] = [
   {
@@ -30,8 +39,26 @@ export const DEFAULT_PLANS: Required<PlanInput>[] = [
     maxStaff: 5,
     maxOrdersPerMonth: null,
     transactionFeeBps: 0,
+    features: [],
     active: true,
     sortOrder: 1,
+  },
+  {
+    code: 'pro',
+    name: 'Pro',
+    priceMonthly: 99_900,
+    currency: 'INR',
+    trialDays: 7,
+    introPrice: null,
+    introCycles: 0,
+    razorpayOfferId: null,
+    maxProducts: null,
+    maxStaff: 15,
+    maxOrdersPerMonth: null,
+    transactionFeeBps: 0,
+    features: ['developer_api', 'webhooks', 'integrations'],
+    active: true,
+    sortOrder: 2,
   },
 ];
 
@@ -91,6 +118,9 @@ export function toPlanDto(p: Plan): PlanDto {
     maxStaff: p.maxStaff,
     maxOrdersPerMonth: p.maxOrdersPerMonth,
     transactionFeeBps: p.transactionFeeBps,
+    features: p.features.filter((f): f is PlanFeature =>
+      (planFeatureSchema.options as readonly string[]).includes(f),
+    ),
     active: p.active,
     isDefault: p.isDefault,
     sortOrder: p.sortOrder,
@@ -126,6 +156,40 @@ export class PlanLimitError extends HttpException {
   constructor(detail: string) {
     super({ title: 'Plan limit reached', detail }, 402);
   }
+}
+
+/** The store's plan does not include a paid feature (402 with a stable code for the UI). */
+export class PlanFeatureError extends HttpException {
+  constructor(feature: PlanFeature) {
+    const label = PLAN_FEATURES.find((f) => f.key === feature)?.label ?? feature;
+    super(
+      {
+        title: 'Not included in your plan',
+        code: 'feature_not_in_plan',
+        feature,
+        detail: `${label} is not included in your plan. Upgrade to a plan with ${label} to use it.`,
+      },
+      402,
+    );
+  }
+}
+
+/** Whether `storeId`'s current plan includes `feature` (no subscription = default plan). */
+export async function planHasFeature(
+  db: Pick<PrismaClient, 'subscription' | 'plan'> | TenantTx,
+  storeId: string,
+  feature: PlanFeature,
+): Promise<boolean> {
+  const sub = await db.subscription.findUnique({
+    where: { storeId },
+    select: { plan: { select: { features: true } } },
+  });
+  const features =
+    sub?.plan.features ??
+    (await db.plan.findFirst({ where: { isDefault: true }, select: { features: true } }))
+      ?.features ??
+    [];
+  return features.includes(feature);
 }
 
 @Injectable()

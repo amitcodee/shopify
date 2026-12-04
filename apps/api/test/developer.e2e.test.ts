@@ -8,6 +8,7 @@ import { WebhooksService } from '../src/webhooks/webhooks.service.js';
 import {
   createTestApp,
   merchantWithStore,
+  usePlan,
   payMock,
   resetDatabase,
   storefrontClient,
@@ -26,6 +27,13 @@ describe('Developer platform: access tokens and webhooks', () => {
   let server: Server;
   let receiverUrl: string;
   const received: Received[] = [];
+
+  /** A store on Pro, which includes the developer API and webhooks. */
+  async function proMerchant() {
+    const m = await merchantWithStore(ctx);
+    await usePlan(ctx, m.store.id, 'pro');
+    return m;
+  }
 
   beforeAll(async () => {
     ctx = await createTestApp();
@@ -49,7 +57,7 @@ describe('Developer platform: access tokens and webhooks', () => {
   });
 
   it('scopes access tokens to their store and permissions', async () => {
-    const m = await merchantWithStore(ctx);
+    const m = await proMerchant();
     const admin = `/api/v1/admin/stores/${m.store.id}`;
     const created = await ctx
       .http()
@@ -71,7 +79,7 @@ describe('Developer platform: access tokens and webhooks', () => {
     await ctx.http().get('/api/v1/auth/me').set(bearer).expect(403); // not the creator's session
     await ctx.http().get(`${admin}/api-tokens`).set(bearer).expect(403); // cannot manage tokens
 
-    const other = await merchantWithStore(ctx);
+    const other = await proMerchant();
     await ctx.http().get(`/api/v1/admin/stores/${other.store.id}/products`).set(bearer).expect(403);
 
     const listed = await ctx.http().get(`${admin}/api-tokens`).set(m.auth).expect(200);
@@ -92,8 +100,8 @@ describe('Developer platform: access tokens and webhooks', () => {
   });
 
   it('caps token permissions at the creator’s role', async () => {
-    const owner = await merchantWithStore(ctx);
-    const staff = await merchantWithStore(ctx);
+    const owner = await proMerchant();
+    const staff = await proMerchant();
     await ctx.platform.storeMember.create({
       data: {
         storeId: owner.store.id,
@@ -133,7 +141,7 @@ describe('Developer platform: access tokens and webhooks', () => {
   });
 
   it('delivers signed webhooks for subscribed events and retries failures', async () => {
-    const m = await merchantWithStore(ctx);
+    const m = await proMerchant();
     const admin = `/api/v1/admin/stores/${m.store.id}`;
     const subscribe = (topic: string, path: string) =>
       ctx
@@ -216,11 +224,50 @@ describe('Developer platform: access tokens and webhooks', () => {
     );
 
     // Other stores cannot see or delete this store's webhooks.
-    const other = await merchantWithStore(ctx);
+    const other = await proMerchant();
     await ctx
       .http()
       .delete(`/api/v1/admin/stores/${other.store.id}/webhooks/${paid.id}`)
       .set(other.auth)
       .expect(404);
+  });
+
+  it('gates the developer API and webhooks by plan', async () => {
+    const m = await merchantWithStore(ctx); // Standard: no developer features
+    const admin = `/api/v1/admin/stores/${m.store.id}`;
+    const denied = await ctx
+      .http()
+      .post(`${admin}/api-tokens`)
+      .set(m.auth)
+      .send({ name: 'Sync', permissions: ['products:read'] })
+      .expect(402);
+    expect(denied.body).toMatchObject({ code: 'feature_not_in_plan' });
+    expect(denied.body.detail).toContain('Developer API');
+    await ctx
+      .http()
+      .post(`${admin}/webhooks`)
+      .set(m.auth)
+      .send({ topic: 'orders/created', url: 'https://example.com/hook' })
+      .expect(402);
+    // Listing stays available so the page can explain the upgrade.
+    await ctx.http().get(`${admin}/api-tokens`).set(m.auth).expect(200);
+
+    await usePlan(ctx, m.store.id, 'pro');
+    const created = await ctx
+      .http()
+      .post(`${admin}/api-tokens`)
+      .set(m.auth)
+      .send({ name: 'Sync', permissions: ['products:read'] })
+      .expect(201);
+    const bearer = { Authorization: `Bearer ${created.body.token}` };
+    await ctx.http().get(`${admin}/products`).set(bearer).expect(200);
+
+    // A downgrade stops existing tokens at once; upgrading again restores them.
+    await usePlan(ctx, m.store.id, 'standard');
+    const stopped = await ctx.http().get(`${admin}/products`).set(bearer).expect(402);
+    expect(stopped.body).toMatchObject({ code: 'feature_not_in_plan' });
+    await ctx.http().get(`${admin}/products`).set(m.auth).expect(200); // the owner is unaffected
+    await usePlan(ctx, m.store.id, 'pro');
+    await ctx.http().get(`${admin}/products`).set(bearer).expect(200);
   });
 });

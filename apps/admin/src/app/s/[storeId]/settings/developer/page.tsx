@@ -1,11 +1,13 @@
 import {
   API_TOKEN_PERMISSIONS,
   type ApiToken,
+  type BillingOverview,
   type Webhook,
   WEBHOOK_HEADERS,
   WEBHOOK_TOPICS,
   type WebhookDelivery,
 } from '@repo/contracts';
+import Link from 'next/link';
 import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
 import { Badge, Card, EmptyState, formatDateTime, Table, Td } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -35,6 +37,30 @@ export default async function DeveloperSettings({
     );
   }
   const base = `/admin/stores/${storeId}`;
+  const billing = await api<BillingOverview>(`${base}/billing`);
+  const features = billing.plan.features;
+  if (!features.includes('developer_api') && !features.includes('webhooks')) {
+    return (
+      <Card
+        title="Developer API and webhooks"
+        description={`Your ${billing.plan.name} plan does not include developer tools.`}
+      >
+        <div className="space-y-3 text-sm text-slate-600">
+          <p>
+            Upgrade to a plan with the Developer API, Webhooks and Integrations to create access
+            tokens for custom apps, send signed order and product events to your own URLs, and
+            connect third-party tools.
+          </p>
+          <Link
+            href={`/s/${storeId}/settings/billing`}
+            className="inline-flex rounded-md bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-500"
+          >
+            See plans
+          </Link>
+        </div>
+      </Card>
+    );
+  }
   const [tokens, hooks] = await Promise.all([
     api<ApiToken[]>(`${base}/api-tokens`),
     api<Webhook[]>(`${base}/webhooks`),

@@ -9,19 +9,24 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { type Permission, permissionsForRole } from '@repo/contracts';
-import { isUuid, type PrismaClient } from '@repo/db';
+import { type Permission, type PlanFeature, permissionsForRole } from '@repo/contracts';
+import { isUuid, type PrismaClient, withTenant } from '@repo/db';
 import type { AppRequest } from '../common/request.js';
 import { APP_DB } from '../database/database.module.js';
+import { PlanFeatureError, planHasFeature } from '../platform/plans.service.js';
 
 const REQUIRED_PERMISSION = 'tenancy:requiredPermission';
 const ALLOW_SUSPENDED = 'tenancy:allowSuspended';
 const ALLOW_BILLING_LOCKED = 'tenancy:allowBillingLocked';
 const ALLOW_CLOSED = 'tenancy:allowClosed';
+const REQUIRED_FEATURE = 'tenancy:requiredFeature';
 
 /** Requires the caller's role in the target store to grant `permission`. */
 export const RequirePermission = (permission: Permission) =>
   SetMetadata(REQUIRED_PERMISSION, permission);
+
+/** Requires the store's plan to include a paid feature (402 feature_not_in_plan otherwise). */
+export const RequireFeature = (feature: PlanFeature) => SetMetadata(REQUIRED_FEATURE, feature);
 
 /** Lets a read-only route work while the store is suspended (so the UI can explain why). */
 export const AllowSuspendedStore = () => SetMetadata(ALLOW_SUSPENDED, true);
@@ -106,6 +111,20 @@ export class StoreAccessGuard implements CanActivate {
     );
     if (required && !permissions.includes(required)) {
       throw new ForbiddenException(`Your role does not allow this action (${required}).`);
+    }
+
+    // Paid features: the route's own, and the developer API for any access-token request (so a
+    // downgrade stops existing tokens at once; they work again after upgrading).
+    const features = new Set<PlanFeature>();
+    const feature = this.reflector.getAllAndOverride<PlanFeature | undefined>(
+      REQUIRED_FEATURE,
+      targets,
+    );
+    if (feature) features.add(feature);
+    if (apiToken) features.add('developer_api');
+    for (const f of features) {
+      const included = await withTenant(this.db, storeId, (tx) => planHasFeature(tx, storeId, f));
+      if (!included) throw new PlanFeatureError(f);
     }
 
     req.store = {

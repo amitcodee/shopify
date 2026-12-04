@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { planHasFeature } from '../platform/plans.service.js';
 import {
   BadRequestException,
   Global,
@@ -86,6 +87,8 @@ export class WebhookEmitter {
       select: { id: true },
     });
     if (subscriptions.length === 0) return;
+    // Subscriptions stay after a downgrade but nothing is sent until the plan includes webhooks.
+    if (!(await planHasFeature(tx, storeId, 'webhooks'))) return;
     const body = await build();
     await tx.webhookDelivery.createMany({
       data: subscriptions.map((s) => ({

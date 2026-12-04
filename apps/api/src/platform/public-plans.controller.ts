@@ -22,6 +22,7 @@ export interface PublicPlan {
   maxStaff: number | null;
   maxOrdersPerMonth: number | null;
   transactionFeeBps: number;
+  features: string[];
 }
 
 @ApiTags('Public')
@@ -51,6 +52,7 @@ export class PublicPlansController {
       maxStaff: p.maxStaff,
       maxOrdersPerMonth: p.maxOrdersPerMonth,
       transactionFeeBps: p.transactionFeeBps,
+      features: p.features,
     }));
   }
 

@@ -5,6 +5,27 @@ import { paginated } from './common.js';
 
 const limit = z.number().int().min(0).max(10_000_000).nullable();
 
+/** Paid capabilities a plan can unlock. */
+export const PLAN_FEATURES = [
+  {
+    key: 'developer_api',
+    label: 'Developer API',
+    description: 'Admin API access tokens for custom apps and scripts.',
+  },
+  {
+    key: 'webhooks',
+    label: 'Webhooks',
+    description: "Signed event notifications to the merchant's own URLs.",
+  },
+  {
+    key: 'integrations',
+    label: 'Integrations',
+    description: 'Third-party connections such as live Google Sheets feeds.',
+  },
+] as const;
+export const planFeatureSchema = z.enum(['developer_api', 'webhooks', 'integrations']);
+export type PlanFeature = z.infer<typeof planFeatureSchema>;
+
 export const planInputSchema = z.strictObject({
   code: z
     .string()
@@ -30,6 +51,7 @@ export const planInputSchema = z.strictObject({
   maxStaff: limit,
   maxOrdersPerMonth: limit,
   transactionFeeBps: z.number().int().min(0).max(10_000).default(0),
+  features: z.array(planFeatureSchema).max(10).default([]),
   active: z.boolean().default(true),
   sortOrder: z.number().int().min(0).max(1000).default(0),
 });
@@ -49,6 +71,7 @@ export const planSchema = z.object({
   maxStaff: z.number().int().nullable(),
   maxOrdersPerMonth: z.number().int().nullable(),
   transactionFeeBps: z.number().int(),
+  features: z.array(planFeatureSchema),
   active: z.boolean(),
   isDefault: z.boolean(),
   sortOrder: z.number().int(),

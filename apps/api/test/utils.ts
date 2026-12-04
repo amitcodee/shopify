@@ -141,6 +141,13 @@ export async function enablePayments(
 }
 
 /** Signs up a fresh merchant with one store. */
+/** Moves a store onto the plan with `code` (e.g. 'pro' for the developer API and webhooks). */
+export async function usePlan(ctx: TestContext, storeId: string, code: string): Promise<void> {
+  await ctx.http().get('/api/v1/public/plans'); // creates the default plans if the table is empty
+  const plan = await ctx.platform.plan.findUniqueOrThrow({ where: { code } });
+  await ctx.platform.subscription.update({ where: { storeId }, data: { planId: plan.id } });
+}
+
 export async function merchantWithStore(ctx: TestContext) {
   const session = await signup(ctx);
   const store = await createStore(ctx, session.token);

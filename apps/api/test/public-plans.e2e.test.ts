@@ -13,7 +13,7 @@ describe('Public plans', () => {
     await ctx?.close();
   });
 
-  it('lists the default plan without auth, exposing only public fields', async () => {
+  it('lists the default plans without auth, exposing only public fields', async () => {
     const res = await ctx.http().get('/api/v1/public/plans').expect(200);
     expect(res.body).toEqual([
       {
@@ -29,6 +29,22 @@ describe('Public plans', () => {
         maxStaff: 5,
         maxOrdersPerMonth: null,
         transactionFeeBps: 0,
+        features: [],
+      },
+      {
+        code: 'pro',
+        name: 'Pro',
+        priceMonthly: 99_900,
+        currency: 'INR',
+        trialDays: 7,
+        introPrice: null,
+        introCycles: 0,
+        introUpiOnly: false,
+        maxProducts: null,
+        maxStaff: 15,
+        maxOrdersPerMonth: null,
+        transactionFeeBps: 0,
+        features: ['developer_api', 'webhooks', 'integrations'],
       },
     ]);
     expect(res.headers['cache-control']).toContain('max-age');
@@ -39,10 +55,10 @@ describe('Public plans', () => {
       data: { code: 'scale', name: 'Scale', priceMonthly: 199_900, sortOrder: 0 },
     });
     let res = await ctx.http().get('/api/v1/public/plans').expect(200);
-    expect(res.body.map((p: { code: string }) => p.code)).toEqual(['scale', 'standard']);
+    expect(res.body.map((p: { code: string }) => p.code)).toEqual(['scale', 'standard', 'pro']);
     await ctx.platform.plan.update({ where: { id: extra.id }, data: { active: false } });
     res = await ctx.http().get('/api/v1/public/plans').expect(200);
-    expect(res.body.map((p: { code: string }) => p.code)).toEqual(['standard']);
+    expect(res.body.map((p: { code: string }) => p.code)).toEqual(['standard', 'pro']);
     await ctx.platform.plan.delete({ where: { id: extra.id } });
   });
 

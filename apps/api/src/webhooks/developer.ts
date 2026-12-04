@@ -35,7 +35,11 @@ import { CurrentStore, CurrentUser, ReqMeta } from '../common/request.js';
 import { UuidParam } from '../common/uuid-param.pipe.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { APP_DB, TenantDb } from '../database/database.module.js';
-import { RequirePermission, StoreAccessGuard } from '../tenancy/store-access.guard.js';
+import {
+  RequireFeature,
+  RequirePermission,
+  StoreAccessGuard,
+} from '../tenancy/store-access.guard.js';
 import { WebhooksService } from './webhooks.service.js';
 
 const MAX_TOKENS = 25;
@@ -150,6 +154,7 @@ export class ApiTokensController {
 
   @Post()
   @RequirePermission('settings:write')
+  @RequireFeature('developer_api')
   @ApiZodBody(apiTokenInputSchema)
   create(
     @CurrentStore() store: StoreContext,
@@ -189,6 +194,7 @@ export class WebhooksController {
 
   @Post()
   @RequirePermission('settings:write')
+  @RequireFeature('webhooks')
   @ApiZodBody(webhookInputSchema)
   create(
     @CurrentStore() store: StoreContext,
@@ -214,6 +220,7 @@ export class WebhooksController {
   @Post(':webhookId/enable')
   @HttpCode(200)
   @RequirePermission('settings:write')
+  @RequireFeature('webhooks')
   enable(
     @CurrentStore() store: StoreContext,
     @Param('webhookId', UuidParam) id: string,

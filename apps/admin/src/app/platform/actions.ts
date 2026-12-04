@@ -1,6 +1,6 @@
 'use server';
 
-import { parseMoney } from '@repo/contracts';
+import { PLAN_FEATURES, parseMoney } from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
 import { api } from '@/lib/api';
 import { type FormState, optionalString, requiredString, toFormState } from '@/lib/form';
@@ -81,6 +81,9 @@ export async function savePlanAction(
     maxStaff: limit(formData, 'maxStaff'),
     maxOrdersPerMonth: limit(formData, 'maxOrdersPerMonth'),
     transactionFeeBps: Math.round(Number(requiredString(formData, 'feePercent') || '0') * 100),
+    features: PLAN_FEATURES.filter((f) => formData.get(`feature:${f.key}`) === 'on').map(
+      (f) => f.key,
+    ),
     active: formData.get('active') === 'on',
     sortOrder: Number.parseInt(requiredString(formData, 'sortOrder') || '0', 10),
   };

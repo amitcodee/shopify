@@ -14,6 +14,7 @@ const publicPlanSchema = z.object({
   maxStaff: z.number().int().nullable(),
   maxOrdersPerMonth: z.number().int().nullable(),
   transactionFeeBps: z.number().int(),
+  features: z.array(z.string()).default([]),
 });
 export type PublicPlan = z.infer<typeof publicPlanSchema>;
 

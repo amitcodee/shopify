@@ -1,4 +1,4 @@
-import { formatMoney, minorToDecimalString, type Plan } from '@repo/contracts';
+import { formatMoney, minorToDecimalString, PLAN_FEATURES, type Plan } from '@repo/contracts';
 import { ActionForm, CheckboxField, Field, SelectField, SubmitButton } from '@/components/form';
 import { Badge, Card, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -94,6 +94,21 @@ function PlanFields({ plan }: { plan: Plan | null }) {
           defaultChecked={plan?.active ?? true}
         />
       </div>
+      <fieldset className="sm:col-span-2">
+        <legend className="text-sm font-medium text-slate-700">Included features</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {PLAN_FEATURES.map((f) => (
+            <div key={f.key}>
+              <CheckboxField
+                name={`feature:${f.key}`}
+                label={f.label}
+                defaultChecked={plan?.features.includes(f.key) ?? false}
+              />
+              <p className="ml-6 text-xs text-slate-500">{f.description}</p>
+            </div>
+          ))}
+        </div>
+      </fieldset>
     </>
   );
 }
@@ -113,6 +128,11 @@ export default async function PlansPage() {
               <div className="flex gap-2">
                 {p.isDefault ? <Badge tone="indigo">Default</Badge> : null}
                 {!p.active ? <Badge>Hidden</Badge> : null}
+                {PLAN_FEATURES.filter((f) => p.features.includes(f.key)).map((f) => (
+                  <Badge key={f.key} tone="green">
+                    {f.label}
+                  </Badge>
+                ))}
               </div>
             }
           >

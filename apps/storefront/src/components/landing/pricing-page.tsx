@@ -55,7 +55,7 @@ const INCLUDED = [
   'Draft orders, returns and packing slips',
   'Your own gateway: Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal',
   'Cash on delivery with order limits and optional email confirmation',
-  'Admin API tokens and webhooks',
+  'Staff accounts with roles and permissions',
   'Two-factor sign-in for staff',
 ];
 
@@ -168,7 +168,12 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
                 limit(plan.maxStaff, 'staff accounts'),
                 limit(plan.maxOrdersPerMonth, 'orders a month'),
                 fee(plan.transactionFeeBps),
-                'Every feature and template included',
+                'Online store, checkout, orders and themes',
+                ...(plan.features.includes('developer_api') ? ['Developer API access tokens'] : []),
+                ...(plan.features.includes('webhooks') ? ['Webhooks for orders and products'] : []),
+                ...(plan.features.includes('integrations')
+                  ? ['Integrations (Google Sheets and more)']
+                  : []),
                 hasIntro(plan) && plan.introUpiOnly
                   ? 'Launch offer with UPI AutoPay'
                   : 'Pay by UPI AutoPay or card',
@@ -296,7 +301,9 @@ export async function PricingPage() {
         />
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Eyebrow className="justify-center">Pricing</Eyebrow>
-          <h1 className={`mt-5 text-mk-fg ${display}`}>One simple price. Everything included.</h1>
+          <h1 className={`mt-5 text-mk-fg ${display}`}>
+            Simple monthly pricing. No fee on your sales.
+          </h1>
           <p className={`mt-6 text-mk-muted ${lead}`}>
             {terms ? (
               <>
@@ -353,7 +360,7 @@ export async function PricingPage() {
             <SectionHeading
               id="included-title"
               eyebrow="On every plan"
-              title="Every feature, whichever plan you choose"
+              title="Everything you need to sell, on every plan"
             />
             <div className="mt-8 grid gap-x-8 sm:grid-cols-2 [&_ul]:space-y-3">
               <CheckList items={INCLUDED.slice(0, 6)} />
