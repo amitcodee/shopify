@@ -19,7 +19,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Are there paid templates?',
-    a: `Yes, a few premium designs (${PREMIUM_STYLES.map((s) => s.label).join(', ')}), each bought once per store from ${inr(PREMIUM_FROM_PRICE)}, inclusive of all taxes. You can preview them free on your own products first. The other ${FREE_TEMPLATE_COUNT} templates are included in your plan.`,
+    a: `Yes, a few premium designs (${PREMIUM_STYLES.map((s) => s.label).join(', ')}), each bought once per store from ${inr(PREMIUM_FROM_PRICE)}, inclusive of all taxes. You can preview them free on your own products first. The other ${FREE_TEMPLATE_COUNT} templates are included in every plan, and the Pro plan includes every premium design too.`,
   },
   {
     q: 'Can I switch templates later?',
@@ -54,7 +54,7 @@ const FAQS: { q: string; a: string }[] = [
 export async function Faq() {
   const terms = await fetchPlanTerms();
   const fees = terms
-    ? `Only your plan: ${terms.phrase}, inclusive of all taxes.${terms.noSalesFee ? ' We take no fee on your sales.' : ''} Your payment gateway charges its own processing fees separately.`
+    ? `Only your plan: ${terms.phrase}, inclusive of all taxes.${terms.noSalesFee ? ' We take no fee on your sales.' : ` On this plan, payments through our built-in payments carry a ${(terms.salesFeeBps / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}% platform fee; there is none on your own gateway or cash on delivery, and none on Pro.`} Your payment gateway charges its own processing fees separately.`
     : 'Only your plan, shown on this page, inclusive of all taxes. Your payment gateway charges its own processing fees separately.';
   const faqs = FAQS.map((f) => (f.a === FEES_ANSWER ? { ...f, a: fees } : f));
   return (

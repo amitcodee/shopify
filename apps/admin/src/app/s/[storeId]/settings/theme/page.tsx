@@ -113,7 +113,7 @@ export default async function ThemePage({
       {tab === 'templates' ? (
         <Card
           title="Template store"
-          description="Pick a starting design for your industry. Applying a template changes colors, fonts and layout; your homepage text stays. Premium designs are a one-time purchase per store; preview any of them free."
+          description={`Pick a starting design for your industry. Applying a template changes colors, fonts and layout; your homepage text stays. ${premium?.some((p) => p.includedInPlan) ? 'Your plan includes every premium design.' : 'Premium designs are a one-time purchase per store, or all included on the Pro plan; preview any of them free.'}`}
         >
           <TemplateGallery
             storeId={storeId}

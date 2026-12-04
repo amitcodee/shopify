@@ -48,6 +48,8 @@ export interface PlanTerms {
   phrase: string;
   /** No platform fee on sales. */
   noSalesFee: boolean;
+  /** Platform fee on payments through built-in payments, in basis points (250 = 2.5%). */
+  salesFeeBps: number;
 }
 
 export function planTerms(plan: PublicPlan): PlanTerms {
@@ -62,6 +64,7 @@ export function planTerms(plan: PublicPlan): PlanTerms {
     trialDays: plan.trialDays,
     phrase: parts.join(', then '),
     noSalesFee: plan.transactionFeeBps === 0,
+    salesFeeBps: plan.transactionFeeBps,
   };
 }
 

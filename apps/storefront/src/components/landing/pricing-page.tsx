@@ -38,7 +38,9 @@ const percent = (bps: number) =>
   `${(bps / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
 
 const fee = (bps: number) =>
-  bps === 0 ? 'No platform fee on sales' : `${percent(bps)} platform fee on sales`;
+  bps === 0
+    ? 'No platform fee on sales'
+    : `${percent(bps)} platform fee on sales via built-in payments`;
 
 const price = (p: PublicPlan) =>
   p.priceMonthly === 0 ? 'Free' : money(p.priceMonthly, p.currency);
@@ -164,10 +166,13 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
               className={`mt-8 flex-1 space-y-3.5 border-t pt-8 text-sm ${highlight ? 'border-mk-line text-mk-muted' : 'border-mk-line text-mk-muted'}`}
             >
               {[
+                fee(plan.transactionFeeBps),
+                plan.features.includes('premium_templates')
+                  ? 'Premium templates included'
+                  : 'Free templates (premium templates sold separately)',
                 limit(plan.maxProducts, 'products'),
                 limit(plan.maxStaff, 'staff accounts'),
                 limit(plan.maxOrdersPerMonth, 'orders a month'),
-                fee(plan.transactionFeeBps),
                 'Online store, checkout, orders and themes',
                 ...(plan.features.includes('developer_api') ? ['Developer API access tokens'] : []),
                 ...(plan.features.includes('webhooks') ? ['Webhooks for orders and products'] : []),
@@ -215,6 +220,12 @@ function Comparison({ plans }: { plans: PublicPlan[] }) {
     {
       label: 'Platform fee on sales',
       values: plans.map((p) => (p.transactionFeeBps === 0 ? 'None' : percent(p.transactionFeeBps))),
+    },
+    {
+      label: 'Premium templates',
+      values: plans.map((p) =>
+        p.features.includes('premium_templates') ? 'Included' : 'Sold separately',
+      ),
     },
   ];
   const cell = (i: number) => `px-4 py-4 text-center ${i === featured ? 'bg-mk-accent-soft' : ''}`;
@@ -302,7 +313,9 @@ export async function PricingPage() {
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Eyebrow className="justify-center">Pricing</Eyebrow>
           <h1 className={`mt-5 text-mk-fg ${display}`}>
-            Simple monthly pricing. No fee on your sales.
+            {terms && !terms.noSalesFee
+              ? 'Simple monthly pricing. Grow into Pro when you are ready.'
+              : 'Simple monthly pricing. No fee on your sales.'}
           </h1>
           <p className={`mt-6 text-mk-muted ${lead}`}>
             {terms ? (
@@ -345,7 +358,8 @@ export async function PricingPage() {
             </p>
             <p className="mt-1 text-sm text-mk-muted">
               {PREMIUM_STYLES.map((s) => s.label).join(', ')}. Buy once per store and use the design
-              for every industry. The {FREE_TEMPLATE_COUNT} other templates are free.
+              for every industry, or get every premium design included on Pro. The{' '}
+              {FREE_TEMPLATE_COUNT} other templates are free on every plan.
             </p>
           </div>
           <a href="/templates" className={`${buttonSecondary} shrink-0`}>

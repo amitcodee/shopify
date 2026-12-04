@@ -12,7 +12,10 @@ export const premiumTemplateSchema = z.object({
   /** One-time price in minor units (paise). */
   price: z.number().int(),
   currency: z.literal('INR'),
+  /** Bought, or included in the store's plan. */
   owned: z.boolean(),
+  /** Owned because the plan includes every premium template (not bought). */
+  includedInPlan: z.boolean().default(false),
   purchasedAt: z.iso.datetime().nullable(),
 });
 export type PremiumTemplate = z.infer<typeof premiumTemplateSchema>;

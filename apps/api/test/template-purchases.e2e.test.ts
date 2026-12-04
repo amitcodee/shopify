@@ -99,6 +99,38 @@ describe('Premium templates: development provider', () => {
       .expect(402);
   });
 
+  it('includes every premium template on a plan with premium_templates', async () => {
+    const m = await merchantWithStore(ctx);
+    const admin = `/api/v1/admin/stores/${m.store.id}`;
+    const pro = await ctx.platform.plan.findFirstOrThrow({ where: { code: 'pro' } });
+    expect(pro.features).toContain('premium_templates');
+    await ctx.platform.subscription.update({
+      where: { storeId: m.store.id },
+      data: { planId: pro.id },
+    });
+
+    const list = await ctx.http().get(`${admin}/premium-templates`).set(m.auth).expect(200);
+    expect(
+      list.body.every(
+        (t: { owned: boolean; includedInPlan: boolean }) => t.owned && t.includedInPlan,
+      ),
+    ).toBe(true);
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send(themeFor('fashion-atelier'))
+      .expect(200);
+    const buy = await ctx
+      .http()
+      .post(`${admin}/premium-templates/purchases`)
+      .set(m.auth)
+      .send({ styleId: 'cinema' })
+      .expect(200);
+    expect(buy.body).toEqual({ status: 'owned' });
+    expect(await ctx.platform.templatePurchase.count({ where: { storeId: m.store.id } })).toBe(0);
+  });
+
   it('rejects unknown styles', async () => {
     const m = await merchantWithStore(ctx);
     await ctx

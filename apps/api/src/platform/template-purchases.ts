@@ -38,6 +38,7 @@ import {
   RequirePermission,
   StoreAccessGuard,
 } from '../tenancy/store-access.guard.js';
+import { planHasFeature } from './plans.service.js';
 import { RAZORPAY_BILLING, type RazorpayBilling } from './razorpay-billing.js';
 
 /** HTTP 402 when a store applies a premium template it has not bought. */
@@ -81,15 +82,24 @@ export class TemplatePurchasesService {
     return new Map(rows.map((r) => [r.styleId, r.paidAt ?? new Date(0)]));
   }
 
+  /** Plans with `premium_templates` include every premium style without buying it. */
+  private includedInPlan(storeId: string): Promise<boolean> {
+    return planHasFeature(this.db, storeId, 'premium_templates');
+  }
+
   async list(storeId: string): Promise<PremiumTemplate[]> {
-    const owned = await this.ownedStyles(storeId);
+    const [owned, included] = await Promise.all([
+      this.ownedStyles(storeId),
+      this.includedInPlan(storeId),
+    ]);
     return PREMIUM_STYLES.map((s) => ({
       styleId: s.id,
       label: s.label,
       description: s.description,
       price: s.premium.price,
       currency: 'INR' as const,
-      owned: owned.has(s.id),
+      owned: included || owned.has(s.id),
+      includedInPlan: included,
       purchasedAt: owned.get(s.id)?.toISOString() ?? null,
     }));
   }
@@ -115,6 +125,7 @@ export class TemplatePurchasesService {
   async assertCanApply(storeId: string, template: string): Promise<void> {
     const styleId = premiumStyleOf(template);
     if (!styleId) return;
+    if (await this.includedInPlan(storeId)) return;
     const paid = await this.db.templatePurchase.findFirst({
       where: { storeId, styleId, status: 'PAID' },
       select: { id: true },
@@ -130,7 +141,9 @@ export class TemplatePurchasesService {
   ): Promise<PurchaseTemplateResult> {
     const style = styleById(styleId);
     if (!style) throw new BadRequestException('Unknown premium template.');
-    if ((await this.ownedStyles(store.id)).has(styleId)) return { status: 'owned' };
+    if ((await this.includedInPlan(store.id)) || (await this.ownedStyles(store.id)).has(styleId)) {
+      return { status: 'owned' };
+    }
 
     if (!this.razorpay) {
       if (this.env.BILLING_PROVIDER !== 'mock') {

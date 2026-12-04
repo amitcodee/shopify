@@ -28,7 +28,7 @@ describe('Public plans', () => {
         maxProducts: null,
         maxStaff: 5,
         maxOrdersPerMonth: null,
-        transactionFeeBps: 0,
+        transactionFeeBps: 250,
         features: [],
       },
       {
@@ -44,7 +44,7 @@ describe('Public plans', () => {
         maxStaff: 15,
         maxOrdersPerMonth: null,
         transactionFeeBps: 0,
-        features: ['developer_api', 'webhooks', 'integrations'],
+        features: ['developer_api', 'webhooks', 'integrations', 'premium_templates'],
       },
     ]);
     expect(res.headers['cache-control']).toContain('max-age');

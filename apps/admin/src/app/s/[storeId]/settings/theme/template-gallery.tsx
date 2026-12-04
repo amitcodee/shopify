@@ -53,6 +53,7 @@ export function TemplateGallery({
   premium: PremiumTemplate[] | null;
 }) {
   const owned = new Set<string>(premium?.filter((p) => p.owned).map((p) => p.styleId) ?? []);
+  const includedInPlan = premium?.some((p) => p.includedInPlan) ?? false;
   const [industry, setIndustry] = useState('all');
   const [look, setLook] = useState('all');
   const [style, setStyle] = useState('all');
@@ -213,6 +214,7 @@ export function TemplateGallery({
               formAction={applyAction ? formAction : undefined}
               storeId={storeId}
               owned={template.premium === null || owned.has(template.style)}
+              includedInPlan={includedInPlan}
             />
           ))}
         </ul>
@@ -253,14 +255,17 @@ function TemplateCard({
   formAction,
   storeId,
   owned,
+  includedInPlan,
 }: {
   template: ThemeTemplate;
   current: boolean;
   previewHref: string;
   formAction?: (formData: FormData) => void;
   storeId: string;
-  /** Free, or a premium style this store has bought. */
+  /** Free, or a premium style this store has bought (or its plan includes). */
   owned: boolean;
+  /** The store's plan includes every premium style. */
+  includedInPlan: boolean;
 }) {
   return (
     <li
@@ -285,7 +290,11 @@ function TemplateCard({
             <Badge tone="indigo">Current</Badge>
           ) : template.premium ? (
             <Badge tone={owned ? 'green' : 'yellow'}>
-              {owned ? 'Owned' : `Premium · ${inr(template.premium.price)}`}
+              {owned
+                ? includedInPlan
+                  ? 'Premium · in your plan'
+                  : 'Owned'
+                : `Premium · ${inr(template.premium.price)}`}
             </Badge>
           ) : null}
         </div>

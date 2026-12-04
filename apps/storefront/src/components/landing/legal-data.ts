@@ -72,7 +72,7 @@ const terms: LegalDoc = {
       id: 'plans',
       title: 'Plans, fees and trials',
       blocks: [
-        'Plans and their prices are shown on our pricing page. New stores start with a 7-day free trial and we take no fee on your sales. Prices may change; we will tell you in advance and the new price applies from your next billing period. See the Billing & Refund Policy for details.',
+        'Plans and their prices are shown on our pricing page. New stores start with a 7-day free trial. Some plans charge a platform fee on sales paid through our built-in payments, shown on the pricing page; there is no platform fee on payments through your own gateway or cash on delivery. Prices may change; we will tell you in advance and the new price applies from your next billing period. See the Billing & Refund Policy for details.',
       ],
     },
     {
@@ -429,7 +429,7 @@ const billing: LegalDoc = {
       id: 'plans',
       title: 'Plans and prices',
       blocks: [
-        'Each plan has a monthly price, shown on the pricing page in Indian rupees. We take no fee on your sales, whichever payment gateway you connect and including cash on delivery. Payment providers charge their own processing fees separately.',
+        'Each plan has a monthly price, shown on the pricing page in Indian rupees. Where a plan has a platform fee on sales (shown on the pricing page), it is deducted only from payments through our built-in payments; payments through your own gateway and cash on delivery carry no platform fee. Payment providers charge their own processing fees separately.',
         'Where a plan has an introductory price (for example ₹99 a month for the first 3 months, then ₹799 a month), it applies once per store, to its first paid months.',
       ],
     },

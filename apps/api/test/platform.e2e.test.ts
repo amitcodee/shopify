@@ -80,7 +80,7 @@ describe('Plans, billing, limits and platform admin', () => {
         trialDays: 7,
         introPrice: 9_900,
         introCycles: 3,
-        transactionFeeBps: 0,
+        transactionFeeBps: 250,
         maxProducts: null,
       },
       status: 'TRIALING',

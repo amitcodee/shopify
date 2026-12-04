@@ -222,20 +222,27 @@ export default async function BillingPage({
                 {p.trialDays > 0 && billing.status === 'TRIALING' ? (
                   <li>✓ {p.trialDays}-day free trial — pay nothing today</li>
                 ) : null}
-                <li>✓ {limitText(p.maxProducts, 'products')}</li>
-                <li>✓ {limitText(p.maxStaff, 'staff accounts')}</li>
-                <li>✓ {limitText(p.maxOrdersPerMonth, 'orders a month')}</li>
                 <li>
                   ✓{' '}
                   {p.transactionFeeBps === 0
                     ? '0% platform fee on your sales'
-                    : `${(p.transactionFeeBps / 100).toFixed(1)}% platform fee on sales`}
+                    : `${(p.transactionFeeBps / 100).toFixed(1)}% platform fee on sales via built-in payments (none on your own gateway or COD)`}
                 </li>
+                {p.features.includes('premium_templates') ? (
+                  <li>✓ Premium templates included</li>
+                ) : (
+                  <li className="text-slate-500">
+                    ✕ Premium templates not included (buy separately)
+                  </li>
+                )}
+                <li>✓ {limitText(p.maxProducts, 'products')}</li>
+                <li>✓ {limitText(p.maxStaff, 'staff accounts')}</li>
+                <li>✓ {limitText(p.maxOrdersPerMonth, 'orders a month')}</li>
                 <li>
                   ✓ Your own gateway (Razorpay, PayU, Cashfree, PhonePe, Paytm…) and cash on
                   delivery
                 </li>
-                <li>✓ Every template, custom domain and app included</li>
+                <li>✓ All free templates, custom domain and apps included</li>
                 <li>
                   ✓ Pay by {intro && p.razorpayOfferId ? 'UPI AutoPay' : 'UPI AutoPay or card'} ·
                   price includes GST

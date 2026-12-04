@@ -22,8 +22,18 @@ export const PLAN_FEATURES = [
     label: 'Integrations',
     description: 'Third-party connections such as live Google Sheets feeds.',
   },
+  {
+    key: 'premium_templates',
+    label: 'Premium templates',
+    description: 'Every premium template design included, with no per-template purchase.',
+  },
 ] as const;
-export const planFeatureSchema = z.enum(['developer_api', 'webhooks', 'integrations']);
+export const planFeatureSchema = z.enum([
+  'developer_api',
+  'webhooks',
+  'integrations',
+  'premium_templates',
+]);
 export type PlanFeature = z.infer<typeof planFeatureSchema>;
 
 export const planInputSchema = z.strictObject({
