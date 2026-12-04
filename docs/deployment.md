@@ -119,6 +119,19 @@ instead of Caddy:
 3. Domains: admin `https://admin.<root>:3000`, api `https://api.<root>:4000`, storefront
    `https://<root>:3000,https://demo.<root>:3000` (one entry per store host; custom domains are
    added the same way).
+
+### makeeshop.in (production domain)
+
+- DNS at the registrar: `A makeeshop.in`, `A www`, `A admin`, `A api`, `A demo` → the server IP
+  (`200.234.38.152`); `A *` → the same IP so every store subdomain resolves. Coolify issues one
+  Let's Encrypt certificate per listed host, so add each new store host to the storefront's
+  domains (a wildcard certificate needs a DNS-01 challenge set up in Coolify's proxy).
+- Variables: `ROOT_DOMAIN=makeeshop.in`, `APP_STAGE=staging` until Postmark is configured
+  (`APP_STAGE=production` refuses the local mailbox), optional `GOOGLE_SITE_VERIFICATION` and
+  `BING_SITE_VERIFICATION` (the `content` of each verification meta tag).
+- Storefront domains: `https://makeeshop.in:3000,https://www.makeeshop.in:3000,https://demo.makeeshop.in:3000`.
+- After the first deploy: submit `https://makeeshop.in/sitemap.xml` in Google Search Console and
+  Bing Webmaster Tools; `/llms.txt` describes the product to AI assistants.
 4. Deploy, then seed demo data once from the API container's terminal: `node dist/seed.js`.
 
 `APP_STAGE=staging` (the default in that file) keeps emails in the API's `storage/mailbox` folder
