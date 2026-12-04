@@ -41,6 +41,7 @@ const SECRET_KEYS = [
   'BILLING_RAZORPAY_KEY_SECRET',
   'BILLING_RAZORPAY_WEBHOOK_SECRET',
   'POSTMARK_SERVER_TOKEN',
+  'SMTP_PASSWORD',
   'ANTHROPIC_API_KEY',
   'S3_SECRET_ACCESS_KEY',
 ] as const;
@@ -88,9 +89,21 @@ const envSchema = z
     /** Sentry environment name, e.g. "production" or "staging". */
     SENTRY_ENVIRONMENT: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(3).default('MakeEShop <no-reply@localhost>'),
-    /** Email adapter: the local mailbox folder (development) or Postmark (production). */
-    EMAIL_TRANSPORT: z.enum(['mailbox', 'postmark']).default('mailbox'),
+    /** Optional Reply-To for every email, e.g. the support inbox. */
+    EMAIL_REPLY_TO: z.email().optional(),
+    /** Email adapter: the local mailbox folder (development), Postmark, or any SMTP server. */
+    EMAIL_TRANSPORT: z.enum(['mailbox', 'postmark', 'smtp']).default('mailbox'),
     POSTMARK_SERVER_TOKEN: z.string().min(10).optional(),
+    /** SMTP (EMAIL_TRANSPORT=smtp), e.g. smtp.hostinger.com:465 with the full mailbox address. */
+    SMTP_HOST: z.string().min(1).optional(),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(465),
+    /** true = TLS from the first byte (port 465); false = STARTTLS upgrade (port 587). */
+    SMTP_SECURE: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v === 'true')),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASSWORD: z.string().min(1).optional(),
     /** Enables the theme editor's AI design assistant (Claude). Unset: the assistant is off. */
     ANTHROPIC_API_KEY: z.string().min(10).optional(),
     /** Claude model for the AI design assistant. */
@@ -313,6 +326,16 @@ const envSchema = z
       });
     }
     if (
+      env.EMAIL_TRANSPORT === 'smtp' &&
+      (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASSWORD)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMTP_HOST'],
+        message: 'EMAIL_TRANSPORT=smtp needs SMTP_HOST, SMTP_USER and SMTP_PASSWORD',
+      });
+    }
+    if (
       env.NODE_ENV === 'production' &&
       env.APP_STAGE === 'production' &&
       env.EMAIL_TRANSPORT === 'mailbox'
@@ -320,7 +343,7 @@ const envSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['EMAIL_TRANSPORT'],
-        message: 'The local mailbox cannot deliver email in production; use postmark',
+        message: 'The local mailbox cannot deliver email in production; use smtp or postmark',
       });
     }
     // Template placeholders must never reach a running system.

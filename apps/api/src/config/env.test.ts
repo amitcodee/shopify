@@ -50,4 +50,20 @@ describe('loadEnv', () => {
       /mailbox cannot deliver email in production/,
     );
   });
+
+  it('accepts SMTP with host, user and password', () => {
+    expect(() => loadEnv({ ...required, EMAIL_TRANSPORT: 'smtp', SMTP_HOST: 'smtp.test' })).toThrow(
+      /needs SMTP_HOST, SMTP_USER and SMTP_PASSWORD/,
+    );
+    const env = loadEnv({
+      ...required,
+      EMAIL_TRANSPORT: 'smtp',
+      SMTP_HOST: 'smtp.test',
+      SMTP_USER: 'support@shop.test',
+      SMTP_PASSWORD: 'x',
+      SMTP_SECURE: '',
+    });
+    expect(env.SMTP_PORT).toBe(465);
+    expect(env.SMTP_SECURE).toBeUndefined();
+  });
 });

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Logger } from '@nestjs/common';
+import nodemailer, { type Transporter } from 'nodemailer';
 
 export interface EmailMessage {
   to: string;
@@ -73,6 +74,55 @@ export class PostmarkEmailSender implements EmailSender {
       const detail = (await response.text()).slice(0, 200);
       throw new Error(`Postmark responded ${response.status}: ${detail}`);
     }
+  }
+}
+
+export interface SmtpOptions {
+  host: string;
+  port: number;
+  /** TLS from the first byte; defaults to true on port 465, STARTTLS otherwise. */
+  secure?: boolean;
+  user: string;
+  password: string;
+}
+
+/**
+ * SMTP adapter (Hostinger, Zoho, Google Workspace, SES SMTP…). One pooled connection is reused;
+ * a failure throws so the outbox retries with backoff. Most mail hosts only accept a From address
+ * the login owns, so EMAIL_FROM should be that mailbox.
+ */
+export class SmtpEmailSender implements EmailSender {
+  private readonly transport: Transporter;
+
+  constructor(
+    options: SmtpOptions,
+    private readonly from: string,
+    private readonly replyTo?: string,
+  ) {
+    const secure = options.secure ?? options.port === 465;
+    this.transport = nodemailer.createTransport({
+      host: options.host,
+      port: options.port,
+      secure,
+      requireTLS: !secure,
+      auth: { user: options.user, pass: options.password },
+      pool: true,
+      maxConnections: 2,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
+    });
+  }
+
+  async send(message: EmailMessage): Promise<void> {
+    await this.transport.sendMail({
+      from: this.from,
+      to: message.to,
+      replyTo: this.replyTo,
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
+    });
   }
 }
 
