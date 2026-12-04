@@ -189,3 +189,25 @@ export const platformCustomerSchema = z.object({
 export type PlatformCustomer = z.infer<typeof platformCustomerSchema>;
 export const platformCustomerPageSchema = paginated(platformCustomerSchema);
 export type PlatformCustomerPage = z.infer<typeof platformCustomerPageSchema>;
+
+// ── Support access (impersonation) ───────────────────────────────────────────────────────────
+
+/** How long one support access grant lasts. */
+export const SUPPORT_ACCESS_MINUTES = 60;
+
+export const supportAccessInputSchema = z.strictObject({
+  /** Why support needs the store (shown to the owner in the email and the store's audit log). */
+  reason: z.string().trim().min(10, 'Say why you need access (at least 10 characters)').max(500),
+});
+
+export const platformSupportAccessSchema = z.object({
+  id: z.uuid(),
+  user: z.object({ id: z.uuid(), name: z.string(), email: z.string() }).nullable(),
+  reason: z.string(),
+  createdAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime(),
+  endedAt: z.iso.datetime().nullable(),
+  /** Not ended and not expired. */
+  active: z.boolean(),
+});
+export type PlatformSupportAccess = z.infer<typeof platformSupportAccessSchema>;

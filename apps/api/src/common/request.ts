@@ -16,6 +16,8 @@ export interface StoreContext {
   role: StoreRole;
   permissions: Permission[];
   currency: string;
+  /** Set when a super admin is in the store through a support access grant, not membership. */
+  platformAccess?: { expiresAt: Date };
 }
 
 export interface RequestMeta {

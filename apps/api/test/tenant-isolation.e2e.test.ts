@@ -127,6 +127,8 @@ describe('Tenant isolation', () => {
         'TemplatePurchase',
         // Looked up by token hash before the store is known; the guard checks its store.
         'ApiToken',
+        // Support access grants: read by the store guard for super admins, like StoreMember.
+        'PlatformStoreAccess',
       ];
       const tenantTables = rows.filter((r) => !globalTables.includes(r.table));
       expect(tenantTables.length).toBeGreaterThan(0);

@@ -86,6 +86,8 @@ export const storeDetailSchema = storeSummarySchema.extend({
   closedAt: z.iso.datetime().nullable(),
   /** A closed store's data is permanently erased at this time unless it is reopened. */
   deletionScheduledAt: z.iso.datetime().nullable(),
+  /** When the viewer is platform support inside the store (not a member): when access ends. */
+  supportAccessEndsAt: z.iso.datetime().nullable().optional(),
   createdAt: z.iso.datetime(),
 });
 export type StoreDetail = z.infer<typeof storeDetailSchema>;

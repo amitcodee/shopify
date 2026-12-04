@@ -70,10 +70,11 @@ export class StoreAccessGuard implements CanActivate {
     const userId = req.auth?.user.id;
     if (!userId || !isUuid(storeId)) throw new NotFoundException('Store not found.');
 
-    const member = await this.db.storeMember.findUnique({
-      where: { storeId_userId: { storeId, userId } },
-      include: { store: { select: { status: true, currency: true, billingLocked: true } } },
-    });
+    const member =
+      (await this.db.storeMember.findUnique({
+        where: { storeId_userId: { storeId, userId } },
+        include: { store: { select: STORE_FIELDS } },
+      })) ?? (await this.supportAccess(req, storeId, userId));
     if (!member) throw new NotFoundException('Store not found.');
 
     const targets = [context.getHandler(), context.getClass()];
@@ -132,7 +133,32 @@ export class StoreAccessGuard implements CanActivate {
       role: apiToken ? 'STAFF' : member.role,
       permissions,
       currency: member.store.currency,
+      ...('expiresAt' in member ? { platformAccess: { expiresAt: member.expiresAt } } : {}),
     };
     return true;
   }
+
+  /**
+   * A super admin who is not a member may enter a store through an unexpired support access
+   * grant (started from the platform console, audited, owner emailed). They act with the ADMIN
+   * role, so owner-only actions (billing, ownership, closing the store) stay out of reach. Never
+   * for API tokens.
+   */
+  private async supportAccess(req: AppRequest, storeId: string, userId: string) {
+    if (req.auth?.apiToken || req.auth?.user.platformRole !== 'SUPER_ADMIN') return null;
+    const grant = await this.db.platformStoreAccess.findFirst({
+      where: { storeId, userId, endedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { expiresAt: 'desc' },
+      select: { expiresAt: true, store: { select: STORE_FIELDS } },
+    });
+    if (!grant) return null;
+    return {
+      role: 'ADMIN' as const,
+      permissions: [] as string[],
+      store: grant.store,
+      expiresAt: grant.expiresAt,
+    };
+  }
 }
+
+const STORE_FIELDS = { status: true, currency: true, billingLocked: true } as const;

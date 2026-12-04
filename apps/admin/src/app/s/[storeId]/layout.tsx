@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { type Command, CommandPalette, CommandPaletteButton } from '@/components/command-palette';
 import { Icon } from '@/components/icons';
 import { AppShell } from '@/components/app-shell';
-import { Alert } from '@/components/ui';
+import { Alert, buttonClass, formatDateTime } from '@/components/ui';
+import { endSupportAccessAction } from '@/app/platform/actions';
 import { api } from '@/lib/api';
 import { getCurrentUser, getStore } from '@/lib/session';
 import { storefrontUrlFor } from '@/lib/storefront';
@@ -252,6 +253,23 @@ export default async function StoreLayout({
           </a>
         }
       >
+        {store.supportAccessEndsAt ? (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <p className="flex items-center gap-2">
+              <Icon name="shield" className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                <strong className="font-semibold">Support access</strong> · you are in this store as
+                platform support until {formatDateTime(store.supportAccessEndsAt)}. Changes are
+                recorded under your name in its audit log.
+              </span>
+            </p>
+            <form action={endSupportAccessAction.bind(null, store.id)}>
+              <button type="submit" className={buttonClass('secondary', 'sm')}>
+                End access
+              </button>
+            </form>
+          </div>
+        ) : null}
         {notice.adminNotice ? (
           <div className="mb-6">
             <Alert tone="info">{notice.adminNotice}</Alert>

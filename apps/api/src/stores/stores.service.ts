@@ -256,6 +256,7 @@ export class StoresService {
       billingAction: billing?.action ?? null,
       closedAt: store.closedAt?.toISOString() ?? null,
       deletionScheduledAt: store.deletionScheduledAt?.toISOString() ?? null,
+      supportAccessEndsAt: ctx.platformAccess?.expiresAt.toISOString() ?? null,
       createdAt: store.createdAt.toISOString(),
     };
   }

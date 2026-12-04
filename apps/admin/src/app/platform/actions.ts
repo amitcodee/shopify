@@ -2,6 +2,7 @@
 
 import { PLAN_FEATURES, parseMoney } from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { api } from '@/lib/api';
 import { type FormState, optionalString, requiredString, toFormState } from '@/lib/form';
 
@@ -137,4 +138,28 @@ export async function savePlatformSettingsAction(
   }
   revalidatePath('/platform/settings');
   return { success: 'Platform settings saved.' };
+}
+
+/** Starts a support access grant for the store, then opens its admin. */
+export async function startSupportAccessAction(
+  storeId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    await api(`/platform/stores/${storeId}/support-access`, {
+      method: 'POST',
+      body: { reason: requiredString(formData, 'reason') },
+    });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  redirect(`/s/${storeId}`);
+}
+
+/** Ends the caller's support access to the store and returns to its platform page. */
+export async function endSupportAccessAction(storeId: string): Promise<void> {
+  await api(`/platform/stores/${storeId}/support-access`, { method: 'DELETE' });
+  revalidatePath('/platform', 'layout');
+  redirect(`/platform/stores/${storeId}`);
 }

@@ -41,10 +41,11 @@ model User {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  sessions    Session[]
-  memberships StoreMember[]
-  merchants   Merchant[]
-  apiTokens   ApiToken[]
+  sessions          Session[]
+  memberships       StoreMember[]
+  merchants         Merchant[]
+  apiTokens         ApiToken[]
+  storeAccessGrants PlatformStoreAccess[]
 }
 
 model Session {
@@ -170,6 +171,8 @@ model Store {
   subscription   Subscription?
   storeGateways  StoreGateway[]
   paymentAccount PaymentAccount?
+
+  platformAccess PlatformStoreAccess[]
 
   @@index([merchantId])
 }
@@ -1815,4 +1818,22 @@ model ProductReviewPhoto {
 
   @@index([reviewId, position])
   @@index([storeId])
+}
+
+/// Time-limited access a super admin gives themself to one store's admin (support sessions).
+/// Platform table, no RLS: read by the store access guard, written by the platform console.
+model PlatformStoreAccess {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  storeId   String    @db.Uuid
+  userId    String    @db.Uuid
+  reason    String
+  expiresAt DateTime
+  endedAt   DateTime?
+  createdAt DateTime  @default(now())
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, userId, expiresAt])
+  @@index([userId, expiresAt])
 }

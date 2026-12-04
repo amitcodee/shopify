@@ -1,4 +1,9 @@
-import { formatMoney, type Plan, type PlatformStoreDetail } from '@repo/contracts';
+import {
+  formatMoney,
+  type Plan,
+  type PlatformStoreDetail,
+  type PlatformSupportAccess,
+} from '@repo/contracts';
 import Link from 'next/link';
 import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
 import {
@@ -19,6 +24,7 @@ import { getCurrentUser } from '@/lib/session';
 import { SmallAction } from '../../../s/[storeId]/settings/small-action';
 import { reactivateStoreAction, setStorePlanAction, suspendStoreAction } from '../../actions';
 import { moneyList, Stat, statusLabel, statusTone } from '../../parts';
+import { SupportAccessCard } from './support-access-card';
 
 const date = (value: string | null) => (value ? formatDateTime(value) : '—');
 
@@ -28,10 +34,11 @@ export default async function PlatformStorePage({
   params: Promise<{ storeId: string }>;
 }) {
   const { storeId } = await params;
-  const [user, s, plans] = await Promise.all([
+  const [user, s, plans, grants] = await Promise.all([
     getCurrentUser(),
     api<PlatformStoreDetail>(`/platform/stores/${storeId}`),
     api<Plan[]>('/platform/plans'),
+    api<PlatformSupportAccess[]>(`/platform/stores/${storeId}/support-access`),
   ]);
   const canAct = user.platformRole === 'SUPER_ADMIN';
   const sub = s.subscription;
@@ -247,6 +254,13 @@ export default async function PlatformStorePage({
       </div>
 
       <div className="mt-6 space-y-6">
+        <SupportAccessCard
+          storeId={s.id}
+          grants={grants}
+          userId={user.id}
+          canAct={canAct}
+          storeActive={s.status === 'ACTIVE'}
+        />
         <Card title="Recent orders" description="Latest 10 orders, any status." flush>
           {s.recentOrders.length === 0 ? (
             <EmptyState title="No orders yet" />

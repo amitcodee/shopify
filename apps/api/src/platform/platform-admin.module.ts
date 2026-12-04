@@ -5,6 +5,8 @@ import { TemplatePurchasesController } from './template-purchases.js';
 import { PlatformAdminController, PlatformAdminGuard } from './platform-admin.controller.js';
 import { PlatformAdminService } from './platform-admin.service.js';
 import { PlatformCommerceController, PlatformCommerceService } from './platform-commerce.js';
+import { SupportAccessController, SupportAccessService } from './platform-support-access.js';
+import { OutboxService } from '../outbox/outbox.service.js';
 import { PublicPlansController } from './public-plans.controller.js';
 
 @Module({
@@ -12,11 +14,18 @@ import { PublicPlansController } from './public-plans.controller.js';
   controllers: [
     PlatformAdminController,
     PlatformCommerceController,
+    SupportAccessController,
     BillingController,
     TemplatePurchasesController,
     BillingWebhooksController,
     PublicPlansController,
   ],
-  providers: [PlatformAdminService, PlatformAdminGuard, PlatformCommerceService],
+  providers: [
+    PlatformAdminService,
+    PlatformAdminGuard,
+    PlatformCommerceService,
+    SupportAccessService,
+    OutboxService,
+  ],
 })
 export class PlatformAdminModule {}
