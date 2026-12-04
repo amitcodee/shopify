@@ -9,6 +9,7 @@ const ITEMS: NavItem[] = [
   { label: 'Dashboard', icon: 'home', href: '/platform', exact: true, group: 'Platform' },
   { label: 'Store management', icon: 'store', href: '/platform/stores', group: 'Platform' },
   { label: 'Users', icon: 'users', href: '/platform/users', group: 'Platform' },
+  { label: 'Support tickets', icon: 'help', href: '/platform/support', group: 'Platform' },
   { label: 'Products', icon: 'products', href: '/platform/products', group: 'Commerce' },
   { label: 'Orders', icon: 'orders', href: '/platform/orders', group: 'Commerce' },
   { label: 'Customers', icon: 'customers', href: '/platform/customers', group: 'Commerce' },

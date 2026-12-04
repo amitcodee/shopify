@@ -107,6 +107,7 @@ export default async function StoreLayout({
       permission: 'settings:read',
       group: 'Store',
     },
+    { label: 'Help & support', icon: 'help', href: `${base}/support`, group: 'Store' },
   ];
 
   // Command palette (Ctrl/⌘+K): every page the merchant can open, plus common actions.

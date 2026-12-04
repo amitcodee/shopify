@@ -129,6 +129,8 @@ describe('Tenant isolation', () => {
         'ApiToken',
         // Support access grants: read by the store guard for super admins, like StoreMember.
         'PlatformStoreAccess',
+        // Support tickets: platform tables; merchant routes are scoped by the store guard.
+        'SupportTicket',
       ];
       const tenantTables = rows.filter((r) => !globalTables.includes(r.table));
       expect(tenantTables.length).toBeGreaterThan(0);

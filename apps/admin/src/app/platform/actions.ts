@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { api } from '@/lib/api';
 import { type FormState, optionalString, requiredString, toFormState } from '@/lib/form';
+import { supportBody } from '@/lib/support-form';
 
 export async function suspendStoreAction(
   storeId: string,
@@ -162,4 +163,43 @@ export async function endSupportAccessAction(storeId: string): Promise<void> {
   await api(`/platform/stores/${storeId}/support-access`, { method: 'DELETE' });
   revalidatePath('/platform', 'layout');
   redirect(`/platform/stores/${storeId}`);
+}
+
+export async function replySupportTicketAction(
+  ticketId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const internal = formData.get('internal') === 'on';
+  try {
+    const body = supportBody(formData, ['body', 'status']);
+    if (internal) body.append('internal', 'true');
+    await api(`/platform/support/tickets/${ticketId}/messages`, { method: 'POST', body });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath('/platform/support', 'layout');
+  return { success: internal ? 'Internal note added.' : 'Reply sent to the merchant.' };
+}
+
+export async function updateSupportTicketAction(
+  ticketId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const assignee = requiredString(formData, 'assignedToId');
+  try {
+    await api(`/platform/support/tickets/${ticketId}`, {
+      method: 'PATCH',
+      body: {
+        status: optionalString(formData, 'status'),
+        priority: optionalString(formData, 'priority'),
+        assignedToId: assignee === '' ? null : assignee,
+      },
+    });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath('/platform/support', 'layout');
+  return { success: 'Ticket updated.' };
 }

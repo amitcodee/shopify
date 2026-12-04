@@ -12,8 +12,10 @@ import {
   Post,
   Put,
   Query,
+  SetMetadata,
   UseGuards,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   paginationQuerySchema,
@@ -37,9 +39,17 @@ import { PlatformAdminService } from './platform-admin.service.js';
  * SUPER_ADMIN: full access. SUPPORT: read-only. Everyone else: forbidden. When required
  * (default in production), platform staff must have two-factor authentication enabled.
  */
+const SUPPORT_WRITES = 'platform:supportWrites';
+
+/** Lets SUPPORT staff use a write route too (answering support tickets), not only GETs. */
+export const AllowSupportStaffWrites = () => SetMetadata(SUPPORT_WRITES, true);
+
 @Injectable()
 export class PlatformAdminGuard implements CanActivate {
-  constructor(@Inject(ENV) private readonly env: Env) {}
+  constructor(
+    @Inject(ENV) private readonly env: Env,
+    private readonly reflector: Reflector,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest<AppRequest>();
@@ -53,6 +63,15 @@ export class PlatformAdminGuard implements CanActivate {
     }
     if (role === 'SUPER_ADMIN') return true;
     if (role === 'SUPPORT' && req.method === 'GET') return true;
+    if (
+      role === 'SUPPORT' &&
+      this.reflector.getAllAndOverride<boolean>(SUPPORT_WRITES, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      return true;
+    }
     throw new ForbiddenException('Platform administrators only.');
   }
 }

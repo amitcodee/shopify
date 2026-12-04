@@ -28,6 +28,7 @@ import { StaffModule } from './staff/staff.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { StorefrontModule } from './storefront/storefront.module.js';
 import { StoresModule } from './stores/stores.module.js';
+import { SupportModule } from './support/support.js';
 
 /** Shared across instances: Redis when configured (PostgreSQL if it fails), else PostgreSQL. */
 function throttlerStorage(env: Env, db: PrismaClient, redis: Redis | null) {
@@ -74,6 +75,7 @@ export class AppModule {
         GiftCardsModule,
         DeveloperModule,
         PlatformAdminModule,
+        SupportModule,
       ],
       providers: [
         { provide: APP_GUARD, useClass: ThrottlerGuard },

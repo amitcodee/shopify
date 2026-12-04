@@ -68,3 +68,27 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
+
+/**
+ * Proxies a file download from the API (with the session) to the browser, keeping only safe
+ * headers: the file is always a download, never rendered on the admin origin.
+ */
+export async function apiDownload(path: string): Promise<Response> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const res = await fetch(`${API_URL}/api/v1${path}`, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  });
+  if (!res.ok || !res.body) {
+    return new Response('Not found', { status: res.status === 401 ? 401 : 404 });
+  }
+  return new Response(res.body, {
+    headers: {
+      'Content-Type': res.headers.get('content-type') ?? 'application/octet-stream',
+      'Content-Disposition': res.headers.get('content-disposition') ?? 'attachment',
+      'Cache-Control': 'private, no-store',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
