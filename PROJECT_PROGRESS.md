@@ -98,4 +98,23 @@ Work goes in the order of section 3, one module per step, each with API + contra
 - Verified: lint, typecheck, builds, 304/304 API tests; ticket flow, attachment download and
   isolation checked over HTTP against the running apps.
 
-Next: gap 4 (yearly billing).
+### 2026-12-04 (later): yearly billing, MakeEShop brand, SEO, makeeshop.in
+
+- **Yearly billing** (a94425c): `Plan.priceYearly` (Standard ₹7,990, Pro ₹9,990),
+  `Subscription.billingInterval`; Monthly/Yearly switch on the billing page, yearly Razorpay plan,
+  365-day period, no intro price on yearly; pricing page shows the yearly price and saving.
+- **Brand + SEO** (8f2a80f): the product is **MakeEShop** (`BRAND` in contracts). Marketing site
+  on the bare domain has per-page titles/descriptions/canonicals, Open Graph + generated share
+  image (`/brand/og`), Organization/WebSite/SoftwareApplication/FAQPage/Breadcrumb JSON-LD,
+  `/llms.txt` from live plans, robots.txt that names AI crawlers, sitemap with priorities,
+  `www` → bare-domain 308. Admin is noindex. Search-console tokens: `GOOGLE_SITE_VERIFICATION`,
+  `BING_SITE_VERIFICATION`. "MakeShop" is another company's brand (GMO, Japan), so it is not used
+  as a keyword; ranking for it cannot be promised.
+- **Deploy** (dc87ca9, docs/deployment.md "makeeshop.in"): Coolify project **makeeshop** →
+  production → resource `makeeshop` (compose `/deploy/docker-compose.coolify.yml`, branch master).
+  Domains: makeeshop.in, www, demo (storefront :3000), admin (:3000), api (:4000); permanent
+  HTTPS redirect. Env set: `ROOT_DOMAIN=makeeshop.in`, `APP_STAGE=staging`, `EMAIL_FROM`.
+  Still for the owner: push a94425c..dc87ca9, DNS A records for admin/api/demo (and `*`), the
+  Razorpay keys and SEED_* passwords in Coolify, Deploy, seed, Search Console.
+
+Next: gap 5 (login history).
