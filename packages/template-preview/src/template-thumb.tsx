@@ -1280,6 +1280,292 @@ export function TemplateThumb({
         </div>
       );
       break;
+    case 'vitrine':
+      hero = (
+        <div
+          style={{
+            position: 'relative',
+            borderRadius: r,
+            overflow: 'hidden',
+            background: s.surfaceColor,
+          }}
+        >
+          {photo(hero1, {
+            aspectRatio: phone ? '4 / 3' : '16 / 9',
+            filter: 'blur(2px)',
+            transform: 'scale(1.05)',
+          })}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: `color-mix(in srgb, ${s.backgroundColor} 55%, transparent)`,
+            }}
+          />
+          <div
+            className={phone ? 'grid' : 'grid grid-cols-2'}
+            style={{ position: 'relative', padding: '1.4em 1em', gap: '1em', alignItems: 'center' }}
+          >
+            <div>
+              {eyebrow(template.name, s.accentColor)}
+              {title(s.brandColor, phone ? 1.5 : 2)}
+              {subtitle(muted)}
+              {cta()}
+            </div>
+            {phone
+              ? null
+              : photo(hero1, {
+                  aspectRatio: '4 / 5',
+                  borderRadius: r,
+                  boxShadow: '0 1.5em 3em -1em rgba(0,0,0,0.3)',
+                  border: `1px solid ${tint(s.textColor, 8)}`,
+                })}
+          </div>
+        </div>
+      );
+      break;
+    case 'cascade':
+      hero = (
+        <div
+          className={phone ? 'grid' : 'grid grid-cols-2'}
+          style={{ gap: '1em', alignItems: 'center' }}
+        >
+          <div>
+            {eyebrow(template.name, s.accentColor)}
+            {title(s.brandColor, phone ? 1.5 : 2.2)}
+            {subtitle(muted)}
+            {cta()}
+          </div>
+          <div style={{ position: 'relative', height: phone ? '10em' : '14em' }}>
+            {[hero1, productPhoto(ind, 2 + offset), productPhoto(ind, 3 + offset)]
+              .slice(0, 3)
+              .map((src, i) => (
+                <div
+                  key={i}
+                  style={{
+                    position: 'absolute',
+                    width: i === 0 ? '65%' : '50%',
+                    aspectRatio: '3 / 4',
+                    borderRadius: r,
+                    overflow: 'hidden',
+                    boxShadow: '0 1.2em 2.5em -0.8em rgba(0,0,0,0.35)',
+                    border: `1px solid ${tint(s.textColor, 10)}`,
+                    zIndex: 3 - i,
+                    left: `${i * 20}%`,
+                    top: `${i * 12}%`,
+                    transform: `rotate(${i * 4 - 3}deg)`,
+                  }}
+                >
+                  <Img src={src} priority={i === 0 && priority} />
+                </div>
+              ))}
+          </div>
+        </div>
+      );
+      break;
+    case 'wave': {
+      const waveTiles = categories.slice(0, 3);
+      hero = (
+        <div>
+          <div
+            style={{
+              position: 'relative',
+              borderRadius: r,
+              overflow: 'hidden',
+              background: s.brandColor,
+              color: contrastingText(s.brandColor),
+              paddingBottom: '1.2em',
+            }}
+          >
+            <svg
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: '1.2em',
+                color: s.backgroundColor,
+              }}
+            >
+              <path fill="currentColor" d="M0 60c240-40 480 20 720 10S1200 30 1440 70v50H0Z" />
+            </svg>
+            <div
+              className={phone ? 'grid' : 'grid grid-cols-2'}
+              style={{ padding: '1.2em 1em', gap: '1em', alignItems: 'center', position: 'relative' }}
+            >
+              <div>
+                {title('currentColor', phone ? 1.5 : 2)}
+                {subtitle('currentColor', 'left', { opacity: 0.85 })}
+                {cta(s.accentColor, contrastingText(s.accentColor))}
+              </div>
+              {phone
+                ? null
+                : photo(hero1, {
+                    aspectRatio: '4 / 3',
+                    borderRadius: r,
+                    boxShadow: '0 1.5em 3em -1em rgba(0,0,0,0.5)',
+                  })}
+            </div>
+          </div>
+          {waveTiles.length > 0 ? (
+            <div
+              className="grid"
+              style={{
+                gridTemplateColumns: `repeat(${waveTiles.length}, 1fr)`,
+                gap: '0.4em',
+                marginTop: '-0.5em',
+                padding: '0 0.5em',
+              }}
+            >
+              {waveTiles.map((c, i) => (
+                <div
+                  key={c}
+                  className="flex items-center"
+                  style={{
+                    borderRadius: r,
+                    background: s.backgroundColor,
+                    boxShadow: '0 0.8em 1.8em -0.8em rgba(0,0,0,0.15)',
+                    border: `1px solid ${tint(s.textColor, 8)}`,
+                    padding: '0.4em',
+                    gap: '0.4em',
+                    fontSize: '0.5em',
+                    fontWeight: 600,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '2em',
+                      height: '2em',
+                      borderRadius: '0.5em',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      position: 'relative',
+                    }}
+                  >
+                    <Img src={productPhoto(ind, i + 1 + offset)} square />
+                  </span>
+                  {c}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      );
+      break;
+    }
+    case 'marquee': {
+      const stripPhotos = [hero1, ...Array.from({ length: 3 }, (_, i) => productPhoto(ind, i + 2 + offset))];
+      hero = (
+        <div>
+          {title(s.brandColor, phone ? 1.8 : 3, { lineHeight: 0.86 })}
+          <div className="flex" style={{ gap: '0.5em', alignItems: 'center', marginTop: '0.5em' }}>
+            {subtitle(muted, 'left', { flex: 1 })}
+            {cta(undefined, undefined, '0')}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              gap: '0.3em',
+              marginTop: '0.8em',
+              overflow: 'hidden',
+              background: s.surfaceColor,
+              padding: '0.3em',
+              borderRadius: r,
+            }}
+          >
+            {stripPhotos.map((src, i) => (
+              <div
+                key={i}
+                style={{
+                  position: 'relative',
+                  aspectRatio: '4 / 3',
+                  width: '5em',
+                  flexShrink: 0,
+                  borderRadius: `calc(${r} * 0.6)`,
+                  overflow: 'hidden',
+                }}
+              >
+                <Img src={src} priority={i === 0 && priority} />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+      break;
+    }
+    case 'stack': {
+      const stackTiles = categories.slice(0, 2);
+      hero = (
+        <div>
+          <div
+            className={phone ? 'grid' : 'grid grid-cols-2'}
+            style={{
+              borderRadius: `${r} ${r} 0 0`,
+              overflow: 'hidden',
+              background: s.brandColor,
+              color: contrastingText(s.brandColor),
+            }}
+          >
+            <div style={{ padding: '1.2em 1em' }}>
+              {title('currentColor', phone ? 1.5 : 2.2)}
+              {subtitle('currentColor', 'left', { opacity: 0.9 })}
+              {cta(contrastingText(s.brandColor), s.brandColor)}
+            </div>
+            {phone ? null : photo(hero1, { aspectRatio: '4 / 3' })}
+          </div>
+          {stackTiles.length >= 2 ? (
+            <div className="grid grid-cols-2" style={{ borderRadius: `0 0 ${r} ${r}`, overflow: 'hidden' }}>
+              {stackTiles.map((c, i) => (
+                <div
+                  key={c}
+                  style={{
+                    background: i === 0 ? s.accentColor : s.textColor,
+                    color: i === 0 ? contrastingText(s.accentColor) : s.backgroundColor,
+                    padding: '0.8em',
+                    minHeight: '3em',
+                  }}
+                >
+                  <p style={{ fontSize: '0.6em', fontWeight: 650 }}>{c}</p>
+                  <p style={{ fontSize: '0.42em', fontWeight: 600, marginTop: '0.3em', opacity: 0.8 }}>
+                    Shop now →
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      );
+      break;
+    }
+    case 'mono':
+      hero = (
+        <div style={{ textAlign: 'center', padding: '1.5em 0.5em' }}>
+          {eyebrow(template.name, muted)}
+          {title(s.brandColor, phone ? 1.8 : 2.8, { lineHeight: 0.88, margin: '0.3em 0' })}
+          <div
+            style={{
+              width: '2em',
+              height: '0.15em',
+              background: s.accentColor,
+              margin: '0.5em auto',
+              borderRadius: 999,
+            }}
+          />
+          {subtitle(muted, 'center')}
+          {cta(undefined, undefined, '0.5em')}
+          {photo(hero1, {
+            width: '50%',
+            aspectRatio: '1',
+            borderRadius: 9999,
+            margin: '0.8em auto 0',
+            boxShadow: `0 2em 5em -1em ${mix(s.accentColor, 50, 'transparent')}`,
+            border: `1px solid ${tint(s.textColor, 14)}`,
+          })}
+        </div>
+      );
+      break;
     case 'atelier': {
       const rule = <span style={{ flex: 1, height: 1, background: tint(s.textColor, 25) }} />;
       const words = template.sample.heroTitle.split(' ');

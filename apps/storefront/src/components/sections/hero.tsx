@@ -1682,6 +1682,251 @@ export function Hero(props: HeroProps) {
       );
     }
 
+    case 'vitrine':
+      return (
+        <section className="store-section relative overflow-hidden rounded-2xl bg-surface">
+          {image ? (
+            <>
+              <Photo image={image} className="scale-105 blur-[2px]" />
+              <div className="absolute inset-0 bg-[color-mix(in_oklab,var(--store-bg)_55%,transparent)]" />
+            </>
+          ) : (
+            <Wash className="opacity-30" />
+          )}
+          <div className="relative grid min-h-[32rem] items-center gap-8 p-6 sm:min-h-[38rem] sm:p-12 md:grid-cols-[1.1fr_1fr] lg:p-16">
+            <div>
+              <p className="eyebrow text-accent">{shopName}</p>
+              <h1 className="t-display mt-4 text-[2.75rem] text-brand break-words sm:text-6xl lg:text-7xl">
+                {title}
+              </h1>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-700">{subtitle}</p>
+              <Cta label={cta} />
+            </div>
+            {image ? (
+              <div className="relative mx-auto w-full max-w-md">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--store-bg)_80%,transparent)] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.3)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_8%,transparent)] backdrop-blur-sm">
+                  <Photo image={image} sizes={HALF} />
+                </div>
+                {extras[0] ? (
+                  <div className="absolute -right-4 -bottom-4 aspect-square w-32 overflow-hidden rounded-xl bg-[color-mix(in_oklab,var(--store-bg)_85%,transparent)] shadow-lg ring-1 ring-[color-mix(in_oklab,var(--store-text)_8%,transparent)] backdrop-blur-sm lg:w-40">
+                    <Photo image={{ ...extras[0], alt: '' }} eager={false} sizes="160px" />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      );
+
+    case 'cascade': {
+      const cards = image ? [image, ...extras].slice(0, 3) : [];
+      return (
+        <section className="store-section grid items-center gap-10 md:grid-cols-[1fr_1.2fr]">
+          <div>
+            <p className="eyebrow text-accent">{shopName}</p>
+            <h1 className="t-display mt-4 text-[2.6rem] text-brand break-words sm:text-6xl">
+              {title}
+            </h1>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+            <Cta label={cta} />
+          </div>
+          <div className="relative mx-auto flex h-[26rem] w-full max-w-lg items-center justify-center sm:h-[32rem]">
+            {cards.map((photo, i) => (
+              <div
+                key={photo.src}
+                className="absolute overflow-hidden rounded-2xl bg-surface shadow-[0_24px_48px_-16px_rgb(0_0_0/0.35)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_10%,transparent)]"
+                style={{
+                  width: i === 0 ? '70%' : '55%',
+                  aspectRatio: '3 / 4',
+                  zIndex: cards.length - i,
+                  transform: `translateX(${i * 22 - 10}%) translateY(${i * 14 - 8}%) rotate(${i * 4 - 3}deg)`,
+                }}
+              >
+                <Photo
+                  image={i === 0 ? photo : { ...photo, alt: '' }}
+                  eager={i === 0}
+                  sizes="(min-width: 768px) 30vw, 70vw"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    case 'wave':
+      return (
+        <section className="store-section">
+          <div className="relative overflow-hidden rounded-[2rem] bg-brand text-brand-contrast">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              className="absolute right-0 bottom-0 left-0 h-16 w-full text-[var(--store-bg)] sm:h-20"
+            >
+              <path
+                fill="currentColor"
+                d="M0 60c240-40 480 20 720 10S1200 30 1440 70v50H0Z"
+              />
+            </svg>
+            <div className="relative grid items-center gap-10 px-6 pt-10 pb-24 sm:px-12 sm:pt-14 sm:pb-28 md:grid-cols-2 lg:px-16">
+              <div>
+                <h1 className="t-display text-[2.6rem] break-words sm:text-6xl lg:text-[4.5rem]">
+                  {title}
+                </h1>
+                <p className="mt-5 max-w-md text-lg leading-relaxed opacity-85">{subtitle}</p>
+                <Cta label={cta} variant="btn-accent" />
+              </div>
+              {image ? (
+                <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl shadow-[0_30px_60px_-24px_rgb(0_0_0/0.5)] ring-1 ring-[#ffffff22]">
+                  <Photo image={image} sizes={HALF} />
+                </div>
+              ) : null}
+            </div>
+          </div>
+          {tiles.length >= 3 ? (
+            <div className="-mt-6 grid grid-cols-3 gap-3 px-6 sm:px-12 lg:px-16">
+              {tiles.slice(0, 3).map((tile) => (
+                <Link
+                  key={tile.href}
+                  href={tile.href}
+                  className="group flex items-center gap-3 rounded-2xl bg-[var(--store-bg)] p-4 shadow-lg ring-1 ring-[color-mix(in_oklab,var(--store-text)_8%,transparent)]"
+                >
+                  {tile.image ? (
+                    <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-surface">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={tile.image}
+                        srcSet={tile.imageSrcSet}
+                        sizes={tile.imageSrcSet ? '48px' : undefined}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    </span>
+                  ) : null}
+                  <span className="min-w-0 text-sm font-semibold text-ink break-words">
+                    {tile.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      );
+
+    case 'marquee': {
+      const strip = image ? [image, ...extras].slice(0, 5) : [];
+      return (
+        <section className="store-section">
+          <div className="pb-6">
+            <h1 className="t-display text-[clamp(3rem,11vw,10rem)] leading-[0.86] text-brand break-words">
+              {title}
+            </h1>
+            <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-lg text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+              <Cta label={cta} className="self-start sm:self-auto" />
+            </div>
+          </div>
+          {strip.length > 0 ? (
+            <div className={`${FULL_BLEED} overflow-hidden bg-surface py-4`}>
+              <div className="store-ticker flex w-max gap-4">
+                {[0, 1].map((group) => (
+                  <div key={group} className="flex gap-4">
+                    {strip.map((photo, i) => (
+                      <div
+                        key={`${group}-${photo.src}`}
+                        className="relative aspect-[4/3] w-64 shrink-0 overflow-hidden rounded-lg bg-[var(--store-bg)] sm:w-80"
+                      >
+                        <Photo
+                          image={i === 0 && group === 0 ? photo : { ...photo, alt: '' }}
+                          eager={i === 0 && group === 0}
+                          sizes="320px"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      );
+    }
+
+    case 'stack':
+      return (
+        <section className="store-section space-y-0">
+          <div className="grid overflow-hidden rounded-t-2xl bg-brand text-brand-contrast md:grid-cols-2">
+            <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+              <h1 className="t-display text-4xl break-words sm:text-6xl lg:text-7xl">
+                {title}
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed opacity-90">{subtitle}</p>
+              <div>
+                <Cta label={cta} variant="btn-on-brand" />
+              </div>
+            </div>
+            <div className="relative order-first aspect-[4/3] bg-accent md:order-none md:aspect-auto md:min-h-[28rem]">
+              {image ? <Photo image={image} sizes={HALF} /> : <Wash />}
+            </div>
+          </div>
+          {tiles.length >= 2 ? (
+            <div className="grid grid-cols-2 overflow-hidden rounded-b-2xl">
+              {tiles.slice(0, 2).map((tile, i) => (
+                <Link
+                  key={tile.href}
+                  href={tile.href}
+                  className={`group relative flex min-h-[10rem] items-end p-5 sm:min-h-[14rem] sm:p-7 ${
+                    i === 0 ? 'bg-accent text-accent-contrast' : 'bg-ink text-[var(--store-bg)]'
+                  }`}
+                >
+                  {tile.image ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={tile.image}
+                        srcSet={tile.imageSrcSet}
+                        sizes={tile.imageSrcSet ? '50vw' : undefined}
+                        alt=""
+                        className="media-zoom absolute inset-0 h-full w-full object-cover opacity-30"
+                      />
+                    </>
+                  ) : null}
+                  <span className="relative">
+                    <span className="t-title block text-xl break-words sm:text-2xl">
+                      {tile.label}
+                    </span>
+                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold transition group-hover:translate-x-1">
+                      Shop now →
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      );
+
+    case 'mono':
+      return (
+        <section className={`store-section ${FULL_BLEED}`}>
+          <div className="store-container flex min-h-[36rem] flex-col items-center justify-center py-20 text-center sm:min-h-[44rem]">
+            <p className="eyebrow text-zinc-500">{shopName}</p>
+            <h1 className="t-display mt-6 max-w-5xl text-[clamp(3rem,9vw,8rem)] leading-[0.88] text-brand break-words">
+              {title}
+            </h1>
+            <div aria-hidden="true" className="mt-6 h-1 w-20 bg-accent" />
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+            <Cta label={cta} className="mt-8" />
+            {image ? (
+              <div className="relative mx-auto mt-14 aspect-square w-full max-w-sm overflow-hidden rounded-full bg-surface shadow-[0_40px_100px_-20px_color-mix(in_oklab,var(--store-accent)_50%,transparent)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_14%,transparent)]">
+                <Photo image={image} sizes="(min-width: 768px) 24rem, 90vw" />
+              </div>
+            ) : null}
+          </div>
+        </section>
+      );
+
     default:
       // Minimal: one large photo with the headline set into its lower corner.
       return image ? (
