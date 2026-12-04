@@ -320,7 +320,7 @@ export function AboutPage() {
             grow
           </>
         }
-        subtitle="Commerce Platform gives independent brands a complete online store — storefront, checkout, payments and back office — without stitching tools together."
+        subtitle="MakeEShop gives independent brands a complete online store — storefront, checkout, payments and back office — without stitching tools together."
         actions={
           <>
             <a href={signupUrl} className={`group ${buttonPrimary}`}>

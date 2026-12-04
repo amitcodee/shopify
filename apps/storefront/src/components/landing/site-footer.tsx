@@ -58,7 +58,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
 
 export async function SiteFooter() {
   const contact = await fetchContact();
-  const owner = contact.legalName ?? 'Commerce Platform';
+  const owner = contact.legalName ?? 'MakeEShop';
   return (
     <footer className="bg-mk-bg text-mk-dim">
       <div className="mx-auto grid max-w-[90rem] gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_3.4fr] lg:px-[5.5rem]">

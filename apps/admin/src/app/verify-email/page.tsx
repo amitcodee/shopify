@@ -4,7 +4,7 @@ import { TopBar } from '@/components/top-bar';
 import { getCurrentUser } from '@/lib/session';
 import { resendVerificationAction } from './actions';
 
-export const metadata = { title: 'Confirm your email · Merchant Admin' };
+export const metadata = { title: 'Confirm your email' };
 
 export default async function VerifyEmailNoticePage() {
   const user = await getCurrentUser();

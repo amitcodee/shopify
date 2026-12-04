@@ -1,7 +1,7 @@
 import { ActionForm, SubmitButton } from '@/components/form';
 import { confirmEmailAction } from '../actions';
 
-export const metadata = { title: 'Confirm your email · Merchant Admin' };
+export const metadata = { title: 'Confirm your email' };
 
 export default async function ConfirmEmailPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

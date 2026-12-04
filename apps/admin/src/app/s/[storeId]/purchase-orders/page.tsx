@@ -13,7 +13,7 @@ import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
 import { formatDay, PurchaseOrderStatusBadge, PurchasingTabs } from './shared';
 
-export const metadata = { title: 'Purchase orders · Merchant Admin' };
+export const metadata = { title: 'Purchase orders' };
 
 const VIEWS = [
   { value: '', label: 'All' },

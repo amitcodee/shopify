@@ -25,7 +25,7 @@ import { disconnectPaymentsAction, openPaymentsDashboardAction } from './actions
 import { ConnectGateways } from './connect-gateways';
 import { StoreGateways } from './store-gateways';
 
-export const metadata = { title: 'Payments · Merchant Admin' };
+export const metadata = { title: 'Payments' };
 
 const STATUS: Record<PaymentAccountStatus, { label: string; tone: BadgeTone }> = {
   ONBOARDING: { label: 'Setup incomplete', tone: 'yellow' },

@@ -11,6 +11,9 @@ const PUBLIC_PATHS = [
   '/unlock',
   // Static sample photos (template thumbnails, sign-in brand panel).
   '/media',
+  // Brand icon and the crawler policy must load without a session.
+  '/brand',
+  '/robots.txt',
 ];
 const isProd = process.env.NODE_ENV === 'production';
 /** Where images load from: the API (internal and public URL) and, when set, the media CDN. */

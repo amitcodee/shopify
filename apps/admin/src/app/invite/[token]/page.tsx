@@ -7,7 +7,7 @@ import { Alert } from '@/components/ui';
 import { api, ApiError, SESSION_COOKIE } from '@/lib/api';
 import { acceptInvitationAction } from './actions';
 
-export const metadata = { title: 'Accept invitation · Merchant Admin' };
+export const metadata = { title: 'Accept invitation' };
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

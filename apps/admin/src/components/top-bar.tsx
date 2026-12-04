@@ -67,7 +67,7 @@ export function TopBar({ user, children }: { user: CurrentUser; children?: React
             className="flex items-center gap-2 rounded-lg text-sm font-semibold tracking-tight text-slate-900"
           >
             <LogoMark className="h-7 w-7" />
-            <span className="sr-only sm:not-sr-only">Commerce Platform</span>
+            <span className="sr-only sm:not-sr-only">MakeEShop</span>
           </Link>
           {children ? (
             <div className="flex min-w-0 items-center gap-2 [&>span:first-child]:text-slate-300">

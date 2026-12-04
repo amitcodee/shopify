@@ -1,7 +1,7 @@
 import { ActionForm, SubmitButton } from '@/components/form';
 import { unlockAccountAction } from '../../recovery-actions';
 
-export const metadata = { title: 'Unlock your account · Merchant Admin' };
+export const metadata = { title: 'Unlock your account' };
 
 export default async function UnlockPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

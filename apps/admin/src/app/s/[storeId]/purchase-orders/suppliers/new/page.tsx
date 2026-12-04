@@ -4,7 +4,7 @@ import { getStore } from '@/lib/session';
 import { saveSupplierAction } from '../../actions';
 import { SupplierForm } from '../supplier-form';
 
-export const metadata = { title: 'Add supplier · Merchant Admin' };
+export const metadata = { title: 'Add supplier' };
 
 export default async function NewSupplierPage({
   params,

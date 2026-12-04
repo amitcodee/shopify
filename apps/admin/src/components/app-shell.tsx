@@ -24,7 +24,7 @@ export function Wordmark({ href }: { href: string }) {
       className="flex items-center gap-2.5 rounded-lg px-1 text-[17px] font-semibold tracking-tight text-slate-900"
     >
       <LogoMark className="h-8 w-8" />
-      Commerce Platform
+      MakeEShop
     </Link>
   );
 }

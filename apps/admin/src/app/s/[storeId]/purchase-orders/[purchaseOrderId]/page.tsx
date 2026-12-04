@@ -24,7 +24,7 @@ import {
 import { ActionButton } from '../action-button';
 import { formatDay, PurchaseOrderStatusBadge } from '../shared';
 
-export const metadata = { title: 'Purchase order · Merchant Admin' };
+export const metadata = { title: 'Purchase order' };
 
 function itemName(l: { productTitle: string; variantTitle: string }) {
   return l.variantTitle === 'Default' ? l.productTitle : `${l.productTitle} — ${l.variantTitle}`;

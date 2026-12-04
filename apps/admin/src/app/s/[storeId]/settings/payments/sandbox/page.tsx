@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { SmallAction } from '../../small-action';
 import { sandboxOnboardingAction } from '../actions';
 
-export const metadata = { title: 'Sandbox payments onboarding · Merchant Admin' };
+export const metadata = { title: 'Sandbox payments onboarding' };
 
 /** Stands in for Stripe's hosted onboarding when the sandbox payment provider is active. */
 export default async function SandboxOnboardingPage({

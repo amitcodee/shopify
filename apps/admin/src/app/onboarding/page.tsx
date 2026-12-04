@@ -5,7 +5,7 @@ import { TopBar } from '@/components/top-bar';
 import { getCurrentUser, getStartTemplate } from '@/lib/session';
 import { createStoreAction } from './actions';
 
-export const metadata = { title: 'Create a store · Merchant Admin' };
+export const metadata = { title: 'Create a store' };
 
 const storefrontDomain = process.env.STOREFRONT_ROOT_DOMAIN ?? 'localhost:3200';
 

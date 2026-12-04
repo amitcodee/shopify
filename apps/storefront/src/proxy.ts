@@ -23,6 +23,13 @@ const adminOrigin = new URL(process.env.ADMIN_PUBLIC_URL ?? 'http://localhost:31
 
 /** Per-request CSP nonce plus security headers for every storefront page. */
 export function proxy(request: NextRequest) {
+  // One canonical marketing host: www.<root> redirects permanently to the bare domain.
+  const root = process.env.STOREFRONT_ROOT_DOMAIN?.toLowerCase();
+  const host = (request.headers.get('host') ?? '').toLowerCase().replace(/:\d+$/, '');
+  if (isProd && root && root !== 'localhost' && host === `www.${root}`) {
+    const target = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${root}`);
+    return NextResponse.redirect(target, 308);
+  }
   const nonce = btoa(crypto.randomUUID());
   // Theme editor preview: `?theme_draft=<token>` (then its cookie) lets the admin frame this
   // page and shows the unpublished draft. The API checks the token; here it is only forwarded.

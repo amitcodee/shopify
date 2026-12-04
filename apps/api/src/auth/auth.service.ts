@@ -205,7 +205,7 @@ export class AuthService {
         totpLastStep: null,
       },
     });
-    return { secret, otpauthUrl: otpauthUrl(secret, actor.email, 'Commerce Platform') };
+    return { secret, otpauthUrl: otpauthUrl(secret, actor.email, 'MakeEShop') };
   }
 
   /** Turning 2FA on or off signs out every other session (keepSessionId stays signed in). */

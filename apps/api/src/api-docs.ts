@@ -237,15 +237,15 @@ function scalarPage(nonce: string): string {
     hideClientButton: false,
     defaultHttpClient: { targetKey: 'node', clientKey: 'fetch' },
     authentication: { preferredSecurityScheme: 'bearer' },
-    metaData: { title: 'API reference · Commerce Platform' },
+    metaData: { title: 'API reference · MakeEShop' },
   };
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API reference · Commerce Platform</title>
-<meta name="description" content="REST API reference for Commerce Platform: authentication, errors, pagination, webhooks and every endpoint.">
+<title>API reference · MakeEShop</title>
+<meta name="description" content="REST API reference for MakeEShop: authentication, errors, pagination, webhooks and every endpoint.">
 </head>
 <body>
 <div id="app"></div>
@@ -263,7 +263,7 @@ function scalarPage(nonce: string): string {
 export function setupApiDocs(app: INestApplication, env: Env): void {
   if (env.API_DOCS === 'false') return;
   const builder = new DocumentBuilder()
-    .setTitle('Commerce Platform API')
+    .setTitle('MakeEShop API')
     .setDescription(description())
     .setVersion('v1')
     .addBearerAuth({
@@ -279,7 +279,7 @@ export function setupApiDocs(app: INestApplication, env: Env): void {
     () => nameOperations(SwaggerModule.createDocument(app, config)),
     {
       jsonDocumentUrl: 'api/openapi.json',
-      customSiteTitle: 'API reference (Swagger) · Commerce Platform',
+      customSiteTitle: 'API reference (Swagger) · MakeEShop',
       customCss: CSS,
       swaggerOptions: {
         docExpansion: 'none',

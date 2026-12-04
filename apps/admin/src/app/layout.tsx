@@ -9,8 +9,11 @@ import './globals.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Merchant Admin',
-  description: 'Manage your stores, products, and orders.',
+  title: { default: 'MakeEShop Admin', template: '%s · MakeEShop Admin' },
+  description: 'Manage your MakeEShop stores, products and orders.',
+  icons: { icon: '/brand/icon.svg' },
+  // The admin is private: the marketing site (the bare domain) is what search engines index.
+  robots: { index: false, follow: false },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

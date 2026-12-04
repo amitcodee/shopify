@@ -5,6 +5,7 @@ import { GUIDES } from '@/components/landing/guides-data';
 import { LEGAL_DOCS } from '@/components/landing/legal-data';
 import { requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
+import { siteUrl } from '@/lib/seo';
 
 /** Depends on the request host (each store has its own), so never prerendered at build time. */
 export const dynamic = 'force-dynamic';
@@ -27,12 +28,25 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...LEGAL_DOCS.map((d) => `/legal/${d.slug}`),
   ];
-  return paths.map((path) => ({ url: `${origin}${path}`, priority: path === '/' ? 1 : undefined }));
+  const now = new Date();
+  return paths.map((path) => ({
+    url: `${origin}${path}`,
+    lastModified: now,
+    changeFrequency: path === '/' || path === '/pricing' ? 'weekly' : 'monthly',
+    priority:
+      path === '/'
+        ? 1
+        : ['/pricing', '/templates', '/features'].includes(path)
+          ? 0.9
+          : path.startsWith('/legal')
+            ? 0.3
+            : 0.6,
+  }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!(await getShop())) {
-    return isRootHost(await requestHost()) ? platformSitemap(await storeOrigin()) : [];
+    return isRootHost(await requestHost()) ? platformSitemap(siteUrl()) : [];
   }
   const [origin, data] = await Promise.all([storeOrigin(), sf<StorefrontSitemap>('/sitemap')]);
   return [

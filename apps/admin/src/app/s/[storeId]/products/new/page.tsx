@@ -8,7 +8,7 @@ import { saveProductAction, searchVariantsAction } from '../actions';
 import { ProductEditor } from '../product-editor';
 import { guide } from '@/lib/storefront';
 
-export const metadata = { title: 'Add product · Merchant Admin' };
+export const metadata = { title: 'Add product' };
 
 export default async function NewProductPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;

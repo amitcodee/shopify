@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ActionForm, Field, SubmitButton } from '@/components/form';
 import { forgotPasswordAction } from '../recovery-actions';
 
-export const metadata = { title: 'Forgot password · Merchant Admin' };
+export const metadata = { title: 'Forgot password' };
 
 export default function ForgotPasswordPage() {
   return (

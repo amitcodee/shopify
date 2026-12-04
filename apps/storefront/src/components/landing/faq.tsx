@@ -1,3 +1,4 @@
+import { faqPage, jsonLd } from '@/lib/seo';
 import { FREE_TEMPLATE_COUNT, PREMIUM_FROM_PRICE, PREMIUM_STYLES } from '@repo/contracts';
 import { fetchPlanTerms } from './public-api';
 import { inr } from './template-card';
@@ -59,6 +60,10 @@ export async function Faq() {
   const faqs = FAQS.map((f) => (f.a === FEES_ANSWER ? { ...f, a: fees } : f));
   return (
     <section id="faq" className="scroll-mt-24 bg-mk-subtle py-20 sm:py-28">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqPage(faqs)) }}
+      />
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
           <p className="text-xs font-semibold tracking-[0.14em] text-mk-accent uppercase">FAQ</p>

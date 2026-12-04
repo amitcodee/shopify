@@ -3,7 +3,7 @@ import { Badge, Card, PageHeader } from '@/components/ui';
 import { getCurrentUser } from '@/lib/session';
 import { TwoFactor } from './two-factor';
 
-export const metadata = { title: 'Security · Merchant Admin' };
+export const metadata = { title: 'Security' };
 
 export default async function SecurityPage() {
   const user = await getCurrentUser();

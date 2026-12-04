@@ -40,3 +40,4 @@ export * from './gst-returns.js';
 export * from './reviews.js';
 export * from './platform-commerce.js';
 export * from './support.js';
+export * from './brand.js';

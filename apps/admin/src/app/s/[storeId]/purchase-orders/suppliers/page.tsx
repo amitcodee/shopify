@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
 import { PurchasingTabs } from '../shared';
 
-export const metadata = { title: 'Suppliers · Merchant Admin' };
+export const metadata = { title: 'Suppliers' };
 
 export default async function SuppliersPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;

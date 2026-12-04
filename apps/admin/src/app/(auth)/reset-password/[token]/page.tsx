@@ -1,7 +1,7 @@
 import { ActionForm, Field, SubmitButton } from '@/components/form';
 import { resetPasswordAction } from '../../recovery-actions';
 
-export const metadata = { title: 'Choose a new password · Merchant Admin' };
+export const metadata = { title: 'Choose a new password' };
 
 export default async function ResetPasswordPage({
   params,

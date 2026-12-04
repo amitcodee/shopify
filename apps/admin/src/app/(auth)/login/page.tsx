@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Alert, linkClass } from '@/components/ui';
 import { LoginForm } from './login-form';
 
-export const metadata = { title: 'Sign in · Merchant Admin' };
+export const metadata = { title: 'Sign in' };
 
 export default async function LoginPage({
   searchParams,

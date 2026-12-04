@@ -27,14 +27,14 @@ export const LEGAL_UPDATED = '17 November 2026';
 const terms: LegalDoc = {
   slug: 'terms',
   title: 'Terms of Service',
-  summary: 'The agreement between you and Commerce Platform when you create and run a store.',
+  summary: 'The agreement between you and MakeEShop when you create and run a store.',
   updated: LEGAL_UPDATED,
   sections: [
     {
       id: 'agreement',
       title: 'About these terms',
       blocks: [
-        'These Terms of Service (“Terms”) govern your use of Commerce Platform — the website, the merchant admin, the storefronts we host for you and the API (together, the “Service”). By creating an account or using the Service you agree to these Terms. If you use the Service on behalf of a business, you confirm you are authorised to accept them for that business.',
+        'These Terms of Service (“Terms”) govern your use of MakeEShop — the website, the merchant admin, the storefronts we host for you and the API (together, the “Service”). By creating an account or using the Service you agree to these Terms. If you use the Service on behalf of a business, you confirm you are authorised to accept them for that business.',
         'Our Privacy Policy, Cookie Policy, Acceptable Use Policy, Billing & Refund Policy, Service Delivery Policy, Data Processing Terms, Intellectual Property Policy and Grievance Redressal Policy form part of these Terms.',
       ],
     },
@@ -137,7 +137,7 @@ const privacy: LegalDoc = {
       id: 'scope',
       title: 'Who this policy covers',
       blocks: [
-        'This policy explains how Commerce Platform (“we”) handles personal data about merchants and their staff who use our admin, and about visitors to this website.',
+        'This policy explains how MakeEShop (“we”) handles personal data about merchants and their staff who use our admin, and about visitors to this website.',
         {
           note: 'Shoppers on a store: the merchant who runs the store decides how your data is used and is responsible for it. We process it on their behalf, as described in our Data Processing terms. Contact the store directly about your data; we will help them respond.',
         },
@@ -367,7 +367,7 @@ const cookies: LegalDoc = {
 const acceptableUse: LegalDoc = {
   slug: 'acceptable-use',
   title: 'Acceptable Use Policy',
-  summary: 'What you may not sell or do on Commerce Platform, and what happens if you do.',
+  summary: 'What you may not sell or do on MakeEShop, and what happens if you do.',
   updated: LEGAL_UPDATED,
   sections: [
     {
@@ -570,7 +570,7 @@ const serviceDelivery: LegalDoc = {
       id: 'digital',
       title: 'A digital service',
       blocks: [
-        'Commerce Platform is software provided online. We do not ship any physical goods to merchants, so there are no shipping charges, couriers or delivery addresses involved in buying a plan.',
+        'MakeEShop is software provided online. We do not ship any physical goods to merchants, so there are no shipping charges, couriers or delivery addresses involved in buying a plan.',
       ],
     },
     {

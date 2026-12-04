@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return isRootHost(await requestHost())
     ? {
         title: 'Contact',
-        description: 'Get help with your Commerce Platform store: guides, FAQ and email support.',
+        description: 'Get help with your MakeEShop store: guides, FAQ and email support.',
       }
     : {};
 }

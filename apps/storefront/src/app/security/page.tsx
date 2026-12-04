@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? {
         title: 'Security',
         description:
-          'How Commerce Platform protects stores: database-level isolation, hosted card payments, two-factor sign-in and more.',
+          'How MakeEShop protects stores: database-level isolation, hosted card payments, two-factor sign-in and more.',
       }
     : {};
 }

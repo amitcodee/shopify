@@ -5,7 +5,7 @@ import { linkClass } from '@/components/ui';
 import { marketingUrl } from '@/lib/storefront';
 import { signupAction } from '../actions';
 
-export const metadata = { title: 'Create account · Merchant Admin' };
+export const metadata = { title: 'Create account' };
 
 /** `?email=` and `?template=` come from the marketing site's sign-up links. */
 export default async function SignupPage({

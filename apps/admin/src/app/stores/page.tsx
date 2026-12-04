@@ -16,7 +16,7 @@ import { storefrontUrlFor } from '@/lib/storefront';
 import { StorePreview } from './store-preview';
 import { StoresBrowser } from './stores-browser';
 
-export const metadata = { title: 'Your stores · Merchant Admin' };
+export const metadata = { title: 'Your stores' };
 
 const ROLE_LABELS: Record<StoreRole, string> = { OWNER: 'Owner', ADMIN: 'Admin', STAFF: 'Staff' };
 

@@ -1,4 +1,4 @@
-/** The Commerce Platform mark and wordmark. */
+/** The MakeEShop mark and wordmark. */
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
@@ -16,7 +16,7 @@ export function Logo() {
       <span
         className={`font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold tracking-[-0.01em] whitespace-nowrap text-mk-fg`}
       >
-        Commerce Platform
+        MakeEShop
       </span>
     </span>
   );

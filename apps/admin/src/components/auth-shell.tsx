@@ -66,7 +66,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <LogoMark inverted className="h-8 w-8" />
-            <span className="text-base font-semibold tracking-tight">Commerce Platform</span>
+            <span className="text-base font-semibold tracking-tight">MakeEShop</span>
           </a>
           <a
             href={site}
@@ -99,9 +99,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <header className="flex items-center justify-between px-6 pt-6 lg:hidden">
           <a href={site} className="flex items-center gap-2.5">
             <LogoMark className="h-8 w-8" />
-            <span className="text-base font-semibold tracking-tight text-slate-900">
-              Commerce Platform
-            </span>
+            <span className="text-base font-semibold tracking-tight text-slate-900">MakeEShop</span>
           </a>
           <a href={site} className={`text-sm text-slate-500 ${footLink}`}>
             Back to website
@@ -111,7 +109,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="auth-rise w-full max-w-[400px] [animation-delay:80ms]">{children}</div>
         </main>
         <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-6 pb-6 text-xs text-slate-500">
-          <span>© {new Date().getFullYear()} Commerce Platform</span>
+          <span>© {new Date().getFullYear()} MakeEShop</span>
           <a href={`${site}/legal/terms`} className={footLink}>
             Terms
           </a>

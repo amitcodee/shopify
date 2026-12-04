@@ -1,4 +1,4 @@
-import { THEME_PREVIEW_PARAM } from '@repo/contracts';
+import { BRAND, THEME_PREVIEW_PARAM } from '@repo/contracts';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
@@ -7,6 +7,7 @@ import { StoreFooter } from '@/components/footer/store-footer';
 import { StoreHeader } from '@/components/header/store-header';
 import { PlatformSite } from '@/components/platform-landing';
 import { requestHost } from '@/lib/api';
+import { siteUrl } from '@/lib/seo';
 import { StoreApps } from '@/components/apps/store-apps';
 import { EditorBridge } from '@/components/editor-bridge';
 import { ScrollReveal } from '@/components/landing/scroll-reveal';
@@ -25,13 +26,50 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const shop = await getShop();
   if (!shop && isRootHost(await requestHost())) {
+    const url = siteUrl();
+    const path = ((await headers()).get('x-pathname') ?? '/').replace(/\/+$/, '') || '/';
+    const verification = {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.BING_SITE_VERIFICATION
+        ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION }
+        : undefined,
+    };
     return {
+      metadataBase: new URL(url),
+      applicationName: BRAND.name,
       title: {
-        default: 'Commerce Platform — Start your online store',
-        template: '%s · Commerce Platform',
+        default: `${BRAND.name}: ${BRAND.tagline} | Free 7-day trial`,
+        template: `%s · ${BRAND.name}`,
       },
-      description:
-        'Create an online store with templates for 12 industries, built-in checkout, multi-currency selling and everything you need to run it.',
+      description: BRAND.description,
+      keywords: [
+        BRAND.name,
+        'online store builder India',
+        'create online store',
+        'ecommerce website builder',
+        'free online store templates',
+        'sell online India',
+        'UPI payments online store',
+        'cash on delivery website',
+        'GST invoice online store',
+        'Shopify alternative India',
+      ],
+      // Each marketing page is its own canonical URL on the bare domain (never www or a store).
+      alternates: { canonical: path, languages: { 'en-IN': path } },
+      openGraph: {
+        type: 'website',
+        siteName: BRAND.name,
+        locale: 'en_IN',
+        url: path,
+        images: [
+          { url: '/brand/og', width: 1200, height: 630, alt: `${BRAND.name}: ${BRAND.tagline}` },
+        ],
+      },
+      twitter: { card: 'summary_large_image', images: ['/brand/og'] },
+      icons: { icon: '/brand/icon.svg', apple: '/brand/icon.svg' },
+      robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+      category: 'business',
+      verification,
     };
   }
   return shop
@@ -39,7 +77,7 @@ export async function generateMetadata(): Promise<Metadata> {
         title: { default: shop.name, template: `%s · ${shop.name}` },
         description: `Shop ${shop.name}`,
       }
-    : { title: 'Commerce Platform' };
+    : { title: BRAND.name, robots: { index: false } };
 }
 
 /** Paths that belong to one shopper and keep working while the store is locked. */

@@ -7,7 +7,7 @@ import { searchVariantsAction } from '../../products/actions';
 import { reorderSuggestionsAction, savePurchaseOrderAction } from '../actions';
 import { PurchaseOrderForm } from '../purchase-order-form';
 
-export const metadata = { title: 'Create purchase order · Merchant Admin' };
+export const metadata = { title: 'Create purchase order' };
 
 export default async function NewPurchaseOrderPage({
   params,

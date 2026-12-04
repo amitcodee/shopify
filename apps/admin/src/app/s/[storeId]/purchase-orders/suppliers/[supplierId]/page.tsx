@@ -16,7 +16,7 @@ import { ActionButton } from '../../action-button';
 import { PurchaseOrderStatusBadge } from '../../shared';
 import { SupplierForm } from '../supplier-form';
 
-export const metadata = { title: 'Supplier · Merchant Admin' };
+export const metadata = { title: 'Supplier' };
 
 export default async function SupplierPage({
   params,

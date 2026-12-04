@@ -7,7 +7,7 @@ import { isRootHost } from '@/lib/shop';
 export async function generateMetadata(): Promise<Metadata> {
   return isRootHost(await requestHost())
     ? {
-        title: { absolute: 'Switch to Commerce Platform' },
+        title: { absolute: 'Switch to MakeEShop' },
         description:
           'Move your store with a product CSV import, connect your domain and payments, and launch with a clear checklist.',
       }
