@@ -1,7 +1,7 @@
 import { currencyDigits, formatMoney } from '@repo/contracts';
 
-/** One hue, dark to light: the best seller is darkest. */
-const SHADES = ['#4a50d4', '#8c93f3', '#c9cdfb'];
+/** One hue (the accent scale, so it follows the theme), dark to light: best seller darkest. */
+const SHADES = ['var(--color-indigo-600)', 'var(--color-indigo-400)', 'var(--color-indigo-200)'];
 const REST = '#d4d4d8';
 const EMPTY = 'var(--color-slate-100)';
 

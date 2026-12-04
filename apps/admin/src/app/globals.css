@@ -4,8 +4,8 @@
 
 /*
  * Admin design tokens. Neutrals are Tailwind's slate scale (softened). The accent is the brand
- * indigo (the logo color), tuned a little calmer than Tailwind's: screens are written with the
- * indigo utilities, so this file alone sets the look. Semantic colours: emerald = success,
+ * green (the logo color): screens are written with the `indigo-*` utilities and this file maps
+ * that scale to green, so it alone sets the look. 600 keeps white text at WCAG AA (4.5:1). Semantic colours: emerald = success,
  * amber = attention, red = critical, sky = informational. Charts use --chart-current.
  */
 @theme {
@@ -15,19 +15,19 @@
   --font-sans:
     'Inter', 'Inter var', 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui,
     -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  /* Soft, cool canvas; the accent is the brand's calm indigo (the logo color), softened. */
-  --color-canvas: #f5f6f9;
-  --color-indigo-50: #f2f3ff;
-  --color-indigo-100: #e5e7ff;
-  --color-indigo-200: #cdd1fd;
-  --color-indigo-300: #a7aefa;
-  --color-indigo-400: #7d86f3;
-  --color-indigo-500: #5b63e6;
-  --color-indigo-600: #4a50d4;
-  --color-indigo-700: #3d41b4;
-  --color-indigo-800: #333692;
-  --color-indigo-900: #2c2e74;
-  --color-indigo-950: #1b1c45;
+  /* Soft neutral canvas; the accent is the brand green (the logo color). */
+  --color-canvas: #f7f8f8;
+  --color-indigo-50: #ecf8f2;
+  --color-indigo-100: #d3f0e2;
+  --color-indigo-200: #a9e2c8;
+  --color-indigo-300: #72cda5;
+  --color-indigo-400: #34b07f;
+  --color-indigo-500: #12a06c;
+  --color-indigo-600: #08875b;
+  --color-indigo-700: #066b48;
+  --color-indigo-800: #065a3d;
+  --color-indigo-900: #064a33;
+  --color-indigo-950: #032a1d;
   /* Darker than Tailwind's slate so small muted text stays readable (WCAG AA). */
   --color-slate-400: #66758a;
   --color-slate-500: #556379;
@@ -196,7 +196,7 @@
 
 /* Chart data colors (validated for color-blind separation) and the striped bar fill. */
 :root {
-  --chart-current: #5b63e6;
+  --chart-current: #12a06c;
   --chart-previous: #71717a;
 }
 .bar-hatch {
@@ -228,17 +228,17 @@
   --color-slate-950: #f8fafc;
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-raised: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
-  --color-indigo-50: #1b1d38;
-  --color-indigo-100: #24274c;
-  --color-indigo-200: #31356a;
-  --color-indigo-300: #4c52a6;
-  --color-indigo-400: #8c93f6;
-  --color-indigo-500: #7d84f2;
-  --color-indigo-600: #5f66e4;
-  --color-indigo-700: #c5c9fd;
-  --color-indigo-800: #dadcfe;
-  --color-indigo-900: #eceeff;
-  --chart-current: #8c93f6;
+  --color-indigo-50: #0f2a20;
+  --color-indigo-100: #133626;
+  --color-indigo-200: #184732;
+  --color-indigo-300: #1f6a49;
+  --color-indigo-400: #3ccf8e;
+  --color-indigo-500: #2fbf83;
+  --color-indigo-600: #0d8457;
+  --color-indigo-700: #9fe8c4;
+  --color-indigo-800: #c3f1d9;
+  --color-indigo-900: #e3f9ed;
+  --chart-current: #3ccf8e;
   --chart-previous: #8493a3;
   --color-red-50: #34161a;
   --color-red-100: #451c21;
@@ -313,4 +313,15 @@
 }
 [data-mode='dark'] :is(.hover\:bg-slate-800:hover, .hover\:bg-slate-900:hover) {
   background-color: #2c3947;
+}
+
+/* App shell (src/components/app-shell.tsx): the desktop sidebar can be hidden; the choice is
+   kept in a cookie and rendered on the server, so there is no flash. */
+@media (min-width: 48rem) {
+  #admin-shell[data-sidebar='collapsed'] .shell-aside {
+    display: none;
+  }
+  #admin-shell[data-sidebar='collapsed'] .shell-main {
+    padding-left: 0.5rem;
+  }
 }

@@ -8,15 +8,15 @@ export function LogoMark({
 }) {
   return (
     <svg aria-hidden viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
-      <rect width="32" height="32" rx="8" fill={inverted ? '#ffffff' : '#4f46e5'} />
+      <rect width="32" height="32" rx="8" fill={inverted ? '#ffffff' : '#08875b'} />
       <path
         d="M9.5 12.5h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4h-8a1.5 1.5 0 0 1-1.5-1.4z"
-        fill={inverted ? '#4f46e5' : '#ffffff'}
+        fill={inverted ? '#08875b' : '#ffffff'}
       />
       <path
         d="M12.5 14.5v-3a3.5 3.5 0 0 1 7 0v3"
         fill="none"
-        stroke={inverted ? '#4f46e5' : '#ffffff'}
+        stroke={inverted ? '#08875b' : '#ffffff'}
         strokeWidth="1.8"
         strokeLinecap="round"
       />
