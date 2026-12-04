@@ -3,8 +3,9 @@ import {
   formatMoney,
   type Plan,
   type TemplatePurchaseRecord,
+  yearlySavingPercent,
 } from '@repo/contracts';
-import { Alert, Badge, Card, formatDateTime, Table, Td } from '@/components/ui';
+import { Alert, Badge, Card, formatDateTime, Table, Td, ViewTabs } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
 import { SmallAction } from '../small-action';
@@ -88,7 +89,9 @@ function statusText(billing: BillingOverview): string {
       }
       return billing.cancelAtPeriodEnd
         ? `Your subscription ends on ${formatDateTime(billing.currentPeriodEnd)}. Subscribe again to keep the store online after that.`
-        : `${money(billing.onIntroPrice && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly, plan.currency)}/month · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`;
+        : billing.interval === 'year' && plan.priceYearly !== null
+          ? `${money(plan.priceYearly, plan.currency)}/year · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`
+          : `${money(billing.onIntroPrice && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly, plan.currency)}/month · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`;
     case 'PAST_DUE':
       return `Your last payment failed and is being retried. Your store keeps working until ${formatDateTime(billing.graceEndsAt ?? billing.currentPeriodEnd)}; update your payment method to avoid a pause.`;
     case 'CANCELLED':
@@ -98,7 +101,24 @@ function statusText(billing: BillingOverview): string {
   }
 }
 
-function PlanPrice({ plan, intro }: { plan: Plan; intro: boolean }) {
+function PlanPrice({ plan, intro, yearly }: { plan: Plan; intro: boolean; yearly: boolean }) {
+  if (yearly && plan.priceYearly !== null) {
+    const saving = yearlySavingPercent(plan);
+    return (
+      <div className="mt-3">
+        <p className="text-3xl font-bold tracking-tight">
+          {money(plan.priceYearly, plan.currency)}
+          <span className="text-sm font-normal text-slate-500">/year</span>
+        </p>
+        <p className="mt-1 text-sm text-slate-600">
+          Paid once a year
+          {saving > 0
+            ? ` · save ${saving}% against ${money(plan.priceMonthly, plan.currency)}/month`
+            : ''}
+        </p>
+      </div>
+    );
+  }
   if (intro && plan.introPrice !== null) {
     return (
       <div className="mt-3">
@@ -133,10 +153,10 @@ export default async function BillingPage({
   searchParams,
 }: {
   params: Promise<{ storeId: string }>;
-  searchParams: Promise<{ upgraded?: string; locked?: string }>;
+  searchParams: Promise<{ upgraded?: string; locked?: string; interval?: string }>;
 }) {
   const { storeId } = await params;
-  const { upgraded, locked } = await searchParams;
+  const { upgraded, locked, interval: intervalParam } = await searchParams;
   const [store, billing, templatePurchases] = await Promise.all([
     getStore(storeId),
     api<BillingOverview>(`/admin/stores/${storeId}/billing`),
@@ -145,6 +165,9 @@ export default async function BillingPage({
     ),
   ]);
   const canManage = store.permissions.includes('billing:manage');
+  const anyYearly = billing.plans.some((p) => p.priceYearly !== null && p.priceMonthly > 0);
+  const interval: 'month' | 'year' =
+    anyYearly && (intervalParam ?? billing.interval) === 'year' ? 'year' : 'month';
   const subscribed =
     billing.provider !== 'none' &&
     billing.action !== 'subscribe' &&
@@ -198,16 +221,36 @@ export default async function BillingPage({
         ) : null}
       </Card>
 
+      {anyYearly ? (
+        <ViewTabs
+          label="Billing period"
+          items={[
+            {
+              label: 'Monthly',
+              href: `/s/${storeId}/settings/billing?interval=month`,
+              active: interval === 'month',
+            },
+            {
+              label: `Yearly · save up to ${Math.max(...billing.plans.map(yearlySavingPercent))}%`,
+              href: `/s/${storeId}/settings/billing?interval=year`,
+              active: interval === 'year',
+            },
+          ]}
+        />
+      ) : null}
       <div
         className={`grid grid-cols-1 gap-4 ${billing.plans.length > 1 ? 'md:grid-cols-2 xl:grid-cols-3' : 'max-w-xl'}`}
       >
         {billing.plans.map((p) => {
+          const yearly = interval === 'year' && p.priceYearly !== null && p.priceMonthly > 0;
           const current = p.id === billing.plan.id;
+          const currentTerms = current && billing.interval === (yearly ? 'year' : 'month');
           const intro =
+            !yearly &&
             (billing.introAvailable || (current && billing.onIntroPrice)) &&
             p.introPrice !== null &&
             p.introCycles > 0;
-          const showSubscribe = canManage && (!current || !subscribed);
+          const showSubscribe = canManage && (!currentTerms || !subscribed);
           return (
             <section
               key={p.id}
@@ -215,9 +258,13 @@ export default async function BillingPage({
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-lg font-semibold">{p.name}</h3>
-                {intro ? <Badge tone="indigo">Launch offer</Badge> : null}
+                {intro ? (
+                  <Badge tone="indigo">Launch offer</Badge>
+                ) : yearly && yearlySavingPercent(p) > 0 ? (
+                  <Badge tone="green">Save {yearlySavingPercent(p)}%</Badge>
+                ) : null}
               </div>
-              <PlanPrice plan={p} intro={intro} />
+              <PlanPrice plan={p} intro={intro} yearly={yearly} />
               <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
                 {p.trialDays > 0 && billing.status === 'TRIALING' ? (
                   <li>✓ {p.trialDays}-day free trial — pay nothing today</li>
@@ -253,15 +300,20 @@ export default async function BillingPage({
                   <SubscribeButton
                     storeId={storeId}
                     planId={p.id}
+                    interval={yearly ? 'year' : 'month'}
                     label={
-                      current
+                      current && !subscribed
                         ? billing.status === 'TRIALING'
                           ? 'Subscribe now'
                           : 'Subscribe'
-                        : `Switch to ${p.name}`
+                        : current
+                          ? yearly
+                            ? 'Switch to yearly billing'
+                            : 'Switch to monthly billing'
+                          : `Switch to ${p.name}${yearly ? ' (yearly)' : ''}`
                     }
                   />
-                ) : current ? (
+                ) : currentTerms ? (
                   <Badge tone="indigo">Your plan</Badge>
                 ) : null}
               </div>

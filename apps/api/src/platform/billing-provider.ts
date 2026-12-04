@@ -5,7 +5,9 @@ export interface StartSubscriptionInput {
   storeId: string;
   planId: string;
   planName: string;
-  priceMonthly: number;
+  /** The amount charged each `interval`. */
+  amount: number;
+  interval: 'month' | 'year';
   currency: string;
   email: string;
   successUrl: string;
@@ -67,8 +69,8 @@ export class StripeBillingProvider implements BillingProvider {
           quantity: 1,
           price_data: {
             currency: input.currency.toLowerCase(),
-            unit_amount: input.priceMonthly,
-            recurring: { interval: 'month' },
+            unit_amount: input.amount,
+            recurring: { interval: input.interval },
             product_data: { name: `${input.planName} plan` },
           },
         },

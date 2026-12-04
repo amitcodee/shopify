@@ -39,6 +39,11 @@ import { TemplatePurchasesService } from './template-purchases.js';
 
 /** Regular subscriptions run for 10 years of monthly charges (Razorpay needs a count). */
 const REGULAR_TOTAL_COUNT = 120;
+/** Yearly subscriptions: 10 yearly charges. */
+const YEARLY_TOTAL_COUNT = 10;
+const YEAR_DAYS = 365;
+
+type Interval = 'month' | 'year';
 /** A start date closer than this is treated as "start now" (Razorpay rejects past start_at). */
 const MIN_FUTURE_START_MS = 10 * 60_000;
 
@@ -109,6 +114,7 @@ export class BillingService implements OnApplicationBootstrap {
       const plan = subscription.plan;
       return {
         plan: toPlanDto(plan),
+        interval: subscription.billingInterval === 'year' ? 'year' : 'month',
         status: subscription.status,
         currentPeriodEnd: subscription.currentPeriodEnd.toISOString(),
         trialEndsAt: subscription.trialEndsAt?.toISOString() ?? null,
@@ -120,11 +126,12 @@ export class BillingService implements OnApplicationBootstrap {
         introAvailable: !subscription.introUsed && hasIntro(plan),
         // The next charge is at the intro price (intro mandate, or intro months not used up).
         onIntroPrice:
-          subscription.providerPhase === 'intro' ||
-          (subscription.introUsed &&
-            hasIntro(plan) &&
-            ['TRIALING', 'ACTIVE', 'PAST_DUE'].includes(subscription.status) &&
-            invoices.filter((i) => i.status === 'PAID').length < plan.introCycles),
+          subscription.billingInterval !== 'year' &&
+          (subscription.providerPhase === 'intro' ||
+            (subscription.introUsed &&
+              hasIntro(plan) &&
+              ['TRIALING', 'ACTIVE', 'PAST_DUE'].includes(subscription.status) &&
+              invoices.filter((i) => i.status === 'PAID').length < plan.introCycles)),
         action: state.action,
         usage,
         plans: plans.map(toPlanDto),
@@ -153,14 +160,23 @@ export class BillingService implements OnApplicationBootstrap {
     planId: string,
     actor: AuthUser,
     meta: RequestMeta,
+    interval: Interval = 'month',
   ): Promise<ChangePlanResult> {
     const plan = await this.platformDb.plan.findFirst({ where: { id: planId, active: true } });
     if (!plan) throw new NotFoundException('Plan not found.');
+    if (interval === 'year' && (plan.priceYearly === null || plan.priceMonthly <= 0)) {
+      throw new BadRequestException('This plan has no yearly price.');
+    }
 
     const subscription = await this.tenantDb.run(store.id, async (tx) => {
       const current = await this.plans.subscriptionFor(store.id, tx);
       const state = billingState(current);
-      if (current.planId === plan.id && state.action === null && !current.cancelAtPeriodEnd) {
+      if (
+        current.planId === plan.id &&
+        current.billingInterval === interval &&
+        state.action === null &&
+        !current.cancelAtPeriodEnd
+      ) {
         throw new BadRequestException('You are already subscribed to this plan.');
       }
       await this.limits.assertUsageFits(tx, store.id, plan);
@@ -168,7 +184,7 @@ export class BillingService implements OnApplicationBootstrap {
     });
 
     if (this.env.BILLING_PROVIDER === 'razorpay') {
-      return this.startRazorpay(store, subscription, plan, actor, meta);
+      return this.startRazorpay(store, subscription, plan, actor, meta, interval);
     }
 
     if (plan.priceMonthly > 0) {
@@ -176,7 +192,8 @@ export class BillingService implements OnApplicationBootstrap {
         storeId: store.id,
         planId: plan.id,
         planName: plan.name,
-        priceMonthly: plan.priceMonthly,
+        amount: interval === 'year' ? plan.priceYearly! : plan.priceMonthly,
+        interval,
         currency: plan.currency,
         email: actor.email,
         successUrl: `${this.env.ADMIN_PUBLIC_URL}/s/${store.id}/settings/billing?upgraded=1`,
@@ -191,7 +208,16 @@ export class BillingService implements OnApplicationBootstrap {
       }
     }
 
-    await this.activate(store.id, subscription, plan, this.provider.name, null, actor, meta);
+    await this.activate(
+      store.id,
+      subscription,
+      plan,
+      this.provider.name,
+      null,
+      actor,
+      meta,
+      plan.priceMonthly > 0 ? interval : 'month',
+    );
     return { checkoutUrl: null, checkout: null, billing: await this.overview(store.id) };
   }
 
@@ -204,10 +230,13 @@ export class BillingService implements OnApplicationBootstrap {
     providerRef: string | null,
     actor: AuthUser | null,
     meta?: RequestMeta,
+    interval: Interval = 'month',
   ): Promise<void> {
     const now = new Date();
-    const periodEnd = addDays(now, this.plans.periodDays());
-    const intro = provider === 'mock' && hasIntro(plan) && !subscription.introUsed;
+    const yearly = interval === 'year' && plan.priceYearly !== null;
+    const periodEnd = addDays(now, yearly ? YEAR_DAYS : this.plans.periodDays());
+    // The intro price is for monthly billing only.
+    const intro = !yearly && provider === 'mock' && hasIntro(plan) && !subscription.introUsed;
     await this.platformDb.$transaction(async (tx) => {
       const paidMockInvoices =
         provider === 'mock'
@@ -224,6 +253,7 @@ export class BillingService implements OnApplicationBootstrap {
           currentPeriodEnd: periodEnd,
           trialEndsAt: null,
           pendingPlanId: null,
+          billingInterval: yearly ? 'year' : 'month',
           graceEndsAt: null,
           cancelAtPeriodEnd: false,
           provider,
@@ -233,13 +263,17 @@ export class BillingService implements OnApplicationBootstrap {
         },
       });
       if (plan.priceMonthly > 0 && provider === 'mock') {
-        const onIntro = hasIntro(plan) && (intro || paidMockInvoices < plan.introCycles);
+        const onIntro = !yearly && hasIntro(plan) && (intro || paidMockInvoices < plan.introCycles);
         await tx.platformInvoice.create({
           data: {
             storeId,
             subscriptionId: subscription.id,
             planName: plan.name,
-            amount: onIntro && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly,
+            amount: yearly
+              ? plan.priceYearly!
+              : onIntro && plan.introPrice !== null
+                ? plan.introPrice
+                : plan.priceMonthly,
             currency: plan.currency,
             status: 'PAID',
             periodStart: now,
@@ -255,7 +289,7 @@ export class BillingService implements OnApplicationBootstrap {
         action: 'billing.plan_changed',
         entityType: 'subscription',
         entityId: subscription.id,
-        data: { plan: plan.code },
+        data: { plan: plan.code, interval: yearly ? 'year' : 'month' },
         meta,
       });
     });
@@ -272,10 +306,20 @@ export class BillingService implements OnApplicationBootstrap {
   private async razorpayPlans(
     plan: Plan,
     withIntro = hasIntro(plan) && !plan.razorpayOfferId,
+    withYearly = false,
   ): Promise<Required<Pick<RazorpayPlanIds, 'regular'>> & RazorpayPlanIds> {
     const razorpay = this.requireRazorpay();
     const all = (plan.providerPlans ?? {}) as Record<string, RazorpayPlanIds>;
     const ids: RazorpayPlanIds = { ...all[razorpay.keyId] };
+    if (withYearly && !ids.yearly && plan.priceYearly !== null) {
+      ids.yearly = await razorpay.createPlan({
+        name: `${plan.name} plan (yearly)`,
+        amount: plan.priceYearly,
+        currency: plan.currency,
+        planId: plan.id,
+        kind: 'yearly',
+      });
+    }
     if (!ids.regular) {
       ids.regular = await razorpay.createPlan({
         name: `${plan.name} plan`,
@@ -294,7 +338,11 @@ export class BillingService implements OnApplicationBootstrap {
         kind: 'intro',
       });
     }
-    if (ids.regular !== all[razorpay.keyId]?.regular || ids.intro !== all[razorpay.keyId]?.intro) {
+    if (
+      ids.regular !== all[razorpay.keyId]?.regular ||
+      ids.intro !== all[razorpay.keyId]?.intro ||
+      ids.yearly !== all[razorpay.keyId]?.yearly
+    ) {
       await this.platformDb.plan.update({
         where: { id: plan.id },
         data: { providerPlans: { ...all, [razorpay.keyId]: ids } as Prisma.InputJsonValue },
@@ -309,8 +357,10 @@ export class BillingService implements OnApplicationBootstrap {
     plan: Plan,
     actor: AuthUser,
     meta: RequestMeta,
+    interval: Interval = 'month',
   ): Promise<ChangePlanResult> {
     const razorpay = this.requireRazorpay();
+    const yearly = interval === 'year' && plan.priceYearly !== null;
     if (plan.priceMonthly <= 0) {
       await this.activate(store.id, subscription, plan, 'manual', null, actor, meta);
       return { checkoutUrl: null, checkout: null, billing: await this.overview(store.id) };
@@ -330,7 +380,7 @@ export class BillingService implements OnApplicationBootstrap {
     // Razorpay refuses an offer on a subscription with a future start_at ("Offer not applicable
     // for this subscription", verified 2026-11-13), so a merchant still in the trial or a paid
     // period gets the intro on its own mandate instead.
-    const intro = hasIntro(plan) && !subscription.introUsed;
+    const intro = !yearly && hasIntro(plan) && !subscription.introUsed;
     const useOffer = intro && !!plan.razorpayOfferId && !startAt;
     let phase: 'intro' | 'regular' = intro && !useOffer ? 'intro' : 'regular';
     let offerId = useOffer ? plan.razorpayOfferId : null;
@@ -344,20 +394,30 @@ export class BillingService implements OnApplicationBootstrap {
         existing.status === 'created' &&
         notes.planId === plan.id &&
         notes.phase === phase &&
+        notes.interval === interval &&
         (existing.offer_id ?? null) === offerId
       ) {
         return this.checkoutResult(store.id, existing, plan, actor);
       }
     }
 
-    const ids = await this.razorpayPlans(plan, phase === 'intro');
+    const ids = await this.razorpayPlans(plan, phase === 'intro', yearly);
     const create = (planIds: RazorpayPlanIds) =>
       razorpay.createSubscription({
-        razorpayPlanId: phase === 'intro' && planIds.intro ? planIds.intro : ids.regular,
-        totalCount: phase === 'intro' ? plan.introCycles : REGULAR_TOTAL_COUNT,
+        razorpayPlanId:
+          yearly && planIds.yearly
+            ? planIds.yearly
+            : phase === 'intro' && planIds.intro
+              ? planIds.intro
+              : ids.regular,
+        totalCount: yearly
+          ? YEARLY_TOTAL_COUNT
+          : phase === 'intro'
+            ? plan.introCycles
+            : REGULAR_TOTAL_COUNT,
         startAt,
         offerId,
-        notes: { storeId: store.id, planId: plan.id, phase },
+        notes: { storeId: store.id, planId: plan.id, phase, interval: yearly ? 'year' : 'month' },
       });
     let created: RazorpaySubscription;
     try {
@@ -401,7 +461,7 @@ export class BillingService implements OnApplicationBootstrap {
         action: 'billing.checkout_started',
         entityType: 'subscription',
         entityId: subscription.id,
-        data: { plan: plan.code, providerRef: created.id, phase },
+        data: { plan: plan.code, providerRef: created.id, phase, interval },
         meta,
       }),
     );
@@ -420,11 +480,13 @@ export class BillingService implements OnApplicationBootstrap {
         amount / 100,
       );
     const description =
-      notes.phase === 'intro' && plan.introPrice !== null
-        ? `${price(plan.introPrice)}/month for ${plan.introCycles} months`
-        : remote.offer_id && plan.introPrice !== null
-          ? `${price(plan.introPrice)}/month for ${plan.introCycles} months, then ${price(plan.priceMonthly)}/month`
-          : `${price(plan.priceMonthly)}/month`;
+      notes.interval === 'year' && plan.priceYearly !== null
+        ? `${price(plan.priceYearly)}/year`
+        : notes.phase === 'intro' && plan.introPrice !== null
+          ? `${price(plan.introPrice)}/month for ${plan.introCycles} months`
+          : remote.offer_id && plan.introPrice !== null
+            ? `${price(plan.introPrice)}/month for ${plan.introCycles} months, then ${price(plan.priceMonthly)}/month`
+            : `${price(plan.priceMonthly)}/month`;
     return {
       checkoutUrl: null,
       checkout: {
@@ -521,6 +583,7 @@ export class BillingService implements OnApplicationBootstrap {
       data.providerRef = remote.id;
       data.providerPhase = notes.phase ?? 'regular';
       data.planId = plan.id;
+      data.billingInterval = notes.interval ?? 'month';
       data.pendingPlanId = null;
       if (notes.phase === 'intro' || remote.offer_id) data.introUsed = true;
     }
@@ -591,7 +654,7 @@ export class BillingService implements OnApplicationBootstrap {
       totalCount: REGULAR_TOTAL_COUNT,
       startAt,
       offerId: null,
-      notes: { storeId, planId: plan.id, phase: 'regular' },
+      notes: { storeId, planId: plan.id, phase: 'regular', interval: 'month' },
     });
     await this.platformDb.subscription.update({
       where: { storeId },
@@ -753,7 +816,16 @@ export class BillingService implements OnApplicationBootstrap {
               where: { id: subscription.pendingPlanId },
             })
           : subscription.plan;
-        await this.activate(subscription.storeId, subscription, plan, 'mock', null, null);
+        await this.activate(
+          subscription.storeId,
+          subscription,
+          plan,
+          'mock',
+          null,
+          null,
+          undefined,
+          subscription.billingInterval === 'year' ? 'year' : 'month',
+        );
       }
       await this.refreshLock(subscription.storeId);
       processed++;

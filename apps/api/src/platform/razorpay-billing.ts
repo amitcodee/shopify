@@ -49,6 +49,8 @@ export interface RazorpayInvoice {
 export interface RazorpayPlanIds {
   regular?: string;
   intro?: string;
+  /** Charged once a year at `priceYearly`. */
+  yearly?: string;
 }
 
 /** Notes we attach to every subscription so webhooks map back to a store and plan. */
@@ -57,6 +59,8 @@ export interface SubscriptionNotes {
   planId: string;
   /** "intro": the intro months on their own mandate; "regular": the normal price. */
   phase: 'intro' | 'regular';
+  /** "year" for yearly billing; missing on older subscriptions (monthly). */
+  interval?: 'month' | 'year';
 }
 
 export function subscriptionNotes(sub: RazorpaySubscription): Partial<SubscriptionNotes> {
@@ -66,6 +70,7 @@ export function subscriptionNotes(sub: RazorpaySubscription): Partial<Subscripti
     storeId: notes.storeId,
     planId: notes.planId,
     phase: notes.phase === 'intro' ? 'intro' : notes.phase === 'regular' ? 'regular' : undefined,
+    interval: notes.interval === 'year' ? 'year' : 'month',
   };
 }
 
@@ -100,16 +105,16 @@ export class RazorpayBilling {
     this.client = new RazorpayClient(keyId, keySecret, fetchImpl, baseUrl);
   }
 
-  /** Creates a monthly Razorpay plan (plans are immutable, so a price change makes a new one). */
+  /** Creates a Razorpay plan (plans are immutable, so a price change makes a new one). */
   async createPlan(input: {
     name: string;
     amount: number;
     currency: string;
     planId: string;
-    kind: 'regular' | 'intro';
+    kind: 'regular' | 'intro' | 'yearly';
   }): Promise<string> {
     const plan = await this.client.request<{ id: string }>('POST', '/v1/plans', {
-      period: 'monthly',
+      period: input.kind === 'yearly' ? 'yearly' : 'monthly',
       interval: 1,
       item: { name: input.name, amount: input.amount, currency: input.currency },
       notes: { planId: input.planId, kind: input.kind },

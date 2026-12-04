@@ -12,6 +12,8 @@ export interface PublicPlan {
   code: string;
   name: string;
   priceMonthly: number;
+  /** A year paid at once (null = monthly only). */
+  priceYearly: number | null;
   currency: string;
   trialDays: number;
   introPrice: number | null;
@@ -43,6 +45,7 @@ export class PublicPlansController {
       code: p.code,
       name: p.name,
       priceMonthly: p.priceMonthly,
+      priceYearly: p.priceYearly,
       currency: p.currency,
       trialDays: p.trialDays,
       introPrice: p.introPrice,

@@ -273,7 +273,15 @@ export class PlatformAdminService {
             s.provider !== 'manual' &&
             s.plan.currency === 'INR',
         )
-        .reduce((sum, s) => sum + s.plan.priceMonthly, 0),
+        // A yearly subscription counts a twelfth of its yearly price each month.
+        .reduce(
+          (sum, s) =>
+            sum +
+            (s.billingInterval === 'year' && s.plan.priceYearly !== null
+              ? Math.round(s.plan.priceYearly / 12)
+              : s.plan.priceMonthly),
+          0,
+        ),
       mrrCurrency: 'INR',
       paidOrders30d: paidOrders,
       gmv30d: gmv.map((g) => ({ currency: g.currency, amount: g._sum.total ?? 0 })),
@@ -1063,6 +1071,7 @@ export class PlatformAdminService {
       const priceChanged =
         before !== null &&
         (before.priceMonthly !== input.priceMonthly ||
+          before.priceYearly !== input.priceYearly ||
           before.currency !== input.currency ||
           before.introPrice !== input.introPrice);
       const plan = planId

@@ -1315,6 +1315,8 @@ model Plan {
   name              String
   /// Monthly price in minor units of `currency` (paise for INR).
   priceMonthly      Int
+  /// Price for a whole year, billed once a year (null = monthly billing only).
+  priceYearly       Int?
   currency          String   @default("INR") @db.Char(3)
   /// Free days before the first charge (no card needed to start).
   trialDays         Int      @default(7)
@@ -1362,6 +1364,8 @@ model Subscription {
   trialEndsAt        DateTime?
   /// Plan to switch to at the end of the current period (scheduled downgrade).
   pendingPlanId      String?            @db.Uuid
+  /// "month" or "year": how often the plan is charged.
+  billingInterval    String             @default("month")
   /// Who bills: "none" (trial, not subscribed yet), "razorpay", "stripe", "mock" (dev), "manual".
   provider           String             @default("none")
   providerRef        String?

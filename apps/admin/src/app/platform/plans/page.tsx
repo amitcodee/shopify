@@ -28,6 +28,15 @@ function PlanFields({ plan }: { plan: Plan | null }) {
         hint="Including GST"
       />
       <Field
+        name="priceYearly"
+        label="Price / year"
+        inputMode="decimal"
+        defaultValue={
+          plan?.priceYearly != null ? minorToDecimalString(plan.priceYearly, plan.currency) : ''
+        }
+        hint="Paid once a year. Empty = monthly only"
+      />
+      <Field
         name="trialDays"
         label="Free trial (days)"
         inputMode="numeric"
@@ -123,7 +132,7 @@ export default async function PlansPage() {
         {plans.map((p) => (
           <Card
             key={p.id}
-            title={`${p.name} — ${p.priceMonthly === 0 ? 'Free' : `${formatMoney(p.priceMonthly, p.currency)}/mo`}${p.introPrice !== null && p.introCycles > 0 ? ` (intro ${formatMoney(p.introPrice, p.currency)} × ${p.introCycles})` : ''}`}
+            title={`${p.name} — ${p.priceMonthly === 0 ? 'Free' : `${formatMoney(p.priceMonthly, p.currency)}/mo`}${p.introPrice !== null && p.introCycles > 0 ? ` (intro ${formatMoney(p.introPrice, p.currency)} × ${p.introCycles})` : ''}${p.priceYearly !== null ? ` · ${formatMoney(p.priceYearly, p.currency)}/yr` : ''}`}
             actions={
               <div className="flex gap-2">
                 {p.isDefault ? <Badge tone="indigo">Default</Badge> : null}

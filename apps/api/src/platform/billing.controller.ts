@@ -48,7 +48,7 @@ export class BillingController {
     @Body(new ZodPipe(changePlanInputSchema)) body: z.output<typeof changePlanInputSchema>,
     @ReqMeta() meta: RequestMeta,
   ): Promise<ChangePlanResult> {
-    return this.billing.changePlan(store, body.planId, user, meta);
+    return this.billing.changePlan(store, body.planId, user, meta, body.interval);
   }
 
   /** Razorpay Checkout success callback (the mandate was authorised). */

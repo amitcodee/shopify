@@ -44,6 +44,8 @@ export const planInputSchema = z.strictObject({
     .regex(/^[a-z0-9-]{2,30}$/, 'Use lowercase letters, numbers and hyphens'),
   name: z.string().trim().min(1).max(60),
   priceMonthly: z.number().int().min(0).max(10_000_000),
+  /** Price for a year paid at once (null = monthly only). No intro price applies to it. */
+  priceYearly: z.number().int().min(100).max(100_000_000).nullable().default(null),
   currency: z.enum(['INR', 'USD']).default('INR'),
   /** Free days before the first charge; 0 = no trial. */
   trialDays: z.number().int().min(0).max(90).default(7),
@@ -72,6 +74,7 @@ export const planSchema = z.object({
   code: z.string(),
   name: z.string(),
   priceMonthly: z.number().int(),
+  priceYearly: z.number().int().nullable(),
   currency: z.string(),
   trialDays: z.number().int(),
   introPrice: z.number().int().nullable(),
@@ -111,8 +114,19 @@ export const usageSchema = z.object({
 });
 export type Usage = z.infer<typeof usageSchema>;
 
+export const billingIntervalSchema = z.enum(['month', 'year']);
+export type BillingInterval = z.infer<typeof billingIntervalSchema>;
+
+/** What a year costs against twelve monthly payments, in whole percent (0 when no saving). */
+export function yearlySavingPercent(plan: { priceMonthly: number; priceYearly: number | null }) {
+  if (!plan.priceYearly || plan.priceMonthly <= 0) return 0;
+  return Math.max(0, Math.round((1 - plan.priceYearly / (plan.priceMonthly * 12)) * 100));
+}
+
 export const billingOverviewSchema = z.object({
   plan: planSchema,
+  /** How the current plan is charged. */
+  interval: billingIntervalSchema,
   status: subscriptionStatusSchema,
   currentPeriodEnd: z.iso.datetime(),
   trialEndsAt: z.iso.datetime().nullable(),
@@ -145,7 +159,10 @@ export const billingOverviewSchema = z.object({
 });
 export type BillingOverview = z.infer<typeof billingOverviewSchema>;
 
-export const changePlanInputSchema = z.strictObject({ planId: z.uuid() });
+export const changePlanInputSchema = z.strictObject({
+  planId: z.uuid(),
+  interval: billingIntervalSchema.default('month'),
+});
 
 /** Opens Razorpay Checkout in the admin to authorise a subscription mandate. */
 export const razorpayCheckoutSchema = z.object({

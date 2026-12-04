@@ -13,7 +13,12 @@ import {
   PhotoPanel,
   SectionHeading,
 } from './page-parts';
-import { FREE_TEMPLATE_COUNT, PREMIUM_FROM_PRICE, PREMIUM_STYLES } from '@repo/contracts';
+import {
+  FREE_TEMPLATE_COUNT,
+  PREMIUM_FROM_PRICE,
+  PREMIUM_STYLES,
+  yearlySavingPercent,
+} from '@repo/contracts';
 import { fetchPublicPlans, planTerms, type PublicPlan, termsSentence } from './public-api';
 import { inr } from './template-card';
 import { signupUrl } from './urls';
@@ -161,6 +166,17 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
                 {plan.priceMonthly > 0 && <span className="text-mk-dim">/month</span>}
               </p>
             )}
+            {plan.priceYearly !== null && plan.priceMonthly > 0 ? (
+              <p className="mt-2 text-sm text-mk-muted">
+                or{' '}
+                <span className="font-semibold text-mk-fg">
+                  {money(plan.priceYearly, plan.currency)}/year
+                </span>
+                {yearlySavingPercent(plan) > 0
+                  ? ` paid yearly, save ${yearlySavingPercent(plan)}%`
+                  : ' paid yearly'}
+              </p>
+            ) : null}
             <PriceTimeline plan={plan} />
             <ul
               className={`mt-8 flex-1 space-y-3.5 border-t pt-8 text-sm ${highlight ? 'border-mk-line text-mk-muted' : 'border-mk-line text-mk-muted'}`}
@@ -214,6 +230,14 @@ function Comparison({ plans }: { plans: PublicPlan[] }) {
   const featured = featuredIndex(plans);
   const rows: { label: string; values: string[] }[] = [
     { label: 'Monthly price', values: plans.map((p) => price(p)) },
+    {
+      label: 'Yearly price',
+      values: plans.map((p) =>
+        p.priceYearly === null || p.priceMonthly === 0
+          ? 'Monthly only'
+          : `${money(p.priceYearly, p.currency)}${yearlySavingPercent(p) > 0 ? ` (save ${yearlySavingPercent(p)}%)` : ''}`,
+      ),
+    },
     { label: 'Products', values: plans.map((p) => count(p.maxProducts)) },
     { label: 'Staff accounts', values: plans.map((p) => count(p.maxStaff)) },
     { label: 'Orders per month', values: plans.map((p) => count(p.maxOrdersPerMonth)) },

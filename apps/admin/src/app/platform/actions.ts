@@ -64,6 +64,11 @@ export async function savePlanAction(
   const currency = requiredString(formData, 'currency') === 'USD' ? 'USD' : 'INR';
   const price = parseMoney(requiredString(formData, 'price'), currency);
   if (price === null) return { error: 'Enter a valid monthly price.' };
+  const yearlyRaw = optionalString(formData, 'priceYearly');
+  const priceYearly = yearlyRaw === undefined ? null : parseMoney(yearlyRaw, currency);
+  if (yearlyRaw !== undefined && priceYearly === null) {
+    return { error: 'Enter a valid yearly price.' };
+  }
   const introRaw = optionalString(formData, 'introPrice');
   const introPrice = introRaw === undefined ? null : parseMoney(introRaw, currency);
   if (introRaw !== undefined && introPrice === null) {
@@ -73,6 +78,7 @@ export async function savePlanAction(
     code: requiredString(formData, 'code'),
     name: requiredString(formData, 'name'),
     priceMonthly: price,
+    priceYearly,
     currency,
     trialDays: Number.parseInt(requiredString(formData, 'trialDays') || '0', 10),
     introPrice,

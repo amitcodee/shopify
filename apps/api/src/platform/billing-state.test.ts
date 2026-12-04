@@ -19,6 +19,7 @@ function sub(overrides: Partial<Subscription>): Subscription {
     currentPeriodEnd: at(4),
     trialEndsAt: at(4),
     pendingPlanId: null,
+    billingInterval: 'month',
     provider: 'none',
     providerRef: null,
     providerPhase: null,
@@ -148,7 +149,12 @@ describe('RazorpayBilling', () => {
       start_at: Math.floor(Date.parse('2026-11-19T10:00:00Z') / 1000),
       offer_id: 'offer_ABCDEFGHIJKLMN',
     });
-    expect(subscriptionNotes(created)).toEqual({ storeId: 's1', planId: 'p1', phase: 'regular' });
+    expect(subscriptionNotes(created)).toEqual({
+      storeId: 's1',
+      planId: 'p1',
+      phase: 'regular',
+      interval: 'month',
+    });
   });
 });
 

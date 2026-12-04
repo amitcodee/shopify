@@ -9,12 +9,16 @@ export type SubscribeResult =
   { error: string } | { checkout: RazorpayCheckout } | { redirectUrl: string } | { done: true };
 
 /** Starts (or changes) the subscription; Razorpay continues in Checkout in the browser. */
-export async function subscribeAction(storeId: string, planId: string): Promise<SubscribeResult> {
+export async function subscribeAction(
+  storeId: string,
+  planId: string,
+  interval: 'month' | 'year' = 'month',
+): Promise<SubscribeResult> {
   let result: ChangePlanResult;
   try {
     result = await api<ChangePlanResult>(`/admin/stores/${storeId}/billing/plan`, {
       method: 'POST',
-      body: { planId },
+      body: { planId, interval },
     });
   } catch (error) {
     if (error instanceof ApiError) return { error: error.message };

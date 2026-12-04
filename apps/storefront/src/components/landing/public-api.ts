@@ -5,6 +5,7 @@ const publicPlanSchema = z.object({
   code: z.string(),
   name: z.string(),
   priceMonthly: z.number().int(),
+  priceYearly: z.number().int().nullable().default(null),
   currency: z.string().default('INR'),
   trialDays: z.number().int().default(0),
   introPrice: z.number().int().nullable().default(null),

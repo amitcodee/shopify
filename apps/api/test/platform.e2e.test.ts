@@ -270,6 +270,56 @@ describe('Plans, billing, limits and platform admin', () => {
     expect(new Date(billing.body.currentPeriodEnd).getTime()).toBeGreaterThan(Date.now());
   });
 
+  it('bills a year at once at the yearly price, renews yearly, and switches back to monthly', async () => {
+    const { store, auth } = await merchantWithStore(ctx);
+    const { standard } = await plans();
+    const url = `/api/v1/admin/stores/${store.id}/billing/plan`;
+    const yearly = await ctx
+      .http()
+      .post(url)
+      .set(auth)
+      .send({ planId: standard.id, interval: 'year' })
+      .expect(200);
+    expect(yearly.body.billing).toMatchObject({
+      interval: 'year',
+      status: 'ACTIVE',
+      onIntroPrice: false,
+      invoices: [{ amount: 799_000 }],
+    });
+    const days =
+      (new Date(yearly.body.billing.currentPeriodEnd).getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(364);
+    await ctx
+      .http()
+      .post(url)
+      .set(auth)
+      .send({ planId: standard.id, interval: 'year' })
+      .expect(400);
+
+    await ctx.platform.subscription.update({
+      where: { storeId: store.id },
+      data: { currentPeriodEnd: new Date(Date.now() - 1000) },
+    });
+    await ctx.app.get(BillingService).renewDue();
+    const renewed = await ctx.http().get(`/api/v1/admin/stores/${store.id}/billing`).set(auth);
+    expect(renewed.body.invoices.map((i: { amount: number }) => i.amount)).toEqual([
+      799_000, 799_000,
+    ]);
+
+    const monthly = await ctx.http().post(url).set(auth).send({ planId: standard.id }).expect(200);
+    expect(monthly.body.billing.interval).toBe('month');
+
+    // A plan without a yearly price refuses yearly billing.
+    await ctx.platform.plan.update({ where: { id: standard.id }, data: { priceYearly: null } });
+    await ctx
+      .http()
+      .post(url)
+      .set(auth)
+      .send({ planId: standard.id, interval: 'year' })
+      .expect(400);
+    await ctx.platform.plan.update({ where: { id: standard.id }, data: { priceYearly: 799_000 } });
+  });
+
   it('pauses a store whose trial ended unpaid and reopens it the moment it subscribes', async () => {
     const { store, auth } = await merchantWithStore(ctx);
     const { standard } = await plans();

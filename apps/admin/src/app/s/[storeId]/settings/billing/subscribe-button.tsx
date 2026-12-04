@@ -18,10 +18,12 @@ export function SubscribeButton({
   planId,
   label,
   variant = 'primary',
+  interval = 'month',
 }: {
   storeId: string;
   planId: string;
   label: string;
+  interval?: 'month' | 'year';
   variant?: 'primary' | 'secondary';
 }) {
   const router = useRouter();
@@ -91,7 +93,7 @@ export function SubscribeButton({
     setError(null);
     setMessage(null);
     startTransition(async () => {
-      const result = await subscribeAction(storeId, planId);
+      const result = await subscribeAction(storeId, planId, interval);
       if ('error' in result) {
         setError(result.error);
       } else if ('redirectUrl' in result) {
