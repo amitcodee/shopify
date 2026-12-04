@@ -34,8 +34,10 @@ Missing or partial, in priority order:
 
 1. ~~**Platform-wide products, orders, customers** (brief §7–9)~~ — done 2026-12-04 (read-only
    monitoring; product moderation and global categories not built).
-2. **Store impersonation** with explicit reason + audit log (§3).
-3. **Support tickets** (§13): tickets, priority, assignment, internal notes, attachments.
+2. ~~**Store impersonation** with explicit reason + audit log (§3)~~ — done 2026-12-04 as
+   time-limited support access (60 min, ADMIN role, owner emailed, both audit logs).
+3. ~~**Support tickets** (§13): tickets, priority, assignment, internal notes, attachments~~ —
+   done 2026-12-04.
 4. **Yearly billing** (§5): plans are monthly only.
 5. **Login history** for users (§4, §15).
 6. **Platform settings breadth** (§14): today general/legal/signups/notice; missing SMTP/SMS
@@ -77,4 +79,23 @@ Work goes in the order of section 3, one module per step, each with API + contra
   refunds, shipping, timeline); store detail links to them. Test
   `platform-commerce.e2e.test.ts`; 292/292 API tests, browser-checked.
 
-Next: gap 2 (store impersonation with reason + audit log).
+- **Support access** (gap 2, 79db7b7): super admins state a reason and get 60 minutes of
+  ADMIN-role access to a store admin (`PlatformStoreAccess`; owner-only actions and API tokens
+  excluded). Start/end recorded in the platform and store audit logs; owner emailed. Store admin
+  shows an amber banner with End access; the platform store page lists every grant.
+- **Support tickets** (gap 3, e9f5e55): merchants open tickets from "Help & support" in the store
+  sidebar (topic, priority, message, up to 3 attachments of 5 MB: images, PDF, text/CSV, checked
+  by content and only downloadable by the store or staff). Platform "Support tickets" queue:
+  status tabs, assignee/priority/store filters, replies, internal notes, assignment; SUPPORT-role
+  staff can answer (`@AllowSupportStaffWrites`). Emails go to the platform support address, the
+  assignee, or the merchant as appropriate; internal notes never leave the staff view.
+- **Plan change requested by the user** (3a6f22b): Standard (₹99 × 3 months, then ₹799) now has a
+  2.5% platform fee on sales through built-in payments and no premium templates; Pro gains the
+  `premium_templates` feature (every premium design without buying). Fee and template lines sit
+  near the top of the plan cards (billing page and public pricing), plus a comparison row; FAQ
+  and terms updated. Note: the fee is only collected on built-in payments — sales through a
+  merchant's own gateway or COD carry no fee (collecting those would need monthly fee invoicing).
+- Verified: lint, typecheck, builds, 304/304 API tests; ticket flow, attachment download and
+  isolation checked over HTTP against the running apps.
+
+Next: gap 4 (yearly billing).
