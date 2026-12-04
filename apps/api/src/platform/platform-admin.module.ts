@@ -4,17 +4,19 @@ import { BillingController, BillingWebhooksController } from './billing.controll
 import { TemplatePurchasesController } from './template-purchases.js';
 import { PlatformAdminController, PlatformAdminGuard } from './platform-admin.controller.js';
 import { PlatformAdminService } from './platform-admin.service.js';
+import { PlatformCommerceController, PlatformCommerceService } from './platform-commerce.js';
 import { PublicPlansController } from './public-plans.controller.js';
 
 @Module({
   imports: [StorefrontModule],
   controllers: [
     PlatformAdminController,
+    PlatformCommerceController,
     BillingController,
     TemplatePurchasesController,
     BillingWebhooksController,
     PublicPlansController,
   ],
-  providers: [PlatformAdminService, PlatformAdminGuard],
+  providers: [PlatformAdminService, PlatformAdminGuard, PlatformCommerceService],
 })
 export class PlatformAdminModule {}

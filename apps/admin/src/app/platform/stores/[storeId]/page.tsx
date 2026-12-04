@@ -9,6 +9,7 @@ import {
   EmptyState,
   formatDateTime,
   linkClass,
+  ButtonLink,
   PageHeader,
   Table,
   Td,
@@ -45,6 +46,19 @@ export default async function PlatformStorePage({
           <>
             <Badge tone={statusTone(s.status)}>{statusLabel(s.status)}</Badge>
             {s.billingLocked ? <Badge tone="red">Billing locked</Badge> : null}
+          </>
+        }
+        actions={
+          <>
+            <ButtonLink variant="secondary" href={`/platform/products?storeId=${s.id}`}>
+              Products
+            </ButtonLink>
+            <ButtonLink variant="secondary" href={`/platform/orders?storeId=${s.id}`}>
+              Orders
+            </ButtonLink>
+            <ButtonLink variant="secondary" href={`/platform/customers?storeId=${s.id}`}>
+              Customers
+            </ButtonLink>
           </>
         }
       />

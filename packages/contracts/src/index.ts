@@ -38,3 +38,4 @@ export * from './template-purchases.js';
 export * from './gst.js';
 export * from './gst-returns.js';
 export * from './reviews.js';
+export * from './platform-commerce.js';

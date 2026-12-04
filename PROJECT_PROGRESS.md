@@ -32,8 +32,8 @@ than the brief requires.
 Built already: almost all of sections 3, 5, 6, 10, 12, 15, 16, 17 (store side), 18, 19.
 Missing or partial, in priority order:
 
-1. **Platform-wide products, orders, customers** (brief §7–9): the console has stores, users and
-   payments, but no cross-store product/order/customer lists.
+1. ~~**Platform-wide products, orders, customers** (brief §7–9)~~ — done 2026-12-04 (read-only
+   monitoring; product moderation and global categories not built).
 2. **Store impersonation** with explicit reason + audit log (§3).
 3. **Support tickets** (§13): tickets, priority, assignment, internal notes, attachments.
 4. **Yearly billing** (§5): plans are monthly only.
@@ -68,4 +68,13 @@ Work goes in the order of section 3, one module per step, each with API + contra
   (open storefront, view, change plan, suspend/reactivate), CSV **Export** (`/platform/stores/export`).
 - Verified: lint, typecheck, build; browser-checked desktop, dark mode and phone width.
 
-Next: gap 1 (platform-wide products, orders, customers).
+- **Platform-wide Products, Orders, Customers** (gap 1): API `GET /platform/products`,
+  `/platform/orders`, `/platform/orders/:id`, `/platform/customers`
+  (`apps/api/src/platform/platform-commerce.ts`, contracts `platform-commerce.ts`), platform staff
+  only (SUPPORT read-only, merchants 403). Search, store/status/category/payment/fulfillment
+  filters, pagination; unpaid checkouts hidden by default; customer spend is net of refunds.
+  Admin pages under `/platform/{products,orders,customers}` + order detail (items, payments,
+  refunds, shipping, timeline); store detail links to them. Test
+  `platform-commerce.e2e.test.ts`; 292/292 API tests, browser-checked.
+
+Next: gap 2 (store impersonation with reason + audit log).

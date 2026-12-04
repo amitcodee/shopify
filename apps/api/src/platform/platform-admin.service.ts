@@ -39,7 +39,7 @@ import {
 } from './plans.service.js';
 
 /** Sandbox payments: the mock provider and merchants' own gateways in test mode. */
-function isTestProvider(provider: string): boolean {
+export function isTestProvider(provider: string): boolean {
   return provider === 'mock' || /^own_.+_test$/.test(provider);
 }
 
