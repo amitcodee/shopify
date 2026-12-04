@@ -132,7 +132,7 @@ instead of Caddy:
 - Email through Hostinger (support@makeeshop.in): `EMAIL_TRANSPORT=smtp`,
   `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465` (SSL; use `587` + `SMTP_SECURE=false` for
   STARTTLS), `SMTP_USER=support@makeeshop.in`, `SMTP_PASSWORD` (the mailbox password, set only in
-  Coolify), `EMAIL_FROM=MakeEShop <support@makeeshop.in>` (Hostinger only sends as the logged-in
+  Coolify), `EMAIL_FROM=MakeeShop <support@makeeshop.in>` (Hostinger only sends as the logged-in
   mailbox). Add Hostinger's SPF/DKIM/DMARC records in DNS so mail is not marked as spam.
 - Storefront domains: `https://makeeshop.in:3000,https://www.makeeshop.in:3000,https://demo.makeeshop.in:3000`.
 - After the first deploy: submit `https://makeeshop.in/sitemap.xml` in Google Search Console and

@@ -98,12 +98,12 @@ Work goes in the order of section 3, one module per step, each with API + contra
 - Verified: lint, typecheck, builds, 304/304 API tests; ticket flow, attachment download and
   isolation checked over HTTP against the running apps.
 
-### 2026-12-04 (later): yearly billing, MakeEShop brand, SEO, makeeshop.in
+### 2026-12-04 (later): yearly billing, MakeeShop brand, SEO, makeeshop.in
 
 - **Yearly billing** (a94425c): `Plan.priceYearly` (Standard ₹7,990, Pro ₹9,990),
   `Subscription.billingInterval`; Monthly/Yearly switch on the billing page, yearly Razorpay plan,
   365-day period, no intro price on yearly; pricing page shows the yearly price and saving.
-- **Brand + SEO** (8f2a80f): the product is **MakeEShop** (`BRAND` in contracts). Marketing site
+- **Brand + SEO** (8f2a80f): the product is **MakeeShop** (`BRAND` in contracts). Marketing site
   on the bare domain has per-page titles/descriptions/canonicals, Open Graph + generated share
   image (`/brand/og`), Organization/WebSite/SoftwareApplication/FAQPage/Breadcrumb JSON-LD,
   `/llms.txt` from live plans, robots.txt that names AI crawlers, sitemap with priorities,

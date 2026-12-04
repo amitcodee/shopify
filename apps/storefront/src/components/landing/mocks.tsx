@@ -281,7 +281,7 @@ const MOCKS: Record<MockKind, () => ReactNode> = {
           {bars.map((h, i) => (
             <span
               key={i}
-              className="flex-1 rounded-t bg-gradient-to-t from-azure-500 to-violet-400"
+              className="flex-1 rounded-t bg-gradient-to-t from-azure-600 to-azure-400"
               style={{ height: `${h}%` }}
             />
           ))}

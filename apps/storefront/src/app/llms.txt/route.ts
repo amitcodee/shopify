@@ -17,7 +17,7 @@ const rupees = (minor: number) =>
   }).format(minor / 100);
 
 /**
- * llms.txt (https://llmstxt.org): a plain summary of what MakeEShop is, what it costs and where
+ * llms.txt (https://llmstxt.org): a plain summary of what MakeeShop is, what it costs and where
  * the details live, for AI assistants and answer engines. Built from live plan data.
  */
 export async function GET(): Promise<Response> {

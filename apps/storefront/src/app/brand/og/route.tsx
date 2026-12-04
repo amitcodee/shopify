@@ -1,8 +1,24 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { BRAND } from '@repo/contracts';
 import { ImageResponse } from 'next/og';
 
+/** public/ sits next to the app in dev and under apps/storefront in the standalone Docker image. */
+async function logoDataUrl(): Promise<string | null> {
+  for (const base of [process.cwd(), join(process.cwd(), 'apps/storefront')]) {
+    try {
+      const png = await readFile(join(base, 'public/brand/logo-dark.png'));
+      return `data:image/png;base64,${png.toString('base64')}`;
+    } catch {
+      // Try the next location.
+    }
+  }
+  return null;
+}
+
 /** 1200×630 share image for the marketing site (Open Graph, X/Twitter, WhatsApp previews). */
-export function GET(): ImageResponse {
+export async function GET(): Promise<ImageResponse> {
+  const logo = await logoDataUrl();
   return new ImageResponse(
     <div
       style={{
@@ -12,34 +28,29 @@ export function GET(): ImageResponse {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: 72,
-        background: 'linear-gradient(135deg, #0a2236 0%, #10233f 55%, #305eff 140%)',
+        background:
+          'radial-gradient(circle at 85% 110%, rgba(10,188,38,0.45) 0%, rgba(10,188,38,0) 55%), linear-gradient(135deg, #031720 0%, #04241a 60%, #063a1c 100%)',
         color: '#fff',
         fontFamily: 'sans-serif',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <div
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 16,
-            background: '#305eff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 40,
-            fontWeight: 700,
-          }}
-        >
-          M
-        </div>
-        <div style={{ fontSize: 44, fontWeight: 700 }}>{BRAND.name}</div>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain <img>.
+        <img
+          src={logo}
+          width={560}
+          height={134}
+          alt={BRAND.name}
+          style={{ objectFit: 'contain' }}
+        />
+      ) : (
+        <div style={{ fontSize: 56, fontWeight: 700 }}>{BRAND.name}</div>
+      )}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <div style={{ fontSize: 74, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>
           {BRAND.tagline}
         </div>
-        <div style={{ fontSize: 32, color: '#c9d6ff' }}>
+        <div style={{ fontSize: 32, color: '#b6f0c2' }}>
           Free templates · UPI, cards and COD · GST invoices · 7-day free trial
         </div>
       </div>

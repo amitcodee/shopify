@@ -51,8 +51,8 @@ export function EditorBridge({ adminOrigin }: { adminOrigin: string }) {
   return (
     <style>{`
       body[data-editor-preview] [data-section] { position: relative; }
-      body[data-editor-preview] [data-section]:hover { outline: 2px dashed rgb(48 94 255 / 0.55); outline-offset: -2px; }
-      body[data-editor-preview] [data-section-active] { outline: 2px solid #305eff !important; outline-offset: -2px; }
+      body[data-editor-preview] [data-section]:hover { outline: 2px dashed rgb(10 188 38 / 0.6); outline-offset: -2px; }
+      body[data-editor-preview] [data-section-active] { outline: 2px solid #0a7f25 !important; outline-offset: -2px; }
     `}</style>
   );
 }

@@ -189,7 +189,7 @@ export class TemplatePurchasesService {
         orderId: order.id,
         amount: order.amount,
         currency: order.currency,
-        name: 'MakeEShop',
+        name: 'MakeeShop',
         description: `${style.label} premium template (one-time)`,
         email: actor.email,
       },

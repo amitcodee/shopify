@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return isRootHost(await requestHost())
     ? {
         title: 'Guides',
-        description: 'Step-by-step guides for setting up and running your store on MakeEShop.',
+        description: 'Step-by-step guides for setting up and running your store on MakeeShop.',
       }
     : {};
 }

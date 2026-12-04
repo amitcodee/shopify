@@ -28,7 +28,15 @@ export function siteGraph(input: { email?: string | null; phone?: string | null 
         name: BRAND.name,
         alternateName: BRAND.alternateNames,
         url,
-        logo: `${url}/icon.svg`,
+        // Google wants a square logo of at least 112px; the full lockup goes in `image`.
+        logo: {
+          '@type': 'ImageObject',
+          url: `${url}/brand/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
+        image: `${url}/brand/logo.png`,
+        slogan: BRAND.slogan,
         description: BRAND.description,
         areaServed: 'IN',
         ...(input.email || input.phone

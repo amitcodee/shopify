@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { marketingUrl } from '@/lib/storefront';
-import { LogoMark } from './logo';
+import { Logo } from './logo';
 
 /** True statements about the product (checked against the code); no figures we cannot back. */
 const POINTS = [
@@ -65,8 +65,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             href={site}
             className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            <LogoMark inverted className="h-8 w-8" />
-            <span className="text-base font-semibold tracking-tight">MakeEShop</span>
+            <Logo onDark className="h-10" />
           </a>
           <a
             href={site}
@@ -98,8 +97,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <div className="flex flex-1 flex-col bg-white">
         <header className="flex items-center justify-between px-6 pt-6 lg:hidden">
           <a href={site} className="flex items-center gap-2.5">
-            <LogoMark className="h-8 w-8" />
-            <span className="text-base font-semibold tracking-tight text-slate-900">MakeEShop</span>
+            <Logo className="h-9" />
           </a>
           <a href={site} className={`text-sm text-slate-500 ${footLink}`}>
             Back to website
@@ -109,7 +107,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="auth-rise w-full max-w-[400px] [animation-delay:80ms]">{children}</div>
         </main>
         <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-6 pb-6 text-xs text-slate-500">
-          <span>© {new Date().getFullYear()} MakeEShop</span>
+          <span>© {new Date().getFullYear()} MakeeShop</span>
           <a href={`${site}/legal/terms`} className={footLink}>
             Terms
           </a>

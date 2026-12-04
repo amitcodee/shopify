@@ -58,12 +58,12 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
 
 export async function SiteFooter() {
   const contact = await fetchContact();
-  const owner = contact.legalName ?? 'MakeEShop';
+  const owner = contact.legalName ?? 'MakeeShop';
   return (
     <footer className="bg-mk-bg text-mk-dim">
       <div className="mx-auto grid max-w-[90rem] gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_3.4fr] lg:px-[5.5rem]">
         <div>
-          <Logo />
+          <Logo size="lg" />
           <p className="mt-5 max-w-xs text-sm leading-6">
             Everything you need to start, run and grow an online store.
           </p>

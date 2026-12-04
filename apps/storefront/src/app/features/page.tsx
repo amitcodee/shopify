@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? {
         title: 'Features',
         description:
-          'Every feature of MakeEShop: online store, checkout, payments, inventory, orders, marketing, analytics and more.',
+          'Every feature of MakeeShop: online store, checkout, payments, inventory, orders, marketing, analytics and more.',
       }
     : {};
 }

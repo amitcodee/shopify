@@ -66,7 +66,15 @@ export async function generateMetadata(): Promise<Metadata> {
         ],
       },
       twitter: { card: 'summary_large_image', images: ['/brand/og'] },
-      icons: { icon: '/brand/icon.svg', apple: '/brand/icon.svg' },
+      icons: {
+        icon: [
+          { url: '/brand/favicon.ico', sizes: '48x48' },
+          { url: '/brand/icon-32.png', type: 'image/png', sizes: '32x32' },
+          { url: '/brand/icon-192.png', type: 'image/png', sizes: '192x192' },
+        ],
+        apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180' },
+      },
+      manifest: '/brand/site.webmanifest',
       robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
       category: 'business',
       verification,

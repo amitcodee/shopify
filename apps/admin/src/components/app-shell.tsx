@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { logoutAction } from '@/app/(auth)/actions';
 import { Icon } from './icons';
-import { LogoMark } from './logo';
+import { Logo, LogoMark } from './logo';
 import {
   Breadcrumbs,
   MobileNav,
@@ -23,8 +23,7 @@ export function Wordmark({ href }: { href: string }) {
       href={href}
       className="flex items-center gap-2.5 rounded-lg px-1 text-[17px] font-semibold tracking-tight text-slate-900"
     >
-      <LogoMark className="h-8 w-8" />
-      MakeEShop
+      <Logo className="h-9" />
     </Link>
   );
 }

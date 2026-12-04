@@ -8,7 +8,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en">
       <body className="min-h-screen bg-canvas text-slate-900 antialiased">
-        <title>Something went wrong · MakeEShop Admin</title>
+        <title>Something went wrong · MakeeShop Admin</title>
         <main>
           <ErrorState error={error} retry={retry} />
         </main>

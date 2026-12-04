@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { logoutAction } from '@/app/(auth)/actions';
 import { Icon } from './icons';
-import { LogoMark } from './logo';
+import { Logo, LogoMark } from './logo';
 import { ThemeToggle } from './theme-toggle';
 
 function initialOf(text: string): string {
@@ -66,8 +66,10 @@ export function TopBar({ user, children }: { user: CurrentUser; children?: React
             href="/stores"
             className="flex items-center gap-2 rounded-lg text-sm font-semibold tracking-tight text-slate-900"
           >
-            <LogoMark className="h-7 w-7" />
-            <span className="sr-only sm:not-sr-only">MakeEShop</span>
+            <LogoMark className="h-8 w-8 sm:hidden" />
+            <span className="hidden sm:flex">
+              <Logo className="h-8" />
+            </span>
           </Link>
           {children ? (
             <div className="flex min-w-0 items-center gap-2 [&>span:first-child]:text-slate-300">

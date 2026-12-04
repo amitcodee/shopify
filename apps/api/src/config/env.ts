@@ -88,7 +88,7 @@ const envSchema = z
     SENTRY_DSN: z.url().optional(),
     /** Sentry environment name, e.g. "production" or "staging". */
     SENTRY_ENVIRONMENT: z.string().min(1).optional(),
-    EMAIL_FROM: z.string().min(3).default('MakeEShop <no-reply@localhost>'),
+    EMAIL_FROM: z.string().min(3).default('MakeeShop <no-reply@localhost>'),
     /** Optional Reply-To for every email, e.g. the support inbox. */
     EMAIL_REPLY_TO: z.email().optional(),
     /** Email adapter: the local mailbox folder (development), Postmark, or any SMTP server. */

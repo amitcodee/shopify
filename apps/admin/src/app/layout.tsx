@@ -9,9 +9,15 @@ import './globals.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { default: 'MakeEShop Admin', template: '%s · MakeEShop Admin' },
-  description: 'Manage your MakeEShop stores, products and orders.',
-  icons: { icon: '/brand/icon.svg' },
+  title: { default: 'MakeeShop Admin', template: '%s · MakeeShop Admin' },
+  description: 'Manage your MakeeShop stores, products and orders.',
+  icons: {
+    icon: [
+      { url: '/brand/favicon.ico', sizes: '48x48' },
+      { url: '/brand/icon-32.png', type: 'image/png', sizes: '32x32' },
+    ],
+    apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180' },
+  },
   // The admin is private: the marketing site (the bare domain) is what search engines index.
   robots: { index: false, follow: false },
 };

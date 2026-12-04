@@ -12,19 +12,24 @@
   /* Motion: shared easings (ease-out-soft, ease-spring utilities) and durations below. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --color-azure-50: #eef3ff;
-  --color-azure-100: #dfe8ff;
-  --color-azure-200: #c5d4ff;
-  --color-azure-300: #9db5ff;
-  --color-azure-400: #6e8dff;
-  --color-azure-500: #4a6cff;
-  --color-azure-600: #305eff;
-  --color-azure-700: #2347e6;
-  --color-azure-800: #1f3bb8;
-  --color-azure-900: #1f3790;
-  --color-azure-950: #162257;
-  --color-navy-900: #192839;
-  --color-navy-950: #0a2236;
+  /*
+   * Brand green from the logo (#0abc26). The scale keeps its historic "azure" name so every
+   * marketing screen follows it; 600+ pass WCAG AA with white text, 500 is the logo green itself.
+   */
+  --color-azure-50: #edfdf0;
+  --color-azure-100: #d4fadb;
+  --color-azure-200: #aaf3b8;
+  --color-azure-300: #6fe788;
+  --color-azure-400: #34d455;
+  --color-azure-500: #0abc26;
+  --color-azure-600: #0a7f25;
+  --color-azure-700: #086b20;
+  --color-azure-800: #0a571c;
+  --color-azure-900: #0b4a1b;
+  --color-azure-950: #022b0c;
+  /* The logo's ink (wordmark) colour family. */
+  --color-navy-900: #0b2229;
+  --color-navy-950: #031720;
   --color-leaf-300: #6fe0a0;
   --color-leaf-400: #34c77b;
   --color-leaf-500: #16a35f;
@@ -43,12 +48,12 @@
   --color-mk-surface: #f6f7f9;
   --color-mk-surface-2: #eceef2;
   --color-mk-line: rgb(15 23 42 / 0.11);
-  --color-mk-fg: #0b1215;
+  --color-mk-fg: #031720;
   --color-mk-fg-soft: #27323d;
   --color-mk-muted: #47535f;
   --color-mk-dim: #5f6c79;
-  --color-mk-accent: #2347e6;
-  --color-mk-accent-soft: rgb(48 94 255 / 0.1);
+  --color-mk-accent: #086b20;
+  --color-mk-accent-soft: rgb(10 188 38 / 0.1);
   --color-mk-leaf: #0f8a4f;
 }
 
@@ -64,8 +69,8 @@
   --color-mk-fg-soft: #e2e8f0;
   --color-mk-muted: #cbd5e1;
   --color-mk-dim: #94a3b8;
-  --color-mk-accent: #9db5ff;
-  --color-mk-accent-soft: rgb(110 141 255 / 0.16);
+  --color-mk-accent: #6fe788;
+  --color-mk-accent-soft: rgb(10 188 38 / 0.16);
   --color-mk-leaf: #6fe0a0;
 }
 

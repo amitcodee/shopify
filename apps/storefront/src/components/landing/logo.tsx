@@ -1,23 +1,30 @@
-/** The MakeEShop mark and wordmark. */
-export function Logo() {
+import { BRAND } from '@repo/contracts';
+
+/**
+ * The MakeeShop logo artwork (image.png, cut out to public/brand/logo.png). Dark areas (the dark
+ * theme or a `.mk-dark` block such as the nav over the hero) get logo-dark.png, the same artwork
+ * with the ink wordmark turned white.
+ */
+export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
+  const h = size === 'lg' ? 'h-12' : 'h-10';
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex size-8 items-center justify-center rounded-md bg-azure-600 shadow-sm">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="size-4.5 text-white">
-          <path
-            d="M5 8h14l-1.2 10.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Zm4 0V7a3 3 0 0 1 6 0v1"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      <span
-        className={`font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold tracking-[-0.01em] whitespace-nowrap text-mk-fg`}
-      >
-        MakeEShop
-      </span>
+    <span className="flex items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset. */}
+      <img
+        src="/brand/logo.png"
+        alt={BRAND.name}
+        width={1200}
+        height={286}
+        className={`${h} w-auto [.mk-dark_&]:hidden [[data-mode=dark]_&]:hidden`}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset. */}
+      <img
+        src="/brand/logo-dark.png"
+        alt={BRAND.name}
+        width={1200}
+        height={286}
+        className={`${h} hidden w-auto [.mk-dark_&]:block [[data-mode=dark]_&]:block`}
+      />
     </span>
   );
 }
