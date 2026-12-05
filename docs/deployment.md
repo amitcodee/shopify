@@ -150,15 +150,18 @@ Three pieces, all one-time:
    `deploy/docker-compose.coolify.yml`) that send any `<name>.<root>` host to it at priority 1,
    so explicit hosts (admin, api, www) keep their own routers.
 3. **HTTPS:** a wildcard certificate (`*.makeeshop.in`) can only be issued with the ACME DNS
-   challenge. In Coolify: Servers → the server → Proxy → configuration, add to the Traefik
-   command
-   `--certificatesresolvers.letsencrypt.acme.dnschallenge=true` and
-   `--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=<provider>` plus the
-   provider's token as an environment variable of the proxy, then restart the proxy.
-   Hostinger DNS: provider `hostinger`, variable `HOSTINGER_API_TOKEN` (hPanel → API); this
-   provider needs a recent Traefik (its ACME library added it in lego v4.27), so if the proxy
-   logs `unrecognized DNS provider`, update the proxy or move the domain's DNS to Cloudflare
-   (provider `cloudflare`, `CF_DNS_API_TOKEN` with Zone:DNS:Edit on this zone only).
+   challenge. The proxy is shared with other apps on the server, so the existing `letsencrypt`
+   resolver (HTTP challenge) stays as it is; a second resolver `letsencrypt-dns` is added for
+   the store routers only. In Coolify: Servers → localhost → Proxy → Configuration, Traefik
+   compose file (done on 2026-12-05):
+   - under `command:` after the `letsencrypt.acme.storage` line:
+     `--certificatesresolvers.letsencrypt-dns.acme.dnschallenge=true`,
+     `...letsencrypt-dns.acme.dnschallenge.provider=hostinger`,
+     `...letsencrypt-dns.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53`,
+     `...letsencrypt-dns.acme.storage=/traefik/acme-dns.json`
+   - `environment: - HOSTINGER_API_TOKEN=<token from hPanel → API>` (set only in Coolify)
+   Save, then Restart Proxy. If the proxy logs `unrecognized DNS provider`, move the domain's
+   DNS to Cloudflare (provider `cloudflare`, `CF_DNS_API_TOKEN` scoped to this zone).
    Without this step store addresses still route, but browsers show a certificate warning.
 
 The API also forgets its cached "no store at this host" answer when a store is created, so an

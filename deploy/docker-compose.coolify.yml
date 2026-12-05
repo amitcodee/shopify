@@ -267,7 +267,7 @@ services:
       - traefik.http.routers.makeeshop-stores.priority=1
       - traefik.http.routers.makeeshop-stores.entrypoints=https
       - traefik.http.routers.makeeshop-stores.tls=true
-      - traefik.http.routers.makeeshop-stores.tls.certresolver=letsencrypt
+      - traefik.http.routers.makeeshop-stores.tls.certresolver=letsencrypt-dns
       - traefik.http.routers.makeeshop-stores.tls.domains[0].main=${ROOT_DOMAIN}
       - traefik.http.routers.makeeshop-stores.tls.domains[0].sans=*.${ROOT_DOMAIN}
       - traefik.http.routers.makeeshop-stores.service=makeeshop-stores
