@@ -260,22 +260,25 @@ services:
     # Every store address (<store>.<root>) reaches the storefront without adding hosts by hand.
     # Needs a wildcard DNS record (A * -> server) and, for HTTPS, a wildcard certificate: set up
     # the DNS challenge in Coolify's proxy (see docs/deployment.md "Store subdomains"). Priority 1
-    # keeps the explicit admin/api/www routers in charge of their own hosts.
+    # keeps the explicit admin/api/www routers in charge of their own hosts. Coolify does not
+    # substitute variables inside labels, so the domain is written out: change it here when
+    # deploying under another root domain.
     labels:
       - traefik.enable=true
-      - traefik.http.routers.makeeshop-stores.rule=HostRegexp(`^[a-z0-9-]+\.${ROOT_DOMAIN}$$`)
+      - traefik.http.routers.makeeshop-stores.rule=HostRegexp(`^[a-z0-9-]+\.makeeshop\.in$$`)
       - traefik.http.routers.makeeshop-stores.priority=1
       - traefik.http.routers.makeeshop-stores.entrypoints=https
       - traefik.http.routers.makeeshop-stores.tls=true
       - traefik.http.routers.makeeshop-stores.tls.certresolver=letsencrypt-dns
-      - traefik.http.routers.makeeshop-stores.tls.domains[0].main=${ROOT_DOMAIN}
-      - traefik.http.routers.makeeshop-stores.tls.domains[0].sans=*.${ROOT_DOMAIN}
+      - traefik.http.routers.makeeshop-stores.tls.domains[0].main=makeeshop.in
+      - traefik.http.routers.makeeshop-stores.tls.domains[0].sans=*.makeeshop.in
       - traefik.http.routers.makeeshop-stores.service=makeeshop-stores
       - traefik.http.services.makeeshop-stores.loadbalancer.server.port=3000
-      - traefik.http.routers.makeeshop-stores-http.rule=HostRegexp(`^[a-z0-9-]+\.${ROOT_DOMAIN}$$`)
+      - traefik.http.routers.makeeshop-stores-http.rule=HostRegexp(`^[a-z0-9-]+\.makeeshop\.in$$`)
       - traefik.http.routers.makeeshop-stores-http.priority=1
       - traefik.http.routers.makeeshop-stores-http.entrypoints=http
       - traefik.http.routers.makeeshop-stores-http.middlewares=makeeshop-https
+      - traefik.http.routers.makeeshop-stores-http.service=makeeshop-stores
       - traefik.http.middlewares.makeeshop-https.redirectscheme.scheme=https
 
 volumes:
