@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { marketingMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { findLegalDoc } from '@/components/landing/legal-data';
 import { LegalDocPage } from '@/components/landing/legal-pages';
@@ -8,9 +9,8 @@ import { isRootHost } from '@/lib/shop';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const doc = findLegalDoc((await params).slug);
-  if (!doc || !isRootHost(await requestHost())) return {};
-  return { title: doc.title, description: doc.summary };
+  if (!isRootHost(await requestHost())) return {};
+  return marketingMetadata('/legal/' + (await params).slug);
 }
 
 /** One policy (root host only). Unknown slugs are 404s. */

@@ -38,6 +38,74 @@ export interface FeatureArea {
  */
 export const FEATURE_AREAS: FeatureArea[] = [
   {
+    slug: 'gst-invoicing',
+    name: 'GST invoicing',
+    icon: 'file',
+    summary: 'GST tax invoices, credit notes and return preparation from your store records.',
+    eyebrow: 'GST tools for Indian businesses',
+    headline: 'Keep your invoices connected to your orders',
+    subhead:
+      'Prepare GST tax invoices and credit notes, and organize store records for GSTR-1 and GSTR-3B preparation. Configure your business and product tax details, then review the output with your accountant.',
+    capabilities: [
+      {
+        icon: 'file',
+        title: 'Tax invoices',
+        body: 'Generate order invoices using your configured business and tax details. Check invoice information before sharing it with customers.',
+      },
+      {
+        icon: 'users',
+        title: 'Business buyer details',
+        body: 'Capture a buyer GSTIN at checkout when provided, so business purchase details stay with the order.',
+      },
+      {
+        icon: 'switch',
+        title: 'Credit notes',
+        body: 'Keep credit notes alongside your sales records when handling returns and refunds.',
+      },
+      {
+        icon: 'chart',
+        title: 'GSTR-1 preparation',
+        body: 'Organize invoice and credit note data into return sections and export records for review.',
+      },
+      {
+        icon: 'stack',
+        title: 'GSTR-3B preparation',
+        body: 'Review summaries based on sales, credit notes and purchase records captured in your store.',
+      },
+      {
+        icon: 'box',
+        title: 'Purchase and supplier records',
+        body: 'Keep supplier and purchase records in your admin to support reconciliation with your business accounts.',
+      },
+    ],
+    showcase: {
+      title: 'Prepare records, then review before filing',
+      body: 'The reports depend on the information you enter and the transactions recorded in your store. Return preparation is not automatic filing. Review tax settings, adjustments and exports with your accountant.',
+      points: [
+        'Configure your business GST details',
+        'Check product tax information and buyer details',
+        'Reconcile invoice and credit note exports',
+      ],
+      mock: 'orders',
+    },
+    steps: [
+      {
+        title: 'Set up your business',
+        body: 'Add the business and tax details needed for your invoices.',
+      },
+      {
+        title: 'Check a sample order',
+        body: 'Review the buyer information, amounts and invoice output for your workflow.',
+      },
+      {
+        title: 'Prepare and reconcile',
+        body: 'Export the period records and review them before your filing process.',
+      },
+    ],
+    related: ['orders', 'payments', 'analytics'],
+    guides: ['shipping-and-taxes', 'fulfil-and-refund'],
+  },
+  {
     slug: 'online-store',
     name: 'Online store',
     icon: 'layout',

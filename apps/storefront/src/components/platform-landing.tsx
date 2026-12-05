@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the root layout picks the marketing page from the request path, so links between marketing pages must be full page loads, not client navigations. */
 import type { ReactNode } from 'react';
-import { breadcrumbs, jsonLd, siteGraph, softwareApplication } from '@/lib/seo';
+import { breadcrumbs, jsonLd, marketingWebPage, siteGraph, softwareApplication } from '@/lib/seo';
+import { marketingPageInfo } from './landing/search-content';
 import { CinematicHome } from './landing/home-cinematic';
 import { MarketingShell } from './landing/marketing-shell';
 import { fetchContact, fetchPublicPlans } from './landing/public-api';
@@ -25,21 +26,35 @@ const titleCase = (slug: string) =>
 
 /** Structured data for search engines and answer engines on every marketing page. */
 async function StructuredData({ page }: { page: string }) {
-  const [contact, plans] = await Promise.all([fetchContact(), fetchPublicPlans()]);
+  if (!marketingPageInfo(page)) return null;
+  const [contact, plans] = await Promise.all([
+    fetchContact(),
+    page === '/pricing' ? fetchPublicPlans() : Promise.resolve(null),
+  ]);
   const segments = page.split('/').filter(Boolean);
   const blocks: unknown[] = [
-    siteGraph({ email: contact.supportEmail, phone: contact.supportPhone }),
+    siteGraph({
+      email: contact.supportEmail,
+      phone: contact.supportPhone,
+      legalName: contact.legalName,
+      address: contact.registeredAddress,
+    }),
+    marketingWebPage(page),
   ];
-  if ((page === '/' || page === '/pricing') && plans?.length) {
+  if (page === '/pricing' && plans?.length) {
     blocks.push(softwareApplication(plans));
   }
-  if (segments.length && SECTION_NAMES[segments[0]!]) {
+  if (segments.length) {
     blocks.push(
       breadcrumbs(
         segments.map((seg, i) => ({
-          name: i === 0 ? SECTION_NAMES[seg]! : titleCase(seg),
+          name:
+            marketingPageInfo(`/${segments.slice(0, i + 1).join('/')}`)?.label ??
+            SECTION_NAMES[seg] ??
+            titleCase(seg),
           path: `/${segments.slice(0, i + 1).join('/')}`,
         })),
+        page,
       ),
     );
   }

@@ -51,7 +51,7 @@ export function SwitchPage() {
   return (
     <>
       <PageHero
-        eyebrow="Switch to MakeeShop"
+        eyebrow="Switch to Make E Shop"
         title="Moving your store, one clear step at a time"
         subtitle="Bring your catalog over with a CSV file, point your domain at your new store and connect payments. Here is exactly what moves, how, and what to check before launch."
         actions={
@@ -329,7 +329,7 @@ export function SecurityPage() {
         dark
         eyebrow="Security"
         title="Your store’s data, protected in layers"
-        subtitle="How MakeeShop keeps stores apart, keeps card data off its servers and keeps accounts safe — in plain words."
+        subtitle="How Make E Shop keeps stores apart, keeps card data off its servers and keeps accounts safe — in plain words."
         actions={
           <>
             <a href={signupUrl} className={buttonLight}>

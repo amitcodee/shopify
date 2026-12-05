@@ -40,9 +40,9 @@ const WHY_US: NavCard[] = [
     photo: 'boutique-interior',
   },
   {
-    title: 'Switch from another platform',
-    body: 'Bring your catalog over with a Shopify-style product CSV, then follow the launch checklist.',
-    href: '/switch',
+    title: 'Shopify alternative in India',
+    body: 'Compare payment options, fees and store workflows, then plan your move to Make E Shop.',
+    href: '/shopify-alternative-india',
     icon: 'switch',
     photo: 'shipping-boxes',
   },
@@ -89,6 +89,7 @@ const PRODUCT_GROUPS: NavGroup[] = [
     items: [
       { label: 'Products & inventory', href: '/features/inventory' },
       { label: 'Orders, returns & packing slips', href: '/features/orders' },
+      { label: 'GST invoices & credit notes', href: '/features/gst-invoicing' },
       { label: 'Staff & permissions', href: '/features/staff-security' },
     ],
   },
@@ -124,6 +125,12 @@ function resourceCards(links: MarketingLinks): NavCard[] {
       icon: 'file',
     },
     {
+      title: 'Blog & ecommerce insights',
+      body: 'Practical guides to payments, store operations, search and customer experience.',
+      href: '/blog',
+      icon: 'file',
+    },
+    {
       title: 'Security',
       body: 'How stores, payments and accounts are protected.',
       href: '/security',
@@ -132,7 +139,7 @@ function resourceCards(links: MarketingLinks): NavCard[] {
     { title: 'Contact', body: 'Email our support team.', href: '/contact', icon: 'mail' },
     {
       title: 'About us',
-      body: 'Why we built MakeeShop and what we stand for.',
+      body: 'Why we built Make E Shop and what we stand for.',
       href: '/about',
       icon: 'rocket',
     },
@@ -364,7 +371,7 @@ export function SiteNav({ links }: { links: MarketingLinks }) {
         className="sticky top-0 z-50 border-b border-mk-line bg-mk-bg text-mk-fg"
       >
         <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-3 px-3 sm:gap-5 sm:px-8 xl:px-[5.5rem]">
-          <a href="/" className={`rounded-md ${navFocus}`} aria-label="MakeeShop home">
+          <a href="/" className={`rounded-md ${navFocus}`} aria-label="Make E Shop home">
             <Logo />
           </a>
           <nav aria-label="Main" className="hidden lg:block">

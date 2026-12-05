@@ -41,7 +41,7 @@ export const FEATURE_GROUPS: { title: string; intro: string; slugs: string[] }[]
   {
     title: 'Run your business',
     intro: 'Stock, orders and numbers in one admin, on desktop or phone.',
-    slugs: ['inventory', 'orders', 'analytics'],
+    slugs: ['inventory', 'orders', 'gst-invoicing', 'analytics'],
   },
   {
     title: 'Grow with confidence',
@@ -59,6 +59,7 @@ export const FEATURE_PHOTOS: Record<string, PhotoName> = {
   marketing: 'market-stall',
   inventory: 'shipping-boxes',
   orders: 'packing-orders',
+  'gst-invoicing': 'coffee-roaster',
   analytics: 'coffee-roaster',
   'staff-security': 'team-planning',
   developers: 'product-photography',

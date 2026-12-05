@@ -1,6 +1,8 @@
 import { blogBlocksToMarkdown, type StorefrontBlogPost } from '@repo/contracts';
-import { isNotFound, sf } from '@/lib/api';
-import { getShop, storeOrigin } from '@/lib/shop';
+import { articleReadingMinutes, articleWordCount, findMarketingArticle } from '@/components/landing/blog-data';
+import { isNotFound, requestHost, sf } from '@/lib/api';
+import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
+import { siteUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +15,52 @@ export async function GET(
   { params }: { params: Promise<{ handle: string }> },
 ): Promise<Response> {
   const { handle } = await params;
+  if (!(await getShop()) && isRootHost(await requestHost())) {
+    const article = findMarketingArticle(handle);
+    if (!article) return new Response('Not found', { status: 404 });
+    const origin = siteUrl();
+    const url = `${origin}/blog/${article.slug}`;
+    const lines = [
+      `# ${article.title}`,
+      `> ${article.summary}`,
+      `*Published ${article.publishedAt.slice(0, 10)} · ${articleReadingMinutes(article)} min read · ${articleWordCount(article)} words*`,
+      `Source: ${url}`,
+      `![${article.title}](${origin}/media/marketing/${article.photo}.webp)`,
+      '## Key takeaways',
+      ...article.takeaways.map((item) => `- ${item}`),
+      ...article.sections.flatMap((section) => [
+        `## ${section.title}`,
+        ...section.paragraphs,
+        ...(section.checklist ?? []).map((item) => `- ${item}`),
+        ...(section.table
+          ? [
+              `### ${section.table.caption}`,
+              `| ${section.table.columns.join(' | ')} |`,
+              `| ${section.table.columns.map(() => '---').join(' | ')} |`,
+              ...section.table.rows.map((row) => `| ${row.join(' | ')} |`),
+            ]
+          : []),
+        ...(section.links ?? []).map((link) =>
+          `- [${link.label}](${link.href.startsWith('http') ? link.href : `${origin}${link.href}`})`,
+        ),
+      ]),
+      ...(article.faqs.length
+        ? ['## Frequently asked questions', ...article.faqs.flatMap((faq) => [`### ${faq.q}`, faq.a])]
+        : []),
+      '## Related articles',
+      ...article.related.flatMap((slug) => {
+        const related = findMarketingArticle(slug);
+        return related ? [`- [${related.title}](${origin}/blog/${related.slug})`] : [];
+      }),
+    ];
+    return new Response(`${lines.join('\n\n')}\n`, {
+      headers: {
+        'content-type': 'text/markdown; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        link: `<${url}>; rel="canonical"`,
+      },
+    });
+  }
   let post: StorefrontBlogPost;
   try {
     post = await sf<StorefrontBlogPost>(`/blog/${encodeURIComponent(handle)}`);

@@ -1,7 +1,7 @@
 import { BRAND } from '@repo/contracts';
 
 /**
- * The MakeeShop logo artwork (image.png, cut out to public/brand/logo.png). Dark areas (the dark
+ * The Make E Shop logo artwork (image.png, cut out to public/brand/logo.png). Dark areas (the dark
  * theme or a `.mk-dark` block such as the nav over the hero) get logo-dark.png, the same artwork
  * with the ink wordmark turned white.
  */

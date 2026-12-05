@@ -2,10 +2,11 @@ import type { BlogPostCard, Paginated } from '@repo/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PostCard } from '@/components/blog/post-card';
+import { MarketingBlogIndex } from '@/components/landing/marketing-blog';
 import { PageLinks } from '@/components/product-grid';
-import { sf } from '@/lib/api';
-import { jsonLd } from '@/lib/seo';
-import { getShop, storeOrigin } from '@/lib/shop';
+import { requestHost, sf } from '@/lib/api';
+import { jsonLd, marketingMetadata, siteUrl } from '@/lib/seo';
+import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 
 export async function generateMetadata({
   searchParams,
@@ -13,6 +14,18 @@ export async function generateMetadata({
   searchParams: Promise<{ tag?: string; page?: string }>;
 }): Promise<Metadata> {
   const { tag, page } = await searchParams;
+  if (!(await getShop()) && isRootHost(await requestHost())) {
+    const metadata = marketingMetadata('/blog');
+    return {
+      ...metadata,
+      alternates: {
+        ...metadata.alternates,
+        types: {
+          'application/rss+xml': [{ url: `${siteUrl()}/blog/feed.xml`, title: 'Make E Shop Blog' }],
+        },
+      },
+    };
+  }
   const [shop, origin] = await Promise.all([getShop(), storeOrigin()]);
   const name = shop?.name ?? 'Our store';
   const title = tag ? `${tag} · Blog` : 'Blog';
@@ -38,6 +51,7 @@ export default async function BlogPage({
   searchParams: Promise<{ tag?: string; page?: string }>;
 }) {
   const { tag, page: rawPage } = await searchParams;
+  if (!(await getShop()) && isRootHost(await requestHost())) return <MarketingBlogIndex />;
   const page = Math.max(1, Number(rawPage) || 1);
   const [posts, shop, origin] = await Promise.all([
     sf<Paginated<BlogPostCard>>('/blog', { query: { tag: tag?.slice(0, 40), page } }),

@@ -51,7 +51,7 @@ export async function GET(): Promise<ImageResponse> {
           {BRAND.tagline}
         </div>
         <div style={{ fontSize: 32, color: '#b6f0c2' }}>
-          Free templates · UPI, cards and COD · GST invoices · 7-day free trial
+          Make E Shop · UPI, cards and COD · GST invoicing tools
         </div>
       </div>
     </div>,

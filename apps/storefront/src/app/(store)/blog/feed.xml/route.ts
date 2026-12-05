@@ -1,7 +1,10 @@
 import type { BlogPostCard, Paginated } from '@repo/contracts';
 import { notFound } from 'next/navigation';
+import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
 import { sf } from '@/lib/api';
-import { getShop, storeOrigin } from '@/lib/shop';
+import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
+import { requestHost } from '@/lib/api';
+import { siteUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +20,38 @@ const xml = (v: string) =>
 /** RSS 2.0 feed of the newest posts, for feed readers, newsletters and aggregators. */
 export async function GET(): Promise<Response> {
   const shop = await getShop();
+  if (!shop && isRootHost(await requestHost())) {
+    const origin = siteUrl();
+    const items = MARKETING_ARTICLES.map((article) => {
+      const link = `${origin}/blog/${article.slug}`;
+      return `    <item>
+      <title>${xml(article.title)}</title>
+      <link>${xml(link)}</link>
+      <guid isPermaLink="true">${xml(link)}</guid>
+      <pubDate>${new Date(article.publishedAt).toUTCString()}</pubDate>
+      <category>${xml(article.category)}</category>
+      <description>${xml(article.description)}</description>
+    </item>`;
+    }).join('\n');
+    const body = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Make E Shop Blog</title>
+    <link>${xml(`${origin}/blog`)}</link>
+    <atom:link href="${xml(`${origin}/blog/feed.xml`)}" rel="self" type="application/rss+xml" />
+    <description>Practical ecommerce guides for Indian businesses.</description>
+    <language>en-IN</language>
+${items}
+  </channel>
+</rss>
+`;
+    return new Response(body, {
+      headers: {
+        'content-type': 'application/rss+xml; charset=utf-8',
+        'cache-control': 'public, max-age=600',
+      },
+    });
+  }
   if (!shop) notFound();
   const [origin, page] = await Promise.all([
     storeOrigin(),

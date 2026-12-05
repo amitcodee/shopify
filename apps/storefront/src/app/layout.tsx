@@ -7,7 +7,7 @@ import { StoreFooter } from '@/components/footer/store-footer';
 import { StoreHeader } from '@/components/header/store-header';
 import { PlatformSite } from '@/components/platform-landing';
 import { requestHost } from '@/lib/api';
-import { siteUrl } from '@/lib/seo';
+import { marketingMetadata, siteUrl } from '@/lib/seo';
 import { StoreApps } from '@/components/apps/store-apps';
 import { EditorBridge } from '@/components/editor-bridge';
 import { ScrollReveal } from '@/components/landing/scroll-reveal';
@@ -37,35 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       metadataBase: new URL(url),
       applicationName: BRAND.name,
-      title: {
-        default: `${BRAND.name}: ${BRAND.tagline} | Free 7-day trial`,
-        template: `%s · ${BRAND.name}`,
-      },
-      description: BRAND.description,
-      keywords: [
-        BRAND.name,
-        'online store builder India',
-        'create online store',
-        'ecommerce website builder',
-        'free online store templates',
-        'sell online India',
-        'UPI payments online store',
-        'cash on delivery website',
-        'GST invoice online store',
-        'Shopify alternative India',
-      ],
-      // Each marketing page is its own canonical URL on the bare domain (never www or a store).
-      alternates: { canonical: path, languages: { 'en-IN': path } },
-      openGraph: {
-        type: 'website',
-        siteName: BRAND.name,
-        locale: 'en_IN',
-        url: path,
-        images: [
-          { url: '/brand/og', width: 1200, height: 630, alt: `${BRAND.name}: ${BRAND.tagline}` },
-        ],
-      },
-      twitter: { card: 'summary_large_image', images: ['/brand/og'] },
+      ...marketingMetadata(path),
       icons: {
         icon: [
           { url: '/brand/favicon.ico', sizes: '48x48' },
@@ -75,7 +47,6 @@ export async function generateMetadata(): Promise<Metadata> {
         apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180' },
       },
       manifest: '/brand/site.webmanifest',
-      robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
       category: 'business',
       verification,
     };
@@ -108,7 +79,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     const path = requestHeaders.get('x-pathname') ?? '/';
     const platform = isRootHost(host);
     return (
-      <html lang="en" suppressHydrationWarning={platform}>
+      <html lang={platform ? 'en-IN' : 'en'} suppressHydrationWarning={platform}>
         {platform ? (
           <head>
             <script

@@ -3,6 +3,8 @@ import type { MetadataRoute } from 'next';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
 import { GUIDES } from '@/components/landing/guides-data';
 import { LEGAL_DOCS } from '@/components/landing/legal-data';
+import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
+import { MARKETING_PAGES } from '@/components/landing/search-content';
 import { requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
@@ -13,25 +15,17 @@ export const dynamic = 'force-dynamic';
 /** The platform's own marketing pages, for the root host's sitemap. */
 function platformSitemap(origin: string): MetadataRoute.Sitemap {
   const paths = [
-    '/',
-    '/pricing',
-    '/templates',
-    '/features',
-    '/switch',
-    '/security',
-    '/guides',
-    '/contact',
-    '/about',
-    '/legal',
+    ...Object.keys(MARKETING_PAGES),
+    ...MARKETING_ARTICLES.map((article) => `/blog/${article.slug}`),
     ...FEATURE_AREAS.map((f) => `/features/${f.slug}`),
     ...THEME_TEMPLATES.map((t) => `/templates/${t.id}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...LEGAL_DOCS.map((d) => `/legal/${d.slug}`),
   ];
-  const now = new Date();
+  // Static marketing content has no reliable per-page modification date. Do not invent one
+  // from the request time: that tells crawlers unchanged pages have just been edited.
   return paths.map((path) => ({
     url: `${origin}${path}`,
-    lastModified: now,
     changeFrequency: path === '/' || path === '/pricing' ? 'weekly' : 'monthly',
     priority:
       path === '/'

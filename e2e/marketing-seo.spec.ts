@@ -1,0 +1,207 @@
+import { expect, test } from '@playwright/test';
+
+// Can run with the full E2E stack or the isolated marketing config (no database needed).
+test.use({ baseURL: process.env.MARKETING_TEST_URL ?? 'http://localhost:3210' });
+
+test('marketing pages have consistent search, social and entity metadata', async ({ page }) => {
+  const paths = [
+    '/',
+    '/shopify-alternative-india',
+    '/pricing',
+    '/features/gst-invoicing',
+    '/about',
+    '/blog',
+    '/blog/answer-engine-optimization-ecommerce',
+  ];
+  const titles = new Set<string>();
+  for (const path of paths) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-IN');
+    await expect(page.locator('h1')).toHaveCount(1);
+    const title = await page.title();
+    expect(title).toContain('Make E Shop');
+    expect(titles.has(title)).toBe(false);
+    titles.add(title);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(canonical!).pathname).toBe(path);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical!);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description!.length).toBeGreaterThan(70);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+      'content',
+      description!,
+    );
+    await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+      'content',
+      description!,
+    );
+    const robots = await page
+      .locator('meta[name="robots"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content')).join(','));
+    expect(robots).not.toContain('noindex');
+    const entities = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const data = JSON.parse(node.textContent ?? '{}');
+        return (Array.isArray(data) ? data : [data]).flatMap((entry) => entry['@graph'] ?? [entry]);
+      }),
+    );
+    expect(entities.find((entity) => entity['@type'] === 'Organization')?.name).toBe('Make E Shop');
+    expect(entities.find((entity) => entity['@type'] === 'WebSite')?.alternateName).toContain(
+      'MakeeShop',
+    );
+    expect(
+      entities.some((entity) => entity.url === canonical && entity.description === description),
+    ).toBe(true);
+    if (path !== '/') {
+      const breadcrumb = entities.find((entity) => entity['@type'] === 'BreadcrumbList');
+      expect(breadcrumb.itemListElement.at(-1).item).toBe(canonical);
+    }
+  }
+});
+
+test('FAQ schema exactly describes the answers visitors can read', async ({ page }) => {
+  await page.goto('/shopify-alternative-india');
+  const questions = await page
+    .locator('#faq script[type="application/ld+json"]')
+    .evaluate((node) => JSON.parse(node.textContent ?? '{}').mainEntity);
+  expect(questions.length).toBeGreaterThan(3);
+  for (const question of questions) {
+    const item = page
+      .locator('#faq details')
+      .filter({ has: page.getByText(question.name, { exact: true }) });
+    await expect(item.locator('summary')).toHaveText(question.name);
+    await expect(item.locator('p')).toHaveText(question.acceptedAnswer.text);
+  }
+  await expect(page.getByRole('link', { name: 'India pricing', exact: true })).toHaveAttribute(
+    'href',
+    'https://www.shopify.com/in/pricing',
+  );
+});
+
+test('marketing blog articles publish canonical HTML, Markdown and RSS copies', async ({
+  page,
+  request,
+}) => {
+  const index = await page.goto('/blog');
+  expect(index?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Practical guides');
+  await expect(
+    page.getByRole('link', { name: 'AEO, GEO and AI Search for Ecommerce: A Useful Content Guide' }),
+  ).toHaveAttribute('href', '/blog/answer-engine-optimization-ecommerce');
+
+  const articlePath = '/blog/answer-engine-optimization-ecommerce';
+  const response = await page.goto(articlePath);
+  expect(response?.status()).toBe(200);
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+  expect(new URL(canonical!).pathname).toBe(articlePath);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
+    'href',
+    `${canonical}/index.md`,
+  );
+  const schema = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const data = JSON.parse(node.textContent ?? '{}');
+        return data['@graph'] ?? [data];
+      }),
+    );
+  expect(
+    schema.find((entity) => entity['@type'] === 'BlogPosting')?.headline,
+  ).toBe('AEO, GEO and AI Search for Ecommerce: A Useful Content Guide');
+  const faq = schema.find((entity) => entity['@type'] === 'FAQPage');
+  expect(faq.mainEntity.length).toBeGreaterThan(0);
+  for (const [index, question] of faq.mainEntity.entries()) {
+    const item = page.locator('#faq details').nth(index);
+    await expect(item.locator('summary')).toContainText(question.name);
+    await item.locator('summary').click();
+    await expect(item.locator('p')).toHaveText(question.acceptedAnswer.text);
+  }
+
+  const markdown = await request.get(`${articlePath}/index.md`);
+  expect(markdown.status()).toBe(200);
+  expect(markdown.headers()['content-type']).toContain('text/markdown');
+  expect(await markdown.text()).toContain('# AEO, GEO and AI Search for Ecommerce');
+  const feed = await request.get('/blog/feed.xml');
+  expect(feed.status()).toBe(200);
+  expect(await feed.text()).toContain('<rss');
+  expect(await feed.text()).toContain('answer-engine-optimization-ecommerce');
+});
+
+test('sitemap, crawler rules and answer summary expose only current marketing routes', async ({
+  request,
+}) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/blog');
+  expect(sitemap).toContain('/blog/ecommerce-seo-checklist-india');
+  expect(sitemap).toContain('/blog/ecommerce-sxo-checklist-store-experience');
+  expect(sitemap).toContain('/shopify-alternative-india');
+  expect(sitemap).toContain('/features/gst-invoicing');
+  expect(sitemap).not.toContain('/features/domains');
+  expect(sitemap).not.toContain('<lastmod>');
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  expect(new Set(urls).size).toBe(urls.length);
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('OAI-SearchBot');
+  expect(robots).toContain('Disallow: /checkout');
+  expect(robots).toContain('Sitemap:');
+  const llms = await (await request.get('/llms.txt')).text();
+  expect(llms).toContain('# Make E Shop');
+  expect(llms).toContain('/shopify-alternative-india');
+  expect(llms).toContain('/blog/answer-engine-optimization-ecommerce/index.md');
+  expect(llms).not.toContain('/features/domains');
+});
+
+test('deleted and unknown feature pages remain excluded from indexing', async ({ page }) => {
+  for (const path of ['/features/domains', '/features/not-a-feature']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
+    const robots = await page
+      .locator('meta[name="robots"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content')).join(','));
+    expect(robots).toContain('noindex');
+    const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schema.join('')).not.toContain('BreadcrumbList');
+  }
+});
+
+test('comparison is readable on mobile and navigation reaches it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.screenshot({ path: 'test-results/marketing-home-mobile.png' });
+  await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+  await page.getByRole('dialog').getByText('Why us', { exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: 'Shopify alternative in India' })
+    .click();
+  await expect(page).toHaveURL(/\/shopify-alternative-india$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  const table = page.getByRole('region', { name: 'Platform comparison table' });
+  await expect(table).toHaveAttribute('tabindex', '0');
+  await page.screenshot({ path: 'test-results/marketing-comparison-mobile.png', fullPage: true });
+});
+
+test('essential product and comparison content works without JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('h1')).toContainText('online store');
+  await expect(page.getByRole('link', { name: 'Compare with Shopify in India' })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({ path: 'test-results/marketing-home-desktop.png' });
+  await page.goto('/shopify-alternative-india');
+  await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.locator('#faq summary').first()).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({ path: 'test-results/marketing-comparison-desktop.png', fullPage: true });
+  await context.close();
+});

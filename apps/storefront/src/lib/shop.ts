@@ -96,7 +96,9 @@ export const getCart = cache(async (): Promise<Cart | null> => {
 });
 
 export function isRootHost(host: string): boolean {
-  const root = (process.env.STOREFRONT_ROOT_DOMAIN ?? 'localhost').toLowerCase();
+  const root = (process.env.STOREFRONT_ROOT_DOMAIN ?? 'localhost')
+    .toLowerCase()
+    .replace(/:\d+$/, '');
   const hostname = host.toLowerCase().replace(/:\d+$/, '');
   return hostname === root || hostname === `www.${root}`;
 }

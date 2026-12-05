@@ -320,7 +320,7 @@ export function AboutPage() {
             grow
           </>
         }
-        subtitle="MakeeShop gives independent brands a complete online store — storefront, checkout, payments and back office — without stitching tools together."
+        subtitle="Make E Shop is an ecommerce platform for Indian businesses. Create your own storefront, connect supported payment gateways, offer cash on delivery and manage products, orders and GST invoicing tools from one admin."
         actions={
           <>
             <a href={signupUrl} className={`group ${buttonPrimary}`}>

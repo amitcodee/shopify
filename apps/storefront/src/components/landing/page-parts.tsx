@@ -333,7 +333,7 @@ export function Steps({
 
 /** The closing call to action used at the bottom of every page: a photo band with sign-up. */
 export async function CtaBand({
-  title = 'Start selling with MakeeShop',
+  title = 'Start selling with Make E Shop',
   body = 'Create your store, pick a template and add your first product in a few minutes.',
   template,
   photo = 'market-stall',

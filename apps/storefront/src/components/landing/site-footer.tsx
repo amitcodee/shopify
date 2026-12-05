@@ -1,4 +1,5 @@
 import { Logo } from './logo';
+import { BRAND } from '@repo/contracts';
 import { fetchContact } from './public-api';
 import { apiDocsUrl, loginUrl, signupUrl } from './urls';
 
@@ -10,6 +11,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'Templates', href: '/templates' },
       { label: 'Pricing', href: '/pricing' },
       { label: 'Switch to us', href: '/switch' },
+      { label: 'Shopify alternative in India', href: '/shopify-alternative-india' },
     ],
   },
   {
@@ -18,6 +20,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'Online store', href: '/features/online-store' },
       { label: 'Checkout', href: '/features/checkout' },
       { label: 'Payments', href: '/features/payments' },
+      { label: 'GST invoicing', href: '/features/gst-invoicing' },
       { label: 'Products & inventory', href: '/features/inventory' },
       { label: 'Orders', href: '/features/orders' },
       { label: 'Marketing', href: '/features/marketing' },
@@ -28,6 +31,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: 'Resources',
     links: [
       { label: 'Guides', href: '/guides' },
+      { label: 'Blog & ecommerce insights', href: '/blog' },
       { label: 'FAQ', href: '/pricing#faq' },
       { label: 'API docs', href: apiDocsUrl, external: true },
       { label: 'Log in', href: loginUrl },
@@ -58,14 +62,15 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
 
 export async function SiteFooter() {
   const contact = await fetchContact();
-  const owner = contact.legalName ?? 'MakeeShop';
+  const owner = contact.legalName ?? BRAND.name;
   return (
     <footer className="mk-dark border-t border-white/10 bg-[#0c2524] text-mk-muted">
       <div className="mx-auto grid max-w-[90rem] gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_3.4fr] lg:px-[5.5rem]">
         <div>
           <Logo size="lg" />
           <p className="mt-5 max-w-xs text-sm leading-6">
-            Everything you need to start, run and grow an online store.
+            Make E Shop is an ecommerce platform for Indian businesses. Build your store, accept
+            payments and manage orders in one place.
           </p>
           <a
             href={signupUrl}

@@ -19,6 +19,7 @@ import { CommerceShowcase } from './commerce-showcase';
 import { StoreTabs } from './store-tabs';
 import { TemplateThumb } from '@repo/template-preview';
 import { apiDocsUrl, signupUrl } from './urls';
+import { AnswerSection, IndiaOverview } from './india-content';
 
 /**
  * The platform home page: a split hero with a shoppable template preview, then rounded dark "stages" that slide over one
@@ -90,16 +91,16 @@ function Hero({ terms }: { terms: PlanTerms | null }) {
         <div className="min-w-0">
           <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.14em] text-mk-accent uppercase">
             <span aria-hidden="true" className="h-0.5 w-8 bg-current" />
-            Commerce platform
+            Make E Shop · Ecommerce for India
           </p>
           <h1
             className={`${displayFace} text-[clamp(3.15rem,5.9vw,5.8rem)] leading-[0.96] font-medium tracking-[-0.065em]`}
           >
-            Open your own <em className="market-editorial block">online store</em>
+            Build your <em className="market-editorial block">online store</em> in India
           </h1>
           <p className="mt-6 max-w-[29rem] text-lg leading-relaxed text-mk-muted sm:text-xl">
-            Build a storefront for your brand. Take payments, track stock and fulfill orders from
-            one workspace.
+            Create your store with Make E Shop. Accept UPI through supported gateways, offer cash on
+            delivery, and manage products, orders and GST invoicing from one workspace.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href={signupUrl} className={`group ${buttonPrimary}`}>
@@ -691,11 +692,13 @@ export async function CinematicHome() {
   return (
     <div className="bg-mk-bg">
       <Hero terms={terms} />
+      <IndiaOverview />
       <StoreStage />
       <RunStage />
       <BuildStage />
       <TrustStage trialDays={terms?.trialDays ?? null} />
       <ClosingStage terms={terms} />
+      <AnswerSection path="/" />
     </div>
   );
 }

@@ -1,17 +1,12 @@
 import type { Metadata } from 'next';
+import { marketingMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { SecurityPage } from '@/components/landing/info-pages';
 import { requestHost } from '@/lib/api';
 import { isRootHost } from '@/lib/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return isRootHost(await requestHost())
-    ? {
-        title: 'Security',
-        description:
-          'How MakeeShop protects stores: database-level isolation, hosted card payments, two-factor sign-in and more.',
-      }
-    : {};
+  return isRootHost(await requestHost()) ? marketingMetadata('/security') : {};
 }
 
 /** How stores are protected (root host only; stores have no such page). */

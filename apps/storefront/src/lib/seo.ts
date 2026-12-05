@@ -1,5 +1,7 @@
 import 'server-only';
 import { BRAND } from '@repo/contracts';
+import type { Metadata } from 'next';
+import { marketingPageInfo } from '@/components/landing/search-content';
 
 /**
  * The marketing site's canonical origin: https://<root domain> in production (never www, never
@@ -8,7 +10,63 @@ import { BRAND } from '@repo/contracts';
 export function siteUrl(): string {
   const root = (process.env.STOREFRONT_ROOT_DOMAIN ?? 'localhost').toLowerCase();
   if (root === 'localhost') return 'http://localhost:3200';
+  if (root.startsWith('localhost:')) return `http://${root}`;
   return `https://${root}`;
+}
+
+/** Complete per-page metadata prevents generic descriptions leaking into social previews. */
+export function marketingMetadata(path: string): Metadata {
+  const info = marketingPageInfo(path);
+  if (!info) return { robots: { index: false, follow: true } };
+  const title = info.title.includes(BRAND.name) ? info.title : `${info.title} | ${BRAND.name}`;
+  const canonical = `${siteUrl()}${path === '/' ? '' : path.replace(/\/+$/, '')}`;
+  const image = {
+    url: `${siteUrl()}/brand/og`,
+    width: 1200,
+    height: 630,
+    alt: `${BRAND.name}: ${BRAND.tagline}`,
+  };
+  return {
+    title: { absolute: title },
+    description: info.description,
+    alternates: { canonical, languages: { 'en-IN': canonical, 'x-default': canonical } },
+    openGraph: {
+      type: 'website',
+      title,
+      description: info.description,
+      siteName: BRAND.name,
+      locale: 'en_IN',
+      url: canonical,
+      images: [image],
+    },
+    twitter: { card: 'summary_large_image', title, description: info.description, images: [image] },
+    robots: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  };
+}
+
+/** Only real marketing pages get a WebPage entity, with the same copy as their metadata. */
+export function marketingWebPage(path: string) {
+  const info = marketingPageInfo(path);
+  if (!info) return null;
+  const url = `${siteUrl()}${path === '/' ? '' : path}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': info.type ?? 'WebPage',
+    '@id': `${url}${path === '/' ? '/' : ''}#webpage`,
+    url,
+    name: info.title,
+    description: info.description,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': `${siteUrl()}/#website` },
+    publisher: { '@id': `${siteUrl()}/#organization` },
+    ...(path !== '/' ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
+  };
 }
 
 /** Serialises structured data for a <script type="application/ld+json"> (`<` is escaped so no string can close the script). */
@@ -17,7 +75,12 @@ export function jsonLd(data: unknown): string {
 }
 
 /** Organization + WebSite: who runs the site, shown on every marketing page. */
-export function siteGraph(input: { email?: string | null; phone?: string | null }) {
+export function siteGraph(input: {
+  email?: string | null;
+  phone?: string | null;
+  legalName?: string | null;
+  address?: string | null;
+}) {
   const url = siteUrl();
   return {
     '@context': 'https://schema.org',
@@ -26,6 +89,8 @@ export function siteGraph(input: { email?: string | null; phone?: string | null 
         '@type': 'Organization',
         '@id': `${url}/#organization`,
         name: BRAND.name,
+        ...(input.legalName ? { legalName: input.legalName } : {}),
+        ...(input.address ? { address: input.address } : {}),
         alternateName: BRAND.alternateNames,
         url,
         // Google wants a square logo of at least 112px; the full lockup goes in `image`.
@@ -45,7 +110,7 @@ export function siteGraph(input: { email?: string | null; phone?: string | null 
                 '@type': 'ContactPoint',
                 contactType: 'customer support',
                 areaServed: 'IN',
-                availableLanguage: ['en', 'hi'],
+                availableLanguage: ['en'],
                 ...(input.email ? { email: input.email } : {}),
                 ...(input.phone ? { telephone: input.phone } : {}),
               },
@@ -75,6 +140,7 @@ export function softwareApplication(
     '@type': 'SoftwareApplication',
     '@id': `${url}/#software`,
     name: BRAND.name,
+    alternateName: BRAND.alternateNames,
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'E-commerce website builder',
     operatingSystem: 'Web',
@@ -104,10 +170,11 @@ export function softwareApplication(
   };
 }
 
-export function faqPage(faqs: { q: string; a: string }[]) {
+export function faqPage(faqs: { q: string; a: string }[], path?: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    ...(path ? { '@id': `${siteUrl()}${path}#faq`, url: `${siteUrl()}${path}#faq` } : {}),
     mainEntity: faqs.map((f) => ({
       '@type': 'Question',
       name: f.q,
@@ -116,11 +183,12 @@ export function faqPage(faqs: { q: string; a: string }[]) {
   };
 }
 
-export function breadcrumbs(items: { name: string; path: string }[]) {
+export function breadcrumbs(items: { name: string; path: string }[], path?: string) {
   const url = siteUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
+    ...(path ? { '@id': `${url}${path}#breadcrumb` } : {}),
     itemListElement: [{ name: 'Home', path: '/' }, ...items].map((item, i) => ({
       '@type': 'ListItem',
       position: i + 1,

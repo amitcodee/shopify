@@ -58,7 +58,7 @@ export function planTerms(plan: PublicPlan): PlanTerms {
   if (plan.trialDays > 0) parts.push(`free for ${plan.trialDays} days`);
   if (plan.introPrice !== null && plan.introCycles > 0 && plan.introPrice < plan.priceMonthly)
     parts.push(
-      `${inr(plan.introPrice, plan.currency)}/month for ${plan.introCycles} month${plan.introCycles === 1 ? '' : 's'}`,
+      `${inr(plan.introPrice, plan.currency)}/month for ${plan.introCycles} month${plan.introCycles === 1 ? '' : 's'}${plan.introUpiOnly ? ' with UPI AutoPay' : ''}`,
     );
   parts.push(`${inr(plan.priceMonthly, plan.currency)}/month`);
   return {

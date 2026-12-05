@@ -20,9 +20,9 @@ import { Hero, type HeroImage } from '@/components/sections/hero';
 import { NewsletterSection } from '@/components/sections/newsletter-section';
 import { SectionHeader } from '@/components/sections/section-header';
 import { TrustBar } from '@/components/sections/trust-bar';
-import { sf, StorefrontApiError } from '@/lib/api';
+import { requestHost, sf, StorefrontApiError } from '@/lib/api';
 import { srcSetFor } from '@/lib/images';
-import { getShop, getThemePreview } from '@/lib/shop';
+import { getShop, getThemePreview, isRootHost } from '@/lib/shop';
 import { themeStyleId } from '@/lib/theme';
 
 /** Image beside the brand story: left on these layouts, right on the rest. */
@@ -45,7 +45,10 @@ function orNull<T>(error: unknown): T | null {
 export default async function HomePage() {
   const shop = await getShop();
   // The root host renders the marketing home in the layout instead; other store-less hosts 404.
-  if (!shop) notFound();
+  if (!shop) {
+    if (isRootHost(await requestHost())) return null;
+    notFound();
+  }
   const { preset, settings } = shop.theme;
   const style = themeStyleId(shop.theme);
   const pageSize = settings.gridColumns === 5 ? 10 : settings.gridColumns === 3 ? 9 : 8;

@@ -3,11 +3,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleBody, tableOfContents } from '@/components/blog/article';
+import { MarketingBlogArticle } from '@/components/landing/marketing-blog';
+import { findMarketingArticle } from '@/components/landing/blog-data';
 import { PostCard } from '@/components/blog/post-card';
 import { PlainText } from '@/components/content';
-import { isNotFound, sf } from '@/lib/api';
-import { jsonLd } from '@/lib/seo';
-import { getShop, storeOrigin } from '@/lib/shop';
+import { isNotFound, requestHost, sf } from '@/lib/api';
+import { jsonLd, marketingMetadata, siteUrl } from '@/lib/seo';
+import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 
 async function getPost(handle: string): Promise<StorefrontBlogPost | null> {
   try {
@@ -31,7 +33,28 @@ export async function generateMetadata({
 }: {
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
-  const post = await getPost((await params).handle);
+  const { handle } = await params;
+  if (!(await getShop()) && isRootHost(await requestHost())) {
+    const article = findMarketingArticle(handle);
+    if (!article) return { robots: { index: false, follow: true } };
+    const path = `/blog/${article.slug}`;
+    const url = `${siteUrl()}${path}`;
+    const base = marketingMetadata(path);
+    return {
+      ...base,
+      alternates: {
+        ...base.alternates,
+        types: { 'text/markdown': `${url}/index.md` },
+      },
+      openGraph: {
+        ...base.openGraph,
+        type: 'article',
+        publishedTime: article.publishedAt,
+        modifiedTime: article.updatedAt,
+      },
+    };
+  }
+  const post = await getPost(handle);
   if (!post) return {};
   const url = `${await storeOrigin()}/blog/${post.handle}`;
   const title = post.seoTitle || post.title;
@@ -70,7 +93,13 @@ export async function generateMetadata({
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ handle: string }> }) {
-  const post = await getPost((await params).handle);
+  const { handle } = await params;
+  if (!(await getShop()) && isRootHost(await requestHost())) {
+    const article = findMarketingArticle(handle);
+    if (!article) notFound();
+    return <MarketingBlogArticle article={article} />;
+  }
+  const post = await getPost(handle);
   if (!post) notFound();
   const [shop, origin] = await Promise.all([getShop(), storeOrigin()]);
   const url = `${origin}/blog/${post.handle}`;
