@@ -62,7 +62,6 @@ const PRODUCT_GROUPS: NavGroup[] = [
     items: [
       { label: 'Templates', href: '/templates' },
       { label: 'Online store pages & blog', href: '/features/online-store' },
-      { label: 'Custom domains', href: '/features/domains' },
     ],
   },
   {

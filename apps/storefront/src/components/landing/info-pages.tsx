@@ -112,7 +112,6 @@ export function SwitchPage() {
                   icon: 'link',
                   title: 'Domain — DNS records',
                   body: 'Add your domain, create a TXT and a CNAME record at your DNS provider, verify, and make it primary.',
-                  href: '/features/domains',
                 },
                 {
                   icon: 'card',

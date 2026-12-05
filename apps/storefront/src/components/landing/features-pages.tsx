@@ -31,7 +31,7 @@ export const FEATURE_GROUPS: { title: string; intro: string; slugs: string[] }[]
   {
     title: 'Build your store',
     intro: 'A storefront in your colors, on your own domain, in your shoppers’ currency.',
-    slugs: ['online-store', 'domains', 'international'],
+    slugs: ['online-store', 'international'],
   },
   {
     title: 'Sell and get paid',
@@ -53,7 +53,6 @@ export const FEATURE_GROUPS: { title: string; intro: string; slugs: string[] }[]
 /** The photo that represents each feature area. */
 export const FEATURE_PHOTOS: Record<string, PhotoName> = {
   'online-store': 'boutique-interior',
-  domains: 'laptop-shop-counter',
   international: 'phone-shopping',
   checkout: 'checkout-counter',
   payments: 'card-payment',

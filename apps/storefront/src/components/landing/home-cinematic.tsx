@@ -327,11 +327,7 @@ function RunStage() {
               <a href="/features/international" className={inlineLink}>
                 shipping zones and taxes
               </a>{' '}
-              by country, and sell from{' '}
-              <a href="/features/domains" className={inlineLink}>
-                your own domain
-              </a>{' '}
-              with automatic HTTPS.
+              by country, and sell from your own domain with automatic HTTPS.
             </p>
           </div>
           <div aria-hidden="true" className="px-5 pt-2 sm:px-10 lg:pt-12">

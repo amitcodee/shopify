@@ -55,7 +55,7 @@ export const GUIDES: Guide[] = [
       'Every new store starts with a 7-day free trial.',
       'Your store address keeps working even after you connect your own domain.',
     ],
-    features: ['online-store', 'domains'],
+    features: ['online-store'],
   },
   {
     slug: 'add-products',
@@ -231,7 +231,7 @@ export const GUIDES: Guide[] = [
         body: 'Click “Make primary” so emails and links use your domain.',
       },
     ],
-    features: ['domains'],
+    features: [],
   },
   {
     slug: 'run-a-discount',

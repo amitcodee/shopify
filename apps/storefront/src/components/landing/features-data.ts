@@ -102,7 +102,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
         body: 'Write pages, policies and posts and link them from your menus.',
       },
     ],
-    related: ['domains', 'checkout', 'marketing'],
+    related: ['checkout', 'marketing'],
     guides: ['apply-a-template', 'create-your-store'],
   },
   {
@@ -655,65 +655,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
     ],
     related: ['inventory', 'orders', 'staff-security'],
     guides: ['api-and-webhooks'],
-  },
-  {
-    slug: 'domains',
-    name: 'Domains',
-    icon: 'link',
-    summary: 'Your own domain with automatic HTTPS.',
-    eyebrow: 'Domains',
-    headline: 'Your store, at your own address',
-    subhead:
-      'Every store gets its own address the moment you create it. Connect a domain you own and HTTPS is set up automatically.',
-    capabilities: [
-      {
-        icon: 'link',
-        title: 'Instant store address',
-        body: 'A subdomain for your store from day one — share it straight away.',
-      },
-      {
-        icon: 'globe',
-        title: 'Custom domains',
-        body: 'Connect a domain you already own and choose which one is primary.',
-      },
-      {
-        icon: 'shield',
-        title: 'Ownership check',
-        body: 'You prove you own the domain with a DNS TXT record before it goes live, so nobody can claim it.',
-      },
-      {
-        icon: 'lock',
-        title: 'Automatic HTTPS',
-        body: 'Certificates are issued and renewed for you.',
-      },
-      {
-        icon: 'mail',
-        title: 'Primary domain in emails',
-        body: 'Customer emails link to your primary domain.',
-      },
-      {
-        icon: 'stack',
-        title: 'One claim per hostname',
-        body: 'Only one verified store can hold a hostname, and unverified claims never route traffic.',
-      },
-    ],
-    showcase: {
-      title: 'Two DNS records away',
-      body: 'Add the domain in your admin, then create the two records it shows you at your DNS provider: a TXT record that proves ownership and a CNAME that points the domain at the platform. Then click Verify.',
-      points: [
-        'Keep your store address as a fallback',
-        'Change your primary domain at any time',
-        'Works with any DNS provider',
-      ],
-      mock: 'domains',
-    },
-    steps: [
-      { title: 'Add your domain', body: 'Enter it in your domain settings.' },
-      { title: 'Verify ownership', body: 'Create the TXT record at your DNS provider.' },
-      { title: 'Make it primary', body: 'Shoppers and emails use it from then on.' },
-    ],
-    related: ['online-store', 'staff-security', 'checkout'],
-    guides: ['connect-a-domain'],
   },
 ];
 
