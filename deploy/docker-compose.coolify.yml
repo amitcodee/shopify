@@ -70,6 +70,9 @@ services:
   # Nightly logical backup (pg_dump custom format) kept for BACKUP_KEEP_DAYS days. Copy the
   # `backups` volume off the server too (see docs/deployment.md: backups and restore).
   backup:
+    # A tiny init (tini) as PID 1 passes SIGTERM on, so the container stops at once on a
+    # redeploy instead of Docker waiting ~10 s to kill it (this was most of the deploy 503).
+    init: true
     image: postgres:18
     restart: unless-stopped
     environment:
@@ -108,6 +111,9 @@ services:
     exclude_from_hc: true
 
   migrate:
+    # A tiny init (tini) as PID 1 passes SIGTERM on, so the container stops at once on a
+    # redeploy instead of Docker waiting ~10 s to kill it (this was most of the deploy 503).
+    init: true
     build: { context: .., target: migrate }
     environment:
       DATABASE_URL_MIGRATE: postgresql://shop_owner:${SERVICE_PASSWORD_SHOPOWNER}@postgres:5432/shop
@@ -116,6 +122,9 @@ services:
     exclude_from_hc: true
 
   api:
+    # A tiny init (tini) as PID 1 passes SIGTERM on, so the container stops at once on a
+    # redeploy instead of Docker waiting ~10 s to kill it (this was most of the deploy 503).
+    init: true
     build: { context: .., target: api }
     restart: unless-stopped
     environment:
@@ -169,6 +178,9 @@ services:
       redis: { condition: service_started }
 
   worker:
+    # A tiny init (tini) as PID 1 passes SIGTERM on, so the container stops at once on a
+    # redeploy instead of Docker waiting ~10 s to kill it (this was most of the deploy 503).
+    init: true
     build: { context: .., target: api }
     restart: unless-stopped
     command: ['node', 'dist/worker.js']
@@ -232,6 +244,9 @@ services:
       start_period: 30s
 
   admin:
+    # A tiny init (tini) as PID 1 passes SIGTERM on, so the container stops at once on a
+    # redeploy instead of Docker waiting ~10 s to kill it (this was most of the deploy 503).
+    init: true
     build: { context: .., target: admin }
     restart: unless-stopped
     environment:
@@ -243,6 +258,9 @@ services:
     depends_on: [api]
 
   storefront:
+    # A tiny init (tini) as PID 1 passes SIGTERM on, so the container stops at once on a
+    # redeploy instead of Docker waiting ~10 s to kill it (this was most of the deploy 503).
+    init: true
     build: { context: .., target: storefront }
     restart: unless-stopped
     environment:
