@@ -53,7 +53,7 @@ describe('Premium templates: development provider', () => {
       .http()
       .put(`${admin}/theme/draft`)
       .set(m.auth)
-      .send(themeFor('home-atelier'))
+      .send(themeFor('jewelry-atelier'))
       .expect(200);
     await ctx.http().post(`${admin}/theme/draft/publish`).set(m.auth).expect(402);
 
@@ -87,7 +87,7 @@ describe('Premium templates: development provider', () => {
       .send(themeFor('fashion-atelier'))
       .expect(200);
     await ctx.http().post(`${admin}/theme/draft/publish`).set(m.auth).expect(200);
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('home-gallery')).expect(402);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('beauty-gallery')).expect(402);
 
     // Ownership belongs to the store that paid.
     const other = await merchantWithStore(ctx);
@@ -192,7 +192,7 @@ describe('Premium templates: Razorpay', () => {
       .set(m.auth)
       .send({ orderId, paymentId: 'pay_1', signature: 'a'.repeat(64) })
       .expect(400);
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('food-cinema')).expect(402);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('sports-cinema')).expect(402);
 
     const signature = createHmac('sha256', KEY_SECRET).update(`${orderId}|pay_1`).digest('hex');
     const confirmed = await ctx
@@ -204,7 +204,7 @@ describe('Premium templates: Razorpay', () => {
     expect(confirmed.body.find((t: { styleId: string }) => t.styleId === 'cinema').owned).toBe(
       true,
     );
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('food-cinema')).expect(200);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('sports-cinema')).expect(200);
   });
 
   it('unlocks from the order.paid webhook after re-reading the order', async () => {
@@ -230,7 +230,7 @@ describe('Premium templates: Razorpay', () => {
       .set(early.headers)
       .send(early.body)
       .expect(200);
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('art-gallery')).expect(402);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('wellness-gallery')).expect(402);
 
     fake.orderStatus = 'paid';
     const paid = razorpayWebhook({
@@ -243,6 +243,6 @@ describe('Premium templates: Razorpay', () => {
       .set(paid.headers)
       .send(paid.body)
       .expect(200);
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('art-gallery')).expect(200);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('wellness-gallery')).expect(200);
   });
 });

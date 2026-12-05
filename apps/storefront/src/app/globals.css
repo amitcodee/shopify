@@ -517,29 +517,6 @@ body {
   }
 }
 
-/* The template wall on the template store: columns drifting in opposite directions. */
-@keyframes tpl-wall-up {
-  to {
-    transform: translateY(calc(-50% - 0.5rem));
-  }
-}
-@keyframes tpl-wall-down {
-  from {
-    transform: translateY(calc(-50% - 0.5rem));
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tpl-wall-up {
-    animation: tpl-wall-up 70s linear infinite;
-  }
-  .tpl-wall-down {
-    animation: tpl-wall-down 80s linear infinite;
-  }
-}
-
 @layer components {
   .store-main {
     padding-block: var(--store-main-y, 2rem);

@@ -1296,7 +1296,7 @@ export const TEMPLATE_LOOKS = [
     label: 'Editorial & luxury',
     description: 'Serif type, quiet space and a magazine pace',
     styles: ['editorial', 'arch', 'classic', 'duo'],
-    sample: 'fashion-classic',
+    sample: 'jewelry-classic',
   },
   {
     id: 'graphic',
@@ -1396,9 +1396,38 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
   };
 }
 
-/** Every template, grouped by industry then style: free ones first within each industry. */
+/**
+ * The curated catalog: exactly 100 templates. Each industry gets its own set of layouts that suit
+ * it, no layout appears twice in an industry, and no layout is used more than three times in the
+ * whole catalog (each reuse sits in a different industry, so palette, fonts and name differ).
+ * The first entry of every industry is free and is the default for new stores in it.
+ */
+const CATALOG: { readonly [K in ThemeIndustryId]: readonly ThemeStyleId[] } = {
+  fashion: ['minimal', 'editorial', 'fullbleed', 'duo', 'swiss', 'lookbook', 'luxe', 'marquee', 'atelier'],
+  electronics: ['catalog', 'noir', 'rail', 'swiss', 'ticker', 'spotlight', 'mono', 'stack', 'cinema'],
+  beauty: ['split', 'fresh', 'arch', 'bento', 'classic', 'vitrine', 'wave', 'luxe', 'gallery'],
+  home: ['showroom', 'minimal', 'classic', 'bento', 'split', 'mosaic', 'cascade', 'vitrine', 'studio'],
+  food: ['market', 'fresh', 'banner', 'poster', 'pop', 'wave', 'cascade', 'marquee'],
+  jewelry: ['noir', 'classic', 'arch', 'editorial', 'luxe', 'vitrine', 'spotlight', 'atelier'],
+  sports: ['bold', 'poster', 'ticker', 'fullbleed', 'rail', 'stack', 'marquee', 'cinema'],
+  kids: ['pop', 'bento', 'banner', 'fresh', 'bold', 'wave', 'mosaic', 'lookbook'],
+  books: ['editorial', 'duo', 'swiss', 'minimal', 'catalog', 'lookbook', 'mono', 'magazine'],
+  pets: ['banner', 'market', 'pop', 'showroom', 'bold', 'cascade', 'mosaic', 'stack'],
+  wellness: ['split', 'showroom', 'duo', 'arch', 'rail', 'spotlight', 'mono', 'gallery'],
+  art: ['poster', 'noir', 'fullbleed', 'ticker', 'market', 'catalog', 'studio', 'magazine'],
+};
+
+/** Every template, grouped by industry in catalog order (free before paid within an industry). */
 export const THEME_TEMPLATES: readonly ThemeTemplate[] = THEME_INDUSTRIES.flatMap((industry) =>
-  THEME_STYLES.map((style, index) => buildTemplate(industry, style, index)),
+  CATALOG[industry.id].map((styleId) => {
+    const index = THEME_STYLES.findIndex((s) => s.id === styleId);
+    return buildTemplate(industry, THEME_STYLES[index]!, index);
+  }),
+).sort(
+  (a, b) =>
+    THEME_INDUSTRIES.findIndex((i) => i.id === a.industry) -
+      THEME_INDUSTRIES.findIndex((i) => i.id === b.industry) ||
+    (a.premium?.price ?? 0) - (b.premium?.price ?? 0),
 );
 
 export function findThemeTemplate(id: string): ThemeTemplate | undefined {
@@ -1428,7 +1457,8 @@ export function premiumStyleOf(templateId: string): PremiumStyleId | null {
 
 /** The template a new store in this industry starts with. */
 export function defaultTemplateFor(industry: string): ThemeTemplate | undefined {
-  return findThemeTemplate(`${industry}-minimal`);
+  const first = (CATALOG as Record<string, readonly string[] | undefined>)[industry]?.[0];
+  return first ? findThemeTemplate(`${industry}-${first}`) : undefined;
 }
 
 /** The look a template controls; everything else (sections, words, links) stays the merchant's. */

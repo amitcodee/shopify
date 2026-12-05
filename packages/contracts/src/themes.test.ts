@@ -24,9 +24,12 @@ function contrast(a: string, b: string): number {
 }
 
 describe('theme templates', () => {
-  it('offers every industry in every style, with unique ids and names', () => {
-    expect(THEME_TEMPLATES).toHaveLength(THEME_INDUSTRIES.length * THEME_STYLES.length);
-    expect(THEME_TEMPLATES.length).toBeGreaterThanOrEqual(100);
+  it('offers a curated catalog of exactly 100 templates, with unique ids and names', () => {
+    expect(THEME_TEMPLATES).toHaveLength(100);
+    for (const i of THEME_INDUSTRIES) expect(defaultTemplateFor(i.id)?.premium).toBeNull();
+    const uses = new Map<string, number>();
+    for (const t of THEME_TEMPLATES) uses.set(t.style, (uses.get(t.style) ?? 0) + 1);
+    expect(Math.max(...uses.values())).toBeLessThanOrEqual(3);
     expect(new Set(THEME_TEMPLATES.map((t) => t.id)).size).toBe(THEME_TEMPLATES.length);
     expect(new Set(THEME_TEMPLATES.map((t) => t.name)).size).toBe(THEME_TEMPLATES.length);
   });
@@ -64,24 +67,24 @@ describe('theme templates', () => {
       socialInstagram: 'https://instagram.com/shop',
       heroCta: 'Browse',
     };
-    const restyled = applyThemeTemplate(findThemeTemplate('pets-noir')!, custom).settings;
+    const restyled = applyThemeTemplate(findThemeTemplate('art-noir')!, custom).settings;
     expect(restyled).toMatchObject({
       showNewsletter: false,
       trustItem1: 'Ships in 24h',
       socialInstagram: 'https://instagram.com/shop',
       heroCta: 'Browse',
       cardStyle: 'overlay',
-      template: 'pets-noir',
+      template: 'art-noir',
     });
-    expect(defaultTemplateFor('pets')?.id).toBe('pets-minimal');
+    expect(defaultTemplateFor('pets')?.id).toBe('pets-banner');
     expect(defaultTemplateFor('nope')).toBeUndefined();
   });
 });
 
 describe('template copy', () => {
   it('replaces text that came from another template but keeps the merchant’s own', () => {
-    const electronics = findThemeTemplate('electronics-minimal')!;
-    const books = findThemeTemplate('books-noir')!;
+    const electronics = findThemeTemplate('electronics-catalog')!;
+    const books = findThemeTemplate('books-editorial')!;
     const fromElectronics = applyThemeTemplate(electronics, THEME_TEMPLATES[0]!.settings).settings;
     const restyled = applyThemeTemplate(books, {
       ...fromElectronics,

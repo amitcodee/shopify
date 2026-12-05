@@ -110,11 +110,7 @@ function Row({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading id={id} title={title} size="md" />
           <a
-            href={
-              id === 'more-industry'
-                ? `/templates?industry=${template.industry}`
-                : `/templates?style=${template.style}`
-            }
+            href={`/templates?industry=${template.industry}#catalog`}
             className={`group inline-flex items-center gap-1 text-sm ${textLink}`}
           >
             See all <Arrow />
@@ -143,9 +139,6 @@ export function TemplateDetail({ template }: { template: ThemeTemplate }) {
   const s = template.settings;
   const sameIndustry = THEME_TEMPLATES.filter(
     (t) => t.industry === template.industry && t.id !== template.id,
-  ).slice(0, 4);
-  const sameStyle = THEME_TEMPLATES.filter(
-    (t) => t.style === template.style && t.id !== template.id,
   ).slice(0, 4);
   const swatches: [string, string][] = [
     ['Brand', s.brandColor],
@@ -303,12 +296,6 @@ export function TemplateDetail({ template }: { template: ThemeTemplate }) {
           id="more-industry"
           title={`More for ${template.industryLabel.toLowerCase()}`}
           items={sameIndustry}
-        />
-        <Row
-          template={template}
-          id="more-style"
-          title={`More in the ${template.styleLabel} style`}
-          items={sameStyle}
         />
       </div>
       <CtaBand

@@ -179,10 +179,10 @@ function TemplateTile({ template }: { template: ThemeTemplate }) {
 }
 
 const TAB_ROWS: { id: string; label: string; styles: [string, string, string] }[] = [
-  { id: 'fashion', label: 'Fashion.', styles: ['fullbleed', 'poster', 'luxe'] },
-  { id: 'beauty', label: 'Beauty.', styles: ['editorial', 'fresh', 'split'] },
-  { id: 'food', label: 'Food.', styles: ['market', 'bold', 'classic'] },
-  { id: 'home', label: 'Home.', styles: ['bento', 'minimal', 'noir'] },
+  { id: 'fashion', label: 'Fashion.', styles: ['fullbleed', 'editorial', 'luxe'] },
+  { id: 'beauty', label: 'Beauty.', styles: ['arch', 'fresh', 'split'] },
+  { id: 'food', label: 'Food.', styles: ['market', 'poster', 'banner'] },
+  { id: 'home', label: 'Home.', styles: ['bento', 'minimal', 'showroom'] },
 ];
 
 function StoreStage() {
