@@ -50,6 +50,8 @@ export const getShop = cache(async (): Promise<Shop | null> => {
     shop = await sf<Shop>('/shop');
   } catch (error) {
     if (isNotFound(error)) return null;
+    // Connection refused (API down) — treat as "no store" so root-host pages still render.
+    if (error instanceof TypeError && (error as NodeJS.ErrnoException).cause) return null;
     throw error;
   }
   // Fills defaults for any theme field the API did not send (e.g. one older than this app).
