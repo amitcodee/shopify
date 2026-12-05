@@ -3,7 +3,9 @@ import {
   type PremiumTemplate,
   parseTheme,
   type StoreOverview,
+  THEME_TEMPLATES,
   type Theme,
+  type ThemeLibrary,
 } from '@repo/contracts';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
@@ -13,10 +15,11 @@ import { getStore } from '@/lib/session';
 import { storefrontUrlFor } from '@/lib/storefront';
 import { applyTemplateAction } from '../commerce-actions';
 import { CustomizeForm } from './customize-form';
+import { MyThemes } from './my-themes';
 import { TemplateGallery } from './template-gallery';
 import { StorePreview } from '../../../../stores/store-preview';
 
-type Tab = 'templates' | 'customize';
+type Tab = 'templates' | 'mine' | 'customize';
 
 export default async function ThemePage({
   params,
@@ -26,13 +29,16 @@ export default async function ThemePage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const [{ storeId }, { tab: rawTab }] = await Promise.all([params, searchParams]);
-  const tab: Tab = rawTab === 'customize' ? 'customize' : 'templates';
-  const [store, saved, overview, premium] = await Promise.all([
+  const tab: Tab = rawTab === 'customize' || rawTab === 'mine' ? rawTab : 'templates';
+  const [store, saved, overview, premium, library] = await Promise.all([
     getStore(storeId),
     api<Theme>(`/admin/stores/${storeId}/theme`),
     api<StoreOverview[]>('/admin/stores/overview'),
     api<PremiumTemplate[]>(`/admin/stores/${storeId}/premium-templates`).catch(() => null),
+    api<ThemeLibrary>(`/admin/stores/${storeId}/themes`),
   ]);
+  const photos = overview.find((item) => item.id === storeId)?.photos ?? [];
+  const liveSaved = library.themes.find((t) => t.live);
   // Fills defaults for any field the stored theme predates, so every control has a value.
   const theme = parseTheme(saved.preset, saved.settings);
   const canEdit = store.permissions.includes('themes:write');
@@ -60,12 +66,14 @@ export default async function ThemePage({
             Current theme · live
           </p>
           <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
-            {current ? current.name : 'Custom theme'}
+            {liveSaved ? liveSaved.name : current ? current.name : 'Custom theme'}
           </h2>
           <p className="text-sm text-slate-500">
-            {current
-              ? `${current.industryLabel} · ${current.styleLabel}`
-              : 'Your own combination of colors, fonts and layout.'}
+            {liveSaved
+              ? 'One of your own themes'
+              : current
+                ? `${current.industryLabel} · ${current.styleLabel}`
+                : 'Your own combination of colors, fonts and layout.'}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href={`${base}/editor`} className={buttonClass('primary', 'sm')}>
@@ -92,6 +100,7 @@ export default async function ThemePage({
         {(
           [
             ['templates', 'Templates'],
+            ['mine', 'My themes'],
             ['customize', 'Customize'],
           ] as const
         ).map(([id, label]) => (
@@ -110,7 +119,40 @@ export default async function ThemePage({
         ))}
       </nav>
 
-      {tab === 'templates' ? (
+      {tab === 'mine' ? (
+        <Card
+          title="My themes"
+          description="Your own designs, built from blocks in the editor. Changes save into the theme as you edit; publish one to put it on your store."
+        >
+          <MyThemes
+            storeId={storeId}
+            allowed={library.allowed}
+            canEdit={canEdit}
+            themes={library.themes.map(({ id, name, updatedAt, live, editing }) => ({
+              id,
+              name,
+              updatedAt,
+              live,
+              editing,
+            }))}
+            previews={Object.fromEntries(
+              library.themes.map((t) => [
+                t.id,
+                <StorePreview
+                  key={t.id}
+                  store={{ name: store.name, theme: t, photos }}
+                  address={storefrontUrl}
+                />,
+              ]),
+            )}
+            templates={THEME_TEMPLATES.map(({ id, name, industryLabel }) => ({
+              id,
+              name,
+              industryLabel,
+            }))}
+          />
+        </Card>
+      ) : tab === 'templates' ? (
         <Card
           title="Template store"
           description={`Pick a starting design for your industry. Applying a template changes colors, fonts and layout; your homepage text stays. ${premium?.some((p) => p.includedInPlan) ? 'Your plan includes every premium design.' : 'Premium designs are a one-time purchase per store, or all included on the Pro plan; preview any of them free.'}`}

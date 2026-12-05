@@ -4,6 +4,7 @@ import { PaymentsModule } from '../payments/payments.module.js';
 import { StorefrontModule } from '../storefront/storefront.module.js';
 import { CommerceSettingsController, CommerceSettingsService } from './commerce-settings.js';
 import { AnthropicThemeAiClient, THEME_AI_CLIENT } from './theme-ai.js';
+import { StoreThemesController, StoreThemesService } from './store-themes.js';
 import { ThemeEditorController, ThemeEditorService } from './theme-editor.js';
 import {
   DNS_VERIFIER,
@@ -15,11 +16,17 @@ import {
 
 @Module({
   imports: [StorefrontModule, PaymentsModule],
-  controllers: [DomainsController, CommerceSettingsController, ThemeEditorController],
+  controllers: [
+    DomainsController,
+    CommerceSettingsController,
+    ThemeEditorController,
+    StoreThemesController,
+  ],
   providers: [
     DomainsService,
     CommerceSettingsService,
     ThemeEditorService,
+    StoreThemesService,
     {
       provide: THEME_AI_CLIENT,
       inject: [ENV],

@@ -118,6 +118,8 @@ model Store {
   /// Unpublished theme being edited in the theme editor ({preset, settings}); null when none.
   themeDraft                  Json?
   themeDraftUpdatedAt         DateTime?
+  /// The saved theme (StoreTheme) last published, for the "Live" badge in the theme library.
+  liveThemeId                 String?     @db.Uuid
   /// Installed storefront apps and their settings (see @repo/contracts storeAppsSchema).
   apps                        Json        @default("{}")
   /// Hours after an unpaid checkout before the shopper gets a recovery email; null turns it off.
@@ -182,6 +184,7 @@ model Store {
 
   platformAccess PlatformStoreAccess[]
   supportTickets SupportTicket[]
+  themes         StoreTheme[]
 
   @@index([merchantId])
 }
@@ -1930,4 +1933,21 @@ model SupportTicketAttachment {
 
   @@index([messageId])
   @@index([ticketId])
+}
+
+/// A merchant's own saved theme design (theme library). One may be live; the editor edits one
+/// at a time through the store's theme draft.
+model StoreTheme {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  storeId   String   @db.Uuid
+  name      String
+  preset    String
+  /// Validated theme settings (see @repo/contracts themeSettingsSchema).
+  settings  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, updatedAt])
 }

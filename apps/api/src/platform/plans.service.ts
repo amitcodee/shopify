@@ -58,7 +58,7 @@ export const DEFAULT_PLANS: Required<PlanInput>[] = [
     maxStaff: 15,
     maxOrdersPerMonth: null,
     transactionFeeBps: 0,
-    features: ['developer_api', 'webhooks', 'integrations', 'premium_templates'],
+    features: ['developer_api', 'webhooks', 'integrations', 'premium_templates', 'custom_themes'],
     active: true,
     sortOrder: 2,
   },

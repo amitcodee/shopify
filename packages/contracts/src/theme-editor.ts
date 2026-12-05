@@ -6,8 +6,48 @@ export const themeDraftSchema = z.object({
   preset: themeInputSchema.shape.preset,
   settings: themeInputSchema.shape.settings,
   updatedAt: z.iso.datetime(),
+  /** The saved theme (theme library) this draft edits; absent or null for the live design. */
+  theme: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
 });
 export type ThemeDraft = z.output<typeof themeDraftSchema>;
+
+// ── Theme library (Pro: `custom_themes`) ──────────────────────────────────────
+
+export const MAX_STORE_THEMES = 20;
+
+/** One of the merchant's own saved themes. */
+export const storeThemeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  preset: themeInputSchema.shape.preset,
+  settings: themeInputSchema.shape.settings,
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  /** Its design is what the storefront shows now. */
+  live: z.boolean(),
+  /** It is open in the theme editor. */
+  editing: z.boolean(),
+});
+export type StoreTheme = z.output<typeof storeThemeSchema>;
+
+export const themeLibrarySchema = z.object({
+  themes: z.array(storeThemeSchema),
+  /** The store's plan includes designing own themes. */
+  allowed: z.boolean(),
+});
+export type ThemeLibrary = z.output<typeof themeLibrarySchema>;
+
+const themeName = z.string().trim().min(1, 'Give your theme a name').max(60);
+
+export const storeThemeCreateSchema = z.strictObject({
+  name: themeName,
+  /** Start from an empty page, the current live design, or a catalog template. */
+  source: z.enum(['blank', 'live', 'template']),
+  templateId: z.string().trim().max(60).optional(),
+});
+export type StoreThemeCreate = z.input<typeof storeThemeCreateSchema>;
+
+export const storeThemeRenameSchema = z.strictObject({ name: themeName });
 
 /** A short-lived signed token that lets the editor's preview frame render the draft. */
 export const themePreviewTokenSchema = z.object({

@@ -27,12 +27,18 @@ export const PLAN_FEATURES = [
     label: 'Premium templates',
     description: 'Every premium template design included, with no per-template purchase.',
   },
+  {
+    key: 'custom_themes',
+    label: 'Design your own themes',
+    description: 'Build and save your own themes from blocks in the theme editor.',
+  },
 ] as const;
 export const planFeatureSchema = z.enum([
   'developer_api',
   'webhooks',
   'integrations',
   'premium_templates',
+  'custom_themes',
 ]);
 export type PlanFeature = z.infer<typeof planFeatureSchema>;
 

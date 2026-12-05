@@ -282,6 +282,11 @@ export default async function BillingPage({
                     ✕ Premium templates not included (buy separately)
                   </li>
                 )}
+                {p.features.includes('custom_themes') ? (
+                  <li>✓ Design your own themes with the block editor</li>
+                ) : (
+                  <li className="text-slate-500">✕ Design your own themes</li>
+                )}
                 <li>✓ {limitText(p.maxProducts, 'products')}</li>
                 <li>✓ {limitText(p.maxStaff, 'staff accounts')}</li>
                 <li>✓ {limitText(p.maxOrdersPerMonth, 'orders a month')}</li>

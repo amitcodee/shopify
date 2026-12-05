@@ -59,6 +59,7 @@ export function ThemeEditor({
   storefrontUrl,
   live,
   draft,
+  editing: initialEditing,
   previewToken,
   apps: initialApps,
   aiEnabled,
@@ -70,6 +71,8 @@ export function ThemeEditor({
   storefrontUrl: string;
   live: Theme;
   draft: Theme | null;
+  /** The saved theme (My themes) open in the editor; null when editing the live design. */
+  editing: { id: string; name: string } | null;
   previewToken: string;
   apps: StoreApps;
   aiEnabled: boolean;
@@ -79,6 +82,7 @@ export function ThemeEditor({
   const [theme, setTheme] = useState<Theme>(draft ?? live);
   const [published, setPublished] = useState<Theme>(live);
   const [hasDraft, setHasDraft] = useState(draft !== null);
+  const [editing, setEditing] = useState(initialEditing);
   const [past, setPast] = useState<Theme[]>([]);
   const [future, setFuture] = useState<Theme[]>([]);
   const [panel, setPanel] = useState<Panel>('sections');
@@ -277,8 +281,13 @@ export function ThemeEditor({
     saved.current = result.data;
     setPublished(result.data);
     setHasDraft(false);
+    setEditing(null);
     setStatus({ kind: 'idle' });
-    setNotice({ text: 'Published. Your storefront updates within 30 seconds.' });
+    setNotice({
+      text: editing
+        ? `“${editing.name}” is live. Your storefront updates within 30 seconds.`
+        : 'Published. Your storefront updates within 30 seconds.',
+    });
   };
 
   const discard = async () => {
@@ -294,6 +303,9 @@ export function ThemeEditor({
     setPast([]);
     setFuture([]);
     setHasDraft(false);
+    if (editing)
+      setNotice({ text: `Closed “${editing.name}”. Its changes are saved in My themes.` });
+    setEditing(null);
     setStatus({ kind: 'idle' });
     post({ source: 'cp-editor', type: 'refresh' });
   };
@@ -355,9 +367,16 @@ export function ThemeEditor({
 
         <div className="mx-auto flex min-w-0 items-center gap-2 text-sm">
           <span className="hidden truncate font-semibold md:inline">
-            {template ? template.name : 'Custom theme'}
+            {editing ? editing.name : template ? template.name : 'Custom theme'}
           </span>
-          {dirty ? (
+          {editing ? (
+            <span
+              title="Every change is saved into this theme. Publish to put it on your store."
+              className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800"
+            >
+              My theme
+            </span>
+          ) : dirty ? (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
               Unpublished changes
             </span>
@@ -421,7 +440,7 @@ export function ThemeEditor({
                   onClick={discard}
                   className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-500"
                 >
-                  Discard changes
+                  {editing ? 'Close theme' : 'Discard changes'}
                 </button>
                 <button
                   type="button"
@@ -435,9 +454,10 @@ export function ThemeEditor({
               <button
                 type="button"
                 onClick={() => setConfirmDiscard(true)}
+                title={editing ? 'Stop editing; your changes stay saved in My themes' : undefined}
                 className="hidden rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 lg:block"
               >
-                Discard
+                {editing ? 'Close' : 'Discard'}
               </button>
             )
           ) : null}
@@ -448,7 +468,7 @@ export function ThemeEditor({
               disabled={!hasDraft || publishing || status.kind === 'saving'}
               className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-40"
             >
-              {publishing ? 'Publishing…' : 'Publish'}
+              {publishing ? 'Publishing…' : editing ? 'Publish theme' : 'Publish'}
             </button>
           ) : null}
         </div>

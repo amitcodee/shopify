@@ -186,6 +186,9 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
                 plan.features.includes('premium_templates')
                   ? 'Premium templates included'
                   : 'Free templates (premium templates sold separately)',
+                ...(plan.features.includes('custom_themes')
+                  ? ['Design your own themes with the block editor']
+                  : []),
                 limit(plan.maxProducts, 'products'),
                 limit(plan.maxStaff, 'staff accounts'),
                 limit(plan.maxOrdersPerMonth, 'orders a month'),
@@ -250,6 +253,10 @@ function Comparison({ plans }: { plans: PublicPlan[] }) {
       values: plans.map((p) =>
         p.features.includes('premium_templates') ? 'Included' : 'Sold separately',
       ),
+    },
+    {
+      label: 'Design your own themes',
+      values: plans.map((p) => (p.features.includes('custom_themes') ? 'Included' : '—')),
     },
   ];
   const cell = (i: number) => `px-4 py-4 text-center ${i === featured ? 'bg-mk-accent-soft' : ''}`;

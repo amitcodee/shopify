@@ -39,6 +39,7 @@ export default async function ThemeEditorPage({
       storefrontUrl={storefrontUrlFor(store.subdomain)}
       live={parseTheme(live.preset, live.settings)}
       draft={draft ? parseTheme(draft.preset, draft.settings) : null}
+      editing={draft?.theme ?? null}
       previewToken={token.token}
       apps={parseStoreApps(apps)}
       aiEnabled={ai.enabled}

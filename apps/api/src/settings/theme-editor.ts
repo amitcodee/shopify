@@ -48,6 +48,7 @@ import { TemplatePurchasesService } from '../platform/template-purchases.js';
 import { ImageProcessor, MAX_IMAGE_BYTES } from '../storage/image-processor.js';
 import { MediaUrls } from '../storage/storage.module.js';
 import { OBJECT_STORAGE, type ObjectStorage } from '../storage/storage.js';
+import { draftThemeId } from './store-themes.js';
 import { THEME_AI_CLIENT, type ThemeAiClient } from './theme-ai.js';
 
 export const PREVIEW_PURPOSE = 'theme-preview';
@@ -79,21 +80,54 @@ export class ThemeEditorService {
     return {
       ...parseTheme(raw.preset ?? '', raw.settings),
       updatedAt: store.themeDraftUpdatedAt.toISOString(),
+      theme: await this.draftTheme(storeId, draftThemeId(store.themeDraft)),
     };
   }
 
+  /**
+   * Saves the draft. When the draft is a saved theme opened from the theme library, the saved
+   * theme gets the same design, so the library always holds the latest edits.
+   */
   async saveDraft(storeId: string, theme: Theme): Promise<ThemeDraft> {
     const updatedAt = new Date();
-    await this.tenantDb.run(storeId, (tx) =>
-      tx.store.update({
+    const saved = await this.tenantDb.run(storeId, async (tx) => {
+      const store = await tx.store.findUniqueOrThrow({
+        where: { id: storeId },
+        select: { themeDraft: true },
+      });
+      const themeId = draftThemeId(store.themeDraft);
+      const owner = themeId
+        ? await tx.storeTheme.findFirst({
+            where: { id: themeId, storeId },
+            select: { id: true, name: true },
+          })
+        : null;
+      await tx.store.update({
         where: { id: storeId },
         data: {
-          themeDraft: theme,
+          themeDraft: owner ? { ...theme, themeId: owner.id } : theme,
           themeDraftUpdatedAt: updatedAt,
         },
+      });
+      if (owner) {
+        await tx.storeTheme.update({
+          where: { id: owner.id },
+          data: { preset: theme.preset, settings: theme.settings },
+        });
+      }
+      return owner;
+    });
+    return { ...theme, updatedAt: updatedAt.toISOString(), theme: saved };
+  }
+
+  private async draftTheme(storeId: string, themeId: string | null) {
+    if (!themeId) return null;
+    return this.tenantDb.run(storeId, (tx) =>
+      tx.storeTheme.findFirst({
+        where: { id: themeId, storeId },
+        select: { id: true, name: true },
       }),
     );
-    return { ...theme, updatedAt: updatedAt.toISOString() };
   }
 
   async discardDraft(storeId: string): Promise<void> {
@@ -116,6 +150,8 @@ export class ThemeEditorService {
         data: {
           themePreset: theme.preset,
           themeSettings: theme.settings,
+          // A saved theme published from the editor shows as live in the theme library.
+          liveThemeId: draft.theme?.id ?? null,
           themeDraft: Prisma.DbNull,
           themeDraftUpdatedAt: null,
         },
