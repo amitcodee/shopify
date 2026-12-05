@@ -109,13 +109,23 @@ export function TemplateCard({
               {t.name}
             </a>
           </H>
-          <p className="mt-0.5 truncate text-sm text-mk-dim">
-            {t.industryLabel.split(' & ')[0]} · {t.styleLabel}
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-mk-dim">
+            <span className="truncate">{t.industryLabel.split(' & ')[0]} · {t.styleLabel}</span>
             {t.premium ? (
-              <span className="ml-2 rounded-full bg-mk-accent-soft px-2 py-0.5 text-xs font-semibold text-mk-accent">
-                Premium · {inr(t.premium.price)}
+              t.premium.price >= 99_900 ? (
+                <span className="shrink-0 rounded-full bg-gradient-to-r from-amber-100 to-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                  Premium · {inr(t.premium.price)}
+                </span>
+              ) : (
+                <span className="shrink-0 rounded-full bg-mk-accent-soft px-2 py-0.5 text-xs font-semibold text-mk-accent">
+                  {inr(t.premium.price)}
+                </span>
+              )
+            ) : (
+              <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                Free
               </span>
-            ) : null}
+            )}
           </p>
         </div>
         <span className="mt-1.5 shrink-0">

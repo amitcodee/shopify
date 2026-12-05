@@ -57,6 +57,14 @@ const LAYOUTS: Record<string, string> = {
   atelier: 'Atelier — oversized serif headline, a layered photo collage and numbered collections',
   gallery: 'Gallery — one framed hero piece with a museum-style caption',
   cinema: 'Cinema — a letterboxed widescreen hero and a scrolling film-strip reel',
+  magazine: 'Magazine — a magazine cover with a masthead, issue number and cover lines',
+  studio: 'Studio — one hero product on a colored stage with feature chips',
+  vitrine: 'Vitrine — frosted glass panels over a background photo',
+  cascade: 'Cascade — layered product cards fanning out with depth shadows',
+  wave: 'Wave — a wave divider separating a color hero from floating cards',
+  marquee: 'Marquee — scrolling photo strip under bold condensed headlines',
+  stack: 'Stack — alternating full-width color bands stacked vertically',
+  mono: 'Mono — one product centered on a dark stage with oversized serif type',
 };
 
 const words = {

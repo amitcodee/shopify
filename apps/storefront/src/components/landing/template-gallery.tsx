@@ -1,10 +1,10 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- static same-origin photos with explicit sizes; next/image adds nothing here. */
-import { TEMPLATE_LOOKS, THEME_INDUSTRIES, THEME_STYLES, THEME_TEMPLATES } from '@repo/contracts';
+import { TEMPLATE_LOOKS, THEME_INDUSTRIES, THEME_STYLES, THEME_TEMPLATES, type ThemeTemplate } from '@repo/contracts';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { industryPhoto } from './photos';
-import { TemplateCard } from './template-card';
+import { inr, TemplateCard } from './template-card';
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg';
@@ -13,6 +13,53 @@ const perIndustry = THEME_STYLES.length;
 const displayHeading =
   'font-[family-name:var(--font-display)] text-[2rem] leading-[1.08] font-normal tracking-[-0.03em] sm:text-[2.75rem]';
 const PAGE = 24;
+
+type SortKey = 'default' | 'name-az' | 'name-za' | 'price-low' | 'price-high';
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: 'default', label: 'Default' },
+  { value: 'name-az', label: 'Name A → Z' },
+  { value: 'name-za', label: 'Name Z → A' },
+  { value: 'price-low', label: 'Price: Low → High' },
+  { value: 'price-high', label: 'Price: High → Low' },
+];
+
+type PriceTier = '' | 'free' | 'low' | 'premium';
+const PRICE_TIERS: { value: PriceTier; label: string; count: number }[] = [
+  { value: '', label: 'All prices', count: THEME_TEMPLATES.length },
+  { value: 'free', label: 'Free', count: THEME_TEMPLATES.filter((t) => !t.premium).length },
+  {
+    value: 'low',
+    label: 'Low cost',
+    count: THEME_TEMPLATES.filter((t) => t.premium && t.premium.price < 99_900).length,
+  },
+  {
+    value: 'premium',
+    label: 'Premium',
+    count: THEME_TEMPLATES.filter((t) => t.premium && t.premium.price >= 99_900).length,
+  },
+];
+
+function sortTemplates(list: ThemeTemplate[], key: SortKey): ThemeTemplate[] {
+  if (key === 'default') return list;
+  const sorted = [...list];
+  switch (key) {
+    case 'name-az':
+      return sorted.sort((a, b) => a.name.localeCompare(b.name));
+    case 'name-za':
+      return sorted.sort((a, b) => b.name.localeCompare(a.name));
+    case 'price-low':
+      return sorted.sort((a, b) => (a.premium?.price ?? 0) - (b.premium?.price ?? 0));
+    case 'price-high':
+      return sorted.sort((a, b) => (b.premium?.price ?? 0) - (a.premium?.price ?? 0));
+  }
+}
+
+function matchesTier(t: ThemeTemplate, tier: PriceTier): boolean {
+  if (!tier) return true;
+  if (tier === 'free') return !t.premium;
+  if (tier === 'low') return !!t.premium && t.premium.price < 99_900;
+  return !!t.premium && t.premium.price >= 99_900;
+}
 
 /** Client-side filters (look, industry, style, search) over the full template catalog. */
 export function TemplateGallery({
@@ -32,6 +79,9 @@ export function TemplateGallery({
   const [style, setStyle] = useState(initialStyle);
   const [lookId, setLookId] = useState(initialLook);
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortKey>('default');
+  const [tier, setTier] = useState<PriceTier>('');
+  const [cols, setCols] = useState<2 | 3>(3);
   const search = useDeferredValue(query.trim().toLowerCase());
 
   // Keep the address shareable without a navigation.
@@ -53,18 +103,22 @@ export function TemplateGallery({
   const stylePills = lookStyles
     ? THEME_STYLES.filter((s) => lookStyles.includes(s.id))
     : THEME_STYLES;
-  const shown = THEME_TEMPLATES.filter(
+  const filtered = THEME_TEMPLATES.filter(
     (t) =>
       (!lookStyles || lookStyles.includes(t.style)) &&
       (!industry || t.industry === industry) &&
       (!style || t.style === style) &&
+      matchesTier(t, tier) &&
       (!search ||
         `${t.name} ${t.industryLabel} ${t.styleLabel} ${t.description}`
           .toLowerCase()
           .includes(search)),
   );
+  const shown = sortTemplates(filtered, sort);
+  const freeCount = shown.filter((t) => !t.premium).length;
+  const paidCount = shown.length - freeCount;
   // Rendered a page at a time (every card is a full miniature store); new filters start over.
-  const filterKey = `${industry}|${style}|${lookId}|${search}`;
+  const filterKey = `${industry}|${style}|${lookId}|${search}|${tier}|${sort}`;
   const [more, setMore] = useState({ key: filterKey, count: PAGE });
   const count = more.key === filterKey ? more.count : PAGE;
   const clear = () => {
@@ -72,12 +126,19 @@ export function TemplateGallery({
     setStyle('');
     setLookId('');
     setQuery('');
+    setTier('');
+    setSort('default');
   };
 
   return (
     <section aria-label="Template catalog" className="bg-mk-surface pb-24">
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <h2 className={`text-mk-fg ${displayHeading}`}>Browse every template</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className={`text-mk-fg ${displayHeading}`}>Browse every template</h2>
+          <p className="text-sm text-mk-muted tabular-nums">
+            {THEME_TEMPLATES.length} templates · {THEME_TEMPLATES.filter((t) => !t.premium).length} free · {THEME_TEMPLATES.filter((t) => !!t.premium).length} paid
+          </p>
+        </div>
         <ul aria-label="Looks" className="mt-6 flex flex-wrap gap-2">
           {[{ id: '', label: 'All looks' }, ...TEMPLATE_LOOKS].map((l) => (
             <li key={l.id}>
@@ -95,6 +156,25 @@ export function TemplateGallery({
                 }`}
               >
                 {l.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <ul aria-label="Price tier" className="mt-4 flex flex-wrap gap-2">
+          {PRICE_TIERS.map((p) => (
+            <li key={p.value}>
+              <button
+                type="button"
+                aria-pressed={tier === p.value}
+                onClick={() => setTier(p.value)}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 transition ${focusRing} ${
+                  tier === p.value
+                    ? 'bg-mk-accent text-white ring-mk-accent'
+                    : 'text-mk-fg-soft ring-mk-line hover:bg-mk-surface-2'
+                }`}
+              >
+                {p.label}
+                <span className="ml-1.5 text-xs opacity-60">{p.count}</span>
               </button>
             </li>
           ))}
@@ -180,8 +260,8 @@ export function TemplateGallery({
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-3">
-            <label className="relative flex-1 lg:w-72 lg:flex-none">
+          <div className="flex items-center gap-2">
+            <label className="relative flex-1 lg:w-56 lg:flex-none">
               <span className="sr-only">Search templates</span>
               <svg
                 viewBox="0 0 20 20"
@@ -203,8 +283,43 @@ export function TemplateGallery({
                 className={`w-full rounded-full border-0 bg-mk-surface-2 py-2 pr-4 pl-10 text-sm text-mk-fg placeholder:text-mk-dim focus:bg-mk-surface-2 focus:ring-1 focus:ring-slate-900/20 ${focusRing}`}
               />
             </label>
-            <p aria-live="polite" className="shrink-0 text-sm font-medium text-mk-muted">
-              {shown.length} {shown.length === 1 ? 'template' : 'templates'}
+            <label className="relative shrink-0">
+              <span className="sr-only">Sort by</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className={`appearance-none rounded-full bg-mk-surface-2 py-2 pr-8 pl-3.5 text-sm font-medium text-mk-fg-soft ring-1 ring-mk-line ${focusRing}`}
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-mk-dim">
+                <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+              </svg>
+            </label>
+            <div className="hidden shrink-0 items-center rounded-full bg-mk-surface-2 p-0.5 ring-1 ring-mk-line sm:flex">
+              <button
+                type="button"
+                aria-label="3-column grid"
+                onClick={() => setCols(3)}
+                className={`rounded-full p-1.5 transition ${cols === 3 ? 'bg-mk-fg text-mk-bg' : 'text-mk-dim hover:text-mk-fg'}`}
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" className="size-4"><path d="M2 4.75C2 3.784 2.784 3 3.75 3h2.5c.966 0 1.75.784 1.75 1.75v2.5A1.75 1.75 0 0 1 6.25 9h-2.5A1.75 1.75 0 0 1 2 7.25v-2.5Zm6 0c0-.966.784-1.75 1.75-1.75h2.5c.966 0 1.75.784 1.75 1.75v2.5A1.75 1.75 0 0 1 12.25 9h-2.5A1.75 1.75 0 0 1 8 7.25v-2.5Zm6 0c0-.966.784-1.75 1.75-1.75h.5c.966 0 1.75.784 1.75 1.75v2.5A1.75 1.75 0 0 1 16.25 9h-.5A1.75 1.75 0 0 1 14 7.25v-2.5ZM2 12.75c0-.966.784-1.75 1.75-1.75h2.5c.966 0 1.75.784 1.75 1.75v2.5A1.75 1.75 0 0 1 6.25 17h-2.5A1.75 1.75 0 0 1 2 15.25v-2.5Zm6 0c0-.966.784-1.75 1.75-1.75h2.5c.966 0 1.75.784 1.75 1.75v2.5a1.75 1.75 0 0 1-1.75 1.75h-2.5A1.75 1.75 0 0 1 8 15.25v-2.5Zm6 0c0-.966.784-1.75 1.75-1.75h.5c.966 0 1.75.784 1.75 1.75v2.5a1.75 1.75 0 0 1-1.75 1.75h-.5A1.75 1.75 0 0 1 14 15.25v-2.5Z" /></svg>
+              </button>
+              <button
+                type="button"
+                aria-label="2-column grid"
+                onClick={() => setCols(2)}
+                className={`rounded-full p-1.5 transition ${cols === 2 ? 'bg-mk-fg text-mk-bg' : 'text-mk-dim hover:text-mk-fg'}`}
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" className="size-4"><path d="M2 4.75C2 3.784 2.784 3 3.75 3h4.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 8.25 17h-4.5A1.75 1.75 0 0 1 2 15.25V4.75ZM12 4.75c0-.966.784-1.75 1.75-1.75h2.5c.966 0 1.75.784 1.75 1.75v10.5a1.75 1.75 0 0 1-1.75 1.75h-2.5a1.75 1.75 0 0 1-1.75-1.75V4.75Z" /></svg>
+              </button>
+            </div>
+            <p aria-live="polite" className="shrink-0 text-sm font-medium text-mk-muted tabular-nums">
+              {shown.length}{shown.length === 1 ? ' template' : ''}{freeCount > 0 && paidCount > 0 ? ` (${freeCount} free, ${paidCount} paid)` : ''}
             </p>
           </div>
         </div>
@@ -224,7 +339,7 @@ export function TemplateGallery({
           </div>
         ) : (
           <>
-            <ul className="grid gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className={`grid gap-x-7 gap-y-14 sm:grid-cols-2 ${cols === 3 ? 'lg:grid-cols-3' : ''}`}>
               {shown.slice(0, count).map((t) => (
                 <li key={t.id}>
                   <TemplateCard template={t} demoStoreUrl={demoStoreUrl} signupUrl={signupUrl} />
