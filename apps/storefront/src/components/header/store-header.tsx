@@ -1,4 +1,5 @@
 import type { Shop, ThemeSettings } from '@repo/contracts';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { MenuLink } from '@/components/content';
 import { CurrencySwitcher } from '@/components/currency-switcher';
@@ -27,7 +28,7 @@ const HEADER_CLASSES: Record<
   },
   centered: {
     row: 'py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-x-6 md:gap-y-4 md:pt-6 md:pb-0',
-    logo: 'text-xl md:col-start-2 md:row-start-1 md:text-center md:text-3xl',
+    logo: 'text-xl md:col-start-2 md:row-start-1 md:text-center md:text-3xl md:[&_img]:mx-auto',
     nav: 'md:col-span-3 md:row-start-2 md:justify-center md:gap-x-9 md:pb-4 md:text-xs md:uppercase md:tracking-[0.16em]',
     search: 'md:col-start-1 md:row-start-1 md:w-56 md:justify-self-start lg:w-64',
     actions: 'md:col-start-3 md:row-start-1 md:justify-self-end',
@@ -71,7 +72,22 @@ export function StoreHeader({
           href="/"
           className={`store-logo order-1 min-w-0 flex-1 truncate text-brand md:flex-none ${c.logo}`}
         >
-          {shop.name}
+          {s.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- merchant logo, sized by theme
+            <img
+              src={s.logoUrl}
+              alt={shop.name}
+              className="store-logo-img"
+              style={
+                {
+                  '--logo-w': `${s.logoWidth}px`,
+                  '--logo-w-mobile': `${s.logoWidthMobile}px`,
+                } as CSSProperties
+              }
+            />
+          ) : (
+            shop.name
+          )}
         </Link>
         <nav
           aria-label="Main"

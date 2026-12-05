@@ -1,7 +1,9 @@
 'use client';
 
 import type { Theme, ThemeSettings } from '@repo/contracts';
-import { useId } from 'react';
+import { useParams } from 'next/navigation';
+import { useId, useRef, useState } from 'react';
+import { uploadThemeAssetAction } from './actions';
 import { COLUMNS, type EditorField, PRESETS } from './editor-schema';
 
 const control =
@@ -70,6 +72,46 @@ export function FieldControl({
             className="h-8 w-10 cursor-pointer rounded-md border border-slate-300 bg-white p-0.5"
           />
         </span>
+      </div>
+    );
+  }
+
+  if (field.type === 'image') {
+    return (
+      <ImageField
+        id={id}
+        label={field.label}
+        help={field.help}
+        value={s[field.key]}
+        square={field.key === 'faviconUrl'}
+        disabled={disabled}
+        onChange={(url) => set(field.key, url)}
+      />
+    );
+  }
+
+  if (field.type === 'range') {
+    if (field.requires && !s[field.requires]) return null;
+    const value = s[field.key];
+    return (
+      <div>
+        <div className="mb-1.5 flex items-center justify-between">
+          <label htmlFor={id} className="text-xs font-medium text-slate-600">
+            {field.label}
+          </label>
+          <span className="text-xs text-slate-500 tabular-nums">{value}px</span>
+        </div>
+        <input
+          id={id}
+          type="range"
+          min={field.min}
+          max={field.max}
+          step={2}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => set(field.key, Number(e.target.value))}
+          className="w-full accent-indigo-600"
+        />
       </div>
     );
   }
@@ -189,6 +231,105 @@ export function FieldControl({
         />
       )}
       {counter}
+    </div>
+  );
+}
+
+/** Upload, replace or remove an image setting (logo, favicon). */
+function ImageField({
+  id,
+  label,
+  help,
+  value,
+  square,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  help?: string;
+  value: string;
+  square: boolean;
+  disabled: boolean;
+  onChange: (url: string) => void;
+}) {
+  const { storeId } = useParams<{ storeId: string }>();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function upload(file: File) {
+    if (file.size > 20 * 1024 * 1024) {
+      setError('Images must be 20 MB or smaller.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    const form = new FormData();
+    form.append('file', file);
+    const result = await uploadThemeAssetAction(storeId, form);
+    setBusy(false);
+    if (result.ok) onChange(result.data.url);
+    else setError(result.error);
+  }
+
+  return (
+    <div>
+      <span className="mb-1.5 block text-xs font-medium text-slate-600">{label}</span>
+      <div className="flex items-center gap-3">
+        <div
+          className={`grid shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-[repeating-conic-gradient(#f1f5f9_0_25%,#fff_0_50%)] bg-[length:12px_12px] ${
+            square ? 'h-12 w-12' : 'h-12 w-24'
+          }`}
+        >
+          {value ? (
+            // eslint-disable-next-line @next/next/no-img-element -- merchant upload, any size
+            <img src={value} alt="" className="max-h-full max-w-full object-contain p-1" />
+          ) : (
+            <span className="text-[11px] text-slate-400">None</span>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={disabled || busy}
+            onClick={() => input.current?.click()}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-xs hover:bg-slate-50 disabled:opacity-50"
+          >
+            {busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+          </button>
+          {value ? (
+            <button
+              type="button"
+              disabled={disabled || busy}
+              onClick={() => onChange('')}
+              className="rounded-lg px-2 py-1.5 text-sm text-slate-500 hover:text-red-600 disabled:opacity-50"
+            >
+              Remove
+            </button>
+          ) : null}
+        </div>
+        <input
+          ref={input}
+          id={id}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void upload(file);
+          }}
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="mt-1.5 text-xs text-red-600">
+          {error}
+        </p>
+      ) : help ? (
+        <p className="mt-1.5 text-xs text-slate-500">{help}</p>
+      ) : null}
     </div>
   );
 }

@@ -33,6 +33,16 @@ export type EditorField =
       options: { value: string; label: string }[];
     }
   | { type: 'columns'; key: 'gridColumns'; label: string }
+  | { type: 'image'; key: 'logoUrl' | 'faviconUrl'; label: string; help?: string }
+  | {
+      type: 'range';
+      key: KeysOf<number>;
+      label: string;
+      min: number;
+      max: number;
+      /** Hidden unless this setting is filled in (e.g. logo sizes need a logo). */
+      requires?: 'logoUrl';
+    }
   | { type: 'preset'; label: string };
 
 export interface EditorSection {
@@ -186,6 +196,39 @@ export const SECTION_NOTES: Partial<
 
 /** Global theme settings, grouped like the theme settings panel. */
 export const THEME_GROUPS: { title: string; fields: EditorField[] }[] = [
+  {
+    title: 'Site identity',
+    fields: [
+      {
+        type: 'image',
+        key: 'logoUrl',
+        label: 'Logo',
+        help: 'Shown in the header instead of your store name. PNG with a transparent background works best.',
+      },
+      {
+        type: 'range',
+        key: 'logoWidth',
+        label: 'Logo width on computers',
+        min: 40,
+        max: 400,
+        requires: 'logoUrl',
+      },
+      {
+        type: 'range',
+        key: 'logoWidthMobile',
+        label: 'Logo width on phones',
+        min: 30,
+        max: 240,
+        requires: 'logoUrl',
+      },
+      {
+        type: 'image',
+        key: 'faviconUrl',
+        label: 'Favicon',
+        help: 'The small icon in the browser tab. A square image, at least 64 × 64.',
+      },
+    ],
+  },
   {
     title: 'Colors',
     fields: [

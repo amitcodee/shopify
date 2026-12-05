@@ -84,6 +84,12 @@ export async function generateMetadata(): Promise<Metadata> {
     ? {
         title: { default: shop.name, template: `%s · ${shop.name}` },
         description: `Shop ${shop.name}`,
+        icons: shop.theme.settings.faviconUrl
+          ? {
+              icon: shop.theme.settings.faviconUrl,
+              apple: shop.theme.settings.faviconUrl,
+            }
+          : undefined,
       }
     : { title: BRAND.name, robots: { index: false } };
 }

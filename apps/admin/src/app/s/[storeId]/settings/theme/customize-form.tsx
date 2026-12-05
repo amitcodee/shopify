@@ -71,6 +71,11 @@ export function CustomizeForm({
     <ActionForm action={saveThemeAction.bind(null, storeId)} className="space-y-6">
       <fieldset disabled={!canEdit} className="space-y-6">
         <input type="hidden" name="template" value={s.template} />
+        {/* Site identity is set in the theme editor; carried through so saving here keeps it. */}
+        <input type="hidden" name="logoUrl" value={s.logoUrl} />
+        <input type="hidden" name="logoWidth" value={s.logoWidth} />
+        <input type="hidden" name="logoWidthMobile" value={s.logoWidthMobile} />
+        <input type="hidden" name="faviconUrl" value={s.faviconUrl} />
         <Group title="Colors" description="Your brand palette across the storefront.">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Field

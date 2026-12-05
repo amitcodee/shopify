@@ -34,6 +34,10 @@ export async function saveThemeAction(
         preset: text('preset'),
         settings: {
           template: text('template'),
+          logoUrl: text('logoUrl'),
+          logoWidth: integer(formData, 'logoWidth') ?? 140,
+          logoWidthMobile: integer(formData, 'logoWidthMobile') ?? 100,
+          faviconUrl: text('faviconUrl'),
           brandColor: text('brandColor'),
           accentColor: text('accentColor'),
           backgroundColor: text('backgroundColor'),

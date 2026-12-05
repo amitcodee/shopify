@@ -86,3 +86,13 @@ export async function saveAppsAction(storeId: string, apps: StoreApps) {
   if (result.ok) revalidatePath(`/s/${storeId}/apps`);
   return result;
 }
+
+/** Uploads a logo or favicon; the editor puts the returned link into the draft. */
+export async function uploadThemeAssetAction(storeId: string, form: FormData) {
+  return attempt(() =>
+    api<{ url: string; width: number; height: number }>(`${base(storeId)}/theme/assets`, {
+      method: 'POST',
+      body: form,
+    }),
+  );
+}

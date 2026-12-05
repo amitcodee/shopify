@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,9 +13,12 @@ import {
   Put,
   ServiceUnavailableException,
   UnprocessableEntityException,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   parseStoreApps,
@@ -40,6 +45,9 @@ import { TenantDb } from '../database/database.module.js';
 import { StoreResolver } from '../storefront/store-resolver.js';
 import { RequirePermission, StoreAccessGuard } from '../tenancy/store-access.guard.js';
 import { TemplatePurchasesService } from '../platform/template-purchases.js';
+import { ImageProcessor, MAX_IMAGE_BYTES } from '../storage/image-processor.js';
+import { MediaUrls } from '../storage/storage.module.js';
+import { OBJECT_STORAGE, type ObjectStorage } from '../storage/storage.js';
 import { THEME_AI_CLIENT, type ThemeAiClient } from './theme-ai.js';
 
 export const PREVIEW_PURPOSE = 'theme-preview';
@@ -220,7 +228,30 @@ export class ThemeEditorController {
   constructor(
     private readonly editor: ThemeEditorService,
     private readonly templates: TemplatePurchasesService,
+    private readonly images: ImageProcessor,
+    private readonly media: MediaUrls,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
+
+  /**
+   * Uploads a site-identity image (logo or favicon) and returns its link. The link is saved into
+   * the theme draft by the editor, so it goes live only when the merchant publishes.
+   */
+  @Post('theme/assets')
+  @RequirePermission('themes:write')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } }))
+  async uploadAsset(
+    @CurrentStore() store: StoreContext,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<{ url: string; width: number; height: number }> {
+    if (!file) throw new BadRequestException('Attach the image in the "file" field.');
+    // One copy only: the header and browser tab show it small.
+    const image = await this.images.process(file.buffer, []);
+    const key = `stores/${store.id}/branding/${randomUUID()}.webp`;
+    await this.storage.put(key, image.data, 'image/webp');
+    return { url: this.media.url(key), width: image.width, height: image.height };
+  }
 
   @Get('theme/draft')
   @RequirePermission('settings:read')

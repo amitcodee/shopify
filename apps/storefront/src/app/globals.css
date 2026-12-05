@@ -913,6 +913,23 @@ html:has(body[data-theme]) {
   background-color: var(--store-bg);
 }
 
+/* An uploaded logo: its own width on phones and on wider screens (set in the theme editor). */
+.store-logo-img {
+  display: block;
+  width: var(--logo-w-mobile);
+  max-width: 100%;
+  height: auto;
+  max-height: 72px;
+  object-fit: contain;
+  object-position: left center;
+}
+@media (min-width: 768px) {
+  .store-logo-img {
+    width: var(--logo-w);
+    max-height: 96px;
+  }
+}
+
 /* The store name in the header, in the style's voice. */
 .store-logo {
   font-family: var(--store-heading-font, inherit);

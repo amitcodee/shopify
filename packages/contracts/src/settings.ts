@@ -43,6 +43,14 @@ const socialUrl = z
   .refine((v) => v === '' || /^https:\/\/[^\s/]+\.[^\s]+$/i.test(v), 'Use a full https:// link')
   .default('');
 
+/** An uploaded image (logo, favicon): a link to the platform's media storage, or empty. */
+const imageUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === '' || /^https?:\/\/[^\s]+$/i.test(v), 'Use a full image link')
+  .default('');
+
 export const THEME_CART_STYLES = ['drawer', 'page'] as const;
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex color like #1f2937');
@@ -83,6 +91,13 @@ const sectionOrder = z
 export const themeSettingsSchema = z.strictObject({
   /** Template the design came from (informational; see THEME_TEMPLATES). */
   template: z.string().trim().max(60).default(''),
+  /** Site identity: shown in the header instead of the store name when set. */
+  logoUrl: imageUrl,
+  /** Logo width in pixels on wide screens and on phones. */
+  logoWidth: z.number().int().min(40).max(400).default(140),
+  logoWidthMobile: z.number().int().min(30).max(240).default(100),
+  /** Browser tab icon. */
+  faviconUrl: imageUrl,
   brandColor: hexColor.default('#111827'),
   accentColor: hexColor.default('#4f46e5'),
   backgroundColor: hexColor.default('#ffffff'),
