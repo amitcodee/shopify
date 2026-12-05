@@ -1,5 +1,6 @@
 import { PERMISSIONS, type StaffList } from '@repo/contracts';
 import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
+import { SheetButton } from '@/components/sheet';
 import { Badge, Card, formatDateTime, Table, Td } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getCurrentUser, getStore } from '@/lib/session';
@@ -46,7 +47,39 @@ export default async function StaffPage({ params }: { params: Promise<{ storeId:
 
   return (
     <div className="space-y-6">
-      <Card title="Members" description="People who can sign in to this store's admin.">
+      <Card
+        title="Members"
+        description="People who can sign in to this store's admin."
+        actions={
+          canManage ? (
+            <SheetButton
+              label="Invite staff"
+              icon="plus"
+              size="sm"
+              title="Invite staff"
+              description="They receive an email with a link to join."
+            >
+              <InviteResult action={inviteStaffAction.bind(null, storeId)}>
+                <Field name="email" label="Email" type="email" required />
+                <SelectField
+                  name="role"
+                  label="Role"
+                  defaultValue="STAFF"
+                  options={[
+                    { value: 'STAFF', label: 'Staff (selected permissions)' },
+                    { value: 'ADMIN', label: 'Admin' },
+                  ]}
+                />
+                <PermissionChecklist
+                  name="permissions"
+                  selected={['products:read', 'orders:read']}
+                />
+                <SubmitButton>Send invitation</SubmitButton>
+              </InviteResult>
+            </SheetButton>
+          ) : null
+        }
+      >
         <Table head={['Name', 'Role', canManage ? 'Access' : '']}>
           {staff.members.map((member) => (
             <tr key={member.id}>
@@ -95,25 +128,6 @@ export default async function StaffPage({ params }: { params: Promise<{ storeId:
           ))}
         </Table>
       </Card>
-
-      {canManage ? (
-        <Card title="Invite staff" description="They receive an email with a link to join.">
-          <InviteResult action={inviteStaffAction.bind(null, storeId)}>
-            <Field name="email" label="Email" type="email" required />
-            <SelectField
-              name="role"
-              label="Role"
-              defaultValue="STAFF"
-              options={[
-                { value: 'STAFF', label: 'Staff (selected permissions)' },
-                { value: 'ADMIN', label: 'Admin' },
-              ]}
-            />
-            <PermissionChecklist name="permissions" selected={['products:read', 'orders:read']} />
-            <SubmitButton>Send invitation</SubmitButton>
-          </InviteResult>
-        </Card>
-      ) : null}
 
       {staff.invitations.length > 0 ? (
         <Card title="Pending invitations">

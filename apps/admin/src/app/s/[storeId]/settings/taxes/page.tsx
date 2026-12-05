@@ -6,6 +6,7 @@ import {
   type TaxSettings,
 } from '@repo/contracts';
 import { ActionForm, CheckboxField, Field, SubmitButton, TextAreaField } from '@/components/form';
+import { SheetButton } from '@/components/sheet';
 import { Card, EmptyState, Table, Td } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
@@ -180,6 +181,39 @@ export default async function TaxesPage({ params }: { params: Promise<{ storeId:
       <Card
         title="Tax rates"
         description="Charged at checkout on taxable products. A region rate overrides the country rate."
+        actions={
+          canEdit ? (
+            <SheetButton
+              label="Add rate"
+              icon="plus"
+              size="sm"
+              title="Add or update a tax rate"
+              description="Saving a country and region that already has a rate replaces it."
+            >
+              <ActionForm
+                action={saveTaxRateAction.bind(null, storeId)}
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <Field name="country" label="Country" required placeholder="IN" maxLength={2} />
+                <Field name="region" label="Region (optional)" placeholder="MH" />
+                <Field name="name" label="Name" required placeholder="GST" />
+                <Field
+                  name="percent"
+                  label="Rate %"
+                  required
+                  inputMode="decimal"
+                  placeholder="18"
+                />
+                <div className="sm:col-span-2">
+                  <CheckboxField name="appliesToShipping" label="Also tax shipping" />
+                </div>
+                <div className="sm:col-span-2">
+                  <SubmitButton>Save rate</SubmitButton>
+                </div>
+              </ActionForm>
+            </SheetButton>
+          ) : null
+        }
       >
         {rates.length === 0 ? (
           <EmptyState
@@ -209,25 +243,6 @@ export default async function TaxesPage({ params }: { params: Promise<{ storeId:
           </Table>
         )}
       </Card>
-      {canEdit ? (
-        <Card title="Add or update a rate">
-          <ActionForm
-            action={saveTaxRateAction.bind(null, storeId)}
-            className="grid max-w-2xl gap-3 sm:grid-cols-4"
-          >
-            <Field name="country" label="Country" required placeholder="US" maxLength={2} />
-            <Field name="region" label="Region (optional)" placeholder="CA" />
-            <Field name="name" label="Name" required placeholder="Sales tax" />
-            <Field name="percent" label="Rate %" required inputMode="decimal" placeholder="8.25" />
-            <div className="sm:col-span-4">
-              <CheckboxField name="appliesToShipping" label="Also tax shipping" />
-            </div>
-            <div className="sm:col-span-4">
-              <SubmitButton>Save rate</SubmitButton>
-            </div>
-          </ActionForm>
-        </Card>
-      ) : null}
     </div>
   );
 }

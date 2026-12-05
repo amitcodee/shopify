@@ -1,5 +1,6 @@
 import type { Location } from '@repo/contracts';
 import { ActionForm, CheckboxField, Field, SubmitButton } from '@/components/form';
+import { SheetButton } from '@/components/sheet';
 import { Badge, Card } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
@@ -65,10 +66,23 @@ export default async function LocationsPage({ params }: { params: Promise<{ stor
   const canWrite = store.permissions.includes('settings:write');
   return (
     <div className="space-y-6">
-      <p className="text-sm text-slate-600">
-        Orders take stock from active locations in priority order. Adjust or move stock per location
-        on the Inventory page.
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-sm text-slate-600">
+          Orders take stock from active locations in priority order. Adjust or move stock per
+          location on the Inventory page.
+        </p>
+        {canWrite ? (
+          <SheetButton
+            label="Add location"
+            icon="plus"
+            size="sm"
+            title="Add a location"
+            description="A shop, warehouse or anywhere else you keep stock."
+          >
+            <LocationForm storeId={storeId} location={null} disabled={false} />
+          </SheetButton>
+        ) : null}
+      </div>
       {locations.map((l) => (
         <Card key={l.id} title={l.name} description={`${l.unitsOnHand} unit(s) on hand`}>
           <div className="mb-3 flex gap-2">
@@ -87,11 +101,6 @@ export default async function LocationsPage({ params }: { params: Promise<{ stor
           ) : null}
         </Card>
       ))}
-      {canWrite ? (
-        <Card title="Add location">
-          <LocationForm storeId={storeId} location={null} disabled={false} />
-        </Card>
-      ) : null}
     </div>
   );
 }

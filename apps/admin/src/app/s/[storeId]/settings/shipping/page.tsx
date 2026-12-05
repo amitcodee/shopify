@@ -1,5 +1,6 @@
 import { formatMoney, type ShippingZone } from '@repo/contracts';
 import { ActionForm, Field, SubmitButton } from '@/components/form';
+import { SheetButton } from '@/components/sheet';
 import { Alert, Card } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
@@ -32,6 +33,30 @@ export default async function ShippingPage({ params }: { params: Promise<{ store
 
   return (
     <div className="space-y-6">
+      {canEdit ? (
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-sm text-slate-600">Zones group countries that share shipping rates.</p>
+          <SheetButton
+            label="Create zone"
+            icon="plus"
+            size="sm"
+            title="Create a shipping zone"
+            description="Group countries that share rates. Use * for the rest of the world."
+          >
+            <ActionForm action={createZoneAction.bind(null, storeId)} className="space-y-5">
+              <Field name="name" label="Zone name" required placeholder="Domestic" />
+              <Field
+                name="countries"
+                label="Countries"
+                required
+                placeholder="IN"
+                hint="2-letter codes, comma separated"
+              />
+              <SubmitButton>Create zone</SubmitButton>
+            </ActionForm>
+          </SheetButton>
+        </div>
+      ) : null}
       {zones.length === 0 ? (
         <Alert tone="info">
           No shipping zones yet: customers currently get free standard shipping everywhere.
@@ -44,11 +69,50 @@ export default async function ShippingPage({ params }: { params: Promise<{ store
           description={zone.countries.includes('*') ? 'Rest of world' : zone.countries.join(', ')}
           actions={
             canEdit ? (
-              <ConfirmButton
-                action={deleteZoneAction.bind(null, storeId, zone.id)}
-                label="Delete zone"
-                confirmLabel="Delete"
-              />
+              <div className="flex items-center gap-2">
+                <SheetButton
+                  label="Add rate"
+                  icon="plus"
+                  variant="secondary"
+                  size="sm"
+                  title={`Add a rate to ${zone.name}`}
+                  description="Shoppers in this zone choose from its rates at checkout. Leave the limits empty to apply to every order."
+                >
+                  <ActionForm
+                    action={addRateAction.bind(null, storeId, zone.id, store.currency)}
+                    className="grid gap-4 sm:grid-cols-2"
+                  >
+                    <Field name="name" label="Name" required placeholder="Standard" />
+                    <Field
+                      name="price"
+                      label={`Price (${store.currency})`}
+                      required
+                      inputMode="decimal"
+                      placeholder="0.00"
+                    />
+                    <Field name="minSubtotal" label="Min order (optional)" inputMode="decimal" />
+                    <Field name="maxSubtotal" label="Max order (optional)" inputMode="decimal" />
+                    <Field
+                      name="minWeightGrams"
+                      label="Min weight g (optional)"
+                      inputMode="numeric"
+                    />
+                    <Field
+                      name="maxWeightGrams"
+                      label="Max weight g (optional)"
+                      inputMode="numeric"
+                    />
+                    <div className="sm:col-span-2">
+                      <SubmitButton>Add rate</SubmitButton>
+                    </div>
+                  </ActionForm>
+                </SheetButton>
+                <ConfirmButton
+                  action={deleteZoneAction.bind(null, storeId, zone.id)}
+                  label="Delete zone"
+                  confirmLabel="Delete"
+                />
+              </div>
             ) : null
           }
         >
@@ -77,60 +141,8 @@ export default async function ShippingPage({ params }: { params: Promise<{ store
               </li>
             ))}
           </ul>
-          {canEdit ? (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-sm font-medium text-indigo-600">
-                Add rate
-              </summary>
-              <ActionForm
-                action={addRateAction.bind(null, storeId, zone.id, store.currency)}
-                className="mt-3 grid gap-3 sm:grid-cols-3"
-              >
-                <Field name="name" label="Name" required placeholder="Standard" />
-                <Field
-                  name="price"
-                  label={`Price (${store.currency})`}
-                  required
-                  inputMode="decimal"
-                  placeholder="0.00"
-                />
-                <div />
-                <Field name="minSubtotal" label="Min order (optional)" inputMode="decimal" />
-                <Field name="maxSubtotal" label="Max order (optional)" inputMode="decimal" />
-                <div />
-                <Field name="minWeightGrams" label="Min weight g (optional)" inputMode="numeric" />
-                <Field name="maxWeightGrams" label="Max weight g (optional)" inputMode="numeric" />
-                <div className="sm:col-span-3">
-                  <SubmitButton variant="secondary">Add rate</SubmitButton>
-                </div>
-              </ActionForm>
-            </details>
-          ) : null}
         </Card>
       ))}
-      {canEdit ? (
-        <Card
-          title="Create shipping zone"
-          description="Group countries that share rates. Use * for the rest of the world."
-        >
-          <ActionForm
-            action={createZoneAction.bind(null, storeId)}
-            className="grid max-w-xl gap-3 sm:grid-cols-2"
-          >
-            <Field name="name" label="Zone name" required placeholder="Domestic" />
-            <Field
-              name="countries"
-              label="Countries"
-              required
-              placeholder="US, CA"
-              hint="2-letter codes, comma separated"
-            />
-            <div className="sm:col-span-2">
-              <SubmitButton>Create zone</SubmitButton>
-            </div>
-          </ActionForm>
-        </Card>
-      ) : null}
     </div>
   );
 }

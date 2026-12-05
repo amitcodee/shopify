@@ -1,6 +1,7 @@
 import type { DnsRecordStatus, Domain, DomainCheck } from '@repo/contracts';
 import { CopyButton } from '@/components/copy-button';
 import { ActionForm, Field, SubmitButton } from '@/components/form';
+import { SheetButton } from '@/components/sheet';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, type BadgeTone, Card, EmptyState } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -210,11 +211,16 @@ function DomainCard({
               Nameservers: {check.nameservers.join(', ')}
             </p>
           ) : null}
-          <details className="rounded-lg border border-slate-200 bg-white">
-            <summary className="cursor-pointer px-3 py-2 text-[13px] font-medium text-slate-900">
-              Step-by-step for your DNS provider
-            </summary>
-            <div className="grid gap-4 border-t border-slate-200 p-3 sm:grid-cols-2">
+          <SheetButton
+            label="Step-by-step for your DNS provider"
+            icon="book"
+            variant="secondary"
+            size="sm"
+            wide
+            title="Add the records at your DNS provider"
+            description={`Open the site where you bought ${d.hostname}, then follow your provider's steps.`}
+          >
+            <div className="grid gap-6 sm:grid-cols-2">
               {GUIDES.map((guide) => (
                 <div key={guide.name}>
                   <h4
@@ -234,7 +240,7 @@ function DomainCard({
                 </div>
               ))}
             </div>
-          </details>
+          </SheetButton>
         </div>
       ) : null}
     </li>
@@ -266,6 +272,28 @@ export default async function DomainsPage({ params }: { params: Promise<{ storeI
       <Card
         title="Connect your own domain"
         description="Already have a domain? Keep it where you bought it. Add two DNS records and your store opens on it."
+        actions={
+          canEdit ? (
+            <SheetButton
+              label="Add domain"
+              icon="plus"
+              size="sm"
+              title="Connect a domain"
+              description="Enter a domain you already own. Next, we show the two DNS records to add where you bought it."
+            >
+              <ActionForm action={addDomainAction.bind(null, storeId)} className="space-y-5">
+                <Field
+                  name="hostname"
+                  label="Domain you own"
+                  placeholder="www.example.com"
+                  hint="Use www.example.com or shop.example.com for the simplest setup."
+                  required
+                />
+                <SubmitButton>Add domain</SubmitButton>
+              </ActionForm>
+            </SheetButton>
+          ) : null
+        }
       >
         {simulated ? (
           <div className="mb-4">
@@ -290,25 +318,6 @@ export default async function DomainsPage({ params }: { params: Promise<{ storeI
             ))}
           </ul>
         )}
-        {canEdit ? (
-          <div className="mt-5 border-t border-slate-100 pt-4">
-            <ActionForm
-              action={addDomainAction.bind(null, storeId)}
-              className="flex max-w-xl flex-wrap items-end gap-3"
-            >
-              <div className="flex-1">
-                <Field
-                  name="hostname"
-                  label="Domain you own"
-                  placeholder="www.example.com"
-                  hint="Use www.example.com or shop.example.com for the simplest setup."
-                  required
-                />
-              </div>
-              <SubmitButton variant="secondary">Add domain</SubmitButton>
-            </ActionForm>
-          </div>
-        ) : null}
       </Card>
     </div>
   );

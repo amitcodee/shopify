@@ -1,12 +1,12 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
-import { Icon } from '@/components/icons';
-import { buttonClass } from '@/components/ui';
+import type { ReactNode } from 'react';
+import { SheetButton } from '@/components/sheet';
 
 /**
- * One click to connect: opens the gateway's API keys page in a new tab and the keys form here, so
- * the merchant only copies and pastes. Updating saved keys just opens the form.
+ * One click to connect: opens the gateway's API keys page in a new tab and the keys form in a
+ * side sheet over this page, so the merchant only copies and pastes. Updating saved keys just
+ * opens the sheet.
  */
 export function ConnectPanel({
   label,
@@ -19,30 +19,21 @@ export function ConnectPanel({
   connected: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const toggle = () => {
-    if (!open && !connected) window.open(keysUrl, '_blank', 'noopener,noreferrer');
-    setOpen(!open);
-  };
   return (
-    <div>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={toggle}
-        className={`${buttonClass(connected ? 'secondary' : 'primary')} w-full`}
-      >
-        {connected ? 'Update keys' : `Connect ${label}`}
-        <Icon
-          name={!connected && !open ? 'external' : 'chevronDown'}
-          className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-      {open ? (
-        <div className="mt-3 space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          {children}
-        </div>
-      ) : null}
-    </div>
+    <SheetButton
+      label={connected ? 'Update keys' : `Connect ${label}`}
+      icon={connected ? undefined : 'external'}
+      variant={connected ? 'secondary' : 'primary'}
+      fullWidth
+      openUrl={connected ? undefined : keysUrl}
+      title={connected ? `${label} keys` : `Connect ${label}`}
+      description={
+        connected
+          ? 'Paste new keys to replace the saved ones.'
+          : `We opened your ${label} dashboard in a new tab. Copy your API keys from there and paste them here.`
+      }
+    >
+      <div className="space-y-5">{children}</div>
+    </SheetButton>
   );
 }
