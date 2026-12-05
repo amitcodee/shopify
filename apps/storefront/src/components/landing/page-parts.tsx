@@ -12,19 +12,19 @@ import { signupUrl } from './urls';
  * Light and dark themes come from the `mk-*` color tokens in globals.css. Add `mk-dark` to anything
  * that stays dark in both themes (photo bands, `ink`). Product mockups and template previews stay
  * light so they read as real screens. Type: the display face for h1/h2, Inter Tight
- * for text (both set by MarketingShell). Buttons are pills: white for the main action, outlined
+ * for text (both set by MarketingShell). Buttons are pills: brand green for the main action, outlined
  * for the second one.
  */
 
 export const container = 'mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-[5.5rem]';
 export const paper = 'bg-mk-subtle';
-export const ink = 'mk-dark bg-[#0a1c33]';
+export const ink = 'mk-dark bg-navy-950';
 export const section = 'py-20 sm:py-24 lg:py-28';
 
 /** The display typeface (TASA Orbiter), for headings. */
 export const displayFace = 'font-[family-name:var(--font-display)]';
-export const display = `${displayFace} text-[2.75rem] leading-[1.05] font-normal tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.5rem]`;
-export const headline = `${displayFace} text-[2rem] leading-[1.08] font-normal tracking-[-0.03em] text-balance sm:text-[2.75rem] lg:text-[3.25rem]`;
+export const display = `${displayFace} text-[2.75rem] leading-[1.05] font-medium tracking-[-0.045em] text-balance sm:text-6xl lg:text-[4.5rem]`;
+export const headline = `${displayFace} text-[2rem] leading-[1.08] font-medium tracking-[-0.045em] text-balance sm:text-[2.75rem] lg:text-[3.25rem]`;
 export const lead = 'text-lg leading-8 text-pretty sm:text-xl sm:leading-[1.6]';
 /** Frosted glass for chips and cards floating over photos and gradients. */
 export const glass =
@@ -36,16 +36,16 @@ export const focusRing =
 const focusRingLight =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg';
 const button =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.9375rem] font-semibold whitespace-nowrap transition';
+  'inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-[0.9375rem] font-semibold whitespace-nowrap transition';
 
 /** Primary action on light surfaces. */
-export const buttonPrimary = `${button} bg-mk-fg text-mk-bg hover:opacity-85 ${focusRing}`;
+export const buttonPrimary = `${button} bg-mk-action text-mk-on-action hover:bg-mk-action-hover ${focusRing}`;
 /** Secondary action on light surfaces. */
-export const buttonSecondary = `${button} text-mk-fg ring-2 ring-mk-fg/80 hover:bg-mk-surface-2 ${focusRing}`;
+export const buttonSecondary = `${button} text-mk-fg ring-1 ring-mk-fg/35 hover:bg-mk-surface-2 ${focusRing}`;
 /** Primary action on dark surfaces and photos. */
-export const buttonLight = `${button} bg-mk-fg text-mk-bg hover:opacity-85 ${focusRingLight}`;
+export const buttonLight = `${button} bg-mk-action text-mk-on-action hover:bg-mk-action-hover ${focusRingLight}`;
 /** Secondary action on dark surfaces and photos. */
-export const buttonGhostDark = `${button} text-mk-fg ring-2 ring-mk-fg/80 hover:bg-mk-surface-2 ${focusRingLight}`;
+export const buttonGhostDark = `${button} text-mk-fg ring-1 ring-mk-fg/35 hover:bg-mk-surface-2 ${focusRingLight}`;
 export const textLink = `rounded font-semibold text-mk-accent underline-offset-4 hover:underline ${focusRing}`;
 export const textLinkDark = `rounded font-semibold text-mk-accent underline-offset-4 hover:underline ${focusRingLight}`;
 
@@ -144,7 +144,7 @@ export function Breadcrumbs({
   );
 }
 
-/** The hero every marketing page opens with: warm paper by default, or ink with `dark`. */
+/** The hero every marketing page opens with: with a soft brand wash. */
 export function PageHero({
   eyebrow,
   title,
@@ -166,15 +166,7 @@ export function PageHero({
 }) {
   const centered = center && !aside;
   return (
-    <section className={'relative isolate overflow-hidden bg-mk-bg text-mk-fg'}>
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 -z-10 ${
-          dark
-            ? 'bg-[radial-gradient(48rem_28rem_at_85%_-10%,rgb(48_94_255/0.16),transparent),radial-gradient(36rem_24rem_at_-10%_110%,rgb(22_163_95/0.08),transparent)]'
-            : 'bg-[radial-gradient(44rem_26rem_at_90%_-10%,rgb(48_94_255/0.12),transparent),radial-gradient(30rem_20rem_at_0%_100%,rgb(251_191_36/0.10),transparent)]'
-        }`}
-      />
+    <section className="market-chapter relative isolate overflow-hidden text-mk-fg">
       <div
         className={`${container} grid items-center gap-12 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:gap-16 lg:pt-20 lg:pb-24 ${
           aside ? 'lg:grid-cols-[1.05fr_1fr]' : ''

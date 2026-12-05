@@ -13,29 +13,26 @@ import {
 import type { ReactNode } from 'react';
 import { FeatureMock } from './mocks';
 import { fetchPlanTerms, type PlanTerms, termsSentence } from './public-api';
-import { displayFace } from './page-parts';
+import { Arrow, buttonPrimary, buttonSecondary, displayFace } from './page-parts';
 import { Photo, productPhoto } from './photos';
-import { HeroWord, StoreTabs } from './store-tabs';
+import { CommerceShowcase } from './commerce-showcase';
+import { StoreTabs } from './store-tabs';
 import { TemplateThumb } from '@repo/template-preview';
 import { apiDocsUrl, signupUrl } from './urls';
 
 /**
- * The platform home page: a full-bleed photo hero, then rounded dark "stages" that slide over one
+ * The platform home page: a split hero with a shoppable template preview, then rounded dark "stages" that slide over one
  * another. Every number comes from the catalog or contracts, and every feature named here exists.
  */
 
 const wrap = 'mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-[5.5rem]';
 const focusWhite =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg';
-const pill =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[0.9375rem] font-semibold whitespace-nowrap transition';
-const pillLight = `${pill} bg-mk-fg text-mk-bg hover:opacity-85 ${focusWhite}`;
-const pillGhost = `${pill} text-mk-fg ring-2 ring-mk-fg/80 hover:bg-mk-surface-2 ${focusWhite}`;
 const h2 = `${displayFace} text-[2.5rem] leading-[1.06] font-normal tracking-[-0.03em] text-balance sm:text-[3.25rem] lg:text-[4rem]`;
 const h3 = `${displayFace} text-[2rem] leading-[1.1] font-normal tracking-[-0.025em] text-balance sm:text-[2.5rem] lg:text-5xl`;
 const inlineLink = `rounded underline underline-offset-2 hover:text-mk-fg ${focusWhite}`;
 
-/** A section that overlaps the one before it with big rounded corners. */
+/** A full-width chapter of the platform overview. */
 function Stage({
   children,
   className,
@@ -48,7 +45,7 @@ function Stage({
   return (
     <section
       aria-label={label}
-      className={`relative -mt-10 overflow-hidden rounded-t-[2rem] pb-24 sm:rounded-t-[3rem] sm:pb-32 ${className}`}
+      className={`relative overflow-hidden border-b border-mk-line pb-16 sm:pb-24 ${className}`}
     >
       {children}
     </section>
@@ -78,100 +75,109 @@ function MockPanel({
 
 // ── Hero ────────────────────────────────────────────────────────────────────────
 
-const HERO_WORDS = ['fashion label', 'skincare brand', 'coffee shop', 'bookshop', 'pet store'];
-
 function Hero({ terms }: { terms: PlanTerms | null }) {
+  const featured = findThemeTemplate('fashion-panorama');
   const trust = [
     terms && terms.trialDays > 0 ? `${terms.trialDays}-day free trial` : null,
     terms && terms.trialDays > 0 ? 'No card needed' : null,
     terms?.noSalesFee ? 'No fee on your sales' : null,
   ].filter((t): t is string => t !== null);
   return (
-    <section className="mk-dark relative isolate flex min-h-[100svh] items-center overflow-hidden pt-24 pb-28">
-      <div className="absolute inset-0 -z-20 motion-safe:animate-[cp-zoom_24s_ease-out_forwards]">
-        <Photo name="laptop-shop-counter" alt="" priority position="60% center" />
-      </div>
+    <section className="market-cover border-b border-mk-line text-mk-fg">
       <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(3_8_11/0.82)_0%,rgb(3_8_11/0.5)_50%,rgb(3_8_11/0.15)_100%),linear-gradient(0deg,rgb(3_8_11/0.65)_0%,transparent_40%)]"
-      />
-      <div className={`${wrap} text-mk-fg`}>
-        <h1
-          aria-label="Open your own online store"
-          className={`${displayFace} text-[3.25rem] leading-[1.04] font-normal tracking-[-0.035em] sm:text-7xl lg:text-[6.5rem] motion-safe:animate-[cp-rise_0.9s_cubic-bezier(0.2,0.7,0.2,1)_both]`}
-        >
-          <span aria-hidden="true">
-            <span className="block">Open your own</span>
-            <span className="block min-h-[2.1em] sm:min-h-[1.05em]">
-              <HeroWord words={HERO_WORDS} />
-            </span>
-          </span>
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-[1.45] sm:text-[1.375rem] motion-safe:animate-[cp-rise_0.9s_cubic-bezier(0.2,0.7,0.2,1)_both] motion-safe:[animation-delay:120ms]">
-          {FREE_TEMPLATE_COUNT} free templates, payments through Razorpay, PayU, PhonePe, Paytm,
-          Cashfree, Stripe or cash on delivery, and one admin for your orders, stock and customers.
-        </p>
-        <div className="mt-9 flex flex-wrap gap-4 motion-safe:animate-[cp-rise_0.9s_cubic-bezier(0.2,0.7,0.2,1)_both] motion-safe:[animation-delay:240ms]">
-          <a href={signupUrl} className={`group ${pillLight}`}>
-            Start free trial
-            <span
-              aria-hidden="true"
-              className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-1"
+        className={`${wrap} grid items-center gap-8 pt-10 pb-8 sm:pt-12 sm:pb-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:py-14`}
+      >
+        <div className="min-w-0">
+          <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.14em] text-mk-accent uppercase">
+            <span aria-hidden="true" className="h-0.5 w-8 bg-current" />
+            Commerce platform
+          </p>
+          <h1
+            className={`${displayFace} text-[clamp(3.15rem,5.9vw,5.8rem)] leading-[0.96] font-medium tracking-[-0.065em]`}
+          >
+            Open your own <em className="market-editorial block">online store</em>
+          </h1>
+          <p className="mt-6 max-w-[29rem] text-lg leading-relaxed text-mk-muted sm:text-xl">
+            Build a storefront for your brand. Take payments, track stock and fulfill orders from
+            one workspace.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a href={signupUrl} className={`group ${buttonPrimary}`}>
+              Start free trial <Arrow />
+            </a>
+            <a
+              href="/templates"
+              className={`inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-mk-fg underline decoration-mk-fg/40 underline-offset-4 hover:decoration-current ${focusWhite}`}
             >
-              →
-            </span>
-          </a>
-          <a href="/templates" className={pillGhost}>
-            Browse templates
-          </a>
+              Browse templates <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          {trust.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mk-muted">
+              {trust.map((item) => (
+                <li key={item}>
+                  <span aria-hidden="true" className="mr-1.5 text-mk-accent">
+                    ✓
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {trust.length > 0 ? (
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-mk-fg-soft motion-safe:animate-[cp-rise_0.9s_cubic-bezier(0.2,0.7,0.2,1)_both] motion-safe:[animation-delay:360ms]">
-            {trust.map((t) => (
-              <li key={t} className="flex items-center gap-2">
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  className="size-4 text-mk-leaf"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.58l7.3-7.3a1 1 0 0 1 1.4 0Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                {t}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <CommerceShowcase
+          template={featured ? { id: featured.id, name: featured.name } : undefined}
+        />
+      </div>
+      <div className="border-t border-mk-line bg-mk-bg/70">
+        <dl className={`${wrap} grid grid-cols-3 divide-x divide-mk-line py-5 sm:py-6`}>
+          {[
+            [FREE_TEMPLATE_COUNT, 'Free templates'],
+            [THEME_INDUSTRIES.length, 'Industries'],
+            [SUPPORTED_CURRENCIES.length, 'Display currencies'],
+          ].map(([value, label]) => (
+            <div
+              key={label}
+              className="flex min-w-0 flex-col gap-1 px-3 first:pl-0 last:pr-0 sm:flex-row sm:items-baseline sm:gap-4 sm:px-8"
+            >
+              <dt className="order-2 text-xs font-medium text-mk-muted sm:text-base">{label}</dt>
+              <dd
+                className={`${displayFace} text-3xl leading-none font-medium tracking-tighter text-mk-fg tabular-nums sm:text-5xl`}
+              >
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
 }
-
 // ── Template tabs ───────────────────────────────────────────────────────────────
 
 function TemplateTile({ template }: { template: ThemeTemplate }) {
   return (
     <a
       href={`/templates/${template.id}`}
-      className={`group relative block overflow-hidden rounded-2xl bg-mk-fg ring-1 ring-mk-line transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(10_34_54/0.55)] ${focusWhite}`}
+      className={`group block overflow-hidden rounded-xl border border-mk-line bg-mk-elevated transition-shadow hover:shadow-lg ${focusWhite}`}
     >
-      <TemplateThumb
-        template={template}
-        tiles={3}
-        scale={9}
-        className="h-[22rem] transition duration-700 group-hover:scale-[1.03] lg:h-[27rem]"
-      />
-      <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-slate-950/85 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur">
-        {template.name} · {template.styleLabel}
+      <div className="aspect-[1.32] overflow-hidden border-b border-mk-line [container-type:inline-size]">
+        <TemplateThumb template={template} tiles={3} scale="2.65cqw" />
+      </div>
+      <span className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
+        <span>
+          <span className="block text-xs font-medium text-mk-dim">
+            {template.industryLabel} · {template.styleLabel}
+          </span>
+          <span className="mt-1 block text-xl font-semibold tracking-tight text-mk-fg">
+            {template.name}
+          </span>
+        </span>
         <span
           aria-hidden="true"
-          className="-ml-1 inline-block w-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:ml-0 group-hover:w-3 group-hover:opacity-100"
+          className="grid size-9 shrink-0 place-items-center rounded-full border border-mk-line text-mk-fg transition-colors group-hover:bg-mk-action group-hover:text-mk-on-action"
         >
-          →
+          ↗
         </span>
       </span>
     </a>
@@ -179,10 +185,10 @@ function TemplateTile({ template }: { template: ThemeTemplate }) {
 }
 
 const TAB_ROWS: { id: string; label: string; styles: [string, string, string] }[] = [
-  { id: 'fashion', label: 'Fashion.', styles: ['fullbleed', 'editorial', 'luxe'] },
-  { id: 'beauty', label: 'Beauty.', styles: ['arch', 'fresh', 'split'] },
-  { id: 'food', label: 'Food.', styles: ['market', 'poster', 'banner'] },
-  { id: 'home', label: 'Home.', styles: ['bento', 'minimal', 'showroom'] },
+  { id: 'fashion', label: 'Fashion', styles: ['slideshow', 'float', 'luxe'] },
+  { id: 'beauty', label: 'Beauty', styles: ['glow', 'arch', 'circles'] },
+  { id: 'food', label: 'Food', styles: ['board', 'market', 'poster'] },
+  { id: 'home', label: 'Home', styles: ['bento', 'promo', 'showroom'] },
 ];
 
 function StoreStage() {
@@ -190,7 +196,7 @@ function StoreStage() {
     id: row.id,
     label: row.label,
     panel: (
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-[1.25fr_0.85fr_1.25fr]">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {row.styles.map((style) => {
           const template = findThemeTemplate(`${row.id}-${style}`);
           return template ? (
@@ -313,7 +319,7 @@ function RunStage() {
         <h2 data-reveal className={`mt-24 max-w-3xl sm:mt-32 ${h2}`}>
           Sell across borders.
         </h2>
-        <div className="mk-dark mt-12 grid grid-cols-1 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#0a2440,#06121c_70%)] ring-1 ring-mk-line lg:grid-cols-[1fr_1.2fr]">
+        <div className="mk-dark mt-12 grid grid-cols-1 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#124135,#061e20_70%)] ring-1 ring-mk-line lg:grid-cols-[1fr_1.2fr]">
           <div className="px-7 py-12 sm:px-12 sm:py-16">
             <p className="text-lg leading-[1.5] text-mk-muted">
               Show prices in up to {SUPPORTED_CURRENCIES.length} currencies, and take payment in
@@ -368,7 +374,7 @@ function RunStage() {
           ))}
         </ul>
         <div className="mt-14 flex justify-center">
-          <a href="/pricing" className={pillGhost}>
+          <a href="/pricing" className={buttonSecondary}>
             Pick a plan that fits
           </a>
         </div>
@@ -391,14 +397,14 @@ function BuildStage() {
   return (
     <Stage
       label="Design, apps and developers"
-      className="mk-dark bg-[linear-gradient(180deg,#1b2fb8_0%,#10196e_22%,#070b2e_60%,#05090c_100%)] pt-16 text-mk-fg sm:pt-24"
+      className="mk-dark bg-[linear-gradient(180deg,#154c3e_0%,#10352e_22%,#08211e_60%,#061a19_100%)] pt-16 text-mk-fg sm:pt-24"
     >
       <div className={wrap}>
         <h2 data-reveal className={`max-w-3xl ${h2}`}>
           Restyle your store by describing it.
         </h2>
         <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
-          <div className="relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-3xl bg-[radial-gradient(40rem_24rem_at_70%_30%,rgb(96_120_255/0.45),transparent_70%),#080c33] p-6 ring-1 ring-mk-line sm:p-12">
+          <div className="relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-3xl bg-[radial-gradient(40rem_24rem_at_70%_30%,rgb(54_160_108/0.34),transparent_70%),#0a2622] p-6 ring-1 ring-mk-line sm:p-12">
             <div
               aria-hidden="true"
               className="w-full max-w-lg rounded-2xl bg-mk-fg p-5 text-slate-900 shadow-2xl"
@@ -463,7 +469,7 @@ function BuildStage() {
           </p>
           <div
             aria-hidden="true"
-            className="mt-10 overflow-hidden rounded-2xl bg-[#04071f]/90 shadow-2xl ring-1 ring-mk-line"
+            className="mt-10 overflow-hidden rounded-2xl bg-[#061a19]/90 shadow-2xl ring-1 ring-mk-line"
           >
             <div className="flex items-center gap-2 border-b border-mk-line px-5 py-3.5 text-xs text-mk-dim">
               <span className="flex gap-1.5">
@@ -672,7 +678,7 @@ function ClosingStage({ terms }: { terms: PlanTerms | null }) {
                 </li>
               ))}
             </ol>
-            <a href={signupUrl} className={`mt-10 ${pillLight}`}>
+            <a href={signupUrl} className={`mt-10 ${buttonPrimary}`}>
               Start free trial
             </a>
             <p className="mt-4 text-sm text-mk-dim">{termsSentence(terms)}</p>

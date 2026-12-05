@@ -80,16 +80,14 @@ function NavRow({
         depth === 0 ? 'h-9 px-2.5 font-medium' : 'h-8 px-2.5'
       } ${
         active
-          ? depth === 0
-            ? 'bg-slate-900/[0.06] text-slate-900'
-            : 'bg-slate-900/[0.06] font-medium text-slate-900'
+          ? 'bg-indigo-50 font-semibold text-indigo-800 inset-ring-1 inset-ring-indigo-600/20'
           : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900'
       }`}
     >
       {item.icon ? (
         <Icon
           name={item.icon}
-          className={`h-[18px] w-[18px] ${active ? 'text-indigo-600' : 'text-slate-500 group-hover/nav:text-slate-700'}`}
+          className={`h-[18px] w-[18px] ${active ? 'text-indigo-700' : 'text-slate-500 group-hover/nav:text-slate-700'}`}
           strokeWidth={active ? 2 : 1.75}
         />
       ) : null}
@@ -169,7 +167,9 @@ export function SideNav({
       {groups.map((group, index) => (
         <div key={group.name ?? `group-${index}`}>
           {group.name?.trim() ? (
-            <p className="mb-1.5 px-2.5 text-xs font-medium text-slate-400">{group.name}</p>
+            <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-[0.09em] text-slate-500 uppercase">
+              {group.name}
+            </p>
           ) : null}
           <div className="space-y-px">
             {group.items.map((item) =>
@@ -282,7 +282,7 @@ export function MobileNav({
         <Icon name="close" className="hidden h-4 w-4 group-open/menu:block" strokeWidth={2} />
         <span className="sr-only">Menu</span>
       </summary>
-      <div className="fixed inset-x-0 top-14 bottom-0 z-40 overflow-y-auto border-t border-slate-200 bg-white px-3 pt-3 pb-8">
+      <div className="workspace-rail fixed inset-x-0 top-14 bottom-0 z-40 overflow-y-auto border-t border-slate-200 px-3 pt-3 pb-8">
         {header ? <div className="mb-4">{header}</div> : null}
         <SideNav items={items} permissions={permissions} />
         {footer ? <div className="mt-5">{footer}</div> : null}

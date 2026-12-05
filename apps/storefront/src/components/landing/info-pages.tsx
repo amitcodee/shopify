@@ -449,7 +449,7 @@ export function ContactPage({ contact }: { contact: PlatformContact }) {
           >
             <div
               aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-[radial-gradient(30rem_18rem_at_100%_0%,rgb(48_94_255/0.35),transparent)]"
+              className="absolute inset-0 -z-10 bg-[radial-gradient(30rem_18rem_at_100%_0%,rgb(10_156_76/0.35),transparent)]"
             />
             <IconTile name="mail" dark />
             <h2 className="mt-6 text-2xl font-semibold tracking-tight">Email support</h2>

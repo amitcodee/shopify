@@ -1,3 +1,4 @@
+import { FREE_TEMPLATE_COUNT } from '@repo/contracts';
 import type { ReactNode } from 'react';
 import { marketingUrl } from '@/lib/storefront';
 import { Logo } from './logo';
@@ -5,8 +6,8 @@ import { Logo } from './logo';
 /** True statements about the product (checked against the code); no figures we cannot back. */
 const POINTS = [
   {
-    title: '288 free storefront templates',
-    body: '24 design styles across 12 industries, plus premium designs.',
+    title: `${FREE_TEMPLATE_COUNT} free storefront templates`,
+    body: 'Choose a design for your industry and make it your own.',
   },
   {
     title: 'Get paid your way',
@@ -20,7 +21,7 @@ const POINTS = [
 
 function Check() {
   return (
-    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
+    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#76e58d] text-[#06281b]">
       <svg
         aria-hidden
         viewBox="0 0 20 20"
@@ -58,7 +59,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgb(2_6_12/0.55)_0%,rgb(2_6_12/0.15)_35%,rgb(2_6_12/0.7)_70%,rgb(2_6_12/0.92)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgb(3_23_32/0.7)_0%,rgb(2_6_12/0.15)_35%,rgb(3_32_29/0.88)_70%,rgb(3_23_32/0.98)_100%)]"
         />
         <div className="relative flex items-center justify-between">
           <a
@@ -94,7 +95,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
       </aside>
-      <div className="flex flex-1 flex-col bg-white">
+      <div className="flex min-w-0 flex-1 flex-col bg-canvas">
         <header className="flex items-center justify-between px-6 pt-6 lg:hidden">
           <a href={site} className="flex items-center gap-2.5">
             <Logo className="h-9" />
@@ -103,8 +104,10 @@ export function AuthShell({ children }: { children: ReactNode }) {
             Back to website
           </a>
         </header>
-        <main className="flex flex-1 items-center justify-center px-6 py-12">
-          <div className="auth-rise w-full max-w-[400px] [animation-delay:80ms]">{children}</div>
+        <main className="flex flex-1 items-center justify-center px-4 py-9 sm:px-6 sm:py-12">
+          <div className="auth-rise w-full max-w-[460px] rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8 [animation-delay:80ms]">
+            {children}
+          </div>
         </main>
         <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-6 pb-6 text-xs text-slate-500">
           <span>© {new Date().getFullYear()} MakeeShop</span>

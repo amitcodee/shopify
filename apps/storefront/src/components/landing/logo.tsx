@@ -6,7 +6,7 @@ import { BRAND } from '@repo/contracts';
  * with the ink wordmark turned white.
  */
 export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  const h = size === 'lg' ? 'h-12' : 'h-10';
+  const h = size === 'lg' ? 'h-12' : 'h-7 sm:h-9';
   return (
     <span className="flex items-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset. */}

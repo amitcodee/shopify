@@ -60,7 +60,7 @@ export async function SiteFooter() {
   const contact = await fetchContact();
   const owner = contact.legalName ?? 'MakeeShop';
   return (
-    <footer className="bg-mk-bg text-mk-dim">
+    <footer className="mk-dark border-t border-white/10 bg-[#0c2524] text-mk-muted">
       <div className="mx-auto grid max-w-[90rem] gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_3.4fr] lg:px-[5.5rem]">
         <div>
           <Logo size="lg" />
@@ -69,7 +69,7 @@ export async function SiteFooter() {
           </p>
           <a
             href={signupUrl}
-            className="mt-6 inline-flex rounded-full bg-mk-fg px-5 py-2.5 text-sm font-semibold text-mk-bg transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg"
+            className="mt-6 inline-flex rounded-md bg-mk-action px-5 py-2.5 text-sm font-semibold text-mk-on-action transition hover:bg-mk-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg"
           >
             Start free trial
           </a>

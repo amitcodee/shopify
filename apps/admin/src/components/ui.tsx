@@ -9,7 +9,7 @@ export type ButtonSize = 'sm' | 'md';
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-indigo-600 text-white shadow-button-primary hover:bg-indigo-500 active:bg-indigo-700 ' +
+    'bg-action text-on-action shadow-button-primary hover:bg-action-hover active:bg-action-hover ' +
     'focus-visible:outline-indigo-600',
   secondary:
     'bg-white text-slate-800 shadow-xs ring-1 ring-inset ring-slate-300 hover:bg-slate-50 ' +
@@ -23,8 +23,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-2.5 text-[13px]',
-  md: 'h-9 gap-2 px-3.5 text-sm',
+  sm: 'min-h-8 gap-1.5 px-3 text-[13px]',
+  md: 'min-h-10 gap-2 px-4 text-sm',
 };
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md'): string {
@@ -64,7 +64,7 @@ export const linkClass =
 
 /** Shared look for hand-placed inputs/selects (forms built without <Field>). */
 export const inputClass =
-  'block rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-xs ' +
+  'block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs ' +
   'placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:outline-none ' +
   'focus:ring-3 focus:ring-indigo-500/15 disabled:bg-slate-50 disabled:text-slate-500';
 
@@ -89,7 +89,7 @@ export function Card({
       {title ? (
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-4 pb-3">
           <div className="min-w-0">
-            <h2 className="text-[15px] leading-6 font-semibold text-slate-900">{title}</h2>
+            <h2 className="text-base leading-6 font-semibold text-slate-900">{title}</h2>
             {description ? (
               <p className="mt-0.5 text-[13px] leading-5 text-slate-500">{description}</p>
             ) : null}
@@ -132,7 +132,7 @@ export function PageHeader({
   meta?: ReactNode;
 }) {
   return (
-    <div className="mb-6">
+    <div className="mb-6 border-b border-slate-200 pb-5">
       {back ? (
         <Link
           href={back.href}
@@ -149,13 +149,13 @@ export function PageHeader({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-[22px] leading-8 font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="text-[1.65rem] leading-tight font-semibold tracking-[-0.035em] break-words text-slate-900 sm:text-[2rem]">
               {title}
             </h1>
             {meta ? <div className="flex flex-wrap items-center gap-1.5">{meta}</div> : null}
           </div>
           {description || help ? (
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
+            <p className="mt-1.5 max-w-3xl text-sm leading-6 text-slate-500">
               {description}
               {help ? (
                 <>
@@ -249,8 +249,8 @@ export function EmptyState({
   help?: { href: string; label?: string };
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-      <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-500 ring-1 ring-slate-200/70">
+    <div className="rounded-xl border border-slate-200 bg-white shadow-card px-6 py-14 text-center">
+      <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
         <Icon name={icon} className="h-5 w-5" />
       </div>
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
@@ -287,7 +287,7 @@ export interface TabItem {
 export function ViewTabs({ label, items }: { label: string; items: TabItem[] }) {
   return (
     <nav aria-label={label} className="scrollbar-none -mx-1 max-w-full overflow-x-auto px-1">
-      <div className="flex w-max gap-0.5 rounded-lg bg-slate-900/[0.045] p-0.5">
+      <div className="flex w-max gap-0.5 rounded-lg bg-slate-100 p-1 ring-1 ring-slate-200">
         {items.map((item) => (
           <Link
             key={item.href}
@@ -295,7 +295,7 @@ export function ViewTabs({ label, items }: { label: string; items: TabItem[] }) 
             aria-current={item.active ? 'page' : undefined}
             className={`inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
               item.active
-                ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/[0.06]'
+                ? 'bg-white text-indigo-800 shadow-xs ring-1 ring-slate-200'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -399,12 +399,12 @@ export function Table({
     >
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/80">
+          <tr className="border-b border-slate-200 bg-slate-50">
             {head.map((cell, index) => (
               <th
                 key={index}
                 scope="col"
-                className={`px-4 py-2.5 text-xs font-medium whitespace-nowrap text-slate-500 first:pl-5 last:pr-5 ${
+                className={`px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-slate-600 first:pl-5 last:pr-5 ${
                   numeric.includes(index) ? 'text-right' : 'text-left'
                 }`}
               >

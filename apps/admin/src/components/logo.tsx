@@ -35,8 +35,7 @@ export function Logo({
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset. */}
       <img
         src="/brand/logo-dark.png"
-        alt=""
-        aria-hidden
+        alt="MakeeShop"
         width={1200}
         height={286}
         className={`hidden w-auto shrink-0 [[data-mode=dark]_&]:block ${className}`}

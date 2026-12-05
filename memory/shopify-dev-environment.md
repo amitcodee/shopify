@@ -34,3 +34,5 @@ metadata:
 Related: [[shopify-clone-progress]].
 
 - Memory folder is the repo's `memory/` (committed, public repo: no secrets/IPs). On this PC `~/.claude/projects/d--shopify/memory` is a junction to it (old copy in `memory.bak`); `CLAUDE.md` imports `memory/MEMORY.md` for other machines.
+
+- A storefront page rendering with NO styles (bare HTML) under `next start` = the app was rebuilt after the server started (another session builds too); the HTML points at new CSS chunks the running server 404s. Restart `next start`.

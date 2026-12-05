@@ -34,7 +34,7 @@ interface NavCard {
 const WHY_US: NavCard[] = [
   {
     title: 'Templates for every industry',
-    body: '288 free designs for 12 industries, plus premium styles. Pick one when you sign up and open your store the same day.',
+    body: 'Explore free and premium designs for your industry. Pick a template when you create your store.',
     href: '/templates',
     icon: 'rocket',
     photo: 'boutique-interior',
@@ -208,9 +208,8 @@ function LinkItem({
  * Marketing header: mega-menus on wide screens (hover, click or keyboard; Escape and clicks
  * outside close them) and a full-screen drawer with accordion groups on phones.
  */
-export function SiteNav({ links, overlay = false }: { links: MarketingLinks; overlay?: boolean }) {
+export function SiteNav({ links }: { links: MarketingLinks }) {
   const [open, setOpen] = useState<MenuId | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const buttons = useRef<Record<MenuId, HTMLButtonElement | null>>({
@@ -241,15 +240,6 @@ export function SiteNav({ links, overlay = false }: { links: MarketingLinks; ove
       document.removeEventListener('pointerdown', onPointer);
     };
   }, [open, drawer]);
-
-  // Over a hero the bar is see-through until the page scrolls.
-  useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [overlay]);
 
   // The drawer covers the page: stop the page behind it from scrolling.
   useEffect(() => {
@@ -372,17 +362,9 @@ export function SiteNav({ links, overlay = false }: { links: MarketingLinks; ove
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
         }}
-        className={`z-50 text-mk-fg transition-colors duration-300 ${
-          overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0 border-b border-mk-line'
-        } ${
-          !overlay || open
-            ? 'bg-mk-bg'
-            : scrolled
-              ? 'bg-mk-bg/85 backdrop-blur-xl'
-              : 'mk-dark bg-transparent'
-        }`}
+        className="sticky top-0 z-50 border-b border-mk-line bg-mk-bg text-mk-fg"
       >
-        <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:px-[5.5rem]">
+        <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-3 px-3 sm:gap-5 sm:px-8 xl:px-[5.5rem]">
           <a href="/" className={`rounded-md ${navFocus}`} aria-label="MakeeShop home">
             <Logo />
           </a>
@@ -405,7 +387,7 @@ export function SiteNav({ links, overlay = false }: { links: MarketingLinks; ove
             </a>
             <a
               href={links.signupUrl}
-              className={`inline-flex items-center rounded-full bg-mk-fg px-5 py-2.5 text-[0.9375rem] font-semibold whitespace-nowrap text-mk-bg transition hover:opacity-85 ${navFocus}`}
+              className={`inline-flex items-center rounded-md bg-mk-action px-3 py-2.5 text-sm sm:px-5 sm:text-[0.9375rem] font-semibold whitespace-nowrap text-mk-on-action transition hover:bg-mk-action-hover ${navFocus}`}
             >
               Start free trial
             </a>
@@ -548,7 +530,7 @@ export function SiteNav({ links, overlay = false }: { links: MarketingLinks; ove
           <div className="mt-8 grid gap-3">
             <a
               href={links.signupUrl}
-              className="rounded-full bg-mk-fg px-5 py-3 text-center font-semibold text-mk-bg"
+              className="rounded-md bg-mk-action px-5 py-3 text-center font-semibold text-mk-on-action hover:bg-mk-action-hover"
             >
               Start free trial
             </a>

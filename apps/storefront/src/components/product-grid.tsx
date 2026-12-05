@@ -168,7 +168,11 @@ export function ProductGrid({
   eagerFirstRow?: boolean;
 }) {
   if (products.length === 0) {
-    return <p className="py-12 text-center text-zinc-500">No products found.</p>;
+    return (
+      <p className="rounded-xl border border-zinc-200 bg-surface px-5 py-12 text-center text-zinc-600">
+        No products found.
+      </p>
+    );
   }
   const columnCount = Math.min(theme.gridColumns, maxColumns);
   const columns = COLUMNS[columnCount] ?? COLUMNS[4];
@@ -363,7 +367,10 @@ export function PageLinks({
             {n === 'gap' ? (
               <span className="px-1 text-zinc-400">…</span>
             ) : n === page ? (
-              <span aria-current="page" className={`${box} bg-zinc-900 font-semibold text-white`}>
+              <span
+                aria-current="page"
+                className={`${box} bg-brand font-semibold text-brand-contrast`}
+              >
                 <span className="sr-only">Page </span>
                 {n}
               </span>

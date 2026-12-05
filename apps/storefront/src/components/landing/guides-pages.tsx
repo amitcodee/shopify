@@ -157,7 +157,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
       <section className={`relative isolate overflow-hidden ${paper}`}>
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(40rem_22rem_at_90%_-10%,rgb(48_94_255/0.12),transparent)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(40rem_22rem_at_90%_-10%,rgb(10_156_76/0.12),transparent)]"
         />
         <div className={`${container} pt-10 pb-14 sm:pt-14 sm:pb-16`}>
           <Breadcrumbs items={[{ label: 'Guides', href: '/guides' }, { label: guide.title }]} />

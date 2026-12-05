@@ -134,7 +134,7 @@ export function FeaturesHub() {
             <li key={a.slug} className="shrink-0">
               <a
                 href={`/features/${a.slug}`}
-                className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium text-mk-fg-soft ring-1 ring-mk-line transition hover:bg-mk-fg hover:text-mk-bg hover:text-mk-fg hover:ring-mk-line ${focusRing}`}
+                className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium text-mk-fg-soft ring-1 ring-mk-line transition hover:bg-mk-accent-soft hover:text-mk-accent hover:ring-mk-line ${focusRing}`}
               >
                 <Icon name={a.icon} className="size-4" />
                 {a.name}
@@ -249,7 +249,7 @@ export function FeaturePage({ area }: { area: FeatureArea }) {
           <div className="relative min-w-0 lg:order-1">
             <div
               aria-hidden="true"
-              className="absolute -inset-6 -z-0 rounded-[2.5rem] bg-[radial-gradient(closest-side,rgb(48_94_255/0.16),transparent)]"
+              className="absolute -inset-6 -z-0 rounded-[2.5rem] bg-[radial-gradient(closest-side,rgb(10_156_76/0.16),transparent)]"
             />
             <div className="relative">
               <FeatureMock kind={area.showcase.mock} />
@@ -264,7 +264,7 @@ export function FeaturePage({ area }: { area: FeatureArea }) {
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(40rem_22rem_at_100%_0%,rgb(48_94_255/0.25),transparent)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(40rem_22rem_at_100%_0%,rgb(10_156_76/0.25),transparent)]"
         />
         <div className={container}>
           <SectionHeading

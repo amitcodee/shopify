@@ -1,7 +1,7 @@
 'use client';
 
 import { currencyDigits, formatMoney } from '@repo/contracts';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 interface Day {
   date: string;
@@ -41,6 +41,7 @@ export function SalesTrend({
   previous: Day[];
   currency: string;
 }) {
+  const gradientId = useId();
   const [active, setActive] = useState<number | null>(null);
   const count = current.length;
   const before = (i: number): Day | undefined => previous[i];
@@ -58,6 +59,7 @@ export function SalesTrend({
   const y = (value: number) => 100 - (value / top) * 100;
   const line = (values: (number | undefined)[]) =>
     values.flatMap((v, i) => (v === undefined ? [] : [`${x(i)},${y(v)}`])).join(' ');
+  const currentLine = line(current.map((d) => d.sales));
   const earlier = current.map((_, i) => before(i)?.sales);
   const earlierLine = line(earlier);
   const labelEvery = Math.max(1, Math.ceil(count / 7));
@@ -131,24 +133,34 @@ export function SalesTrend({
             preserveAspectRatio="none"
             className="absolute inset-0 h-full w-full overflow-visible"
           >
-            {earlierLine && count > 1 ? (
-              <>
-                <polygon
-                  points={`0,100 ${earlierLine} 100,100`}
-                  style={{ fill: 'color-mix(in srgb, var(--chart-previous) 12%, transparent)' }}
-                />
-                <polyline
-                  points={earlierLine}
-                  fill="none"
-                  strokeWidth={1.5}
-                  strokeDasharray="4 3"
-                  vectorEffect="non-scaling-stroke"
-                  style={{ stroke: 'var(--chart-previous)' }}
-                />
-              </>
-            ) : null}
+            <defs>
+              <linearGradient
+                id={gradientId}
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+                gradientUnits="objectBoundingBox"
+              >
+                <stop stopColor="var(--chart-current)" stopOpacity="0.32" />
+                <stop offset="1" stopColor="var(--chart-current)" stopOpacity="0.04" />
+              </linearGradient>
+            </defs>
+            {count > 1 && (
+              <polygon points={`0,100 ${currentLine} 100,100`} fill={`url(#${gradientId})`} />
+            )}
+            {earlierLine && count > 1 && (
+              <polyline
+                points={earlierLine}
+                fill="none"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
+                style={{ stroke: 'var(--chart-previous)' }}
+              />
+            )}
             <polyline
-              points={line(current.map((d) => d.sales))}
+              points={currentLine}
               fill="none"
               strokeWidth={2}
               strokeLinejoin="round"

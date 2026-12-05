@@ -213,7 +213,7 @@ export default async function StoreLayout({
   const switcher = (
     <Link
       href="/stores"
-      className="group flex h-9 max-w-[220px] items-center gap-2 rounded-lg pr-2 pl-1.5 text-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
+      className="group flex h-9 w-full items-center gap-2 rounded-lg pr-2 pl-1.5 text-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
     >
       <span
         aria-hidden
@@ -235,13 +235,8 @@ export default async function StoreLayout({
         nav={items}
         permissions={store.permissions}
         navLabel="Store"
-        actions={
-          <>
-            <CommandPaletteButton />
-            <div className="hidden sm:block">{switcher}</div>
-          </>
-        }
-        sidebarTop={<div className="sm:hidden">{switcher}</div>}
+        actions={<CommandPaletteButton />}
+        sidebarTop={switcher}
         sidebarFooter={
           <a
             href={storefrontUrl}

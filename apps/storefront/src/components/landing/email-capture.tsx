@@ -42,11 +42,7 @@ export function EmailCapture({
       />
       <button
         type="submit"
-        className={`rounded-md px-6 py-3 text-sm font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          dark
-            ? 'bg-mk-fg text-mk-bg hover:opacity-85 focus-visible:outline-mk-fg'
-            : 'bg-mk-surface text-mk-bg hover:bg-mk-surface-2 focus-visible:outline-mk-fg'
-        }`}
+        className="rounded-md bg-mk-action px-6 py-3 text-sm font-semibold whitespace-nowrap text-mk-on-action transition hover:bg-mk-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg"
       >
         Start free trial
       </button>

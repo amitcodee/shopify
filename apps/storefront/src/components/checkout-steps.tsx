@@ -22,16 +22,18 @@ export function CheckoutSteps({ current }: { current: StepKey }) {
             <span
               aria-hidden="true"
               className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                done || here
-                  ? 'bg-zinc-900 text-white'
-                  : 'border border-zinc-300 bg-white text-zinc-500'
+                here
+                  ? 'bg-brand text-brand-contrast ring-2 ring-brand/30 ring-offset-2 ring-offset-page'
+                  : done
+                    ? 'bg-zinc-100 text-zinc-800'
+                    : 'border border-zinc-300 bg-page text-zinc-600'
               }`}
             >
               {done ? '✓' : i + 1}
             </span>
           );
           const label = (
-            <span className={here ? 'text-zinc-900' : done ? 'text-zinc-700' : 'text-zinc-400'}>
+            <span className={here ? 'font-semibold text-zinc-900' : 'text-zinc-600'}>
               {step.label}
             </span>
           );

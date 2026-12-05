@@ -17,9 +17,11 @@ export function CornerLink({ href, label }: { href: string; label: string }) {
 
 function PanelLabel({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
-    <span className="flex min-w-0 items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
-      <Icon name={icon} className="h-4 w-4 shrink-0 text-slate-500" />
-      <span className="truncate">{children}</span>
+    <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
+      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700">
+        <Icon name={icon} className="size-4" />
+      </span>
+      <span className="leading-tight">{children}</span>
     </span>
   );
 }
@@ -44,7 +46,7 @@ export function DashPanel({
 }) {
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-card ${className}`}
+      className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:p-5 ${className}`}
     >
       <header className="mb-3 flex min-h-7 items-center justify-between gap-3">
         <h2 className="min-w-0">
@@ -60,11 +62,12 @@ export function DashPanel({
   );
 }
 
-/** A headline number in a double frame: label on the tinted outer card, value on the inner one. */
+/** A headline number with its label, drill-down and period comparison. */
 export function KpiCard({
   icon,
   label,
   value,
+  featured = false,
   unit,
   footer,
   href,
@@ -72,29 +75,26 @@ export function KpiCard({
   icon: IconName;
   label: string;
   value: ReactNode;
+  featured?: boolean;
   unit?: string;
   footer?: ReactNode;
   href?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-card">
-      <div className="px-2.5 py-2">
+    <div
+      className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:p-5 ${featured ? 'kpi-featured' : ''}`}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
         <PanelLabel icon={icon}>{label}</PanelLabel>
+        {href ? <CornerLink href={href} label={`Open ${label}`} /> : null}
       </div>
-      <div className="rounded-lg border border-slate-200/80 bg-white p-3">
-        <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 text-[22px] leading-8 font-semibold tracking-tight break-words text-slate-900 tabular-nums">
-            {value}
-            {unit ? (
-              <span className="ml-1.5 text-sm font-medium tracking-normal text-slate-500">
-                {unit}
-              </span>
-            ) : null}
-          </p>
-          {href ? <CornerLink href={href} label={`Open ${label}`} /> : null}
-        </div>
-        {footer ? <div className="mt-2 text-xs text-slate-500">{footer}</div> : null}
-      </div>
+      <p className="min-w-0 text-[clamp(1.5rem,2vw,2rem)] leading-tight font-semibold tracking-tight break-words text-slate-900 tabular-nums">
+        {value}
+        {unit ? (
+          <span className="ml-1.5 text-sm font-medium tracking-normal text-slate-500">{unit}</span>
+        ) : null}
+      </p>
+      {footer ? <div className="mt-auto pt-3 text-xs text-slate-500">{footer}</div> : null}
     </div>
   );
 }

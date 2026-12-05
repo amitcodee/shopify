@@ -52,7 +52,7 @@ const price = (p: PublicPlan) =>
 
 /** Features with no plan limits: every plan gets them. */
 const INCLUDED = [
-  'Online store with 288 free templates',
+  `Online store with ${FREE_TEMPLATE_COUNT} free templates`,
   'Custom domains with automatic HTTPS',
   'Multi-currency selling',
   'Discount codes and gift cards',
@@ -132,7 +132,7 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
             className={`relative flex flex-col rounded-xl p-8 sm:p-9 ${
               highlight
                 ? 'mk-dark bg-navy-950 text-mk-fg shadow-[0_40px_80px_-30px_rgb(15_23_42/0.6)] ring-1 ring-mk-line'
-                : 'bg-mk-surface text-mk-fg shadow-[0_20px_40px_-30px_rgb(15_23_42/0.35)] ring-1 ring-mk-line'
+                : 'bg-mk-elevated text-mk-fg shadow-[0_20px_40px_-30px_rgb(15_23_42/0.35)] ring-1 ring-mk-line'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
@@ -211,8 +211,8 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
               href={signupUrl}
               className={`mt-9 rounded-full px-4 py-3 text-center text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 highlight
-                  ? 'bg-mk-fg text-mk-bg hover:opacity-85 focus-visible:outline-mk-fg'
-                  : 'text-mk-fg ring-2 ring-mk-fg/80 hover:bg-mk-surface-2 focus-visible:outline-mk-fg'
+                  ? 'bg-mk-action text-mk-on-action hover:bg-mk-action-hover focus-visible:outline-mk-fg'
+                  : 'text-mk-fg ring-1 ring-mk-fg/35 hover:bg-mk-surface-2 focus-visible:outline-mk-fg'
               }`}
             >
               {plan.trialDays > 0
@@ -327,13 +327,7 @@ export async function PricingPage() {
   const terms = plans?.[0] ? planTerms(plans[0]) : null;
   return (
     <>
-      <section
-        className={`relative isolate overflow-hidden ${paper} pt-14 pb-20 sm:pt-20 sm:pb-24`}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(46rem_26rem_at_50%_-10%,rgb(48_94_255/0.16),transparent)]"
-        />
+      <section className="market-chapter relative isolate overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-24">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Eyebrow className="justify-center">Pricing</Eyebrow>
           <h1 className={`mt-5 text-mk-fg ${display}`}>

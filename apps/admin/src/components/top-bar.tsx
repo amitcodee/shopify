@@ -64,6 +64,7 @@ export function TopBar({ user, children }: { user: CurrentUser; children?: React
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/stores"
+            aria-label="Your stores"
             className="flex items-center gap-2 rounded-lg text-sm font-semibold tracking-tight text-slate-900"
           >
             <LogoMark className="h-8 w-8 sm:hidden" />

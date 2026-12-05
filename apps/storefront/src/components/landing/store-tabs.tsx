@@ -1,26 +1,9 @@
 'use client';
 
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-
-const WORD_MS = 2600;
-
-/** The hero's changing last line. Stays on the first word when motion is reduced. */
-export function HeroWord({ words }: { words: string[] }) {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % words.length), WORD_MS);
-    return () => clearInterval(timer);
-  }, [words.length]);
-  return (
-    <span key={index} className="block motion-safe:animate-[cp-word_0.5s_ease-out]">
-      {words[index]}
-    </span>
-  );
-}
+import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
 
 /**
- * Oversized text tabs: the selected sentence is white and the others are dimmed. Panels are
+ * Category tabs filter the featured storefronts. Panels are
  * rendered on the server and passed in, so this component only tracks which one is showing.
  */
 export function StoreTabs({ tabs }: { tabs: { id: string; label: string; panel: ReactNode }[] }) {
@@ -38,32 +21,39 @@ export function StoreTabs({ tabs }: { tabs: { id: string; label: string; panel: 
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Template categories"
-        onKeyDown={onKey}
-        className="font-[family-name:var(--font-display)] text-[2rem] leading-[1.15] tracking-[-0.03em] sm:text-5xl lg:text-[3.5rem]"
-      >
-        {tabs.map((tab, i) => (
-          <button
-            key={tab.id}
-            ref={(el) => {
-              buttons.current[i] = el;
-            }}
-            id={`store-tab-${tab.id}`}
-            type="button"
-            role="tab"
-            aria-selected={active === i}
-            aria-controls={`store-panel-${tab.id}`}
-            tabIndex={active === i ? 0 : -1}
-            onClick={() => setActive(i)}
-            className={`mr-[0.3em] cursor-pointer rounded text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg ${
-              active === i ? 'text-mk-fg' : 'text-mk-dim hover:text-mk-muted'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <h2 className="font-[family-name:var(--font-display)] text-3xl font-medium tracking-tight sm:text-5xl">
+          Templates by industry
+        </h2>
+        <div
+          role="tablist"
+          aria-label="Template categories"
+          onKeyDown={onKey}
+          className="flex max-w-full flex-wrap gap-1 rounded-2xl bg-mk-subtle p-1 ring-1 ring-mk-line"
+        >
+          {tabs.map((tab, i) => (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                buttons.current[i] = el;
+              }}
+              id={`store-tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={active === i}
+              aria-controls={`store-panel-${tab.id}`}
+              tabIndex={active === i ? 0 : -1}
+              onClick={() => setActive(i)}
+              className={`min-h-10 cursor-pointer rounded-xl px-3 text-sm font-semibold sm:px-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg ${
+                active === i
+                  ? 'bg-mk-action text-mk-on-action'
+                  : 'text-mk-muted hover:bg-mk-surface-2'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
       {tabs.map((tab, i) => (
         <div
@@ -72,7 +62,7 @@ export function StoreTabs({ tabs }: { tabs: { id: string; label: string; panel: 
           role="tabpanel"
           aria-labelledby={`store-tab-${tab.id}`}
           hidden={active !== i}
-          className="mt-10 sm:mt-14"
+          className="mt-6 sm:mt-8"
         >
           {tab.panel}
         </div>

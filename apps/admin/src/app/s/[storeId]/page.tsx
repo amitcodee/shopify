@@ -178,12 +178,6 @@ export default async function StoreOverview({
   const live = theme ? parseTheme(theme.preset, theme.settings) : null;
   const template = live ? findThemeTemplate(live.settings.template) : undefined;
   const appsOn = apps ? STORE_APP_CATALOG.filter((a) => parseStoreApps(apps)[a.id].enabled) : [];
-  const hour = Number(
-    new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: store.timezone })
-      .formatToParts(new Date())
-      .find((p) => p.type === 'hour')?.value ?? 12,
-  );
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const money = (n: number) => formatMoney(n, store.currency);
 
   const previous =
@@ -280,8 +274,8 @@ export default async function StoreOverview({
   return (
     <>
       <PageHeader
-        title={`${greeting}, welcome to ${store.name}`}
-        description="Here’s how your store is doing."
+        title="Store overview"
+        description={store.name}
         actions={
           <>
             {team.length > 0 ? (
@@ -351,69 +345,12 @@ export default async function StoreOverview({
           </Alert>
         ) : null}
 
-        {showSetup ? (
-          <section
-            aria-labelledby="setup-heading"
-            className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
-              <div>
-                <h2 id="setup-heading" className="text-[15px] font-semibold text-slate-900">
-                  Get your store ready
-                </h2>
-                <p className="mt-0.5 text-[13px] text-slate-500">
-                  {doneCount} of {steps.length} steps done
-                </p>
-              </div>
-              <div
-                className="h-1.5 w-40 overflow-hidden rounded-full bg-slate-100"
-                role="progressbar"
-                aria-label="Setup progress"
-                aria-valuemin={0}
-                aria-valuemax={steps.length}
-                aria-valuenow={doneCount}
-              >
-                <div
-                  className="h-full rounded-full bg-indigo-600"
-                  style={{ width: `${(doneCount / steps.length) * 100}%` }}
-                />
-              </div>
-            </div>
-            <ol className="divide-y divide-slate-100 border-t border-slate-100">
-              {steps.map((step) => (
-                <li key={step.title} className="flex items-center gap-3 px-5 py-3">
-                  {step.done ? (
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                      <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
-                      <span className="sr-only">Done:</span>
-                    </span>
-                  ) : (
-                    <span className="h-6 w-6 shrink-0 rounded-full border-[1.5px] border-dashed border-slate-300" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={`text-sm font-medium ${step.done ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-900'}`}
-                    >
-                      {step.title}
-                    </p>
-                    {step.done ? null : <p className="text-[13px] text-slate-500">{step.detail}</p>}
-                  </div>
-                  {step.done ? null : (
-                    <Link href={step.href} className={buttonClass('secondary', 'sm')}>
-                      {step.cta}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-
         {analytics || customers ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4">
             {analytics ? (
               <>
                 <KpiCard
+                  featured
                   icon="discounts"
                   label={`Net sales (${days}d)`}
                   value={<CountUp value={analytics.netSales} currency={store.currency} />}
@@ -427,7 +364,6 @@ export default async function StoreOverview({
                   icon="orders"
                   label="Orders"
                   value={<CountUp value={analytics.orderCount} />}
-                  unit={analytics.orderCount === 1 ? 'Order' : 'Orders'}
                   href={`${base}/orders`}
                   footer={
                     previous ? (
@@ -442,7 +378,6 @@ export default async function StoreOverview({
                 icon="customers"
                 label="Customers"
                 value={<CountUp value={customers.total} />}
-                unit={customers.total === 1 ? 'Person' : 'People'}
                 href={`${base}/customers`}
                 footer="All time"
               />
@@ -463,56 +398,10 @@ export default async function StoreOverview({
         ) : null}
 
         {analytics ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-            <DashPanel
-              icon="products"
-              title="Top products"
-              href={can('products:read') ? `${base}/products` : undefined}
-              hrefLabel="Open products"
-            >
-              {top.length === 0 ? (
-                <div className="flex flex-1 flex-col justify-center">
-                  <ShareGauge shares={[]} total="0" label="Units sold" />
-                  <p className="mt-4 text-center text-sm text-slate-500">
-                    No sales in this period yet.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <ShareGauge
-                    shares={top.map((p) => p.revenue)}
-                    total={topUnits.toLocaleString('en-US')}
-                    label={allSold ? 'Units sold' : `Units, top ${top.length}`}
-                  />
-                  <ul className="mt-5 space-y-3.5">
-                    {top.slice(0, 4).map((p, i) => (
-                      <li key={p.title} className="flex items-start gap-2.5">
-                        <span
-                          aria-hidden
-                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                          style={{ background: shareColor(i) }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-slate-900">{p.title}</p>
-                          <p className="text-xs text-slate-500 tabular-nums">
-                            {p.quantity} sold ·{' '}
-                            {topRevenue > 0 ? Math.round((p.revenue / topRevenue) * 100) : 0}%{' '}
-                            {allSold ? 'of product sales' : `of top ${top.length}`}
-                          </p>
-                        </div>
-                        <p className="text-sm font-semibold whitespace-nowrap text-slate-900 tabular-nums">
-                          {money(p.revenue)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </DashPanel>
-
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             <DashPanel
               icon="chart"
-              title="Sales"
+              title="Sales trend"
               href={can('orders:read') ? `${base}/orders` : undefined}
               hrefLabel="Open orders"
             >
@@ -569,7 +458,111 @@ export default async function StoreOverview({
                 ) : null}
               </div>
             </DashPanel>
+
+            <DashPanel
+              icon="products"
+              title="Top products"
+              href={can('products:read') ? `${base}/products` : undefined}
+              hrefLabel="Open products"
+            >
+              {top.length === 0 ? (
+                <div className="flex flex-1 flex-col justify-center">
+                  <ShareGauge shares={[]} total="0" label="Units sold" />
+                  <p className="mt-4 text-center text-sm text-slate-500">
+                    No sales in this period yet.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <ShareGauge
+                    shares={top.map((p) => p.revenue)}
+                    total={topUnits.toLocaleString('en-US')}
+                    label={allSold ? 'Units sold' : `Units, top ${top.length}`}
+                  />
+                  <ul className="mt-5 space-y-3.5">
+                    {top.slice(0, 4).map((p, i) => (
+                      <li key={p.title} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                          style={{ background: shareColor(i) }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-slate-900">{p.title}</p>
+                          <p className="text-xs text-slate-500 tabular-nums">
+                            {p.quantity} sold ·{' '}
+                            {topRevenue > 0 ? Math.round((p.revenue / topRevenue) * 100) : 0}%{' '}
+                            {allSold ? 'of product sales' : `of top ${top.length}`}
+                          </p>
+                        </div>
+                        <p className="text-sm font-semibold whitespace-nowrap text-slate-900 tabular-nums">
+                          {money(p.revenue)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </DashPanel>
           </div>
+        ) : null}
+
+        {showSetup ? (
+          <section
+            aria-labelledby="setup-heading"
+            className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
+              <div>
+                <h2 id="setup-heading" className="text-[15px] font-semibold text-slate-900">
+                  Get your store ready
+                </h2>
+                <p className="mt-0.5 text-[13px] text-slate-500">
+                  {doneCount} of {steps.length} steps done
+                </p>
+              </div>
+              <div
+                className="h-1.5 w-40 overflow-hidden rounded-full bg-slate-100"
+                role="progressbar"
+                aria-label="Setup progress"
+                aria-valuemin={0}
+                aria-valuemax={steps.length}
+                aria-valuenow={doneCount}
+              >
+                <div
+                  className="h-full rounded-full bg-indigo-600"
+                  style={{ width: `${(doneCount / steps.length) * 100}%` }}
+                />
+              </div>
+            </div>
+            <ol className="divide-y divide-slate-100 border-t border-slate-100">
+              {steps.map((step) => (
+                <li key={step.title} className="flex items-center gap-3 px-5 py-3">
+                  {step.done ? (
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                      <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
+                      <span className="sr-only">Done:</span>
+                    </span>
+                  ) : (
+                    <span className="h-6 w-6 shrink-0 rounded-full border-[1.5px] border-dashed border-slate-300" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`text-sm font-medium ${step.done ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-900'}`}
+                    >
+                      {step.title}
+                    </p>
+                    {step.done ? null : <p className="text-[13px] text-slate-500">{step.detail}</p>}
+                  </div>
+                  {step.done ? null : (
+                    <Link href={step.href} className={buttonClass('secondary', 'sm')}>
+                      {step.cta}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
         ) : null}
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)_minmax(0,1fr)]">

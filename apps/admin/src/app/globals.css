@@ -16,7 +16,10 @@
     'Inter', 'Inter var', 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui,
     -apple-system, 'Helvetica Neue', Arial, sans-serif;
   /* Soft neutral canvas; the accent is the brand green (the logo color). */
-  --color-canvas: #f7f8f8;
+  --color-canvas: #f3f6f4;
+  --color-action: #096931;
+  --color-action-hover: #07552a;
+  --color-on-action: #ffffff;
   /* Logo green #0abc26; 600+ pass WCAG AA with white text. Same scale as the marketing site. */
   --color-indigo-50: #edfdf0;
   --color-indigo-100: #d4fadb;
@@ -30,13 +33,13 @@
   --color-indigo-900: #0b4a1b;
   --color-indigo-950: #022b0c;
   /* Darker than Tailwind's slate so small muted text stays readable (WCAG AA). */
-  --color-slate-400: #66758a;
-  --color-slate-500: #556379;
+  --color-slate-400: #5d726a;
+  --color-slate-500: #526561;
   /* Softer lines and headings than Tailwind's slate. */
-  --color-slate-100: #eef0f4;
-  --color-slate-200: #e5e8ee;
-  --color-slate-300: #d3d8e1;
-  --color-slate-900: #1b2230;
+  --color-slate-100: #eef3f0;
+  --color-slate-200: #dce5df;
+  --color-slate-300: #bdccc3;
+  --color-slate-900: #102b2a;
   /* Rounder corners everywhere (Tailwind's defaults are one step tighter). */
   --radius-md: 0.5rem;
   --radius-lg: 0.625rem;
@@ -214,11 +217,14 @@
  */
 [data-mode='dark'] {
   color-scheme: dark;
-  --color-canvas: #0a0f14;
-  --color-white: #121920;
-  --color-slate-50: #171f27;
-  --color-slate-100: #1d2630;
-  --color-slate-200: #2a3541;
+  --color-canvas: #091715;
+  --color-action: #76e58d;
+  --color-action-hover: #97f1aa;
+  --color-on-action: #06281b;
+  --color-white: #10211f;
+  --color-slate-50: #152a26;
+  --color-slate-100: #1c322d;
+  --color-slate-200: #2c413a;
   --color-slate-300: #3c4957;
   --color-slate-400: #8493a3;
   --color-slate-500: #9aa7b5;
@@ -323,6 +329,37 @@
     display: none;
   }
   #admin-shell[data-sidebar='collapsed'] .shell-main {
-    padding-left: 0.5rem;
+    padding-left: 0;
   }
+}
+
+/* Permanent ink surfaces use the same contrast in either display mode. */
+.workspace-rail {
+  background-color: #102b28;
+  --color-slate-50: #1b3934;
+  --color-slate-100: #23443c;
+  --color-slate-200: #365149;
+  --color-slate-300: #537368;
+  --color-slate-400: #aac3b9;
+  --color-slate-500: #afc9bf;
+  --color-slate-600: #ccddd5;
+  --color-slate-700: #ddecdf;
+  --color-slate-800: #f1f8ef;
+  --color-slate-900: #ffffff;
+  --color-indigo-50: #284f3f;
+  --color-indigo-600: #b1ef94;
+  --color-indigo-700: #b9f69a;
+  --color-indigo-800: #edffe7;
+}
+.workspace-rail a[aria-current='page'] {
+  box-shadow: inset 3px 0 #b9f69a;
+}
+.kpi-featured {
+  --color-slate-500: #d2e4d8;
+  --color-slate-800: #f0f6ee;
+  --color-slate-900: #ffffff;
+  --color-indigo-50: #315743;
+  --color-indigo-700: #b9f69a;
+  background: linear-gradient(112deg, #10382c, #1c4938);
+  border-color: #2a5541;
 }

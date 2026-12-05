@@ -23,7 +23,7 @@ export function Wordmark({ href }: { href: string }) {
       href={href}
       className="flex items-center gap-2.5 rounded-lg px-1 text-[17px] font-semibold tracking-tight text-slate-900"
     >
-      <Logo className="h-9" />
+      <Logo onDark className="h-9" />
     </Link>
   );
 }
@@ -125,21 +125,23 @@ export async function AppShell({
       data-sidebar={collapsed ? 'collapsed' : 'open'}
       className="min-h-screen bg-canvas"
     >
-      <aside className="shell-aside fixed inset-y-0 left-0 z-30 hidden w-64 flex-col md:flex">
-        <div className="px-4 pt-5 pb-3">
+      <aside className="workspace-rail shell-aside fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 md:flex">
+        <div className="mb-4 flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
           <Wordmark href={homeHref} />
         </div>
         {sidebarTop ? <div className="px-3 pb-2">{sidebarTop}</div> : null}
         <div className="flex-1 overflow-y-auto px-3 py-3">
           <SideNav items={nav} permissions={permissions} label={navLabel} />
         </div>
-        {sidebarFooter ? <div className="space-y-1 px-3 pt-2 pb-3">{sidebarFooter}</div> : null}
+        {sidebarFooter ? (
+          <div className="space-y-1 border-t border-slate-200 px-3 py-3">{sidebarFooter}</div>
+        ) : null}
       </aside>
-      <div className="shell-main md:py-2 md:pr-2 md:pl-64">
-        <div className="min-h-screen bg-white md:min-h-[calc(100vh-1rem)] md:rounded-2xl md:border md:border-slate-200/90 md:shadow-card">
+      <div className="shell-main md:pl-64">
+        <div className="min-h-screen bg-canvas">
           {/* No backdrop-filter here: it would trap the fixed mobile drawer inside the header. */}
-          <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white md:rounded-t-2xl">
-            <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+          <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white">
+            <div className="flex h-14 items-center gap-1.5 px-3 sm:gap-3 sm:px-6">
               <MobileNav
                 items={nav}
                 permissions={permissions}
@@ -162,7 +164,7 @@ export async function AppShell({
               </div>
             </div>
           </header>
-          <main className="mx-auto max-w-[1680px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+          <main className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
             {children}
           </main>
         </div>

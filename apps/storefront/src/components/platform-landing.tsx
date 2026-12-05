@@ -72,7 +72,7 @@ export function PlatformSite({ path, children }: { path: string; children: React
   const page = path.replace(/\/+$/, '') || '/';
   const home = page === '/';
   return (
-    <MarketingShell overlayNav={home}>
+    <MarketingShell>
       <StructuredData page={page} />
       {home ? <CinematicHome /> : children}
     </MarketingShell>
