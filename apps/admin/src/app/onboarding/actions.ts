@@ -24,6 +24,7 @@ export async function createStoreAction(_: FormState, formData: FormData): Promi
         subdomain: requiredString(formData, 'subdomain'),
         contactEmail: requiredString(formData, 'contactEmail'),
         currency: requiredString(formData, 'currency'),
+        onboarding: onboardingAnswers(formData),
       },
     });
   } catch (error) {
@@ -39,6 +40,18 @@ export async function createStoreAction(_: FormState, formData: FormData): Promi
   if (template) await applyStarterTemplate(store.id, template);
   await clearStartTemplate();
   redirect(premiumPick ? `/s/${store.id}/settings/theme?tab=templates` : `/s/${store.id}`);
+}
+
+/** Optional wizard answers; unanswered questions are left out. */
+function onboardingAnswers(formData: FormData) {
+  const pick = (name: string) => optionalString(formData, name) || undefined;
+  const channels = formData.getAll('channels').filter((c): c is string => typeof c === 'string');
+  return {
+    heardFrom: pick('heardFrom'),
+    stage: pick('stage'),
+    channels: channels.length ? channels : undefined,
+    industry: pick('industry'),
+  };
 }
 
 /** Best effort: the store exists either way, and the merchant can pick a template later. */

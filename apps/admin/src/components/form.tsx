@@ -13,6 +13,7 @@ import {
   useId,
   useState,
 } from 'react';
+import { useCloseSheet } from './sheet';
 import { useFormStatus } from 'react-dom';
 import type { FormState } from '@/lib/form';
 import { toast } from '@/lib/toast';
@@ -33,10 +34,14 @@ export function ActionForm({
   className?: string;
 }) {
   const [state, formAction] = useActionState(action, undefined);
-  // Success is confirmed with a toast; errors stay inline, next to the form they belong to.
+  const closeSheet = useCloseSheet();
+  // Success is confirmed with a toast (and closes the sheet the form sits in); errors stay
+  // inline, next to the form they belong to.
   useEffect(() => {
-    if (state?.success) toast(state.success);
-  }, [state]);
+    if (!state?.success) return;
+    toast(state.success);
+    closeSheet?.();
+  }, [state, closeSheet]);
   return (
     <FormStateContext value={state}>
       <form action={formAction} className={className ?? 'space-y-4'} noValidate={false}>

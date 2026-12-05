@@ -120,6 +120,8 @@ model Store {
   themeDraftUpdatedAt         DateTime?
   /// The saved theme (StoreTheme) last published, for the "Live" badge in the theme library.
   liveThemeId                 String?     @db.Uuid
+  /// Answers from store onboarding (heard from, business stage, channels, industry).
+  onboarding                  Json?
   /// Installed storefront apps and their settings (see @repo/contracts storeAppsSchema).
   apps                        Json        @default("{}")
   /// Hours after an unpaid checkout before the shopper gets a recovery email; null turns it off.

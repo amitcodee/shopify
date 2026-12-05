@@ -24,6 +24,7 @@ import type {
   platformStoreQuerySchema,
   setStorePlanInputSchema,
 } from '@repo/contracts';
+import { onboardingAnswersSchema } from '@repo/contracts';
 import { Prisma, type PrismaClient } from '@repo/db';
 import type { z } from 'zod';
 import type { AuthUser, RequestMeta } from '../common/request.js';
@@ -658,6 +659,7 @@ export class PlatformAdminService {
       template: typeof theme?.template === 'string' ? theme.template : store.themePreset,
       codEnabled: store.codEnabled,
       gstin: gst?.gstin ?? null,
+      onboarding: onboardingAnswersSchema.safeParse(store.onboarding ?? undefined).data ?? null,
       createdAt: store.createdAt.toISOString(),
       owner: store.merchant.owner,
       domains: store.domains.map((d) => ({

@@ -1,5 +1,8 @@
 import {
   formatMoney,
+  ONBOARDING_CHANNELS,
+  ONBOARDING_SOURCES,
+  ONBOARDING_STAGES,
   type Plan,
   type PlatformStoreDetail,
   type PlatformSupportAccess,
@@ -125,6 +128,23 @@ export default async function PlatformStorePage({
               { term: 'Currency / timezone', detail: `${s.currency} · ${s.timezone}` },
               { term: 'Template', detail: s.template },
               { term: 'GSTIN', detail: s.gstin ?? '—' },
+              {
+                term: 'Heard about us',
+                detail:
+                  ONBOARDING_SOURCES.find((x) => x.id === s.onboarding?.heardFrom)?.label ?? '—',
+              },
+              {
+                term: 'Business',
+                detail:
+                  [
+                    ONBOARDING_STAGES.find((x) => x.id === s.onboarding?.stage)?.label,
+                    ...(s.onboarding?.channels ?? []).map(
+                      (c) => ONBOARDING_CHANNELS.find((x) => x.id === c)?.label ?? c,
+                    ),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || '—',
+              },
               { term: 'Cash on delivery', detail: s.codEnabled ? 'On' : 'Off' },
               ...(s.closedAt ? [{ term: 'Closed', detail: date(s.closedAt) }] : []),
               ...(s.deletionScheduledAt

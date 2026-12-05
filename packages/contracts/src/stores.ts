@@ -57,11 +57,48 @@ export function suggestSubdomain(name: string): string {
 
 export const storeStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'CLOSED']);
 
+/** Onboarding questions: where the merchant heard of the platform, and their business. */
+export const ONBOARDING_SOURCES = [
+  { id: 'google', label: 'Google search' },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'youtube', label: 'YouTube' },
+  { id: 'facebook', label: 'Facebook' },
+  { id: 'whatsapp', label: 'WhatsApp' },
+  { id: 'friend', label: 'A friend or colleague' },
+  { id: 'ai', label: 'ChatGPT or another AI' },
+  { id: 'other', label: 'Somewhere else' },
+] as const;
+export const ONBOARDING_STAGES = [
+  { id: 'starting', label: 'Just starting', text: 'I have an idea or products, not yet selling.' },
+  { id: 'offline', label: 'Selling in person', text: 'I have a shop, stall or sell at events.' },
+  { id: 'social', label: 'Selling on social media', text: 'Instagram, WhatsApp or Facebook orders.' },
+  { id: 'online', label: 'Selling online already', text: 'Marketplaces or another website.' },
+] as const;
+export const ONBOARDING_CHANNELS = [
+  { id: 'website', label: 'My own website' },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'whatsapp', label: 'WhatsApp' },
+  { id: 'marketplace', label: 'Amazon, Flipkart or Meesho' },
+  { id: 'shop', label: 'A physical shop' },
+  { id: 'none', label: 'Nowhere yet' },
+] as const;
+const ids = <T extends readonly { id: string }[]>(list: T) =>
+  list.map((x) => x.id) as unknown as [T[number]['id'], ...T[number]['id'][]];
+
+export const onboardingAnswersSchema = z.strictObject({
+  heardFrom: z.enum(ids(ONBOARDING_SOURCES)).optional(),
+  stage: z.enum(ids(ONBOARDING_STAGES)).optional(),
+  channels: z.array(z.enum(ids(ONBOARDING_CHANNELS))).max(ONBOARDING_CHANNELS.length).optional(),
+  industry: z.string().trim().max(40).optional(),
+});
+export type OnboardingAnswers = z.infer<typeof onboardingAnswersSchema>;
+
 export const createStoreInputSchema = z.strictObject({
   name: z.string().trim().min(1, 'Enter a store name').max(100),
   subdomain: subdomainSchema,
   contactEmail: emailSchema,
   currency: currencyCodeSchema.default('USD'),
+  onboarding: onboardingAnswersSchema.optional(),
 });
 export type CreateStoreInput = z.infer<typeof createStoreInputSchema>;
 

@@ -79,6 +79,7 @@ export class StoresService {
             subdomain: input.subdomain,
             contactEmail: input.contactEmail,
             currency: input.currency,
+            ...(input.onboarding ? { onboarding: input.onboarding } : {}),
             members: { create: { userId: user.id, role: 'OWNER' } },
           },
         });

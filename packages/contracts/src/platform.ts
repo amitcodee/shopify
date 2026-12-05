@@ -403,6 +403,15 @@ export const platformStoreDetailSchema = z.object({
   template: z.string(),
   codEnabled: z.boolean(),
   gstin: z.string().nullable(),
+  /** Answers from the onboarding wizard (where they heard of us, business stage, channels). */
+  onboarding: z
+    .object({
+      heardFrom: z.string().optional(),
+      stage: z.string().optional(),
+      channels: z.array(z.string()).optional(),
+      industry: z.string().optional(),
+    })
+    .nullable(),
   createdAt: z.iso.datetime(),
   owner: z.object({ id: z.uuid(), email: z.string(), name: z.string() }),
   domains: z.array(z.object({ hostname: z.string(), verified: z.boolean() })),

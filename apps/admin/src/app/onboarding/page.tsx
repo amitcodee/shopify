@@ -1,12 +1,12 @@
-import { SUPPORTED_CURRENCIES, THEME_INDUSTRIES } from '@repo/contracts';
+import { THEME_INDUSTRIES } from '@repo/contracts';
 import { redirect } from 'next/navigation';
-import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
+import { ActionForm } from '@/components/form';
 import { TopBar } from '@/components/top-bar';
 import { getCurrentUser, getStartTemplate } from '@/lib/session';
 import { createStoreAction } from './actions';
-import { StoreNameAndAddress } from './store-address';
+import { OnboardingWizard } from './wizard';
 
-export const metadata = { title: 'Create a store' };
+export const metadata = { title: 'Set up your store' };
 
 // Stores live at <address>.<this>; locally the storefront also needs its port.
 const storefrontDomain = process.env.STOREFRONT_ROOT_DOMAIN ?? 'localhost:3200';
@@ -15,54 +15,21 @@ export default async function OnboardingPage() {
   const user = await getCurrentUser();
   if (!user.emailVerified) redirect('/verify-email');
   const startTemplate = await getStartTemplate();
+  const startIndustry = THEME_INDUSTRIES.some((i) => i.id === startTemplate?.industry)
+    ? (startTemplate?.industry ?? '')
+    : '';
   return (
-    <>
+    <div className="min-h-dvh bg-slate-50">
       <TopBar user={user} />
-      <main className="mx-auto max-w-lg px-4 py-12">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Create your store</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Your store address is where customers find you. You can change everything else later.
-        </p>
-        <div className="mt-8 rounded-xl border border-slate-200/90 bg-white p-6 shadow-card">
-          <ActionForm action={createStoreAction}>
-            <StoreNameAndAddress domain={storefrontDomain} />
-            <Field
-              name="contactEmail"
-              label="Contact email"
-              type="email"
-              required
-              defaultValue={user.email}
-            />
-            <SelectField
-              name="currency"
-              label="Currency"
-              defaultValue="USD"
-              options={SUPPORTED_CURRENCIES.map((code) => ({ value: code, label: code }))}
-            />
-            <SelectField
-              name="industry"
-              label="What will you sell?"
-              defaultValue={startTemplate?.industry ?? ''}
-              hint={
-                startTemplate
-                  ? `Starting with the “${startTemplate.name}” template you picked. You can change it anytime.`
-                  : "We'll start your storefront with a matching template. You can change it anytime."
-              }
-              options={[
-                { value: '', label: 'Something else' },
-                ...THEME_INDUSTRIES.map((industry) => ({
-                  value: industry.id,
-                  label: industry.label,
-                })),
-              ]}
-            />
-            {startTemplate ? (
-              <input type="hidden" name="template" value={startTemplate.id} />
-            ) : null}
-            <SubmitButton>Create store</SubmitButton>
-          </ActionForm>
-        </div>
-      </main>
-    </>
+      <ActionForm action={createStoreAction} className="contents">
+        {startTemplate ? <input type="hidden" name="template" value={startTemplate.id} /> : null}
+        <OnboardingWizard
+          domain={storefrontDomain}
+          email={user.email}
+          startIndustry={startIndustry}
+          startTemplateName={startTemplate?.name ?? null}
+        />
+      </ActionForm>
+    </div>
   );
 }

@@ -570,6 +570,61 @@ describe('Plans, billing, limits and platform admin', () => {
         /permission denied/,
       );
     });
+    it('keeps the onboarding answers and shows them to the platform team', async () => {
+      const session = await signup(ctx);
+      const created = await ctx
+        .http()
+        .post('/api/v1/admin/stores')
+        .set('Authorization', `Bearer ${session.token}`)
+        .send({
+          name: 'Chapter Shop',
+          subdomain: `chapter-${randomUUID().slice(0, 8)}`,
+          contactEmail: 'owner@example.com',
+          currency: 'INR',
+          onboarding: {
+            heardFrom: 'instagram',
+            stage: 'social',
+            channels: ['instagram', 'whatsapp'],
+            industry: 'beauty',
+          },
+        })
+        .expect(201);
+
+      const store = await ctx
+        .http()
+        .get(`/api/v1/platform/stores/${created.body.id}`)
+        .set(support)
+        .expect(200);
+      expect(store.body.onboarding).toEqual({
+        heardFrom: 'instagram',
+        stage: 'social',
+        channels: ['instagram', 'whatsapp'],
+        industry: 'beauty',
+      });
+
+      // Answers outside the lists are refused, not stored.
+      await ctx
+        .http()
+        .post('/api/v1/admin/stores')
+        .set('Authorization', `Bearer ${session.token}`)
+        .send({
+          name: 'Odd Shop',
+          subdomain: `odd-${randomUUID().slice(0, 8)}`,
+          contactEmail: 'owner@example.com',
+          onboarding: { heardFrom: 'tv-ad' },
+        })
+        .expect(400);
+
+      // Stores made before the wizard (or through the API without it) show nothing.
+      const plain = await merchantWithStore(ctx);
+      const detail = await ctx
+        .http()
+        .get(`/api/v1/platform/stores/${plain.store.id}`)
+        .set(support)
+        .expect(200);
+      expect(detail.body.onboarding).toBeNull();
+    });
+
     it('shows one store and one user in full, and lists payments by type', async () => {
       const merchant = await merchantWithStore(ctx);
       const storeId = merchant.store.id;
