@@ -217,5 +217,43 @@ describe('Auth', () => {
 
       await ctx.http().post('/api/v1/auth/verify-email/resend').expect(401);
     });
+
+    it('confirms with the emailed 6-digit code, which dies after 5 wrong guesses', async () => {
+      const codeFor = (to: string) =>
+        /^(\d{6}) is your/.exec(mailbox.sent.findLast((m) => m.to === to)?.subject ?? '')?.[1] ??
+        '';
+      const send = (auth: Record<string, string>, code: string) =>
+        ctx.http().post('/api/v1/auth/verify-email/code').set(auth).send({ code });
+
+      const email = uniqueEmail('code');
+      const session = await signup(ctx, { email, verified: false });
+      const auth = { Authorization: `Bearer ${session.token}` };
+      await outbox.processBatch();
+      const code = codeFor(email);
+      expect(code).toMatch(/^\d{6}$/);
+      expect(mailbox.sent.findLast((m) => m.to === email)?.html).toContain(code);
+
+      const wrong = code === '000000' ? '111111' : '000000';
+      expect((await send(auth, wrong)).status).toBe(400);
+      expect((await send(auth, 'abc')).status).toBe(400);
+      await ctx.http().post('/api/v1/auth/verify-email/code').send({ code }).expect(401);
+      // Typed with a space, as people copy it.
+      await send(auth, `${code.slice(0, 3)} ${code.slice(3)}`).expect(204);
+      const me = await ctx.http().get('/api/v1/auth/me').set(auth).expect(200);
+      expect(me.body.emailVerified).toBe(true);
+
+      const other = uniqueEmail('code-guess');
+      const guesser = await signup(ctx, { email: other, verified: false });
+      const guesserAuth = { Authorization: `Bearer ${guesser.token}` };
+      await outbox.processBatch();
+      const right = codeFor(other);
+      const bad = right === '000000' ? '111111' : '000000';
+      for (let i = 0; i < 5; i++) expect((await send(guesserAuth, bad)).status).toBe(400);
+      // Even the right code no longer works; a new email brings a new one.
+      expect((await send(guesserAuth, right)).status).toBe(400);
+      await ctx.http().post('/api/v1/auth/verify-email/resend').set(guesserAuth).expect(204);
+      await outbox.processBatch();
+      await send(guesserAuth, codeFor(other)).expect(204);
+    });
   });
 });

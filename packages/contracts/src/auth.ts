@@ -60,6 +60,14 @@ export const mfaLoginInputSchema = z.strictObject({
 
 export const verifyEmailInputSchema = z.strictObject({ token: z.string().min(10).max(2000) });
 
+/** The 6-digit code from the confirmation email; spaces and dashes typed by hand are ignored. */
+export const verifyEmailCodeInputSchema = z.strictObject({
+  code: z
+    .string()
+    .transform((v) => v.replace(/[\s-]/g, ''))
+    .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from the email')),
+});
+
 export const forgotPasswordInputSchema = z.strictObject({ email: emailSchema });
 
 export const resetPasswordInputSchema = z.strictObject({

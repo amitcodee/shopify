@@ -29,6 +29,11 @@ model User {
   passwordHash     String
   platformRole     PlatformRole @default(NONE)
   emailVerifiedAt  DateTime?
+  /// SHA-256 of the 6-digit email confirmation code; null once used or replaced.
+  emailCodeHash    String?
+  emailCodeExpires DateTime?
+  /// Wrong guesses at the current code; the code is void after 5.
+  emailCodeTries   Int          @default(0)
   disabledAt       DateTime?
   /// TOTP secret, AES-256-GCM encrypted with APP_ENCRYPTION_KEY. Null when 2FA is off.
   totpSecretEnc    String?

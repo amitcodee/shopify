@@ -5,6 +5,7 @@ import {
   defaultTemplateFor,
   findThemeTemplate,
   type StoreSummary,
+  type SubdomainCheck,
   type Theme,
   type ThemeTemplate,
 } from '@repo/contracts';
@@ -51,4 +52,11 @@ async function applyStarterTemplate(storeId: string, template: ThemeTemplate): P
   } catch (error) {
     console.warn(`Could not apply starter template ${template.id} to store ${storeId}`, error);
   }
+}
+
+/** Live check for the store address field. */
+export async function checkSubdomainAction(subdomain: string): Promise<SubdomainCheck> {
+  return api<SubdomainCheck>(
+    `/admin/stores/subdomain-check?subdomain=${encodeURIComponent(subdomain.slice(0, 64))}`,
+  );
 }

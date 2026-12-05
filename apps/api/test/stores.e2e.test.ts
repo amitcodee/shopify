@@ -69,6 +69,25 @@ describe('Stores (merchant onboarding)', () => {
       .send({ ...body, subdomain: 'taken-name' })
       .expect(409);
     expect(dup.body.detail).toMatch(/already taken/);
+
+    // The live check on the create-store form gives the same answers before submitting.
+    const check = async (subdomain: string) =>
+      (
+        await ctx
+          .http()
+          .get('/api/v1/admin/stores/subdomain-check')
+          .query({ subdomain })
+          .set(auth)
+          .expect(200)
+      ).body;
+    expect(await check('Taken-Name')).toMatchObject({ subdomain: 'taken-name', available: false });
+    expect(await check('admin')).toMatchObject({
+      available: false,
+      reason: 'This address is reserved',
+    });
+    expect((await check('-bad-')).available).toBe(false);
+    expect(await check(`free-${Date.now()}`)).toMatchObject({ available: true, reason: null });
+    await ctx.http().get('/api/v1/admin/stores/subdomain-check?subdomain=abc').expect(401);
   });
 
   it('lists only the stores the user belongs to', async () => {

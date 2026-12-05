@@ -104,7 +104,7 @@ export function SubmitButton({
   );
 }
 
-function useField(name: string, defaultValue?: string | number | null) {
+export function useField(name: string, defaultValue?: string | number | null) {
   const state = useContext(FormStateContext);
   const id = useId();
   const error = state?.fieldErrors?.[name];
@@ -112,11 +112,11 @@ function useField(name: string, defaultValue?: string | number | null) {
   return { id, error, value };
 }
 
-const controlClass =
+export const controlClass =
   `${inputClass} w-full py-2 aria-[invalid=true]:border-red-500 ` +
   'aria-[invalid=true]:focus:ring-red-500/15';
 
-function FieldShell({
+export function FieldShell({
   id,
   label,
   hint,

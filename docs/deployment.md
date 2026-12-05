@@ -123,9 +123,8 @@ instead of Caddy:
 ### makeeshop.in (production domain)
 
 - DNS at the registrar: `A makeeshop.in`, `A www`, `A admin`, `A api`, `A demo` → the server IP
-  (`200.234.38.152`); `A *` → the same IP so every store subdomain resolves. Coolify issues one
-  Let's Encrypt certificate per listed host, so add each new store host to the storefront's
-  domains (a wildcard certificate needs a DNS-01 challenge set up in Coolify's proxy).
+  (`200.234.38.152`); `A *` → the same IP so every store subdomain resolves. See "Store
+  subdomains" below for HTTPS on new store addresses.
 - Variables: `ROOT_DOMAIN=makeeshop.in`, `APP_STAGE=staging` until Postmark is configured
   (`APP_STAGE=production` refuses the local mailbox), optional `GOOGLE_SITE_VERIFICATION` and
   `BING_SITE_VERIFICATION` (the `content` of each verification meta tag).
@@ -138,6 +137,32 @@ instead of Caddy:
 - After the first deploy: submit `https://makeeshop.in/sitemap.xml` in Google Search Console and
   Bing Webmaster Tools; `/llms.txt` describes the product to AI assistants.
 4. Deploy, then seed demo data once from the API container's terminal: `node dist/seed.js`.
+
+### Store subdomains (`<store>.makeeshop.in`)
+
+A merchant's store must open at its address the moment it is created, without editing Coolify.
+Three pieces, all one-time:
+
+1. **DNS:** a wildcard record `A *` → the server IP at the DNS host (Hostinger: Domains →
+   makeeshop.in → DNS / Nameservers → add record, type A, name `*`). Check with
+   `nslookup anything.makeeshop.in 8.8.8.8`: it must return the server IP.
+2. **Routing:** the storefront service carries Traefik labels (`makeeshop-stores` routers in
+   `deploy/docker-compose.coolify.yml`) that send any `<name>.<root>` host to it at priority 1,
+   so explicit hosts (admin, api, www) keep their own routers.
+3. **HTTPS:** a wildcard certificate (`*.makeeshop.in`) can only be issued with the ACME DNS
+   challenge. In Coolify: Servers → the server → Proxy → configuration, add to the Traefik
+   command
+   `--certificatesresolvers.letsencrypt.acme.dnschallenge=true` and
+   `--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=<provider>` plus the
+   provider's token as an environment variable of the proxy, then restart the proxy.
+   Hostinger DNS: provider `hostinger`, variable `HOSTINGER_API_TOKEN` (hPanel → API); this
+   provider needs a recent Traefik (its ACME library added it in lego v4.27), so if the proxy
+   logs `unrecognized DNS provider`, update the proxy or move the domain's DNS to Cloudflare
+   (provider `cloudflare`, `CF_DNS_API_TOKEN` with Zone:DNS:Edit on this zone only).
+   Without this step store addresses still route, but browsers show a certificate warning.
+
+The API also forgets its cached "no store at this host" answer when a store is created, so an
+address opened before the store existed works immediately afterwards.
 
 `APP_STAGE=staging` (the default in that file) keeps emails in the API's `storage/mailbox` folder
 instead of Postmark. For production set `APP_STAGE=production`, `EMAIL_TRANSPORT=postmark` and

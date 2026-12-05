@@ -23,6 +23,7 @@ import {
   type StoreDetail,
   type StoreOverview,
   type StoreSummary,
+  type SubdomainCheck,
   type UpdateStoreInput,
   updateStoreInputSchema,
 } from '@repo/contracts';
@@ -54,6 +55,12 @@ export class StoresController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<StoreSummary> {
     return this.stores.create(user, body, meta);
+  }
+
+  /** Live check for the create-store form: is this address valid and still free? */
+  @Get('subdomain-check')
+  checkSubdomain(@Query('subdomain') subdomain: string | undefined): Promise<SubdomainCheck> {
+    return this.stores.checkSubdomain(String(subdomain ?? ''));
   }
 
   @Get()

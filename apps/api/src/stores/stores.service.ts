@@ -13,6 +13,8 @@ import {
   type StoreDetail,
   type StoreOverview,
   type StoreSummary,
+  type SubdomainCheck,
+  subdomainSchema,
   type UpdateStoreInput,
 } from '@repo/contracts';
 import { Prisma, type PrismaClient, setTenant } from '@repo/db';
@@ -22,6 +24,7 @@ import { APP_DB, TenantDb } from '../database/database.module.js';
 import { billingState, PlansService } from '../platform/plans.service.js';
 import { renditionKey } from '../storage/storage.js';
 import { MediaUrls } from '../storage/storage.module.js';
+import { StoreResolver } from '../storefront/store-resolver.js';
 
 const OVERVIEW_CONCURRENCY = 4;
 
@@ -33,7 +36,29 @@ export class StoresService {
     private readonly audit: AuditService,
     private readonly plans: PlansService,
     private readonly media: MediaUrls,
+    private readonly resolver: StoreResolver,
   ) {}
+
+  /** Whether a store address is valid and free, for the live check while a merchant types it. */
+  async checkSubdomain(raw: string): Promise<SubdomainCheck> {
+    const parsed = subdomainSchema.safeParse(raw);
+    if (!parsed.success) {
+      return {
+        subdomain: raw.trim().toLowerCase(),
+        available: false,
+        reason: parsed.error.issues[0]?.message ?? 'Enter a valid address',
+      };
+    }
+    const taken = await this.db.store.findUnique({
+      where: { subdomain: parsed.data },
+      select: { id: true },
+    });
+    return {
+      subdomain: parsed.data,
+      available: !taken,
+      reason: taken ? 'That store address is already taken.' : null,
+    };
+  }
 
   /** Merchant onboarding: creates (or reuses) the user's merchant, the store, and owner access. */
   async create(user: AuthUser, input: CreateStoreInput, meta: RequestMeta): Promise<StoreSummary> {
@@ -42,7 +67,7 @@ export class StoresService {
       throw new ForbiddenException('Confirm your email address before creating a store.');
     }
     try {
-      return await this.db.$transaction(async (tx) => {
+      const created = await this.db.$transaction(async (tx) => {
         const merchant =
           (await tx.merchant.findFirst({ where: { ownerUserId: user.id } })) ??
           (await tx.merchant.create({ data: { name: user.name, ownerUserId: user.id } }));
@@ -78,6 +103,10 @@ export class StoresService {
           role: 'OWNER' as const,
         };
       });
+      // Someone may have opened this address before the store existed: drop the cached "no store"
+      // so it opens right away instead of after the cache expires.
+      this.resolver.invalidate();
+      return created;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException('That store address is already taken.');

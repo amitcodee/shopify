@@ -2,7 +2,13 @@ import { STOREFRONT_HEADERS } from '@repo/contracts';
 import type { Test as SuperTest } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signStorefrontRequest } from '../src/storefront/storefront.guard.js';
-import { createTestApp, merchantWithStore, resetDatabase, type TestContext } from './utils.js';
+import {
+  createStore,
+  createTestApp,
+  merchantWithStore,
+  resetDatabase,
+  type TestContext,
+} from './utils.js';
 
 const SECRET = process.env.STOREFRONT_SHARED_SECRET ?? '';
 
@@ -136,6 +142,16 @@ describe('Storefront', () => {
       for (const unknown of ['nope.localhost', 'localhost', 'a.b.localhost', 'evil.com']) {
         await signed(ctx.http().get('/api/v1/storefront/shop'), unknown).expect(404);
       }
+    });
+
+    it('opens a new store at once, even if its address was visited before it existed', async () => {
+      const subdomain = `fresh-${Date.now()}`;
+      const freshHost = `${subdomain}.localhost:3200`;
+      const shopAt = () => signed(ctx.http().get('/api/v1/storefront/shop'), freshHost);
+      await shopAt().expect(404);
+      await createStore(ctx, shop.token, { subdomain, name: 'Fresh Store' });
+      const res = await shopAt().expect(200);
+      expect(res.body.name).toBe('Fresh Store');
     });
   });
 

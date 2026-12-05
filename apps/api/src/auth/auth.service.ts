@@ -14,11 +14,12 @@ import type {
   TwoFactorSetup,
 } from '@repo/contracts';
 import type { PrismaClient, TenantTx, User } from '@repo/db';
-import { createHash } from 'node:crypto';
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { decryptSecret, encryptSecret, signToken, verifyToken } from '../common/crypto.js';
 import type { AuthUser, RequestMeta } from '../common/request.js';
 import { ENV, type Env, decryptionKeys } from '../config/env.js';
 import { APP_DB } from '../database/database.module.js';
+import { platformEmail } from '../email/platform-email.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { PlatformSettingsService } from '../platform/platform-settings.service.js';
 import { PasswordService } from './password.service.js';
@@ -34,6 +35,11 @@ const MFA_TTL_MS = 5 * 60 * 1000;
 const MAX_FAILED_LOGINS = 10;
 const LOCK_MS = 15 * 60 * 1000;
 const VERIFY_EMAIL_TTL_MS = 24 * 60 * 60 * 1000;
+/** The emailed 6-digit code: short-lived, and void after a few wrong guesses. */
+const EMAIL_CODE_TTL_MS = 30 * 60 * 1000;
+const EMAIL_CODE_MAX_TRIES = 5;
+const WRONG_EMAIL_CODE = 'That code is not right. Check the email and try again.';
+const EXPIRED_EMAIL_CODE = 'This code has expired. Send a new one and use the latest email.';
 const INVALID_VERIFY_LINK = 'This verification link is invalid or has expired.';
 const INVALID_RESET_LINK = 'This password reset link is invalid or has expired.';
 const INVALID_UNLOCK_LINK = 'This unlock link is invalid or has expired.';
@@ -82,7 +88,35 @@ export class AuthService {
     }
     await this.db.user.updateMany({
       where: { id: user.id, emailVerifiedAt: null },
-      data: { emailVerifiedAt: new Date() },
+      data: { emailVerifiedAt: new Date(), emailCodeHash: null, emailCodeExpires: null },
+    });
+  }
+
+  /** The 6-digit code from the same email, typed by the signed-in user. */
+  async verifyEmailCode(actor: AuthUser, code: string): Promise<void> {
+    const user = await this.db.user.findUniqueOrThrow({ where: { id: actor.id } });
+    if (user.emailVerifiedAt) return;
+    if (
+      !user.emailCodeHash ||
+      !user.emailCodeExpires ||
+      user.emailCodeExpires < new Date() ||
+      user.emailCodeTries >= EMAIL_CODE_MAX_TRIES
+    ) {
+      throw new BadRequestException(EXPIRED_EMAIL_CODE);
+    }
+    const given = Buffer.from(hashEmailCode(user.id, code));
+    const expected = Buffer.from(user.emailCodeHash);
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      // Conditional, so parallel guesses cannot go past the limit.
+      await this.db.user.updateMany({
+        where: { id: user.id, emailCodeTries: { lt: EMAIL_CODE_MAX_TRIES } },
+        data: { emailCodeTries: { increment: 1 } },
+      });
+      throw new BadRequestException(WRONG_EMAIL_CODE);
+    }
+    await this.db.user.updateMany({
+      where: { id: user.id, emailVerifiedAt: null },
+      data: { emailVerifiedAt: new Date(), emailCodeHash: null, emailCodeExpires: null },
     });
   }
 
@@ -92,11 +126,27 @@ export class AuthService {
     if (!user || user.disabledAt) return;
     const url = `${this.env.ADMIN_PUBLIC_URL}/reset-password/${this.resetToken(user)}`;
     await this.db.$transaction((tx) =>
-      this.outbox.enqueueEmail(tx, null, {
-        to: user.email,
-        subject: 'Reset your password',
-        text: `Hi ${user.name},\n\nSomeone asked to reset the password for your account. If it was you, choose a new password:\n${url}\n\nThis link expires in 1 hour and works once. If you did not ask for this, ignore this email: your password stays the same.`,
-      }),
+      this.outbox.enqueueEmail(
+        tx,
+        null,
+        platformEmail(
+          {
+            to: user.email,
+            subject: 'Reset your MakeeShop password',
+            preheader: 'Choose a new password for your MakeeShop account.',
+            heading: 'Reset your password',
+            intro: [
+              `Hi ${user.name},`,
+              'Someone asked to reset the password for your MakeeShop account. If it was you, choose a new password:',
+            ],
+            button: { label: 'Choose a new password', url },
+            outro: ['This link expires in 1 hour and works once.'],
+            footnote:
+              'If you did not ask for this, ignore this email: your password stays the same.',
+          },
+          this.siteUrl(),
+        ),
+      ),
     );
   }
 
@@ -295,16 +345,43 @@ export class AuthService {
       VERIFY_EMAIL_TTL_MS,
     );
     const url = `${this.env.ADMIN_PUBLIC_URL}/verify-email/${token}`;
-    await this.outbox.enqueueEmail(tx, null, {
-      to: user.email,
-      subject: 'Confirm your email address',
-      text: `Hi ${user.name},
-
-Confirm your email address to finish setting up your account:
-${url}
-
-This link expires in 24 hours. If you did not sign up, ignore this email.`,
+    // A new email replaces the previous code; each link stays valid for its own 24 hours.
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        emailCodeHash: hashEmailCode(user.id, code),
+        emailCodeExpires: new Date(Date.now() + EMAIL_CODE_TTL_MS),
+        emailCodeTries: 0,
+      },
     });
+    await this.outbox.enqueueEmail(
+      tx,
+      null,
+      platformEmail(
+        {
+          to: user.email,
+          subject: `${code} is your MakeeShop confirmation code`,
+          preheader: 'Confirm your email to finish setting up your MakeeShop account.',
+          heading: 'Confirm your email address',
+          intro: [
+            `Hi ${user.name},`,
+            'Welcome to MakeeShop. Enter this code on the confirmation screen to finish setting up your account:',
+          ],
+          code,
+          buttonLead: 'The code expires in 30 minutes. Or confirm with one click:',
+          button: { label: 'Confirm email address', url },
+          footnote:
+            'You got this email because someone signed up for MakeeShop with this address. If it was not you, ignore it and nothing will be activated. Never share this code with anyone.',
+        },
+        this.siteUrl(),
+      ),
+    );
+  }
+
+  /** The marketing site, for the logo link in account emails. */
+  private siteUrl(): string {
+    return this.env.STOREFRONT_PUBLIC_URL.replace('{subdomain}.', '');
   }
 
   private async issueSession(user: User, meta: RequestMeta): Promise<AuthSession> {
@@ -337,4 +414,9 @@ function isLocked(user: User): boolean {
 /** Short digest of the password hash: changes whenever the password does (single-use links). */
 function passwordFingerprint(passwordHash: string): string {
   return createHash('sha256').update(passwordHash).digest('base64url').slice(0, 22);
+}
+
+/** Per-user salted, so equal codes for two accounts never share a hash. */
+function hashEmailCode(userId: string, code: string): string {
+  return createHash('sha256').update(`${userId}:${code}`).digest('base64url');
 }

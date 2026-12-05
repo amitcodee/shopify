@@ -12,6 +12,7 @@ import {
   type TwoFactorSetup,
   type SignupInput,
   signupInputSchema,
+  verifyEmailCodeInputSchema,
   verifyEmailInputSchema,
   forgotPasswordInputSchema,
   resetPasswordInputSchema,
@@ -87,6 +88,20 @@ export class AuthController {
     @Body(new ZodPipe(unlockAccountInputSchema)) body: z.output<typeof unlockAccountInputSchema>,
   ): Promise<void> {
     return this.auth.unlockAccount(body.token);
+  }
+
+  /** The code from the confirmation email, typed by the signed-in user. */
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 600_000 } })
+  @Post('verify-email/code')
+  @HttpCode(204)
+  @ApiZodBody(verifyEmailCodeInputSchema)
+  verifyEmailCode(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodPipe(verifyEmailCodeInputSchema))
+    body: z.output<typeof verifyEmailCodeInputSchema>,
+  ): Promise<void> {
+    return this.auth.verifyEmailCode(user, body.code);
   }
 
   @ApiBearerAuth()

@@ -53,7 +53,7 @@ test('a new merchant must confirm their email before creating a store', async ({
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('e2e-password-123456');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await expect(page.getByRole('main').getByText(email)).toBeVisible();
 
   await page.goto(`${ADMIN_URL}/onboarding`);

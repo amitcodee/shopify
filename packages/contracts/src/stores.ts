@@ -33,6 +33,28 @@ export const subdomainSchema = z
     message: 'This address is reserved',
   });
 
+/** Answer to "can I use this store address?" while a merchant types it. */
+export interface SubdomainCheck {
+  /** The address as it would be saved (trimmed, lower case). */
+  subdomain: string;
+  available: boolean;
+  /** Why it cannot be used, when it cannot. */
+  reason: string | null;
+}
+
+/** Turns a store name into a store address suggestion, e.g. "Priya's Kurtis" → "priyas-kurtis". */
+export function suggestSubdomain(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/g, '');
+}
+
 export const storeStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'CLOSED']);
 
 export const createStoreInputSchema = z.strictObject({
