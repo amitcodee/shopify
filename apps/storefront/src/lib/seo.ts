@@ -11,9 +11,9 @@ export function siteUrl(): string {
   return `https://${root}`;
 }
 
-/** Serialises structured data for a <script type="application/ld+json"> (no `</script>` escape). */
+/** Serialises structured data for a <script type="application/ld+json"> (`<` is escaped so no string can close the script). */
 export function jsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\u003c');
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 /** Organization + WebSite: who runs the site, shown on every marketing page. */

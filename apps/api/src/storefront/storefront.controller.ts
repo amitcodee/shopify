@@ -19,6 +19,7 @@ import {
   type NewsletterSignup,
   newsletterSignupSchema,
   type Paginated,
+  type BlogPostCard,
   type StorefrontBlogPost,
   type Cart,
   type CreatedCart,
@@ -144,7 +145,7 @@ export class StorefrontController {
   blogPosts(
     @CurrentShop() shop: ShopContext,
     @Query(new ZodPipe(blogListQuerySchema)) query: z.output<typeof blogListQuerySchema>,
-  ): Promise<Paginated<StorefrontBlogPost>> {
+  ): Promise<Paginated<BlogPostCard>> {
     return this.blog.storefrontList(shop.id, query);
   }
 

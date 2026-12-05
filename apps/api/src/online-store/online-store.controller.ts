@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -6,10 +7,15 @@ import {
   HttpCode,
   Param,
   Post,
+  Inject,
   Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { randomUUID } from 'node:crypto';
+import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import {
   type BlogPost,
   blogPostInputSchema,
@@ -30,6 +36,9 @@ import { CurrentStore, CurrentUser, ReqMeta } from '../common/request.js';
 import { UuidParam } from '../common/uuid-param.pipe.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { RequirePermission, StoreAccessGuard } from '../tenancy/store-access.guard.js';
+import { ImageProcessor, MAX_IMAGE_BYTES } from '../storage/image-processor.js';
+import { MediaUrls } from '../storage/storage.module.js';
+import { OBJECT_STORAGE, type ObjectStorage } from '../storage/storage.js';
 import { BlogService } from './blog.service.js';
 import { OnlineStoreService } from './online-store.service.js';
 
@@ -44,6 +53,9 @@ export class OnlineStoreController {
   constructor(
     private readonly onlineStore: OnlineStoreService,
     private readonly blog: BlogService,
+    private readonly images: ImageProcessor,
+    private readonly media: MediaUrls,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
   @Get('pages')
@@ -114,6 +126,22 @@ export class OnlineStoreController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<BlogPost> {
     return this.blog.create(store.id, body, user, meta);
+  }
+
+  /** Uploads a cover or in-article image for a blog post and returns its link. */
+  @Post('blog-posts/assets')
+  @RequirePermission('themes:write')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } }))
+  async uploadPostImage(
+    @CurrentStore() store: StoreContext,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<{ url: string; width: number; height: number }> {
+    if (!file) throw new BadRequestException('Attach the image in the "file" field.');
+    const image = await this.images.process(file.buffer, []);
+    const key = `stores/${store.id}/blog/${randomUUID()}.webp`;
+    await this.storage.put(key, image.data, 'image/webp');
+    return { url: this.media.url(key), width: image.width, height: image.height };
   }
 
   @Get('blog-posts/:postId')

@@ -1,4 +1,4 @@
-import type { StorefrontBlogPost } from '@repo/contracts';
+import type { BlogPostCard } from '@repo/contracts';
 import Link from 'next/link';
 import { SectionHeader } from './section-header';
 
@@ -6,7 +6,7 @@ const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
 /** The three newest blog posts as cards. The title link covers the whole card. */
-export function BlogPosts({ posts }: { posts: StorefrontBlogPost[] }) {
+export function BlogPosts({ posts }: { posts: BlogPostCard[] }) {
   return (
     <section aria-labelledby="journal-heading" className="store-section">
       <SectionHeader id="journal-heading" title="From the blog" eyebrow="Journal" href="/blog" />

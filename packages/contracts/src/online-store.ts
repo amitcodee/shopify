@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { blogBlockSchema, blogBlocksSchema, blogImageUrl } from './blog.js';
 import { handleSchema } from './products.js';
 
 /** Plain text: paragraphs are separated by blank lines. No merchant HTML is ever rendered. */
@@ -144,6 +145,16 @@ export const blogPostInputSchema = z.strictObject({
     .transform((t) => [...new Set(t)]),
   /** Publish now, schedule (a future time), or keep as a draft (null). */
   publishedAt: z.iso.datetime().nullable().default(null),
+  /** The article itself. When present, `body` is derived from it on save. */
+  blocks: blogBlocksSchema,
+  coverImageUrl: blogImageUrl,
+  coverImageAlt: z.string().trim().max(200).default(''),
+  /** Overrides for search results and link previews; empty means title / excerpt. */
+  seoTitle: z.string().trim().max(120).default(''),
+  seoDescription: z.string().trim().max(320).default(''),
+  focusKeyword: z.string().trim().max(80).default(''),
+  /** Keep the post out of search engines and the sitemap (still reachable by link). */
+  noindex: z.boolean().default(false),
 });
 export type BlogPostInput = z.input<typeof blogPostInputSchema>;
 
@@ -158,13 +169,37 @@ export const blogPostSchema = z.object({
   publishedAt: z.iso.datetime().nullable(),
   status: z.enum(['draft', 'scheduled', 'published']),
   updatedAt: z.iso.datetime(),
+  blocks: z.array(blogBlockSchema),
+  coverImageUrl: z.string(),
+  coverImageAlt: z.string(),
+  seoTitle: z.string(),
+  seoDescription: z.string(),
+  focusKeyword: z.string(),
+  noindex: z.boolean(),
 });
 export type BlogPost = z.infer<typeof blogPostSchema>;
 
+/** A post as a card in lists and "keep reading". */
+export const blogPostCardSchema = z.object({
+  title: z.string(),
+  handle: z.string(),
+  excerpt: z.string(),
+  coverImageUrl: z.string(),
+  coverImageAlt: z.string(),
+  author: z.string(),
+  tags: z.array(z.string()),
+  publishedAt: z.iso.datetime(),
+  readingMinutes: z.number().int(),
+});
+export type BlogPostCard = z.infer<typeof blogPostCardSchema>;
+
 export const storefrontBlogPostSchema = blogPostSchema
-  .omit({ id: true, updatedAt: true, status: true })
+  .omit({ id: true, status: true, focusKeyword: true })
   .extend({
     publishedAt: z.iso.datetime(),
+    readingMinutes: z.number().int(),
+    wordCount: z.number().int(),
+    related: z.array(blogPostCardSchema),
   });
 export type StorefrontBlogPost = z.infer<typeof storefrontBlogPostSchema>;
 

@@ -22,6 +22,7 @@ export * from './store-gateways.js';
 export * from './security-headers.js';
 export * from './redirects.js';
 export * from './online-store.js';
+export * from './blog.js';
 export * from './draft-orders.js';
 export * from './gift-cards.js';
 export * from './csv.js';

@@ -385,4 +385,93 @@ describe('Online store: pages, policies, navigation', () => {
     const map = await sf('get', '/sitemap').expect(200);
     expect(map.body.posts.map((p: { handle: string }) => p.handle)).toEqual(['older']);
   });
+
+  it('stores articles as blocks with SEO fields, related posts and safe links', async () => {
+    const { merchant, admin, sf } = await setup();
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+    const article = {
+      title: 'How to wash linen',
+      excerpt: 'Keep linen soft for years.',
+      author: 'Asha',
+      tags: ['care'],
+      publishedAt: yesterday,
+      coverImageUrl: 'https://cdn.example.com/linen.webp',
+      coverImageAlt: 'Folded linen shirts',
+      seoTitle: 'How to wash linen without shrinking it',
+      seoDescription: 'Cold water, gentle spin, air dry.',
+      focusKeyword: 'wash linen',
+      blocks: [
+        {
+          id: 'aaaaaaaa',
+          type: 'paragraph',
+          text: 'Wash **cold** and see [our shirts](/collections/linen).',
+        },
+        { id: 'bbbbbbbb', type: 'heading', level: 2, text: 'Why does linen shrink?' },
+        { id: 'cccccccc', type: 'paragraph', text: 'Never [click](javascript:alert(1)) this.' },
+        {
+          id: 'dddddddd',
+          type: 'faq',
+          items: [{ question: 'Can I tumble dry?', answer: 'Low heat only.' }],
+        },
+      ],
+    };
+    const created = await ctx
+      .http()
+      .post(`${admin}/blog-posts`)
+      .set(merchant.auth)
+      .send(article)
+      .expect(201);
+    expect(created.body).toMatchObject({
+      status: 'published',
+      seoTitle: 'How to wash linen without shrinking it',
+      focusKeyword: 'wash linen',
+      noindex: false,
+    });
+    expect(created.body.blocks).toHaveLength(4);
+    // The plain-text body is derived from the blocks, without markup.
+    expect(created.body.body).toContain('Wash cold and see our shirts.');
+    expect(created.body.body).toContain('Never [click](javascript:alert(1)) this.');
+
+    await ctx
+      .http()
+      .post(`${admin}/blog-posts`)
+      .set(merchant.auth)
+      .send({ title: 'Linen vs cotton', tags: ['care'], publishedAt: yesterday })
+      .expect(201);
+    await ctx
+      .http()
+      .post(`${admin}/blog-posts`)
+      .set(merchant.auth)
+      .send({ title: 'Hidden notes', publishedAt: yesterday, noindex: true })
+      .expect(201);
+
+    const page = await sf('get', '/blog/how-to-wash-linen').expect(200);
+    expect(page.body).toMatchObject({
+      coverImageAlt: 'Folded linen shirts',
+      readingMinutes: 1,
+      related: [expect.objectContaining({ handle: 'linen-vs-cotton' }), expect.anything()],
+    });
+    expect(page.body).not.toHaveProperty('focusKeyword');
+    expect(page.body.related[0].handle).toBe('linen-vs-cotton');
+
+    const list = await sf('get', '/blog').expect(200);
+    expect(list.body.items[0]).not.toHaveProperty('blocks');
+    const map = await sf('get', '/sitemap').expect(200);
+    expect(map.body.posts.map((p: { handle: string }) => p.handle)).not.toContain('hidden-notes');
+
+    // Blocks are data only: unknown types, script links and odd ids are refused.
+    for (const blocks of [
+      [{ id: 'eeeeeeee', type: 'html', text: '<script>' }],
+      [{ id: 'eeeeeeee', type: 'image', url: 'javascript:alert(1)' }],
+      [{ id: 'eeeeeeee', type: 'button', label: 'Go', link: 'javascript:alert(1)' }],
+      [{ id: '"><img', type: 'divider' }],
+    ]) {
+      await ctx
+        .http()
+        .post(`${admin}/blog-posts`)
+        .set(merchant.auth)
+        .send({ title: 'Bad', blocks })
+        .expect(400);
+    }
+  });
 });

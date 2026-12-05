@@ -1,10 +1,10 @@
-import { BRAND } from '@repo/contracts';
+import { type BlogPostCard, BRAND, type Paginated } from '@repo/contracts';
 import { notFound } from 'next/navigation';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
 import { GUIDES } from '@/components/landing/guides-data';
 import { fetchPublicPlans } from '@/components/landing/public-api';
-import { requestHost } from '@/lib/api';
-import { isRootHost } from '@/lib/shop';
+import { requestHost, sf } from '@/lib/api';
+import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ const rupees = (minor: number) =>
  * the details live, for AI assistants and answer engines. Built from live plan data.
  */
 export async function GET(): Promise<Response> {
-  if (!isRootHost(await requestHost())) notFound();
+  if (!isRootHost(await requestHost())) return storeLlms();
   const url = siteUrl();
   const plans = (await fetchPublicPlans()) ?? [];
   const planLines = plans.map((p) => {
@@ -71,6 +71,36 @@ ${GUIDES.map((g) => `- [${g.title}](${url}/guides/${g.slug})`).join('\n')}
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=3600',
+    },
+  });
+}
+
+/**
+ * A store's own llms.txt: what the store is and its newest articles, each linked to its clean
+ * Markdown copy, so assistants can cite the merchant's guides directly.
+ */
+async function storeLlms(): Promise<Response> {
+  const shop = await getShop();
+  if (!shop) notFound();
+  const [origin, posts] = await Promise.all([
+    storeOrigin(),
+    sf<Paginated<BlogPostCard>>('/blog', { query: { page: 1 } }).catch(() => null),
+  ]);
+  const articles = (posts?.items ?? []).map(
+    (p) =>
+      `- [${p.title}](${origin}/blog/${p.handle}/index.md)${p.excerpt ? `: ${p.excerpt.replace(/\s+/g, ' ')}` : ''}`,
+  );
+  const body = `# ${shop.name}
+
+> ${shop.name} is an online store (${origin}). Prices are in ${shop.currency}.
+
+## Shop
+- [All products](${origin}/collections/all)
+${articles.length ? `\n## Articles\n${articles.join('\n')}\n- [All articles](${origin}/blog) · [RSS](${origin}/blog/feed.xml)\n` : ''}`;
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=600',
     },
   });
 }

@@ -526,18 +526,26 @@ model Page {
 
 /// Blog article (one blog per store, at /blog). Plain text only, like pages.
 model BlogPost {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  storeId     String    @db.Uuid
-  title       String
-  handle      String
-  excerpt     String    @default("")
-  body        String    @default("")
-  author      String    @default("")
-  tags        String[]  @default([])
+  id             String    @id @default(uuid(7)) @db.Uuid
+  storeId        String    @db.Uuid
+  title          String
+  handle         String
+  excerpt        String    @default("")
+  body           String    @default("")
+  author         String    @default("")
+  tags           String[]  @default([])
+  /// The article as data-only blocks (packages/contracts/src/blog.ts); `body` is its plain text.
+  blocks         Json      @default("[]")
+  coverImageUrl  String    @default("")
+  coverImageAlt  String    @default("")
+  seoTitle       String    @default("")
+  seoDescription String    @default("")
+  focusKeyword   String    @default("")
+  noindex        Boolean   @default(false)
   /// Null while a draft; visible on the storefront from this time on.
-  publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 

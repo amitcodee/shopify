@@ -3,7 +3,7 @@ import {
   type HomeSection,
   type Paginated,
   type ProductCardPage,
-  type StorefrontBlogPost,
+  type BlogPostCard,
 } from '@repo/contracts';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
@@ -65,9 +65,9 @@ export default async function HomePage() {
       ),
     ),
     settings.showBlogPosts
-      ? sf<Paginated<StorefrontBlogPost>>('/blog').then(
+      ? sf<Paginated<BlogPostCard>>('/blog').then(
           (page) => page.items.slice(0, 3),
-          (error: unknown) => orNull<StorefrontBlogPost[]>(error) ?? [],
+          (error: unknown) => orNull<BlogPostCard[]>(error) ?? [],
         )
       : [],
     getThemePreview(),

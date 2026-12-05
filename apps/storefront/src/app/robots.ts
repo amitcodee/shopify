@@ -18,7 +18,11 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
           { userAgent: '*', allow: '/', disallow },
           { userAgent: AI_CRAWLERS, allow: '/', disallow },
         ]
-      : { userAgent: '*', allow: '/', disallow },
+      : // Stores welcome answer engines too: being cited by AI assistants brings shoppers.
+        [
+          { userAgent: '*', allow: '/', disallow },
+          { userAgent: AI_CRAWLERS, allow: '/', disallow },
+        ],
     ...(platform
       ? { sitemap: `${siteUrl()}/sitemap.xml`, host: siteUrl() }
       : shop

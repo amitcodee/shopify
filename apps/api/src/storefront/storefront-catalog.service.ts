@@ -179,7 +179,7 @@ export class StorefrontCatalogService {
         tx.page.findMany({ where: { storeId: shop.id, published: true }, select, take: 1000 }),
         tx.storePolicy.findMany({ where: { storeId: shop.id }, select: { kind: true } }),
         tx.blogPost.findMany({
-          where: { storeId: shop.id, publishedAt: { not: null, lte: new Date() } },
+          where: { storeId: shop.id, noindex: false, publishedAt: { not: null, lte: new Date() } },
           orderBy: { publishedAt: 'desc' },
           select,
           take: 1000,

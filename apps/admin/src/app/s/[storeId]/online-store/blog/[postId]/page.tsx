@@ -1,12 +1,12 @@
 import type { BlogPost } from '@repo/contracts';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Card } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
-import { getStore } from '@/lib/session';
+import { getCurrentUser, getStore } from '@/lib/session';
+import { storefrontUrlFor } from '@/lib/storefront';
 import { ConfirmButton } from '../../../confirm-button';
-import { deletePostAction, savePostAction } from '../../actions';
-import { PostForm } from '../post-form';
+import { deletePostAction } from '../../actions';
+import { PostEditor } from '../post-editor';
 
 export default async function EditPostPage({
   params,
@@ -14,40 +14,38 @@ export default async function EditPostPage({
   params: Promise<{ storeId: string; postId: string }>;
 }) {
   const { storeId, postId } = await params;
-  const store = await getStore(storeId);
+  const [store, user] = await Promise.all([getStore(storeId), getCurrentUser()]);
   let post: BlogPost;
   try {
-    post = await api<BlogPost>(`/admin/stores/${storeId}/blog-posts/${postId}`);
+    post = await api<BlogPost>(
+      `/admin/stores/${encodeURIComponent(storeId)}/blog-posts/${encodeURIComponent(postId)}`,
+    );
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
     throw error;
   }
   const canWrite = store.permissions.includes('themes:write');
   return (
-    <div className="space-y-6">
-      <Link
-        href={`/s/${storeId}/online-store/blog`}
-        className="text-sm text-slate-600 hover:text-slate-900"
-      >
-        ← Blog
-      </Link>
-      <Card title={post.title}>
-        <PostForm
-          key={post.updatedAt}
-          post={post}
-          canWrite={canWrite}
-          action={savePostAction.bind(null, storeId, postId)}
-        />
-      </Card>
+    <>
+      <PostEditor
+        key={post.id}
+        storeId={storeId}
+        post={post}
+        canWrite={canWrite}
+        storeUrl={storefrontUrlFor(store.subdomain)}
+        defaultAuthor={user.name}
+      />
       {canWrite ? (
-        <Card title="Danger zone">
-          <ConfirmButton
-            action={deletePostAction.bind(null, storeId, postId)}
-            label="Delete post"
-            confirmLabel="Yes, delete post"
-          />
-        </Card>
+        <div className="mx-auto max-w-3xl">
+          <Card title="Danger zone">
+            <ConfirmButton
+              action={deletePostAction.bind(null, storeId, postId)}
+              label="Delete post"
+              confirmLabel="Yes, delete post"
+            />
+          </Card>
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }
