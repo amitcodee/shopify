@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { PageHeader } from '@/components/ui';
-import { OnlineStoreTabs } from './tabs';
+import { OnlineStoreHeader } from './tabs';
 
 export default async function OnlineStoreLayout({
   children,
@@ -12,11 +11,7 @@ export default async function OnlineStoreLayout({
   const { storeId } = await params;
   return (
     <>
-      <PageHeader
-        title="Online store"
-        description="Content pages, store policies and the menus shown on your storefront."
-      />
-      <OnlineStoreTabs storeId={storeId} />
+      <OnlineStoreHeader storeId={storeId} />
       <div className="mt-6">{children}</div>
     </>
   );

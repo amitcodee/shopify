@@ -5,5 +5,5 @@ export default async function OnlineStoreIndex({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  redirect(`/s/${(await params).storeId}/online-store/pages`);
+  redirect(`/s/${(await params).storeId}/settings/theme`);
 }

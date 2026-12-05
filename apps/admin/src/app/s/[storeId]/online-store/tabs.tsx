@@ -1,30 +1,45 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { UnderlineTabs } from '@/components/ui';
+import { PageHeader } from '@/components/ui';
 
-const TABS = [
-  { label: 'Pages', path: '/pages' },
-  { label: 'Blog', path: '/blog' },
-  { label: 'Navigation', path: '/navigation' },
-  { label: 'Policies', path: '/policies' },
-  { label: 'Password', path: '/password' },
+/** Each Online store section is its own page in the sidebar, with its own title. */
+const SECTIONS = [
+  {
+    path: '/pages',
+    title: 'Pages',
+    description: 'About, contact and other content pages on your storefront.',
+  },
+  {
+    path: '/blog',
+    title: 'Blog',
+    description: 'News, guides and stories that bring shoppers back.',
+  },
+  {
+    path: '/navigation',
+    title: 'Navigation',
+    description: 'The menus in your storefront header and footer.',
+  },
+  {
+    path: '/policies',
+    title: 'Policies',
+    description: 'Refund, privacy, shipping and terms pages linked from checkout.',
+  },
+  {
+    path: '/password',
+    title: 'Password',
+    description: 'Keep your storefront private until you are ready to launch.',
+  },
 ];
 
-export function OnlineStoreTabs({ storeId }: { storeId: string }) {
+export function OnlineStoreHeader({ storeId }: { storeId: string }) {
   const pathname = usePathname();
   const base = `/s/${storeId}/online-store`;
+  const section = SECTIONS.find((s) => pathname.startsWith(`${base}${s.path}`));
   return (
-    <UnderlineTabs
-      label="Online store"
-      items={[
-        ...TABS.map((tab) => ({
-          label: tab.label,
-          href: `${base}${tab.path}`,
-          active: pathname.startsWith(`${base}${tab.path}`),
-        })),
-        { label: 'Theme', href: `/s/${storeId}/settings/theme`, active: false },
-      ]}
+    <PageHeader
+      title={section?.title ?? 'Online store'}
+      description={section?.description ?? 'Your storefront content.'}
     />
   );
 }
