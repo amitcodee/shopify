@@ -1,8 +1,15 @@
 'use client';
 
 import {
+  BLOCK_TYPES,
+  type BlockId,
+  type BlockType,
   findThemeTemplate,
-  type HomeSection,
+  type HomeSlot,
+  isBlockId,
+  MAX_BLOCKS,
+  newBlock,
+  type ThemeBlock,
   type PreviewMessage,
   STORE_APP_CATALOG,
   type StoreAppId,
@@ -21,9 +28,12 @@ import {
   saveAppsAction,
   saveDraftAction,
 } from './actions';
+import { BlockSettings } from './block-settings';
 import { FieldControl } from './editor-fields';
 import {
   AI_IDEAS,
+  BLOCK_DEFS,
+  blockSummary,
   PREVIEW_PAGES,
   SECTION_NOTES,
   SECTIONS,
@@ -72,7 +82,7 @@ export function ThemeEditor({
   const [past, setPast] = useState<Theme[]>([]);
   const [future, setFuture] = useState<Theme[]>([]);
   const [panel, setPanel] = useState<Panel>('sections');
-  const [selected, setSelected] = useState<SectionId | null>(null);
+  const [selected, setSelected] = useState<SectionId | BlockId | null>(null);
   const [device, setDevice] = useState<Device>('desktop');
   const [page, setPage] = useState<string>('/');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -134,6 +144,61 @@ export function ThemeEditor({
     });
   }, []);
 
+  // Content blocks: inserted, copied, removed and edited like sections, but any number of them.
+  const blocks = theme.settings.blocks;
+  const order = theme.settings.sectionOrder;
+  const selectedBlock =
+    selected && isBlockId(selected) ? (blocks.find((b) => b.id === selected) ?? null) : null;
+  const selectedSection = selected && !isBlockId(selected) ? selected : null;
+  const saveBlocks = (nextBlocks: ThemeBlock[], nextOrder: HomeSlot[]) =>
+    change({
+      ...theme,
+      settings: { ...theme.settings, blocks: nextBlocks, sectionOrder: nextOrder },
+    });
+  /** Puts a block right after the selected one (or section), else at the end. */
+  const placeAfterSelection = (blockId: BlockId) => {
+    // Above the slots (announcement, header, hero): first; footer or nothing selected: last.
+    const top = selected === 'announcement' || selected === 'header' || selected === 'hero';
+    const at = selected ? order.indexOf(selected as HomeSlot) : -1;
+    const next = [...order];
+    next.splice(top ? 0 : at >= 0 ? at + 1 : next.length, 0, blockId);
+    return next;
+  };
+  const insertBlock = (type: BlockType) => {
+    if (blocks.length >= MAX_BLOCKS) return;
+    const block = newBlock(type, newBlockId());
+    saveBlocks([...blocks, block], placeAfterSelection(block.id as BlockId));
+    setSelected(block.id as BlockId);
+    setPanel('sections');
+  };
+  const duplicateBlock = (block: ThemeBlock) => {
+    if (blocks.length >= MAX_BLOCKS) return;
+    const copy = { ...structuredClone(block), id: newBlockId() } as ThemeBlock;
+    saveBlocks([...blocks, copy], placeAfterSelection(copy.id as BlockId));
+    setSelected(copy.id as BlockId);
+  };
+  const removeBlock = (block: ThemeBlock) => {
+    saveBlocks(
+      blocks.filter((b) => b.id !== block.id),
+      order.filter((id) => id !== block.id),
+    );
+    setSelected(null);
+    setNotice({ text: `${BLOCK_DEFS[block.type].label} block removed.`, undo: theme });
+  };
+  const updateBlock = (next: ThemeBlock) =>
+    saveBlocks(
+      blocks.map((b) => (b.id === next.id ? next : b)),
+      order,
+    );
+  const moveSlot = (id: HomeSlot, by: -1 | 1) => {
+    const from = order.indexOf(id);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= order.length) return;
+    const next = [...order];
+    next.splice(to, 0, ...next.splice(from, 1));
+    change({ ...theme, settings: { ...theme.settings, sectionOrder: next } });
+  };
+
   // Autosave the draft shortly after each change, then refresh the preview.
   useEffect(() => {
     if (!canEdit || same(theme, saved.current)) return;
@@ -170,8 +235,8 @@ export function ThemeEditor({
       if (event.origin !== storefrontOrigin) return;
       const data = event.data as PreviewMessage | null;
       if (!data || data.source !== 'cp-preview') return;
-      if (data.type === 'section' && data.section in SECTIONS) {
-        setSelected(data.section as SectionId);
+      if (data.type === 'section' && (data.section in SECTIONS || isBlockId(data.section))) {
+        setSelected(data.section as SectionId | BlockId);
         setPanel('sections');
       }
     };
@@ -398,6 +463,7 @@ export function ThemeEditor({
               selected={selected}
               onSelect={setSelected}
               onChange={change}
+              onInsert={insertBlock}
               canEdit={canEdit}
             />
           ) : null}
@@ -549,14 +615,60 @@ export function ThemeEditor({
         </main>
 
         {/* Section settings */}
-        {selected ? (
+        {selectedBlock ? (
           <aside
-            aria-label={`${SECTIONS[selected].label} settings`}
+            aria-label={`${BLOCK_DEFS[selectedBlock.type].label} block settings`}
+            className="w-80 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
+          >
+            <div className="flex items-center gap-1 border-b border-slate-100 px-3 py-2.5">
+              <Icon
+                name={BLOCK_DEFS[selectedBlock.type].icon}
+                className="ml-1 h-4 w-4 text-slate-500"
+              />
+              <h2 className="ml-1 flex-1 text-sm font-semibold">
+                {BLOCK_DEFS[selectedBlock.type].label}
+              </h2>
+              {canEdit ? (
+                <>
+                  <ToolButton
+                    label="Move up"
+                    icon="arrowUp"
+                    onClick={() => moveSlot(selectedBlock.id as BlockId, -1)}
+                  />
+                  <ToolButton
+                    label="Move down"
+                    icon="arrowDown"
+                    onClick={() => moveSlot(selectedBlock.id as BlockId, 1)}
+                  />
+                  <ToolButton
+                    label="Duplicate"
+                    icon="layers"
+                    onClick={() => duplicateBlock(selectedBlock)}
+                  />
+                  <ToolButton
+                    label="Delete block"
+                    icon="trash"
+                    danger
+                    onClick={() => removeBlock(selectedBlock)}
+                  />
+                </>
+              ) : null}
+              <ToolButton
+                label="Close block settings"
+                icon="close"
+                onClick={() => setSelected(null)}
+              />
+            </div>
+            <BlockSettings block={selectedBlock} onChange={updateBlock} disabled={!canEdit} />
+          </aside>
+        ) : selectedSection ? (
+          <aside
+            aria-label={`${SECTIONS[selectedSection].label} settings`}
             className="w-80 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
           >
             <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-              <Icon name={SECTIONS[selected].icon} className="h-4 w-4 text-slate-500" />
-              <h2 className="flex-1 text-sm font-semibold">{SECTIONS[selected].label}</h2>
+              <Icon name={SECTIONS[selectedSection].icon} className="h-4 w-4 text-slate-500" />
+              <h2 className="flex-1 text-sm font-semibold">{SECTIONS[selectedSection].label}</h2>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
@@ -567,7 +679,7 @@ export function ThemeEditor({
               </button>
             </div>
             <SectionSettings
-              id={selected}
+              id={selectedSection}
               storeId={storeId}
               theme={theme}
               onChange={change}
@@ -577,6 +689,37 @@ export function ThemeEditor({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** A fresh block id, e.g. `b-3f9a0c1d`. */
+function newBlockId(): BlockId {
+  return `b-${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
+}
+
+function ToolButton({
+  label,
+  icon,
+  danger,
+  onClick,
+}: {
+  label: string;
+  icon: IconName;
+  danger?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      onClick={onClick}
+      className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-100 ${
+        danger ? 'hover:text-red-600' : 'hover:text-slate-800'
+      }`}
+    >
+      <Icon name={icon} className="h-4 w-4" />
+      <span className="sr-only">{label}</span>
+    </button>
   );
 }
 
@@ -692,22 +835,50 @@ function SectionsPanel({
   selected,
   onSelect,
   onChange,
+  onInsert,
   canEdit,
 }: {
   theme: Theme;
-  selected: SectionId | null;
-  onSelect: (id: SectionId) => void;
+  selected: SectionId | BlockId | null;
+  onSelect: (id: SectionId | BlockId) => void;
   onChange: (next: Theme) => void;
+  onInsert: (type: BlockType) => void;
   canEdit: boolean;
 }) {
   const [dragging, setDragging] = useState<number | null>(null);
-  const order = theme.settings.sectionOrder;
+  const blocks = theme.settings.blocks;
+  // Order entries without a block are skipped; blocks missing from the order are shown last.
+  const order: HomeSlot[] = [
+    ...theme.settings.sectionOrder.filter(
+      (id) => !isBlockId(id) || blocks.some((b) => b.id === id),
+    ),
+    ...blocks
+      .filter((b) => !theme.settings.sectionOrder.includes(b.id as BlockId))
+      .map((b) => b.id as BlockId),
+  ];
   const move = (from: number, to: number) => {
     if (to < 0 || to >= order.length || from === to) return;
     const next = [...order];
-    const [item] = next.splice(from, 1) as [HomeSection];
+    const [item] = next.splice(from, 1) as [HomeSlot];
     next.splice(to, 0, item);
     onChange({ ...theme, settings: { ...theme.settings, sectionOrder: next } });
+  };
+  const slotRow = (id: HomeSlot, handle?: ReactNode) => {
+    if (!isBlockId(id)) return row(id, handle);
+    const block = blocks.find((b) => b.id === id);
+    return block ? (
+      <BlockRow
+        block={block}
+        selected={selected === id}
+        onSelect={() => onSelect(id)}
+        handle={handle}
+      />
+    ) : null;
+  };
+  const label = (id: HomeSlot) => {
+    if (!isBlockId(id)) return SECTIONS[id].label;
+    const block = blocks.find((b) => b.id === id);
+    return block ? blockSummary(block) : 'Block';
   };
   const row = (id: SectionId, handle?: ReactNode) => (
     <SectionRow
@@ -744,7 +915,7 @@ function SectionsPanel({
               onDragEnd={() => setDragging(null)}
               className={dragging === index ? 'opacity-50' : ''}
             >
-              {row(
+              {slotRow(
                 id,
                 canEdit ? (
                   <span className="flex flex-col">
@@ -753,7 +924,7 @@ function SectionsPanel({
                       onClick={() => move(index, index - 1)}
                       disabled={index === 0}
                       className="rounded px-1 text-slate-300 hover:text-slate-700 disabled:invisible"
-                      aria-label={`Move ${SECTIONS[id].label} up`}
+                      aria-label={`Move ${label(id)} up`}
                     >
                       <Icon name="arrowUp" className="h-3 w-3" />
                     </button>
@@ -762,7 +933,7 @@ function SectionsPanel({
                       onClick={() => move(index, index + 1)}
                       disabled={index === order.length - 1}
                       className="rounded px-1 text-slate-300 hover:text-slate-700 disabled:invisible"
-                      aria-label={`Move ${SECTIONS[id].label} down`}
+                      aria-label={`Move ${label(id)} down`}
                     >
                       <Icon name="arrowDown" className="h-3 w-3" />
                     </button>
@@ -772,11 +943,125 @@ function SectionsPanel({
             </li>
           ))}
         </ol>
+        {canEdit ? <BlockInserter onInsert={onInsert} full={blocks.length >= MAX_BLOCKS} /> : null}
       </Group>
       <Group title="Footer">{row('footer')}</Group>
       <p className="mt-4 px-1 text-xs leading-5 text-slate-500">
-        Tip: click any part of the preview to edit it, and drag sections to reorder them.
+        Tip: click any part of the preview to edit it, drag rows to reorder, and use Add block for
+        headings, images, banners, FAQs, videos and more.
       </p>
+    </div>
+  );
+}
+
+function BlockRow({
+  block,
+  selected,
+  onSelect,
+  handle,
+}: {
+  block: ThemeBlock;
+  selected: boolean;
+  onSelect: () => void;
+  handle?: ReactNode;
+}) {
+  return (
+    <div
+      className={`group flex items-center gap-1 rounded-lg pr-1 ${
+        selected ? 'bg-indigo-50 text-indigo-800' : 'hover:bg-slate-50'
+      }`}
+    >
+      {handle}
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={selected ? 'true' : undefined}
+        className={`flex min-w-0 flex-1 items-center gap-2 py-2 text-left text-sm ${handle ? '' : 'pl-2'}`}
+      >
+        <Icon name={BLOCK_DEFS[block.type].icon} className="h-4 w-4 shrink-0 text-indigo-400" />
+        <span className="truncate">{blockSummary(block)}</span>
+      </button>
+    </div>
+  );
+}
+
+/** "Add block": a searchable grid of block types, like a block editor's inserter. */
+function BlockInserter({ onInsert, full }: { onInsert: (type: BlockType) => void; full: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const types = BLOCK_TYPES.filter(
+    (type) =>
+      !q ||
+      BLOCK_DEFS[type].label.toLowerCase().includes(q) ||
+      BLOCK_DEFS[type].description.toLowerCase().includes(q),
+  );
+  if (!open) {
+    return (
+      <button
+        type="button"
+        disabled={full}
+        onClick={() => setOpen(true)}
+        title={full ? 'A page can have up to 30 blocks' : undefined}
+        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/40 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+      >
+        <Icon name="plus" className="h-4 w-4" />
+        Add block
+      </button>
+    );
+  }
+  return (
+    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2 shadow-lg ring-1 ring-slate-900/5">
+      <div className="flex items-center gap-1">
+        <label htmlFor="block-search" className="sr-only">
+          Search blocks
+        </label>
+        <input
+          id="block-search"
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setOpen(false);
+            if (e.key === 'Enter' && types[0]) {
+              onInsert(types[0]);
+              setOpen(false);
+              setQuery('');
+            }
+          }}
+          placeholder="Search blocks"
+          className="min-w-0 flex-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-indigo-400"
+        />
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
+          aria-label="Close block list"
+        >
+          <Icon name="close" className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-1">
+        {types.map((type) => (
+          <button
+            key={type}
+            type="button"
+            title={BLOCK_DEFS[type].description}
+            onClick={() => {
+              onInsert(type);
+              setOpen(false);
+              setQuery('');
+            }}
+            className="flex flex-col items-center gap-1.5 rounded-lg px-1 py-2.5 text-center text-[11px] leading-tight font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-800"
+          >
+            <Icon name={BLOCK_DEFS[type].icon} className="h-5 w-5" />
+            {BLOCK_DEFS[type].label}
+          </button>
+        ))}
+        {types.length === 0 ? (
+          <p className="col-span-3 py-3 text-center text-xs text-slate-500">No blocks found.</p>
+        ) : null}
+      </div>
     </div>
   );
 }

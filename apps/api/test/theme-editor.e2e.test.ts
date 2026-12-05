@@ -137,6 +137,39 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
     await ctx.http().post(`${admin}/theme/preview-token`).set(stranger.auth).expect(404);
   });
 
+  it('saves content blocks in the page order and rejects unsafe ones', async () => {
+    const { m, admin } = await setup();
+    const block = { id: 'b-1a2b3c4d', type: 'button', label: 'Sale', link: '/collections/sale' };
+    const saved = await ctx
+      .http()
+      .put(`${admin}/theme/draft`)
+      .set(m.auth)
+      .send({
+        preset: 'minimal',
+        settings: { blocks: [block], sectionOrder: ['b-1a2b3c4d', 'trustBar', 'b-ffffffff'] },
+      })
+      .expect(200);
+    expect(saved.body.settings.blocks).toEqual([{ ...block, style: 'solid', align: 'left' }]);
+    // Block ids keep their place; every built-in section is still listed.
+    expect(saved.body.settings.sectionOrder.slice(0, 2)).toEqual(['b-1a2b3c4d', 'trustBar']);
+    expect(saved.body.settings.sectionOrder).toContain('newsletter');
+
+    for (const bad of [
+      { ...block, link: 'javascript:alert(1)' },
+      { ...block, link: '//evil.example' },
+      { ...block, id: 'trustBar' },
+      { id: 'b-1a2b3c4d', type: 'video', url: 'https://evil.example/watch?v=aqz-KE-bpKQ' },
+      { id: 'b-1a2b3c4d', type: 'html', html: '<script>' },
+    ]) {
+      await ctx
+        .http()
+        .put(`${admin}/theme/draft`)
+        .set(m.auth)
+        .send({ preset: 'minimal', settings: { blocks: [bad] } })
+        .expect(400);
+    }
+  });
+
   it('installs and configures apps, served to the storefront', async () => {
     const { m, admin, sf } = await setup();
     const initial = (await ctx.http().get(`${admin}/apps`).set(m.auth).expect(200)).body;

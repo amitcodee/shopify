@@ -1,4 +1,11 @@
 import { z } from 'zod';
+import {
+  type BlockId,
+  isBlockId,
+  MAX_BLOCKS,
+  type ThemeBlock,
+  themeBlockSchema,
+} from './blocks.js';
 
 // ── Theme ───────────────────────────────────────────────────────────────────────
 
@@ -67,19 +74,24 @@ export const HOME_SECTIONS = [
 ] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 
+/** One slot on the homepage after the hero: a built-in section or a content block's id. */
+export type HomeSlot = HomeSection | BlockId;
+
 /**
- * Section order: each known section exactly once. Unknown ids are dropped and missing ones are
- * appended in default order, so an order saved before a section existed still works.
+ * Section order: each known section exactly once, plus content block ids. Unknown ids are
+ * dropped and missing sections are appended in default order, so an order saved before a section
+ * existed still works. Block ids without a block are skipped by `homeSlots`.
  */
 const sectionOrder = z
   .array(z.string())
-  .max(20)
-  .transform((ids): HomeSection[] => {
+  .max(20 + MAX_BLOCKS)
+  .transform((ids): HomeSlot[] => {
     const known = ids.filter(
-      (id, i): id is HomeSection =>
-        (HOME_SECTIONS as readonly string[]).includes(id) && ids.indexOf(id) === i,
+      (id, i): id is HomeSlot =>
+        ((HOME_SECTIONS as readonly string[]).includes(id) || isBlockId(id)) &&
+        ids.indexOf(id) === i,
     );
-    return [...known, ...HOME_SECTIONS.filter((id) => !known.includes(id))];
+    return [...known, ...HOME_SECTIONS.filter((id) => !(known as string[]).includes(id))];
   })
   .default([...HOME_SECTIONS]);
 
@@ -129,6 +141,8 @@ export const themeSettingsSchema = z.strictObject({
   cartStyle: z.enum(THEME_CART_STYLES).default('drawer'),
   // Homepage sections after the hero, in `sectionOrder`.
   sectionOrder,
+  /** Content blocks added in the editor; placed by their id in `sectionOrder`. */
+  blocks: z.array(themeBlockSchema).max(MAX_BLOCKS).default([]),
   /** The latest-products grid. */
   showFeatured: z.boolean().default(true),
   showTrustBar: z.boolean().default(true),
@@ -151,6 +165,31 @@ export const themeSettingsSchema = z.strictObject({
   socialTiktok: socialUrl,
 });
 export type ThemeSettings = z.output<typeof themeSettingsSchema>;
+
+/**
+ * The homepage after the hero, in order: built-in sections and blocks. Blocks missing from the
+ * order (e.g. added by an older editor) go last; order entries without a block are dropped.
+ */
+export function homeSlots(
+  settings: Pick<ThemeSettings, 'sectionOrder' | 'blocks'>,
+): ({ kind: 'section'; id: HomeSection } | { kind: 'block'; id: BlockId; block: ThemeBlock })[] {
+  const byId = new Map(settings.blocks.map((b) => [b.id as string, b]));
+  const placed = new Set<string>();
+  const slots: ReturnType<typeof homeSlots> = [];
+  for (const id of settings.sectionOrder) {
+    if (isBlockId(id)) {
+      const block = byId.get(id);
+      if (block && !placed.has(id)) {
+        placed.add(id);
+        slots.push({ kind: 'block', id, block });
+      }
+    } else slots.push({ kind: 'section', id });
+  }
+  for (const block of settings.blocks) {
+    if (!placed.has(block.id)) slots.push({ kind: 'block', id: block.id as BlockId, block });
+  }
+  return slots;
+}
 export type ThemeSettingsInput = z.input<typeof themeSettingsSchema>;
 
 export const themeInputSchema = z.strictObject({

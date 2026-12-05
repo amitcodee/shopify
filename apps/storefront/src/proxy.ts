@@ -44,6 +44,8 @@ export function proxy(request: NextRequest) {
     imageOrigins: mediaOrigins,
     formActionOrigins: [adminOrigin],
     frameAncestors: draftToken ? [adminOrigin] : "'none'",
+    // Video blocks embed YouTube's privacy-enhanced player.
+    frameOrigins: ['https://www.youtube-nocookie.com'],
   });
 
   const headers = new Headers(request.headers);

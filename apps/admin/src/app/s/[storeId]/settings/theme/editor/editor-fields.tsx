@@ -236,7 +236,7 @@ export function FieldControl({
 }
 
 /** Upload, replace or remove an image setting (logo, favicon). */
-function ImageField({
+export function ImageField({
   id,
   label,
   help,

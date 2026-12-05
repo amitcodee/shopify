@@ -1,9 +1,16 @@
-import type { HomeSection, Paginated, ProductCardPage, StorefrontBlogPost } from '@repo/contracts';
+import {
+  homeSlots,
+  type HomeSection,
+  type Paginated,
+  type ProductCardPage,
+  type StorefrontBlogPost,
+} from '@repo/contracts';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { ProductGrid } from '@/components/product-grid';
 import { BlogPosts } from '@/components/sections/blog-posts';
 import { BrandStory } from '@/components/sections/brand-story';
+import { ContentBlock } from '@/components/sections/content-block';
 import { CollectionCarousel } from '@/components/sections/collection-carousel';
 import {
   type CollectionFeature,
@@ -211,10 +218,14 @@ export default async function HomePage() {
             }))}
         />
       </div>
-      {settings.sectionOrder.map((id) =>
-        blocks[id] ? (
-          <div key={id} data-section={id}>
-            {blocks[id]}
+      {homeSlots(settings).map((slot) =>
+        slot.kind === 'block' ? (
+          <div key={slot.id} data-section={slot.id}>
+            <ContentBlock block={slot.block} />
+          </div>
+        ) : blocks[slot.id] ? (
+          <div key={slot.id} data-section={slot.id}>
+            {blocks[slot.id]}
           </div>
         ) : null,
       )}

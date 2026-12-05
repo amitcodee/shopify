@@ -1,4 +1,4 @@
-import type { HomeSection, ThemeSettings } from '@repo/contracts';
+import type { BlockType, HomeSection, ThemeBlock, ThemeSettings } from '@repo/contracts';
 import type { IconName } from '@/components/icons';
 import {
   BUTTON_OPTIONS,
@@ -285,3 +285,264 @@ export const AI_IDEAS = [
   'Write a punchier hero heading and text',
   'Make it playful and colorful for kids',
 ];
+
+/** A setting of a content block (blocks are edited as plain objects, not theme settings). */
+export type BlockField =
+  | {
+      kind: 'text' | 'textarea' | 'link' | 'video';
+      key: string;
+      label: string;
+      max: number;
+      placeholder?: string;
+      help?: string;
+    }
+  | { kind: 'select'; key: string; label: string; options: { value: string; label: string }[] }
+  | { kind: 'image'; key: string; label: string; help?: string }
+  | { kind: 'toggle'; key: string; label: string }
+  | {
+      kind: 'items';
+      key: 'items';
+      label: string;
+      itemLabel: string;
+      max: number;
+      fields: { key: string; label: string; kind: 'text' | 'textarea'; max: number }[];
+    };
+
+export interface BlockDef {
+  label: string;
+  description: string;
+  icon: IconName;
+  fields: BlockField[];
+}
+
+const ALIGN = {
+  kind: 'select',
+  key: 'align',
+  label: 'Alignment',
+  options: [
+    { value: 'left', label: 'Left' },
+    { value: 'center', label: 'Center' },
+  ],
+} as const satisfies BlockField;
+
+const LINK_HELP = 'A store page like /collections/all, or a full https:// link.';
+
+/** Blocks the merchant can insert, in the order the inserter shows them. */
+export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
+  heading: {
+    label: 'Heading',
+    description: 'A big title to start a part of the page.',
+    icon: 'pencil',
+    fields: [
+      { kind: 'text', key: 'eyebrow', label: 'Small text above', max: 60 },
+      { kind: 'text', key: 'text', label: 'Heading', max: 120 },
+      {
+        kind: 'select',
+        key: 'size',
+        label: 'Size',
+        options: [
+          { value: 'md', label: 'Medium' },
+          { value: 'lg', label: 'Large' },
+          { value: 'xl', label: 'Extra large' },
+        ],
+      },
+      ALIGN,
+    ],
+  },
+  text: {
+    label: 'Paragraph',
+    description: 'Plain text. Leave a blank line between paragraphs.',
+    icon: 'book',
+    fields: [{ kind: 'textarea', key: 'text', label: 'Text', max: 3000 }, ALIGN],
+  },
+  image: {
+    label: 'Image',
+    description: 'One picture, optionally linked.',
+    icon: 'image',
+    fields: [
+      { kind: 'image', key: 'imageUrl', label: 'Image' },
+      { kind: 'text', key: 'alt', label: 'Description for screen readers', max: 160 },
+      { kind: 'text', key: 'caption', label: 'Caption', max: 160 },
+      { kind: 'link', key: 'link', label: 'Link (optional)', max: 300, help: LINK_HELP },
+      {
+        kind: 'select',
+        key: 'width',
+        label: 'Width',
+        options: [
+          { value: 'contained', label: 'Centered' },
+          { value: 'full', label: 'Full width' },
+        ],
+      },
+    ],
+  },
+  imageText: {
+    label: 'Image with text',
+    description: 'A picture beside a title, text and button.',
+    icon: 'layers',
+    fields: [
+      { kind: 'image', key: 'imageUrl', label: 'Image' },
+      {
+        kind: 'select',
+        key: 'imageSide',
+        label: 'Image position',
+        options: [
+          { value: 'left', label: 'Left' },
+          { value: 'right', label: 'Right' },
+        ],
+      },
+      { kind: 'text', key: 'eyebrow', label: 'Small text above', max: 60 },
+      { kind: 'text', key: 'title', label: 'Title', max: 120 },
+      { kind: 'textarea', key: 'text', label: 'Text', max: 1000 },
+      { kind: 'text', key: 'buttonLabel', label: 'Button label', max: 30 },
+      { kind: 'link', key: 'buttonLink', label: 'Button link', max: 300, help: LINK_HELP },
+    ],
+  },
+  banner: {
+    label: 'Cover banner',
+    description: 'A full-color or photo banner with a call to action.',
+    icon: 'sparkles',
+    fields: [
+      {
+        kind: 'image',
+        key: 'imageUrl',
+        label: 'Background image',
+        help: 'Optional. Without one the banner uses your brand color.',
+      },
+      { kind: 'text', key: 'title', label: 'Title', max: 120 },
+      { kind: 'textarea', key: 'text', label: 'Text', max: 300 },
+      { kind: 'text', key: 'buttonLabel', label: 'Button label', max: 30 },
+      { kind: 'link', key: 'buttonLink', label: 'Button link', max: 300, help: LINK_HELP },
+      {
+        kind: 'select',
+        key: 'height',
+        label: 'Height',
+        options: [
+          { value: 'sm', label: 'Short' },
+          { value: 'md', label: 'Medium' },
+          { value: 'lg', label: 'Tall' },
+        ],
+      },
+      ALIGN,
+    ],
+  },
+  button: {
+    label: 'Button',
+    description: 'A single call-to-action button.',
+    icon: 'link',
+    fields: [
+      { kind: 'text', key: 'label', label: 'Label', max: 30 },
+      { kind: 'link', key: 'link', label: 'Link', max: 300, help: LINK_HELP },
+      {
+        kind: 'select',
+        key: 'style',
+        label: 'Style',
+        options: [
+          { value: 'solid', label: 'Brand color' },
+          { value: 'accent', label: 'Accent color' },
+          { value: 'outline', label: 'Outline' },
+        ],
+      },
+      ALIGN,
+    ],
+  },
+  features: {
+    label: 'Features',
+    description: 'Up to six short selling points in cards.',
+    icon: 'star',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Features',
+        itemLabel: 'Feature',
+        max: 6,
+        fields: [
+          { key: 'title', label: 'Title', kind: 'text', max: 60 },
+          { key: 'text', label: 'Text', kind: 'textarea', max: 240 },
+        ],
+      },
+    ],
+  },
+  testimonials: {
+    label: 'Testimonials',
+    description: 'Quotes from happy customers.',
+    icon: 'users',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Quotes',
+        itemLabel: 'Quote',
+        max: 6,
+        fields: [
+          { key: 'quote', label: 'Quote', kind: 'textarea', max: 400 },
+          { key: 'author', label: 'Name', kind: 'text', max: 60 },
+        ],
+      },
+    ],
+  },
+  faq: {
+    label: 'FAQ',
+    description: 'Questions that open to show the answer.',
+    icon: 'help',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Questions',
+        itemLabel: 'Question',
+        max: 15,
+        fields: [
+          { key: 'question', label: 'Question', kind: 'text', max: 160 },
+          { key: 'answer', label: 'Answer', kind: 'textarea', max: 1000 },
+        ],
+      },
+    ],
+  },
+  video: {
+    label: 'Video',
+    description: 'A YouTube video, played on your page.',
+    icon: 'desktop',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title (optional)', max: 120 },
+      {
+        kind: 'video',
+        key: 'url',
+        label: 'YouTube link',
+        max: 200,
+        placeholder: 'https://youtu.be/…',
+      },
+    ],
+  },
+  spacer: {
+    label: 'Spacer',
+    description: 'Empty space, with an optional line.',
+    icon: 'grip',
+    fields: [
+      {
+        kind: 'select',
+        key: 'size',
+        label: 'Height',
+        options: [
+          { value: 'sm', label: 'Small' },
+          { value: 'md', label: 'Medium' },
+          { value: 'lg', label: 'Large' },
+        ],
+      },
+      { kind: 'toggle', key: 'divider', label: 'Show a line' },
+    ],
+  },
+};
+
+/** A short name for a block in the list: its type plus the first bit of its text. */
+export function blockSummary(block: ThemeBlock): string {
+  const def = BLOCK_DEFS[block.type];
+  const b = block as Record<string, unknown>;
+  const words = [b.title, b.text, b.label, b.caption].find(
+    (v): v is string => typeof v === 'string' && v.trim() !== '',
+  );
+  return words ? `${def.label}: ${words.slice(0, 40)}` : def.label;
+}

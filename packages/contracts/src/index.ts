@@ -14,6 +14,7 @@ export * from './analytics.js';
 export * from './checkout.js';
 export * from './customers.js';
 export * from './orders.js';
+export * from './blocks.js';
 export * from './settings.js';
 export * from './platform.js';
 export * from './payments.js';

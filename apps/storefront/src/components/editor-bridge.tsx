@@ -16,20 +16,48 @@ export function EditorBridge({ adminOrigin }: { adminOrigin: string }) {
     if (window.parent === window) return;
     const send = (message: PreviewMessage) => window.parent.postMessage(message, adminOrigin);
 
+    // The selected section or block. A block just added only appears after the refresh, so
+    // highlighting retries for a moment and scrolls to it the first time it is found.
+    let wanted: string | null = null;
+    let shown = false;
+    let retry: ReturnType<typeof setInterval> | undefined;
+    const highlight = () => {
+      if (!wanted) return;
+      const el = document.querySelector(`[data-section="${CSS.escape(wanted)}"]`);
+      if (!el) return;
+      if (!el.hasAttribute('data-section-active')) {
+        document.querySelectorAll('[data-section-active]').forEach((other) => {
+          other.removeAttribute('data-section-active');
+        });
+        el.setAttribute('data-section-active', '');
+      }
+      if (!shown) {
+        shown = true;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    const keepHighlighting = () => {
+      clearInterval(retry);
+      let tries = 0;
+      retry = setInterval(() => {
+        highlight();
+        if (++tries >= 15) clearInterval(retry);
+      }, 200);
+    };
+
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== adminOrigin) return;
       const data = event.data as PreviewMessage | null;
       if (!data || data.source !== 'cp-editor') return;
-      if (data.type === 'refresh') router.refresh();
+      if (data.type === 'refresh') {
+        router.refresh();
+        keepHighlighting();
+      }
       if (data.type === 'select') {
-        document.querySelectorAll('[data-section-active]').forEach((el) => {
-          el.removeAttribute('data-section-active');
-        });
-        const el = document.querySelector(`[data-section="${CSS.escape(data.section)}"]`);
-        if (el) {
-          el.setAttribute('data-section-active', '');
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        wanted = data.section;
+        shown = false;
+        highlight();
+        if (!shown) keepHighlighting();
       }
     };
     const onClick = (event: MouseEvent) => {
@@ -43,6 +71,7 @@ export function EditorBridge({ adminOrigin }: { adminOrigin: string }) {
     document.body.setAttribute('data-editor-preview', '');
     send({ source: 'cp-preview', type: 'ready' });
     return () => {
+      clearInterval(retry);
       window.removeEventListener('message', onMessage);
       document.removeEventListener('click', onClick, true);
     };

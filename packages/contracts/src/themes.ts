@@ -1076,8 +1076,7 @@ export const THEME_STYLES = [
   {
     id: 'cascade',
     label: 'Cascade',
-    description:
-      'Layered product cards fanning out with depth shadows, a stacked waterfall feel',
+    description: 'Layered product cards fanning out with depth shadows, a stacked waterfall feel',
     preset: 'split',
     palette: 2,
     headingFont: 'geometric',
@@ -1307,7 +1306,8 @@ export const THEME_STYLES = [
   {
     id: 'promo',
     label: 'Promo grid',
-    description: 'A large banner beside two stacked collection promos, like a modern department store',
+    description:
+      'A large banner beside two stacked collection promos, like a modern department store',
     preset: 'catalog',
     palette: 1,
     tokens: {
@@ -1325,7 +1325,8 @@ export const THEME_STYLES = [
   {
     id: 'circles',
     label: 'Category circles',
-    description: 'A soft hero with a round product photo and a row of circular collection shortcuts',
+    description:
+      'A soft hero with a round product photo and a row of circular collection shortcuts',
     preset: 'bold',
     palette: 2,
     headingFont: 'rounded',
@@ -1344,7 +1345,8 @@ export const THEME_STYLES = [
   {
     id: 'launch',
     label: 'Launch',
-    description: 'A dark product-launch layout with a tilted photo, glow and quick collection links',
+    description:
+      'A dark product-launch layout with a tilted photo, glow and quick collection links',
     preset: 'banner',
     palette: 0,
     headingFont: 'geometric',
@@ -1439,7 +1441,8 @@ export const THEME_STYLES = [
   {
     id: 'glow',
     label: 'Glow',
-    description: 'A layered editorial hero: ghost wordmark, arched portrait, floating product card and stamp',
+    description:
+      'A layered editorial hero: ghost wordmark, arched portrait, floating product card and stamp',
     preset: 'split',
     palette: 2,
     headingFont: 'serif',
@@ -1519,7 +1522,18 @@ export const TEMPLATE_LOOKS = [
     id: 'value',
     label: 'Value designs',
     description: 'Richer layouts and unique compositions at an accessible price',
-    styles: ['luxe', 'lookbook', 'mosaic', 'spotlight', 'vitrine', 'cascade', 'wave', 'marquee', 'stack', 'mono'],
+    styles: [
+      'luxe',
+      'lookbook',
+      'mosaic',
+      'spotlight',
+      'vitrine',
+      'cascade',
+      'wave',
+      'marquee',
+      'stack',
+      'mono',
+    ],
     sample: 'fashion-luxe',
   },
   {
@@ -1626,10 +1640,40 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
  * new stores in that industry. Every other active style follows them (see THEME_TEMPLATES).
  */
 const FEATURED: { readonly [K in ThemeIndustryId]: readonly ThemeStyleId[] } = {
-  fashion: ['slideshow', 'float', 'panorama', 'collage', 'swiss', 'lookbook', 'luxe', 'marquee', 'atelier'],
-  electronics: ['catalog', 'launch', 'rail', 'swiss', 'ticker', 'spotlight', 'mono', 'stack', 'cinema'],
+  fashion: [
+    'slideshow',
+    'float',
+    'panorama',
+    'collage',
+    'swiss',
+    'lookbook',
+    'luxe',
+    'marquee',
+    'atelier',
+  ],
+  electronics: [
+    'catalog',
+    'launch',
+    'rail',
+    'swiss',
+    'ticker',
+    'spotlight',
+    'mono',
+    'stack',
+    'cinema',
+  ],
   beauty: ['glow', 'float', 'arch', 'bento', 'circles', 'vitrine', 'wave', 'luxe', 'gallery'],
-  home: ['showroom', 'promo', 'panorama', 'bento', 'collage', 'mosaic', 'cascade', 'vitrine', 'studio'],
+  home: [
+    'showroom',
+    'promo',
+    'panorama',
+    'bento',
+    'collage',
+    'mosaic',
+    'cascade',
+    'vitrine',
+    'studio',
+  ],
   food: ['board', 'market', 'circles', 'poster', 'pop', 'wave', 'cascade', 'marquee'],
   jewelry: ['slideshow', 'panorama', 'arch', 'float', 'luxe', 'vitrine', 'spotlight', 'atelier'],
   sports: ['glow', 'poster', 'ticker', 'launch', 'rail', 'stack', 'marquee', 'cinema'],
