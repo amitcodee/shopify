@@ -159,7 +159,13 @@ Three pieces, all one-time:
      `...letsencrypt-dns.acme.dnschallenge.provider=hostinger`,
      `...letsencrypt-dns.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53`,
      `...letsencrypt-dns.acme.storage=/traefik/acme-dns.json`
-   - `environment: - HOSTINGER_API_TOKEN=<token from hPanel → API>` (set only in Coolify)
+   - `...letsencrypt-dns.acme.dnschallenge.propagation.delayBeforeChecks=90s` (without it the
+     first attempt failed: Hostinger's nameservers publish the TXT record slowly)
+   - `environment:` `HOSTINGER_API_TOKEN=<token from hPanel → API>` (set only in Coolify),
+     `HOSTINGER_PROPAGATION_TIMEOUT=900`, `HOSTINGER_POLLING_INTERVAL=15`, `HOSTINGER_TTL=300`
+   Working since 2026-12-05: `*.makeeshop.in` from Let's Encrypt, issued about 3 minutes after
+   a proxy restart. Coolify's TLS Certificates page lists only `acme.json`, so the wildcard
+   (in `acme-dns.json`) does not appear there.
    Save, then Restart Proxy. If the proxy logs `unrecognized DNS provider`, move the domain's
    DNS to Cloudflare (provider `cloudflare`, `CF_DNS_API_TOKEN` scoped to this zone).
    Without this step store addresses still route, but browsers show a certificate warning.
