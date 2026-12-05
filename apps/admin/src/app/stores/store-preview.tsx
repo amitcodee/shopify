@@ -1,10 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- media-host photos in a tiny decorative preview. */
 import {
   contrastingText,
+  findThemeTemplate,
   type StoreOverview,
   THEME_FONT_STACKS,
   THEME_STYLES,
+  type ThemeTemplate,
 } from '@repo/contracts';
+import { TemplateThumb } from '@repo/template-preview';
 
 /** Compositions: which way the published design leads, from its template style. */
 const OVER_PHOTO = new Set([
@@ -36,6 +39,27 @@ export function StorePreview({
   address: string;
 }) {
   const s = store.theme.settings;
+  // Stores on a catalog template (free or premium) get the same drawing as the template store,
+  // with their own colors, fonts, name and headline, so applying a template shows up here.
+  const template = findThemeTemplate(s.template);
+  if (template) {
+    const mine: ThemeTemplate = {
+      ...template,
+      name: store.name,
+      settings: { ...template.settings, ...s },
+      sample: {
+        heroTitle: s.heroTitle || template.sample.heroTitle,
+        announcement: s.announcement,
+      },
+    };
+    return (
+      <Frame address={address}>
+        <div className="h-[13.5em] overflow-hidden text-[3.2cqw]">
+          <TemplateThumb template={mine} tiles={4} scale="2.4cqw" />
+        </div>
+      </Frame>
+    );
+  }
   const style = styleOf(store.theme);
   const [lead, ...rest] = store.photos;
   const title = s.heroTitle || store.name;
@@ -129,20 +153,7 @@ export function StorePreview({
   }
 
   return (
-    <div
-      aria-hidden
-      className="overflow-hidden rounded-t-lg border border-b-0 border-slate-200 bg-white shadow-raised [container-type:inline-size] transition-transform duration-300 ease-out-soft group-hover/card:-translate-y-1"
-    >
-      <div className="flex items-center gap-2 border-b border-slate-100 px-2.5 py-1.5">
-        <span className="flex gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-          <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-          <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-        </span>
-        <span className="min-w-0 flex-1 truncate rounded bg-slate-100 px-2 py-0.5 text-center text-[10px] leading-3 text-slate-500">
-          {address.replace(/^https?:\/\//, '')}
-        </span>
-      </div>
+    <Frame address={address}>
       <div
         className="h-[13.5em] overflow-hidden text-[3.2cqw]"
         style={{
@@ -192,6 +203,28 @@ export function StorePreview({
           </div>
         ) : null}
       </div>
+    </Frame>
+  );
+}
+
+/** Browser-window chrome around a preview, showing the store's address. */
+function Frame({ address, children }: { address: string; children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden
+      className="overflow-hidden rounded-t-lg border border-b-0 border-slate-200 bg-white shadow-raised [container-type:inline-size] transition-transform duration-300 ease-out-soft group-hover/card:-translate-y-1"
+    >
+      <div className="flex items-center gap-2 border-b border-slate-100 px-2.5 py-1.5">
+        <span className="flex gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+          <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+          <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+        </span>
+        <span className="min-w-0 flex-1 truncate rounded bg-slate-100 px-2 py-0.5 text-center text-[10px] leading-3 text-slate-500">
+          {address.replace(/^https?:\/\//, '')}
+        </span>
+      </div>
+      {children}
     </div>
   );
 }

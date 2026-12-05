@@ -174,7 +174,7 @@ export function TemplateGallery({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by name, e.g. Velvet"
+              placeholder="Search by name, e.g. Radiance"
               data-page-search
               className={`${inputClass} w-full py-2`}
             />
