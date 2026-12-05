@@ -39,9 +39,11 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  if (!(await getShop())) {
+  const shop = await getShop();
+  if (!shop) {
     return isRootHost(await requestHost()) ? platformSitemap(siteUrl()) : [];
   }
+  if (shop.locked) return [];
   const [origin, data] = await Promise.all([storeOrigin(), sf<StorefrontSitemap>('/sitemap')]);
   return [
     { url: `${origin}/`, changeFrequency: 'daily', priority: 1 },

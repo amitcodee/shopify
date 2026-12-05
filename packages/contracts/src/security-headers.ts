@@ -7,6 +7,10 @@ export function contentSecurityPolicy(options: {
   nonce: string;
   dev: boolean;
   imageOrigins: string[];
+  /** Script hosts needed by explicitly enabled integrations. */
+  scriptOrigins?: string[];
+  /** Default sources for resource types without a dedicated directive. */
+  defaultOrigins?: string[];
   /** Other origins forms may submit to (e.g. the storefront's sign-up form to the admin). */
   formActionOrigins?: string[];
   /** Who may frame this page: nobody (default), same origin, or listed origins. */
@@ -20,8 +24,10 @@ export function contentSecurityPolicy(options: {
     ? options.frameAncestors.join(' ') || "'none'"
     : (options.frameAncestors ?? "'none'");
   const directives = [
-    `default-src 'self'`,
-    `script-src 'self' 'nonce-${options.nonce}' 'strict-dynamic'${options.dev ? " 'unsafe-eval'" : ''}`,
+    `default-src 'self' ${(options.defaultOrigins ?? []).join(' ')}`.trim(),
+    `script-src 'self' 'nonce-${options.nonce}' 'strict-dynamic' ${(options.scriptOrigins ?? []).join(' ')}${options.dev ? " 'unsafe-eval'" : ''}`
+      .replace(/\s+/g, ' ')
+      .trim(),
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: ${options.imageOrigins.join(' ')}`.trim(),
     `font-src 'self' data:`,

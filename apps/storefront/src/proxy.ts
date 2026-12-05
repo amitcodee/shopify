@@ -26,6 +26,10 @@ export function proxy(request: NextRequest) {
   // One canonical marketing host: www.<root> redirects permanently to the bare domain.
   const root = process.env.STOREFRONT_ROOT_DOMAIN?.toLowerCase();
   const host = (request.headers.get('host') ?? '').toLowerCase().replace(/:\d+$/, '');
+  const platformRoot = root?.replace(/:\d+$/, '');
+  const isPlatformHost = Boolean(
+    platformRoot && (host === platformRoot || host === `www.${platformRoot}`),
+  );
   if (isProd && root && root !== 'localhost' && host === `www.${root}`) {
     const target = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${root}`);
     return NextResponse.redirect(target, 308);
@@ -38,10 +42,28 @@ export function proxy(request: NextRequest) {
     (draftParam && draftParam.length <= 400 ? draftParam : null) ??
     request.cookies.get(THEME_DRAFT_PARAM)?.value ??
     null;
+  const clarityOrigins = isPlatformHost ? ['https://*.clarity.ms', 'https://c.bing.com'] : [];
+  const trackerScriptOrigins = isPlatformHost
+    ? ['https://www.clarity.ms', 'https://*.clarity.ms', 'https://www.googletagmanager.com']
+    : [];
+  const trackerConnectOrigins = isPlatformHost
+    ? [
+        ...clarityOrigins,
+        'https://www.google-analytics.com',
+        'https://region1.google-analytics.com',
+        'https://analytics.google.com',
+      ]
+    : [];
+  const trackerImageOrigins = isPlatformHost
+    ? [...clarityOrigins, 'https://www.google-analytics.com', 'https://region1.google-analytics.com']
+    : [];
   const csp = contentSecurityPolicy({
     nonce,
     dev: !isProd,
-    imageOrigins: mediaOrigins,
+    imageOrigins: [...mediaOrigins, ...trackerImageOrigins],
+    defaultOrigins: clarityOrigins,
+    scriptOrigins: trackerScriptOrigins,
+    connectOrigins: trackerConnectOrigins,
     formActionOrigins: [adminOrigin],
     frameAncestors: draftToken ? [adminOrigin] : "'none'",
     // Video blocks embed YouTube's privacy-enhanced player.

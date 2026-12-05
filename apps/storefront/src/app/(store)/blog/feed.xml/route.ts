@@ -53,6 +53,7 @@ ${items}
     });
   }
   if (!shop) notFound();
+  if (shop.locked) return new Response('Not found', { status: 404 });
   const [origin, page] = await Promise.all([
     storeOrigin(),
     sf<Paginated<BlogPostCard>>('/blog', { query: { page: 1 } }),

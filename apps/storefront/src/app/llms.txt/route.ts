@@ -25,7 +25,7 @@ const money = (minor: number, currency: string) =>
   }).format(minor / 100);
 
 /**
- * llms.txt (https://llmstxt.org): a plain summary of what MakeeShop is, what it costs and where
+ * llms.txt (https://llmstxt.org): a plain summary of what Make E Shop is, what it costs and where
  * the details live, for AI assistants and answer engines. Built from live plan data.
  */
 export async function GET(): Promise<Response> {
@@ -69,7 +69,8 @@ ${planLines.join('\n') || '- See the pricing page.'}
 - Discounts, gift cards, customer segments, product reviews.
 - Staff accounts with roles, two-factor sign-in, audit log, developer API and webhooks (Pro).
 
-## Key pages
+## Product and business pages
+- [Home](${url}/): product overview and store setup paths.
 - [Shopify alternative in India](${url}/shopify-alternative-india): comparison, total costs, suitability and migration limits.
 - [Pricing](${url}/pricing): plans, trial, fees and FAQ.
 - [Features](${url}/features): everything a store can do.
@@ -77,12 +78,9 @@ ${FEATURE_AREAS.map((f) => `- [${f.name}](${url}/features/${f.slug})`).join('\n'
 - [Templates](${url}/templates): every storefront design.
 - [Switch](${url}/switch): moving from another platform.
 - [Security](${url}/security): how store data is protected.
-- [Contact](${url}/contact)
-- [About Make E Shop](${url}/about)
+- [About Make E Shop](${url}/about): product and company information.
+- [Contact](${url}/contact): support contact details.
 - [Business terms and policies](${url}/legal)
-
-## Common questions
-${INDIA_FAQS.map((faq) => `### ${faq.q}\n${faq.a}`).join('\n\n')}
 
 ## Guides
 ${GUIDES.map((g) => `- [${g.title}](${url}/guides/${g.slug})`).join('\n')}
@@ -90,6 +88,17 @@ ${GUIDES.map((g) => `- [${g.title}](${url}/guides/${g.slug})`).join('\n')}
 ## Articles
 ${MARKETING_ARTICLES.map((article) => `- [${article.title}](${url}/blog/${article.slug}/index.md): ${article.description}`).join('\n')}
 - [All articles](${url}/blog) · [RSS feed](${url}/blog/feed.xml)
+
+## Common questions
+${INDIA_FAQS.map((faq) => `### ${faq.q}\n${faq.a}`).join('\n\n')}
+
+## Machine-readable discovery
+- [Robots rules](${url}/robots.txt)
+- [XML sitemap](${url}/sitemap.xml)
+- [RSS feed](${url}/blog/feed.xml)
+- [This navigation file](${url}/llms.txt)
+
+Plan prices and feature availability can change. Use the live pricing and product pages for current terms. This file is a navigation aid, not a ranking or citation guarantee.
 `;
   return new Response(body, {
     headers: {
@@ -106,11 +115,12 @@ ${MARKETING_ARTICLES.map((article) => `- [${article.title}](${url}/blog/${articl
 async function storeLlms(): Promise<Response> {
   const shop = await getShop();
   if (!shop) notFound();
+  if (shop.locked) return new Response('Not found', { status: 404 });
   const [origin, posts] = await Promise.all([
     storeOrigin(),
-    sf<Paginated<BlogPostCard>>('/blog', { query: { page: 1 } }).catch(() => null),
+    sf<Paginated<BlogPostCard>>('/blog', { query: { page: 1 } }),
   ]);
-  const articles = (posts?.items ?? []).map(
+  const articles = posts.items.map(
     (p) =>
       `- [${p.title}](${origin}/blog/${p.handle}/index.md)${p.excerpt ? `: ${p.excerpt.replace(/\s+/g, ' ')}` : ''}`,
   );
@@ -120,7 +130,13 @@ async function storeLlms(): Promise<Response> {
 
 ## Shop
 - [All products](${origin}/collections/all)
-${articles.length ? `\n## Articles\n${articles.join('\n')}\n- [All articles](${origin}/blog) · [RSS](${origin}/blog/feed.xml)\n` : ''}`;
+${shop.collections.map((collection) => `- [${collection.title}](${origin}/collections/${collection.handle})`).join('\n')}
+${articles.length ? `\n## Articles\n${articles.join('\n')}\n- [All articles](${origin}/blog) · [RSS](${origin}/blog/feed.xml)\n` : ''}
+
+## Machine-readable discovery
+- [Robots rules](${origin}/robots.txt)
+- [XML sitemap](${origin}/sitemap.xml)
+- [This navigation file](${origin}/llms.txt)`;
   return new Response(body, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',

@@ -1,6 +1,7 @@
 import { Logo } from './logo';
 import { BRAND } from '@repo/contracts';
 import { fetchContact } from './public-api';
+import { CookiePreferencesButton } from './cookie-notice';
 import { apiDocsUrl, loginUrl, signupUrl } from './urls';
 
 const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
@@ -129,6 +130,7 @@ export async function SiteFooter() {
                 </a>
               </li>
             ))}
+            <li><CookiePreferencesButton /></li>
             <li>Plan prices are in Indian rupees, inclusive of all taxes.</li>
           </ul>
         </div>

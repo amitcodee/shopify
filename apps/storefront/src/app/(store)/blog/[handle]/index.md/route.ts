@@ -15,7 +15,8 @@ export async function GET(
   { params }: { params: Promise<{ handle: string }> },
 ): Promise<Response> {
   const { handle } = await params;
-  if (!(await getShop()) && isRootHost(await requestHost())) {
+  const shop = await getShop();
+  if (!shop && isRootHost(await requestHost())) {
     const article = findMarketingArticle(handle);
     if (!article) return new Response('Not found', { status: 404 });
     const origin = siteUrl();
@@ -61,6 +62,7 @@ export async function GET(
       },
     });
   }
+  if (!shop || shop.locked) return new Response('Not found', { status: 404 });
   let post: StorefrontBlogPost;
   try {
     post = await sf<StorefrontBlogPost>(`/blog/${encodeURIComponent(handle)}`);
@@ -68,7 +70,7 @@ export async function GET(
     if (isNotFound(error)) return new Response('Not found', { status: 404 });
     throw error;
   }
-  const [shop, origin] = await Promise.all([getShop(), storeOrigin()]);
+  const origin = await storeOrigin();
   const url = `${origin}/blog/${post.handle}`;
   const meta = [
     post.author ? `By ${post.author}` : null,

@@ -131,6 +131,37 @@ test('marketing blog articles publish canonical HTML, Markdown and RSS copies', 
   expect(await feed.text()).toContain('answer-engine-optimization-ecommerce');
 });
 
+test('optional analytics load only after opt-in and can be withdrawn', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route(/https:\/\/www\.googletagmanager\.com\/gtm\.js/, async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({ contentType: 'application/javascript', body: '' });
+  });
+  await page.route('https://www.clarity.ms/tag/zoefolndiv', async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({ contentType: 'application/javascript', body: '' });
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Cookie preferences' })).toBeVisible();
+  expect(requests).toEqual([]);
+  await page.getByRole('button', { name: 'Essential only' }).click();
+  await expect(page.getByRole('region', { name: 'Cookie preferences' })).toHaveCount(0);
+  expect(requests).toEqual([]);
+
+  await page.getByRole('button', { name: 'Cookie settings' }).click();
+  await page.getByRole('button', { name: 'Allow analytics' }).click();
+  await expect.poll(() => requests.length).toBe(2);
+  expect(requests.some((url) => url.includes('googletagmanager.com/gtm.js?id=GTM-K4D2K2TN'))).toBe(
+    true,
+  );
+  expect(requests).toContain('https://www.clarity.ms/tag/zoefolndiv');
+
+  await page.getByRole('button', { name: 'Cookie settings' }).click();
+  await page.getByRole('button', { name: 'Essential only' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('cp-cookie-consent'))).toBe('essential');
+});
+
 test('sitemap, crawler rules and answer summary expose only current marketing routes', async ({
   request,
 }) => {
@@ -146,13 +177,30 @@ test('sitemap, crawler rules and answer summary expose only current marketing ro
   expect(new Set(urls).size).toBe(urls.length);
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('OAI-SearchBot');
+  expect(robots).toContain('GPTBot');
+  expect(robots).toContain('ClaudeBot');
   expect(robots).toContain('Disallow: /checkout');
   expect(robots).toContain('Sitemap:');
+  expect(robots).toContain('http://localhost:3220/sitemap.xml');
   const llms = await (await request.get('/llms.txt')).text();
   expect(llms).toContain('# Make E Shop');
   expect(llms).toContain('/shopify-alternative-india');
   expect(llms).toContain('/blog/answer-engine-optimization-ecommerce/index.md');
+  expect(llms).toContain('/robots.txt');
+  expect(llms).toContain('/sitemap.xml');
+  expect(llms).toContain('/blog/feed.xml');
   expect(llms).not.toContain('/features/domains');
+
+  const platformResponse = await request.get('/');
+  const platformCsp = platformResponse.headers()['content-security-policy'] ?? '';
+  expect(platformCsp).toContain('https://www.clarity.ms');
+  expect(platformCsp).toContain('https://www.googletagmanager.com');
+  const tenantResponse = await request.get('http://127.0.0.1:3220/robots.txt', {
+    headers: { host: 'demo.localhost:3220' },
+  });
+  const tenantCsp = tenantResponse.headers()['content-security-policy'] ?? '';
+  expect(tenantCsp).not.toContain('clarity.ms');
+  expect(tenantCsp).not.toContain('googletagmanager.com');
 });
 
 test('deleted and unknown feature pages remain excluded from indexing', async ({ page }) => {

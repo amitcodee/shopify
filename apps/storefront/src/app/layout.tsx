@@ -11,6 +11,7 @@ import { marketingMetadata, siteUrl } from '@/lib/seo';
 import { StoreApps } from '@/components/apps/store-apps';
 import { EditorBridge } from '@/components/editor-bridge';
 import { ScrollReveal } from '@/components/landing/scroll-reveal';
+import { MarketingAnalytics } from '@/components/landing/marketing-analytics';
 import { THEME_SCRIPT } from '@/components/landing/theme-script';
 import { getCart, getShop, getThemePreview, isEditorPreview, isRootHost } from '@/lib/shop';
 import { themeAttributes, themeStyle } from '@/lib/theme';
@@ -91,7 +92,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <body
           className={`min-h-screen antialiased ${platform ? 'bg-mk-bg text-mk-fg' : 'bg-white text-zinc-900'}`}
         >
-          {platform ? <PlatformSite path={path}>{children}</PlatformSite> : children}
+          {platform ? (
+            <>
+              <MarketingAnalytics nonce={requestHeaders.get('x-nonce') ?? undefined} />
+              <PlatformSite path={path}>{children}</PlatformSite>
+            </>
+          ) : children}
         </body>
       </html>
     );

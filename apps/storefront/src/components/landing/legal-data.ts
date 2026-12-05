@@ -23,6 +23,7 @@ export interface LegalDoc {
 }
 
 export const LEGAL_UPDATED = '17 November 2026';
+const PRIVACY_UPDATED = '5 December 2026';
 
 const terms: LegalDoc = {
   slug: 'terms',
@@ -131,7 +132,7 @@ const privacy: LegalDoc = {
   slug: 'privacy',
   title: 'Privacy Policy',
   summary: 'What personal data we collect, why, how long we keep it and the choices you have.',
-  updated: LEGAL_UPDATED,
+  updated: PRIVACY_UPDATED,
   sections: [
     {
       id: 'scope',
@@ -177,10 +178,15 @@ const privacy: LegalDoc = {
                 'To show you who changed what, and to investigate abuse',
               ],
               ['Messages', 'Emails you send to support', 'To answer you'],
+              [
+                'Optional website analytics',
+                'Pages visited, interaction events, browser/device details and identifiers',
+                'To understand use of the Make E Shop marketing site, only after consent',
+              ],
             ],
           },
         },
-        'We do not receive or store payment card numbers: they are entered on Stripe’s or Razorpay’s hosted page. We do not use advertising or cross-site tracking cookies.',
+        'We do not receive or store payment card numbers: they are entered on Stripe’s or Razorpay’s hosted page. Optional analytics are limited to the Make E Shop marketing site and remain off until you choose to allow them.',
       ],
     },
     {
@@ -192,6 +198,7 @@ const privacy: LegalDoc = {
             'To provide the Service you signed up for (performance of our contract with you).',
             'To keep the Service secure and prevent fraud and abuse (our legitimate interests).',
             'To meet legal obligations, such as keeping invoices and responding to lawful requests.',
+            'To use optional website analytics, where you have given consent. You can withdraw that choice in Cookie settings.',
             'Where you have given consent — for example to a product newsletter — you can withdraw it at any time.',
           ],
         },
@@ -201,7 +208,7 @@ const privacy: LegalDoc = {
       id: 'sharing',
       title: 'Who we share it with',
       blocks: [
-        'We do not sell personal data. We share it only with service providers who help us run the Service, under contracts that require them to protect it:',
+        'We do not sell personal data. To operate the Service, we share data with service providers under contracts that require them to protect it:',
         {
           list: [
             'Hosting and database providers that store the Service’s data.',
@@ -212,6 +219,7 @@ const privacy: LegalDoc = {
           ],
         },
         'The current list of providers, what each receives and where, is on our Sub-processors page.',
+        'Separately, on the Make E Shop marketing site only, Microsoft Clarity and Google Tag Manager load after you allow analytics. Google Tag Manager may load tags configured for that site. These tools do not run on merchant storefronts; see the Cookie Policy for details.',
       ],
     },
     {
@@ -277,14 +285,49 @@ const cookies: LegalDoc = {
   slug: 'cookies',
   title: 'Cookie Policy',
   summary:
-    'The small number of essential cookies we use, what each one does and how long it lasts.',
-  updated: LEGAL_UPDATED,
+    'How essential storage and optional, consent-based analytics work on Make E Shop websites and merchant storefronts.',
+  updated: PRIVACY_UPDATED,
   sections: [
     {
       id: 'summary',
       title: 'The short version',
       blocks: [
-        'We only use cookies that are strictly necessary for the Service to work — to keep you signed in, remember your cart and currency, and protect password-protected stores. We do not use analytics, advertising or cross-site tracking cookies, so we do not ask for consent to them.',
+        'Essential storage keeps sign-in, cart and currency features working. On the Make E Shop marketing site only, Microsoft Clarity and analytics tags managed through Google Tag Manager load only if you choose “Allow analytics”. Optional analytics do not run on merchant storefronts.',
+      ],
+    },
+    {
+      id: 'analytics',
+      title: 'Optional analytics on the Make E Shop marketing site',
+      blocks: [
+        'Microsoft Clarity helps us understand page use and visitor interactions. Google Tag Manager loads the analytics tags configured for this site. These services may process page activity, browser/device details and identifiers under their own current terms. We do not load either service before you allow analytics.',
+        {
+          table: {
+            head: ['Technology', 'Purpose', 'Storage and control'],
+            rows: [
+              [
+                'Microsoft Clarity _clck',
+                'Keeps a site-specific Clarity identifier and preferences',
+                'Only after analytics consent; see Microsoft’s current cookie details for retention',
+              ],
+              [
+                'Microsoft Clarity _clsk',
+                'Connects page views into a Clarity session',
+                'Only after analytics consent; see Microsoft’s current cookie details for retention',
+              ],
+              [
+                'Other Microsoft Clarity cookies',
+                'May support Clarity analytics on Microsoft domains',
+                'Names and behavior can vary; see Microsoft’s current cookie details',
+              ],
+              [
+                'Google Tag Manager',
+                'Loads the analytics tags configured for the marketing site',
+                'Only after analytics consent; individual tags may use their own storage',
+              ],
+            ],
+          },
+        },
+        'You can read Microsoft Clarity’s current cookie list and consent guidance at https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-cookies and https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode. Google Tag Manager is a tag manager; the storage used depends on the tags configured in its container.',
       ],
     },
     {
@@ -339,21 +382,21 @@ const cookies: LegalDoc = {
             ],
           },
         },
-        'Stores cannot load third-party scripts: every store page sends a Content Security Policy that only allows our own code, so no tracking cookies can be added to them.',
+        'Merchant storefronts do not load these marketing analytics scripts. Their Content Security Policy does not allow the Clarity or Google Tag Manager hosts.',
       ],
     },
     {
       id: 'local-storage',
       title: 'Local storage',
       blocks: [
-        'This website and the merchant admin use your browser’s local storage for two small preferences: whether you have dismissed the cookie notice, and whether you chose the light or dark theme. They are never sent to our servers.',
+        'The Make E Shop marketing site stores your choice (essential only or analytics) in local storage under cp-cookie-consent so it can remember and apply that preference. This value stays in your browser and is not sent to our servers. The merchant admin also stores your light/dark theme preference locally.',
       ],
     },
     {
       id: 'control',
-      title: 'Controlling cookies',
+      title: 'Changing your choice',
       blocks: [
-        'You can block or delete cookies in your browser settings. Because ours are essential, blocking them will stop sign-in, carts and currency selection from working.',
+        'Use Cookie settings in the site footer to allow or withdraw optional analytics. If you withdraw consent after allowing it, we send updated denied-consent signals to Clarity and Google tags. You can also block or delete storage in your browser settings; blocking essential storage may affect sign-in, carts and currency selection on merchant storefronts.',
       ],
     },
     {
@@ -618,7 +661,7 @@ const subprocessors: LegalDoc = {
       id: 'about',
       title: 'About this list',
       blocks: [
-        'To run the Service we use a small number of third-party providers. Each is bound by a contract requiring it to protect personal data and use it only to provide its service to us. Payment gateways that you connect to your store (Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal) are your own providers, chosen and contracted by you, and are not listed here.',
+        'To run the Service we use a small number of third-party providers. Each is bound by a contract requiring it to protect personal data and use it only to provide its service to us. Payment gateways that you connect to your store (Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal) are your own providers, chosen and contracted by you, and are not listed here. Optional marketing-site analytics providers are described separately in the Cookie Policy; they do not process merchant storefront data.',
       ],
     },
     {
