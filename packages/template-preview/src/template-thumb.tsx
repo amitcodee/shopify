@@ -2143,7 +2143,12 @@ export function TemplateThumb({
       hero = (
         <div
           className="relative flex items-center justify-center overflow-hidden"
-          style={{ minHeight: phone ? '13em' : '16em', background: '#111', textAlign: 'center' }}
+          style={{
+            margin: `0 -${pad}em`,
+            minHeight: phone ? '13em' : '16em',
+            background: '#111',
+            textAlign: 'center',
+          }}
         >
           <div style={fill}>
             <Img src={hero1} priority={priority} />
@@ -2384,7 +2389,12 @@ export function TemplateThumb({
       hero = (
         <div
           className="relative overflow-hidden"
-          style={{ background: s.accentColor, color: onAccent, padding: '1.6em 1.4em' }}
+          style={{
+            margin: `0 -${pad}em`,
+            background: s.accentColor,
+            color: onAccent,
+            padding: `1.6em ${pad + 0.4}em`,
+          }}
         >
           <p
             className="absolute whitespace-nowrap"
@@ -2506,7 +2516,11 @@ export function TemplateThumb({
       hero = (
         <div
           className="relative overflow-hidden"
-          style={{ background: mix(s.accentColor, 9, s.backgroundColor), padding: '1.4em 1.4em 1.8em' }}
+          style={{
+            margin: `0 -${pad}em`,
+            background: mix(s.accentColor, 9, s.backgroundColor),
+            padding: `1.6em ${pad + 0.6}em 2em`,
+          }}
         >
           <p
             className="absolute whitespace-nowrap"
@@ -2588,21 +2602,18 @@ export function TemplateThumb({
                   borderRadius: '999px 999px 1.2em 1.2em',
                   boxShadow: '0 2.5em 4em -2.5em rgb(0 0 0 / 0.55)',
                 })}
-                <span
-                  className="absolute grid place-items-center"
-                  style={{
-                    top: '-0.5em',
-                    right: '-0.6em',
-                    width: '3.4em',
-                    height: '3.4em',
-                    borderRadius: 999,
-                    background: s.accentColor,
-                    color: onAccent,
-                    fontSize: '0.8em',
-                  }}
+                <svg
+                  viewBox="0 0 120 120"
+                  className="absolute"
+                  style={{ top: '-0.7em', right: '-0.7em', width: '3.6em', height: '3.6em', color: onAccent }}
                 >
-                  <Icon name="arrow" size={1} />
-                </span>
+                  <circle cx="60" cy="60" r="60" fill={s.accentColor} />
+                  <path id={`ring-${template.id}`} d="M60 18a42 42 0 1 1 0 84a42 42 0 1 1 0-84" fill="none" />
+                  <text fill="currentColor" style={{ fontSize: 11, fontWeight: 650, letterSpacing: '0.2em' }}>
+                    <textPath href={`#ring-${template.id}`}>SHOP THE EDIT · SHOP THE EDIT ·</textPath>
+                  </text>
+                  <path d="M52 60h16m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.5" fill="none" />
+                </svg>
                 <div
                   className="absolute flex items-center"
                   style={{
