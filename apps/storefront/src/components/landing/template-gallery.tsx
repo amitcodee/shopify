@@ -24,6 +24,19 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: 'name', label: 'Name: A to Z' },
 ];
 
+/** Page numbers to show: first, last, and two either side of the current one, with gaps. */
+function pageList(current: number, pages: number): (number | null)[] {
+  const keep = new Set([1, pages, current - 2, current - 1, current, current + 1, current + 2]);
+  const out: (number | null)[] = [];
+  for (let n = 1; n <= pages; n++) {
+    if (!keep.has(n)) continue;
+    const last = out[out.length - 1];
+    if (typeof last === 'number' && n - last > 1) out.push(null);
+    out.push(n);
+  }
+  return out;
+}
+
 const isNew = (t: ThemeTemplate) => NEW_STYLES.includes(t.style);
 const priceOf = (t: ThemeTemplate) => t.premium?.price ?? 0;
 const lookOf = (t: ThemeTemplate) =>
@@ -89,7 +102,12 @@ function matches(t: ThemeTemplate, filters: Filters): boolean {
 
 function Chevron({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className={`size-4 ${className}`}>
+    <svg
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      className={`size-4 ${className}`}
+    >
       <path
         fillRule="evenodd"
         d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
@@ -351,21 +369,27 @@ export function TemplateGallery({
             >
               ← Previous
             </button>
-            {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-current={n === current ? 'page' : undefined}
-                onClick={() => goTo(n)}
-                className={`size-10 rounded-lg text-sm font-semibold tabular-nums ${focusRing} ${
-                  n === current
-                    ? 'bg-mk-action text-mk-on-action'
-                    : 'text-mk-fg-soft hover:bg-mk-surface-2'
-                }`}
-              >
-                {n}
-              </button>
-            ))}
+            {pageList(current, pages).map((n, i) =>
+              n === null ? (
+                <span key={`gap-${i}`} aria-hidden="true" className="px-1 text-sm text-mk-dim">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={n}
+                  type="button"
+                  aria-current={n === current ? 'page' : undefined}
+                  onClick={() => goTo(n)}
+                  className={`size-10 rounded-lg text-sm font-semibold tabular-nums ${focusRing} ${
+                    n === current
+                      ? 'bg-mk-action text-mk-on-action'
+                      : 'text-mk-fg-soft hover:bg-mk-surface-2'
+                  }`}
+                >
+                  {n}
+                </button>
+              ),
+            )}
             <button
               type="button"
               disabled={current === pages}

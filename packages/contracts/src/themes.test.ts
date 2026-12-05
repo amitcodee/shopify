@@ -8,6 +8,7 @@ import {
   THEME_STYLES,
   TEMPLATE_LOOKS,
   THEME_TEMPLATES,
+  RETIRED_STYLES,
 } from './themes.js';
 
 function luminance(hex: string): number {
@@ -24,14 +25,14 @@ function contrast(a: string, b: string): number {
 }
 
 describe('theme templates', () => {
-  it('offers a curated catalog of exactly 100 templates, with unique ids and names', () => {
-    expect(THEME_TEMPLATES).toHaveLength(100);
-    for (const i of THEME_INDUSTRIES) expect(defaultTemplateFor(i.id)?.premium).toBeNull();
-    const uses = new Map<string, number>();
-    for (const t of THEME_TEMPLATES) uses.set(t.style, (uses.get(t.style) ?? 0) + 1);
-    expect(Math.max(...uses.values())).toBeLessThanOrEqual(3);
+  it('offers 300+ templates: every active style in every industry, unique ids and names', () => {
+    const active = THEME_STYLES.filter((s) => !RETIRED_STYLES.includes(s.id));
+    expect(THEME_TEMPLATES).toHaveLength(THEME_INDUSTRIES.length * active.length);
+    expect(THEME_TEMPLATES.length).toBeGreaterThanOrEqual(300);
+    expect(THEME_TEMPLATES.some((t) => RETIRED_STYLES.includes(t.style))).toBe(false);
     expect(new Set(THEME_TEMPLATES.map((t) => t.id)).size).toBe(THEME_TEMPLATES.length);
     expect(new Set(THEME_TEMPLATES.map((t) => t.name)).size).toBe(THEME_TEMPLATES.length);
+    for (const i of THEME_INDUSTRIES) expect(defaultTemplateFor(i.id)?.premium).toBeNull();
   });
 
   it('every template is a valid theme with readable colors', () => {

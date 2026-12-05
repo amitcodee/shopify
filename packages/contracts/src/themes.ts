@@ -1576,7 +1576,7 @@ const MORE_NAMES: Partial<Record<string, string>> = {
   'books-colorblock': 'Bold Type',
   'pets-circles': 'Pawprint',
   'wellness-slideshow': 'Serene',
-  'wellness-promo': 'Ritual',
+  'wellness-promo': 'Daybreak',
   'art-colorblock': 'Primary',
   'art-launch': 'Easel',
   'beauty-glow': 'Radiance',
@@ -1584,7 +1584,7 @@ const MORE_NAMES: Partial<Record<string, string>> = {
   'kids-glow': 'Sunny',
   'food-board': 'Harvest',
   'pets-board': 'Wagtail',
-  'kids-board': 'Playroom',
+  'kids-board': 'Playdate',
 };
 
 function buildTemplate(industry: Industry, style: Style, index: number): ThemeTemplate {
@@ -1608,7 +1608,7 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
       ? `${industry.label.split(' & ')[0]} ${style.label}`
       : (MORE_NAMES[`${industry.id}-${style.id}`] ??
         industry.names[index] ??
-        `${industry.label} ${style.label}`),
+        `${industry.label.split(' & ')[0]} ${style.label}`),
     industry: industry.id as ThemeIndustryId,
     industryLabel: industry.label,
     style: style.id as ThemeStyleId,
@@ -1622,12 +1622,10 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
 }
 
 /**
- * The curated catalog: exactly 100 templates. Each industry gets its own set of layouts that suit
- * it, no layout appears twice in an industry, and no layout is used more than three times in the
- * whole catalog (each reuse sits in a different industry, so palette, fonts and name differ).
- * The first entry of every industry is free and is the default for new stores in it.
+ * Each industry's hand-picked lead designs, in order. The first is free and is the default for
+ * new stores in that industry. Every other active style follows them (see THEME_TEMPLATES).
  */
-const CATALOG: { readonly [K in ThemeIndustryId]: readonly ThemeStyleId[] } = {
+const FEATURED: { readonly [K in ThemeIndustryId]: readonly ThemeStyleId[] } = {
   fashion: ['slideshow', 'float', 'panorama', 'collage', 'swiss', 'lookbook', 'luxe', 'marquee', 'atelier'],
   electronics: ['catalog', 'launch', 'rail', 'swiss', 'ticker', 'spotlight', 'mono', 'stack', 'cinema'],
   beauty: ['glow', 'float', 'arch', 'bento', 'circles', 'vitrine', 'wave', 'luxe', 'gallery'],
@@ -1656,9 +1654,38 @@ export const NEW_STYLES: readonly ThemeStyleId[] = [
   'collage',
 ];
 
-/** Every template, grouped by industry in catalog order (free before paid within an industry). */
+/**
+ * Plain early styles kept only so stores that still use them render; no longer offered as
+ * templates.
+ */
+export const RETIRED_STYLES: readonly ThemeStyleId[] = [
+  'minimal',
+  'classic',
+  'split',
+  'fullbleed',
+  'banner',
+  'duo',
+  'noir',
+  'editorial',
+  'bold',
+  'fresh',
+];
+
+/** An industry's styles in catalog order: its featured designs, then every other active style. */
+function catalogStyles(industry: ThemeIndustryId): ThemeStyleId[] {
+  const featured = FEATURED[industry];
+  const others = THEME_STYLES.map((s) => s.id as ThemeStyleId).filter(
+    (id) => !featured.includes(id) && !RETIRED_STYLES.includes(id),
+  );
+  return [...featured, ...others];
+}
+
+/**
+ * Every template: each industry in every active style. Grouped by industry; within one, free
+ * before paid, featured designs first.
+ */
 export const THEME_TEMPLATES: readonly ThemeTemplate[] = THEME_INDUSTRIES.flatMap((industry) =>
-  CATALOG[industry.id].map((styleId) => {
+  catalogStyles(industry.id).map((styleId) => {
     const index = THEME_STYLES.findIndex((s) => s.id === styleId);
     return buildTemplate(industry, THEME_STYLES[index]!, index);
   }),
@@ -1669,8 +1696,10 @@ export const THEME_TEMPLATES: readonly ThemeTemplate[] = THEME_INDUSTRIES.flatMa
     (a.premium?.price ?? 0) - (b.premium?.price ?? 0),
 );
 
+const BY_ID = new Map(THEME_TEMPLATES.map((t) => [t.id, t]));
+
 export function findThemeTemplate(id: string): ThemeTemplate | undefined {
-  return THEME_TEMPLATES.find((t) => t.id === id);
+  return BY_ID.get(id);
 }
 
 /** Paid styles (each covers all industries), in catalog order. */
@@ -1696,7 +1725,7 @@ export function premiumStyleOf(templateId: string): PremiumStyleId | null {
 
 /** The template a new store in this industry starts with. */
 export function defaultTemplateFor(industry: string): ThemeTemplate | undefined {
-  const first = (CATALOG as Record<string, readonly string[] | undefined>)[industry]?.[0];
+  const first = (FEATURED as Record<string, readonly string[] | undefined>)[industry]?.[0];
   return first ? findThemeTemplate(`${industry}-${first}`) : undefined;
 }
 

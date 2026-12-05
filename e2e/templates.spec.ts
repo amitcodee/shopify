@@ -31,10 +31,10 @@ test('a template picked at sign-up starts the store; merchant applies another an
   // Template store: filter, then apply a dark template.
   await merchant.goto(`${ADMIN_URL}/s/${storeId}/settings/theme`);
   await expect(merchant.getByText('Radiance').first()).toBeVisible();
-  await expect(merchant.getByText('100 templates')).toBeVisible();
+  await expect(merchant.getByText('420 templates')).toBeVisible();
   await merchant.getByRole('button', { name: 'Electronics & gadgets' }).click();
   await merchant.getByLabel('Search templates').fill('ign');
-  await expect(merchant.getByText('Showing 1 of 100 templates')).toBeVisible();
+  await expect(merchant.getByText('Showing 1 of 420 templates')).toBeVisible();
   await expect(merchant.getByRole('link', { name: 'Preview Ignite' })).toHaveAttribute(
     'href',
     /\?theme_preview=electronics-launch$/,
