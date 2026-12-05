@@ -82,7 +82,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 
 const MOCKS: Record<MockKind, () => ReactNode> = {
   storefront: () => {
-    const t = findThemeTemplate('beauty-split');
+    const t = findThemeTemplate('beauty-float');
     return (
       <div className="relative pb-10">
         <div className="overflow-hidden rounded-2xl shadow-[0_40px_80px_-40px_rgb(15_23_42/0.5)] ring-1 ring-slate-900/10">

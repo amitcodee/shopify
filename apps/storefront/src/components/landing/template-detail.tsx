@@ -30,6 +30,14 @@ const FONT_NAMES: Record<string, string> = {
 
 /** The homepage hero each design style draws (see the storefront's `Hero`). */
 const LAYOUTS: Record<string, string> = {
+  slideshow: 'Slideshow — full-width photo slides with centered type',
+  promo: 'Promo grid — a large banner beside two collection promos',
+  circles: 'Category circles — a round product photo and circular collection links',
+  launch: 'Launch — a dark product-launch hero with quick links',
+  float: 'Floating cards — a big photo with the headline on a floating card',
+  colorblock: 'Color block — a vivid band with a giant outlined wordmark',
+  panorama: 'Panorama — a wide banner over three collection cards',
+  collage: 'Collage — an asymmetric photo collage around a headline block',
   minimal: 'Minimal — one large photo, headline in the corner',
   bold: 'Bold — a full-color hero block',
   classic: 'Classic — centered headline over a photo strip',

@@ -71,7 +71,7 @@ export function TemplateGallery({
   )?.styles;
   const styleOptions = lookStyles
     ? THEME_STYLES.filter((s) => lookStyles.includes(s.id))
-    : THEME_STYLES;
+    : THEME_STYLES.filter((s) => THEME_TEMPLATES.some((t) => t.style === s.id));
   const visible = THEME_TEMPLATES.filter(
     (t) =>
       (!lookStyles || lookStyles.includes(t.style)) &&

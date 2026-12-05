@@ -1927,6 +1927,353 @@ export function Hero(props: HeroProps) {
         </section>
       );
 
+    case 'slideshow': {
+      // Scroll-snap slides: the lead photo with the headline, then one slide per extra photo.
+      // Dots are plain anchors, so it works without JavaScript.
+      const slides = [image, ...extras.slice(0, 2)].filter((s): s is HeroImage => s !== null);
+      return (
+        <section className={`store-section ${FULL_BLEED}`} aria-roledescription="carousel">
+          <div className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {(slides.length ? slides : [null]).map((slide, i) => (
+              <div
+                key={i}
+                id={`hero-slide-${i + 1}`}
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${Math.max(slides.length, 1)}`}
+                className="relative flex min-h-[32rem] w-full shrink-0 snap-center items-center justify-center bg-[#111111] text-center text-[#ffffff] sm:min-h-[40rem] lg:min-h-[44rem]"
+              >
+                {slide ? <Photo image={slide} eager={i === 0} /> : <Wash />}
+                <div className="absolute inset-0 bg-[#00000059]" />
+                <div className="relative max-w-3xl px-6">
+                  {i === 0 ? (
+                    <>
+                      <p className="eyebrow opacity-85">{shopName}</p>
+                      <h1 className="t-display on-photo mt-5 text-[2.75rem] break-words sm:text-6xl lg:text-7xl">
+                        {title}
+                      </h1>
+                      <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed opacity-90">
+                        {subtitle}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="t-display on-photo text-4xl break-words sm:text-5xl">{shopName}</p>
+                  )}
+                  <Cta label={cta} variant="btn-on-image" />
+                </div>
+              </div>
+            ))}
+          </div>
+          {slides.length > 1 ? (
+            <nav
+              aria-label="Slides"
+              className="absolute inset-x-0 bottom-6 flex justify-center gap-2"
+            >
+              {slides.map((_, i) => (
+                <a
+                  key={i}
+                  href={`#hero-slide-${i + 1}`}
+                  aria-label={`Slide ${i + 1}`}
+                  className="h-2 w-8 rounded-full bg-[#ffffff99] transition hover:bg-[#ffffff]"
+                />
+              ))}
+            </nav>
+          ) : null}
+        </section>
+      );
+    }
+
+    case 'promo': {
+      const promos = tiles.slice(0, 2);
+      return (
+        <section
+          className={`store-section grid gap-4 ${promos.length ? 'lg:grid-cols-[1.9fr_1fr]' : ''}`}
+        >
+          <div className="relative flex min-h-[24rem] items-center overflow-hidden rounded-xl bg-surface sm:min-h-[30rem]">
+            {image ? (
+              <>
+                <Photo image={image} sizes="(min-width: 1024px) 66vw, 100vw" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[var(--store-bg)] via-[color-mix(in_oklab,var(--store-bg)_70%,transparent)] to-transparent" />
+              </>
+            ) : (
+              <Wash className="opacity-50" />
+            )}
+            <div className="relative max-w-md p-7 sm:p-12">
+              <p className="eyebrow text-accent">{shopName}</p>
+              <h1 className="t-display mt-4 text-4xl text-brand break-words sm:text-5xl lg:text-6xl">
+                {title}
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-zinc-600">{subtitle}</p>
+              <Cta label={cta} className="mt-7" />
+            </div>
+          </div>
+          {promos.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {promos.map((tile, i) => (
+                <Link
+                  key={tile.href}
+                  href={tile.href}
+                  className={`group relative grid min-h-[11rem] grid-cols-[1fr_1fr] items-center overflow-hidden rounded-xl ${
+                    i === 0
+                      ? 'bg-[color-mix(in_oklab,var(--store-accent)_16%,var(--store-bg))]'
+                      : 'bg-[color-mix(in_oklab,var(--store-brand)_10%,var(--store-bg))]'
+                  }`}
+                >
+                  <span className="p-5 sm:p-6">
+                    <span className="t-title block text-lg break-words text-ink sm:text-xl">
+                      {tile.label}
+                    </span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent transition group-hover:translate-x-1">
+                      Shop now →
+                    </span>
+                  </span>
+                  <span className="relative h-full min-h-[11rem]">
+                    {tile.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={tile.image}
+                        srcSet={tile.imageSrcSet}
+                        sizes={tile.imageSrcSet ? '(min-width: 1024px) 16vw, 50vw' : undefined}
+                        alt=""
+                        className="media-zoom absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : null}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      );
+    }
+
+    case 'circles':
+      return (
+        <section className="store-section space-y-10">
+          <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-surface px-6 py-10 sm:px-12 md:grid-cols-[1.1fr_1fr] lg:px-16 lg:py-14">
+            <div>
+              <p className="eyebrow text-accent">{shopName}</p>
+              <h1 className="t-display mt-4 text-4xl text-brand break-words sm:text-6xl">
+                {title}
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+              <Cta label={cta} />
+            </div>
+            <div className="relative mx-auto aspect-square w-full max-w-md">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-4 translate-y-4 rounded-full bg-accent opacity-25"
+              />
+              <div className="absolute inset-0 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--store-accent)_20%,var(--store-bg))] ring-8 ring-[var(--store-bg)]">
+                {image ? <Photo image={image} sizes="(min-width: 768px) 28rem, 90vw" /> : <Wash />}
+              </div>
+            </div>
+          </div>
+          {tiles.length ? (
+            <ul className="flex flex-wrap justify-center gap-6 sm:gap-10">
+              {tiles.slice(0, 6).map((tile) => (
+                <li key={tile.href}>
+                  <Link href={tile.href} className="group flex w-24 flex-col items-center gap-3 text-center sm:w-28">
+                    <span className="relative size-24 overflow-hidden rounded-full bg-surface ring-1 ring-[color-mix(in_oklab,var(--store-text)_12%,transparent)] transition group-hover:ring-2 group-hover:ring-[var(--store-accent)] sm:size-28">
+                      {tile.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={tile.image}
+                          srcSet={tile.imageSrcSet}
+                          sizes={tile.imageSrcSet ? '7rem' : undefined}
+                          alt=""
+                          className="media-zoom absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="text-sm font-semibold break-words text-ink">{tile.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      );
+
+    case 'launch':
+      return (
+        <section className="store-section relative overflow-hidden rounded-3xl bg-[radial-gradient(90%_120%_at_85%_40%,color-mix(in_oklab,var(--store-accent)_38%,transparent),transparent_60%),linear-gradient(160deg,var(--store-surface),var(--store-bg))] ring-1 ring-[color-mix(in_oklab,var(--store-text)_10%,transparent)]">
+          <div className="grid items-center gap-10 px-6 py-12 sm:px-12 md:grid-cols-2 lg:px-16 lg:py-20">
+            <div>
+              <p className="eyebrow text-accent">{shopName}</p>
+              <h1 className="t-display mt-5 text-[2.75rem] text-brand break-words sm:text-6xl lg:text-7xl">
+                {title}
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed opacity-75">{subtitle}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Cta label={cta} variant="btn-accent" className="" />
+                <Link href="/collections" className="btn btn-ghost min-h-12 px-6 py-3 text-sm">
+                  Browse collections
+                </Link>
+              </div>
+              {tiles.length ? (
+                <ul className="mt-10 flex flex-wrap gap-2">
+                  {tiles.slice(0, 4).map((tile) => (
+                    <li key={tile.href}>
+                      <Link
+                        href={tile.href}
+                        className="inline-flex rounded-full px-4 py-1.5 text-xs font-semibold ring-1 ring-[color-mix(in_oklab,var(--store-text)_20%,transparent)] transition hover:ring-[var(--store-accent)]"
+                      >
+                        {tile.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-6 rounded-full bg-accent opacity-30 blur-3xl"
+              />
+              <div className="absolute inset-0 rotate-3 overflow-hidden rounded-3xl bg-surface shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_16%,transparent)]">
+                {image ? <Photo image={image} sizes="(min-width: 768px) 24rem, 90vw" /> : <Wash />}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'float':
+      return (
+        <section className="store-section relative">
+          <div className="relative min-h-[28rem] overflow-hidden rounded-3xl bg-surface sm:min-h-[38rem]">
+            {image ? <Photo image={image} /> : <Wash />}
+          </div>
+          <div className="relative -mt-24 mx-4 max-w-xl rounded-2xl bg-[var(--store-bg)] p-7 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)] sm:absolute sm:bottom-8 sm:left-8 sm:mx-0 sm:mt-0 sm:p-10">
+            <p className="eyebrow text-accent">{shopName}</p>
+            <h1 className="t-display mt-3 text-4xl text-brand break-words sm:text-5xl">{title}</h1>
+            <p className="mt-4 text-base leading-relaxed text-zinc-600">{subtitle}</p>
+            <Cta label={cta} className="mt-6" />
+          </div>
+          {extras[0] ? (
+            <Link
+              href="/collections/all"
+              className="group absolute top-6 right-6 hidden items-center gap-3 rounded-2xl bg-[var(--store-bg)] p-2.5 pr-5 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.5)] md:flex"
+            >
+              <span className="relative size-14 overflow-hidden rounded-xl">
+                <Photo image={extras[0]} eager={false} sizes="3.5rem" />
+              </span>
+              <span>
+                <span className="eyebrow block text-accent">New in</span>
+                <span className="mt-0.5 block text-sm font-semibold text-ink">
+                  Shop the latest →
+                </span>
+              </span>
+            </Link>
+          ) : null}
+        </section>
+      );
+
+    case 'colorblock':
+      return (
+        <section className={`store-section ${FULL_BLEED} bg-accent text-accent-contrast`}>
+          <p
+            aria-hidden="true"
+            className="t-display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[clamp(5rem,18vw,16rem)] leading-none whitespace-nowrap text-transparent opacity-30 [-webkit-text-stroke:2px_currentColor]"
+          >
+            {shopName}
+          </p>
+          <div className="store-container relative grid items-center gap-10 py-16 md:grid-cols-2 lg:py-24">
+            <div>
+              <h1 className="t-display text-[2.75rem] break-words sm:text-6xl lg:text-7xl">{title}</h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed opacity-90">{subtitle}</p>
+              <Cta label={cta} />
+            </div>
+            <div className="relative mx-auto aspect-square w-full max-w-md -rotate-3 overflow-hidden rounded-3xl bg-surface shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)] ring-8 ring-[color-mix(in_oklab,var(--store-bg)_85%,transparent)]">
+              {image ? <Photo image={image} sizes="(min-width: 768px) 28rem, 90vw" /> : <Wash />}
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'panorama': {
+      const cards = tiles.slice(0, 3);
+      return (
+        <section className="store-section space-y-4">
+          <div className="relative flex min-h-[22rem] items-end justify-center overflow-hidden rounded-lg bg-[#111111] text-center text-[#ffffff] sm:aspect-[21/9] sm:min-h-0">
+            {image ? <Photo image={image} /> : <Wash />}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#000000a6] via-[#00000026] to-transparent" />
+            <div className="relative max-w-2xl px-6 pb-10 sm:pb-14">
+              <h1 className="t-display on-photo text-4xl break-words sm:text-6xl">{title}</h1>
+              <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">
+                {subtitle}
+              </p>
+              <Cta label={cta} variant="btn-on-image" className="mt-6" />
+            </div>
+          </div>
+          {cards.length ? (
+            <div className={`grid gap-4 ${cards.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+              {cards.map((tile) => (
+                <Link key={tile.href} href={tile.href} className="group block">
+                  <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-surface">
+                    {tile.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={tile.image}
+                        srcSet={tile.imageSrcSet}
+                        sizes={tile.imageSrcSet ? '(min-width: 640px) 33vw, 100vw' : undefined}
+                        alt=""
+                        className="media-zoom absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : null}
+                  </span>
+                  <span className="mt-3 flex items-center justify-between gap-3">
+                    <span className="t-title text-lg break-words text-ink">{tile.label}</span>
+                    <span className="eyebrow shrink-0 text-accent transition group-hover:translate-x-1">
+                      Shop →
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      );
+    }
+
+    case 'collage': {
+      const [a, b] = extras;
+      const promo = tiles[0];
+      return (
+        <section className="store-section grid auto-rows-[minmax(9rem,auto)] gap-3 sm:gap-4 md:grid-cols-4">
+          <div className="relative min-h-[18rem] overflow-hidden rounded-xl bg-surface md:col-span-1 md:row-span-2">
+            {image ? <Photo image={image} sizes="(min-width: 768px) 25vw, 100vw" /> : <Wash />}
+          </div>
+          <div className="flex flex-col justify-center rounded-xl bg-brand p-7 text-brand-contrast md:col-span-2 md:row-span-1 sm:p-10">
+            <h1 className="t-display text-4xl break-words sm:text-5xl">{title}</h1>
+            <p className="mt-4 max-w-md text-base leading-relaxed opacity-85">{subtitle}</p>
+            <div>
+              <Cta label={cta} variant="btn-on-brand" className="mt-6" />
+            </div>
+          </div>
+          <div className="relative hidden min-h-[12rem] overflow-hidden rounded-xl bg-surface md:block">
+            {a ? <Photo image={a} eager={false} sizes="25vw" /> : <Wash />}
+          </div>
+          <div className="relative hidden min-h-[12rem] overflow-hidden rounded-xl bg-surface md:col-span-2 md:block">
+            {b ? <Photo image={b} eager={false} sizes="50vw" /> : <Wash />}
+          </div>
+          {promo ? (
+            <Link
+              href={promo.href}
+              className="group flex flex-col justify-end rounded-xl bg-accent p-6 text-accent-contrast"
+            >
+              <span className="t-title text-xl break-words">{promo.label}</span>
+              <span className="mt-2 text-xs font-semibold transition group-hover:translate-x-1">
+                Shop now →
+              </span>
+            </Link>
+          ) : (
+            <div aria-hidden="true" className="hidden rounded-xl bg-accent md:block" />
+          )}
+        </section>
+      );
+    }
+
     default:
       // Minimal: one large photo with the headline set into its lower corner.
       return image ? (

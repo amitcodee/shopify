@@ -49,13 +49,13 @@ describe('theme templates', () => {
   });
 
   it('applying a template keeps the merchant’s own words', () => {
-    const template = findThemeTemplate('beauty-classic');
-    expect(template?.name).toBe('Velvet');
+    const template = findThemeTemplate('beauty-arch');
+    expect(template?.name).toBe('Dew');
     const current = { ...THEME_TEMPLATES[0]!.settings, heroTitle: 'My shop', announcement: '' };
     const applied = applyThemeTemplate(template!, current);
-    expect(applied.preset).toBe('classic');
+    expect(applied.preset).toBe('split');
     expect(applied.settings.heroTitle).toBe('My shop');
-    expect(applied.settings.template).toBe('beauty-classic');
+    expect(applied.settings.template).toBe('beauty-arch');
     expect(applied.settings.headerStyle).toBe('centered');
     expect(applied.settings.announcement).toBe('');
 
@@ -67,16 +67,16 @@ describe('theme templates', () => {
       socialInstagram: 'https://instagram.com/shop',
       heroCta: 'Browse',
     };
-    const restyled = applyThemeTemplate(findThemeTemplate('art-noir')!, custom).settings;
+    const restyled = applyThemeTemplate(findThemeTemplate('electronics-launch')!, custom).settings;
     expect(restyled).toMatchObject({
       showNewsletter: false,
       trustItem1: 'Ships in 24h',
       socialInstagram: 'https://instagram.com/shop',
       heroCta: 'Browse',
-      cardStyle: 'overlay',
-      template: 'art-noir',
+      cardStyle: 'framed',
+      template: 'electronics-launch',
     });
-    expect(defaultTemplateFor('pets')?.id).toBe('pets-banner');
+    expect(defaultTemplateFor('pets')?.id).toBe('pets-circles');
     expect(defaultTemplateFor('nope')).toBeUndefined();
   });
 });
@@ -84,7 +84,7 @@ describe('theme templates', () => {
 describe('template copy', () => {
   it('replaces text that came from another template but keeps the merchant’s own', () => {
     const electronics = findThemeTemplate('electronics-catalog')!;
-    const books = findThemeTemplate('books-editorial')!;
+    const books = findThemeTemplate('books-promo')!;
     const fromElectronics = applyThemeTemplate(electronics, THEME_TEMPLATES[0]!.settings).settings;
     const restyled = applyThemeTemplate(books, {
       ...fromElectronics,
@@ -109,7 +109,8 @@ describe('theme settings', () => {
 
   it('puts every style in exactly one look, each with a real sample template', () => {
     const grouped = TEMPLATE_LOOKS.flatMap((look) => [...look.styles]);
-    expect([...grouped].sort()).toEqual(THEME_STYLES.map((s) => s.id as string).sort());
+    const used = [...new Set(THEME_TEMPLATES.map((t) => t.style as string))];
+    expect([...grouped].sort()).toEqual(used.sort());
     for (const look of TEMPLATE_LOOKS) expect(findThemeTemplate(look.sample)).toBeDefined();
   });
 });

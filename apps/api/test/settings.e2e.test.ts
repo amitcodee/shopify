@@ -430,7 +430,7 @@ describe('Shipping, taxes, discounts, domains, themes', () => {
     });
 
     // Every catalog template is a theme the API accepts as-is.
-    const template = findThemeTemplate('art-noir')!;
+    const template = findThemeTemplate('electronics-launch')!;
     const applied = { preset: template.preset, settings: template.settings };
     await ctx.http().put(`${admin}/theme`).set(merchant.auth).send(applied).expect(200);
     expect((await sf('get', '/shop').expect(200)).body.theme).toEqual(applied);

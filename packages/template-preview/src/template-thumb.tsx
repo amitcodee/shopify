@@ -2122,6 +2122,384 @@ export function TemplateThumb({
       );
       break;
     }
+    case 'slideshow': {
+      const arrow = (side: 'left' | 'right') => (
+        <span
+          className="absolute grid place-items-center"
+          style={{
+            [side]: '0.8em',
+            top: '50%',
+            transform: `translateY(-50%) ${side === 'left' ? 'scaleX(-1)' : ''}`,
+            width: '1.8em',
+            height: '1.8em',
+            borderRadius: 999,
+            background: 'rgb(255 255 255 / 0.85)',
+            color: '#111',
+          }}
+        >
+          <Icon name="arrow" size={0.8} />
+        </span>
+      );
+      hero = (
+        <div
+          className="relative flex items-center justify-center overflow-hidden"
+          style={{ minHeight: phone ? '13em' : '16em', background: '#111', textAlign: 'center' }}
+        >
+          <div style={fill}>
+            <Img src={hero1} priority={priority} />
+          </div>
+          <div style={{ ...fill, background: 'rgb(0 0 0 / 0.35)' }} />
+          {phone ? null : arrow('left')}
+          {phone ? null : arrow('right')}
+          <div className="relative" style={{ padding: '1em 3em', color: '#fff' }}>
+            {eyebrow(template.name, 'rgb(255 255 255 / 0.85)')}
+            {title('#ffffff', phone ? 1.6 : 2.3)}
+            {subtitle('#ffffff', 'center')}
+            {cta('#ffffff', '#111111')}
+          </div>
+          <div className="absolute flex" style={{ bottom: '0.8em', gap: '0.3em' }}>
+            {[0, 1, 2].map((d) => (
+              <span
+                key={d}
+                style={{
+                  width: '1.4em',
+                  height: '0.22em',
+                  borderRadius: 999,
+                  background: d === 0 ? '#fff' : 'rgb(255 255 255 / 0.5)',
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      );
+      break;
+    }
+    case 'promo': {
+      const promoCard = (label: string, n: number, bg: string) => (
+        <div
+          key={label}
+          className="grid grid-cols-2 items-center overflow-hidden"
+          style={{ background: bg, borderRadius: r, minHeight: '5.6em' }}
+        >
+          <div style={{ padding: '0.7em' }}>
+            <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0, color: s.textColor }}>
+              {label}
+            </p>
+            <p style={{ fontSize: '0.45em', fontWeight: 650, marginTop: '0.5em', color: s.accentColor }}>
+              Shop now →
+            </p>
+          </div>
+          {photo(extra(n), { height: '100%', minHeight: '5.6em' })}
+        </div>
+      );
+      hero = (
+        <div className={phone ? 'grid' : 'grid'} style={{ gridTemplateColumns: phone ? '1fr' : '1.9fr 1fr', gap: '0.6em' }}>
+          <div
+            className="relative flex items-center overflow-hidden"
+            style={{ borderRadius: r, minHeight: '11.8em', background: s.surfaceColor }}
+          >
+            <div style={fill}>
+              <Img src={hero1} priority={priority} />
+            </div>
+            <div
+              style={{
+                ...fill,
+                background: `linear-gradient(to right, ${s.backgroundColor}, ${mix(s.backgroundColor, 70, 'transparent')}, transparent)`,
+              }}
+            />
+            <div className="relative" style={{ padding: '1.2em', maxWidth: '60%' }}>
+              {eyebrow(template.name, s.accentColor)}
+              {title(s.brandColor, phone ? 1.5 : 1.9)}
+              {subtitle(muted)}
+              {cta()}
+            </div>
+          </div>
+          {phone ? null : (
+            <div className="grid" style={{ gap: '0.6em' }}>
+              {promoCard(categories[0] ?? 'New in', 1, mix(s.accentColor, 16, s.backgroundColor))}
+              {promoCard(categories[1] ?? 'Best sellers', 2, mix(s.brandColor, 10, s.backgroundColor))}
+            </div>
+          )}
+        </div>
+      );
+      break;
+    }
+    case 'circles':
+      hero = (
+        <div>
+          <div
+            className={phone ? 'grid' : 'grid grid-cols-2 items-center'}
+            style={{ background: s.surfaceColor, borderRadius: '1.6em', padding: '1.3em 1.4em', gap: '1em' }}
+          >
+            <div>
+              {eyebrow(template.name, s.accentColor)}
+              {title(s.brandColor, phone ? 1.6 : 2.1)}
+              {subtitle(muted)}
+              {cta()}
+            </div>
+            {phone ? null : (
+              <div className="relative" style={{ width: '78%', aspectRatio: '1', margin: '0 auto' }}>
+                <div
+                  style={{
+                    ...fill,
+                    transform: 'translate(0.5em, 0.5em)',
+                    borderRadius: 999,
+                    background: tint(s.accentColor, 25),
+                  }}
+                />
+                {photo(hero1, {
+                  ...fill,
+                  position: 'absolute',
+                  borderRadius: 999,
+                  border: `0.35em solid ${s.backgroundColor}`,
+                })}
+              </div>
+            )}
+          </div>
+          <div className="flex justify-center" style={{ gap: '1em', marginTop: '0.9em' }}>
+            {categories.slice(0, phone ? 3 : 5).map((c, i) => (
+              <div key={c} style={{ width: '3.6em', textAlign: 'center' }}>
+                {photo(extra(i + 1), {
+                  aspectRatio: '1',
+                  borderRadius: 999,
+                  border: `1px solid ${tint(s.textColor, 12)}`,
+                })}
+                <p className="truncate" style={{ fontSize: '0.45em', fontWeight: 650, marginTop: '0.5em' }}>
+                  {c}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+      break;
+    case 'launch':
+      hero = (
+        <div
+          className={phone ? 'grid' : 'grid grid-cols-2 items-center'}
+          style={{
+            borderRadius: '1.4em',
+            padding: '1.6em 1.5em',
+            gap: '1em',
+            background: `radial-gradient(90% 120% at 85% 40%, ${tint(s.accentColor, 38)}, transparent 60%), linear-gradient(160deg, ${s.surfaceColor}, ${s.backgroundColor})`,
+            border: `1px solid ${tint(s.textColor, 10)}`,
+          }}
+        >
+          <div>
+            {eyebrow(template.name, s.accentColor)}
+            {title(s.brandColor, phone ? 1.7 : 2.3)}
+            {subtitle(s.textColor)}
+            <div className="flex" style={{ gap: '0.4em', marginTop: '0.9em' }}>
+              <span style={button(s.accentColor, onAccent)}>{s.heroCta}</span>
+              <span style={{ ...buttonBase, border: `1px solid ${tint(s.textColor, 30)}`, color: s.textColor }}>
+                Collections
+              </span>
+            </div>
+            <div className="flex flex-wrap" style={{ gap: '0.3em', marginTop: '0.9em' }}>
+              {categories.slice(0, 3).map((c) => (
+                <span
+                  key={c}
+                  style={{
+                    fontSize: '0.42em',
+                    fontWeight: 650,
+                    padding: '0.35em 0.9em',
+                    borderRadius: 999,
+                    border: `1px solid ${tint(s.textColor, 22)}`,
+                  }}
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+          </div>
+          {phone ? null : (
+            <div className="relative" style={{ width: '70%', aspectRatio: '4 / 5', margin: '0 auto' }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: '-1em',
+                  borderRadius: 999,
+                  background: tint(s.accentColor, 35),
+                  filter: 'blur(1.5em)',
+                }}
+              />
+              {photo(hero1, {
+                ...fill,
+                position: 'absolute',
+                borderRadius: '1.2em',
+                transform: 'rotate(3deg)',
+                boxShadow: '0 2em 3em -1.5em rgb(0 0 0 / 0.8)',
+              })}
+            </div>
+          )}
+        </div>
+      );
+      break;
+    case 'float':
+      hero = (
+        <div className="relative">
+          {photo(hero1, { borderRadius: '1.4em', minHeight: phone ? '11em' : '15em' })}
+          <div
+            className={phone ? 'relative' : 'absolute'}
+            style={{
+              left: '1em',
+              bottom: '1em',
+              margin: phone ? '-3em 0.8em 0' : undefined,
+              maxWidth: phone ? undefined : '52%',
+              background: s.backgroundColor,
+              borderRadius: '1em',
+              padding: '1em 1.1em',
+              boxShadow: '0 1.5em 3em -1.5em rgb(0 0 0 / 0.45)',
+            }}
+          >
+            {eyebrow(template.name, s.accentColor)}
+            {title(s.brandColor, phone ? 1.4 : 1.7)}
+            {subtitle(muted)}
+            {cta()}
+          </div>
+          {phone ? null : (
+            <div
+              className="absolute flex items-center"
+              style={{
+                top: '0.9em',
+                right: '0.9em',
+                gap: '0.5em',
+                padding: '0.35em 0.8em 0.35em 0.35em',
+                background: s.backgroundColor,
+                borderRadius: '0.8em',
+                boxShadow: '0 1em 2em -1em rgb(0 0 0 / 0.5)',
+              }}
+            >
+              {photo(extra(1), { width: '2.2em', height: '2.2em', borderRadius: '0.5em' })}
+              <div>
+                <p style={{ ...eyebrowStyle, fontSize: '0.4em', color: s.accentColor }}>New in</p>
+                <p style={{ fontSize: '0.5em', fontWeight: 650, margin: '0.2em 0 0' }}>Shop the latest →</p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+      break;
+    case 'colorblock':
+      hero = (
+        <div
+          className="relative overflow-hidden"
+          style={{ background: s.accentColor, color: onAccent, padding: '1.6em 1.4em' }}
+        >
+          <p
+            className="absolute whitespace-nowrap"
+            style={{
+              ...heading,
+              left: 0,
+              right: 0,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              textAlign: 'center',
+              fontSize: '5em',
+              fontWeight: 800,
+              lineHeight: 1,
+              margin: 0,
+              color: 'transparent',
+              WebkitTextStroke: `1px ${onAccent}`,
+              opacity: 0.3,
+            }}
+          >
+            {template.name}
+          </p>
+          <div className={phone ? 'relative grid' : 'relative grid grid-cols-2 items-center'} style={{ gap: '1em' }}>
+            <div>
+              {title('currentColor', phone ? 1.7 : 2.3)}
+              {subtitle('currentColor')}
+              {cta()}
+            </div>
+            {phone ? null : (
+              photo(hero1, {
+                width: '78%',
+                aspectRatio: '1',
+                margin: '0 auto',
+                borderRadius: '1.2em',
+                transform: 'rotate(-3deg)',
+                border: `0.35em solid ${mix(s.backgroundColor, 85, 'transparent')}`,
+                boxShadow: '0 2em 3em -1.5em rgb(0 0 0 / 0.55)',
+              })
+            )}
+          </div>
+        </div>
+      );
+      break;
+    case 'panorama':
+      hero = (
+        <div>
+          <div
+            className="relative flex items-end justify-center overflow-hidden"
+            style={{ borderRadius: r, aspectRatio: phone ? '4 / 3' : '21 / 9', background: '#111', textAlign: 'center' }}
+          >
+            <div style={fill}>
+              <Img src={hero1} priority={priority} />
+            </div>
+            <div style={{ ...fill, background: 'linear-gradient(to top, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.15), transparent)' }} />
+            <div className="relative" style={{ padding: '0 1.5em 1.2em', color: '#fff' }}>
+              {title('#ffffff', phone ? 1.5 : 2)}
+              {subtitle('#ffffff', 'center')}
+              {cta('#ffffff', '#111111')}
+            </div>
+          </div>
+          <div className="grid" style={{ gridTemplateColumns: `repeat(${phone ? 2 : 3}, 1fr)`, gap: '0.6em', marginTop: '0.6em' }}>
+            {categories.slice(0, phone ? 2 : 3).map((c, i) => (
+              <div key={c}>
+                {photo(extra(i + 1), { aspectRatio: '4 / 3', borderRadius: r })}
+                <div className="flex justify-between" style={{ marginTop: '0.4em', alignItems: 'baseline' }}>
+                  <span style={{ ...heading, fontSize: '0.6em', fontWeight: 700 }}>{c}</span>
+                  <span style={{ ...eyebrowStyle, fontSize: '0.4em', color: s.accentColor }}>Shop →</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+      break;
+    case 'collage':
+      hero = phone ? (
+        <div className="grid" style={{ gap: '0.5em' }}>
+          {photo(hero1, { aspectRatio: '4 / 3', borderRadius: r })}
+          <div style={{ background: s.brandColor, color: onBrand, borderRadius: r, padding: '1em' }}>
+            {title('currentColor', 1.5)}
+            {subtitle('currentColor')}
+            {cta(onBrand, s.brandColor)}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: 'repeat(4, 1fr)', gridAutoRows: '6.4em', gap: '0.5em' }}
+        >
+          {photo(hero1, { gridRow: 'span 2', borderRadius: r })}
+          <div
+            style={{
+              gridColumn: 'span 2',
+              background: s.brandColor,
+              color: onBrand,
+              borderRadius: r,
+              padding: '0.9em 1.1em',
+            }}
+          >
+            {title('currentColor', 1.6, { marginTop: 0 })}
+            {cta(onBrand, s.brandColor, '0.6em')}
+          </div>
+          {photo(extra(1), { borderRadius: r })}
+          {photo(extra(2), { gridColumn: 'span 2', borderRadius: r })}
+          <div
+            className="flex flex-col justify-end"
+            style={{ background: s.accentColor, color: onAccent, borderRadius: r, padding: '0.7em' }}
+          >
+            <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0 }}>
+              {categories[0] ?? 'New in'}
+            </p>
+            <p style={{ fontSize: '0.45em', fontWeight: 650, marginTop: '0.3em' }}>Shop now →</p>
+          </div>
+        </div>
+      );
+      break;
     default:
       // minimal: one large photo with the headline set into its lower corner.
       hero = (

@@ -18,6 +18,15 @@ export default async function Page({
   const params = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
   return (
-    <TemplatesPage industry={first(params.industry)} price={first(params.price)} />
+    <TemplatesPage
+      query={{
+        price: first(params.price),
+        industry: first(params.industry),
+        look: first(params.look),
+        sort: first(params.sort),
+        page: first(params.page),
+        q: first(params.q),
+      }}
+    />
   );
 }
