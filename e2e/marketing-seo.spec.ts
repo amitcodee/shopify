@@ -250,16 +250,59 @@ test('sitemap, crawler rules and answer summary expose only current marketing ro
   expect(tenantCsp).not.toContain('googletagmanager.com');
 });
 
-test('deleted and unknown feature pages remain excluded from indexing', async ({ page }) => {
-  for (const path of ['/features/domains', '/features/not-a-feature']) {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
+test('all marketing 404 boundaries provide useful paths and stay out of the index', async ({
+  page,
+}) => {
+  const missingPaths = [
+    '/no-such-page',
+    '/features/domains',
+    '/features/not-a-feature',
+    '/guides/not-a-guide',
+    '/legal/not-a-policy',
+    '/templates/not-a-template',
+  ];
+  for (const path of missingPaths) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(
+      page.getByRole('heading', { name: 'This page took a wrong turn.', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Explore templates' })).toHaveAttribute(
+      'href',
+      '/templates',
+    );
+    await expect(page.getByRole('link', { name: 'Setup guides' })).toHaveAttribute(
+      'href',
+      '/guides',
+    );
     const robots = await page
       .locator('meta[name="robots"]')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content')).join(','));
     expect(robots).toContain('noindex');
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(schema.join('')).not.toContain('BreadcrumbList');
+  }
+});
+
+test('store-route 404s choose a recovery page for the request host', async ({ request }) => {
+  const platformResponse = await request.get('/cart', {
+    headers: { host: 'localhost:3220' },
+  });
+  expect(platformResponse.status()).toBe(404);
+  const platformHtml = await platformResponse.text();
+  expect(platformHtml).toContain('This page took a wrong turn.');
+  expect(platformHtml).toMatch(/<meta name="robots" content="[^"]*noindex/i);
+
+  for (const path of ['/cart', '/features/not-a-feature', '/templates/not-a-template']) {
+    const response = await request.get(path, {
+      headers: { host: 'missing.localhost:3220' },
+    });
+    expect(response.status(), path).toBe(404);
+    const html = await response.text();
+    expect(html).toContain('We couldn’t find this store.');
+    expect(html).toContain('Visit Make E Shop');
+    expect(html).toContain('Contact support');
+    expect(html).toMatch(/<meta name="robots" content="[^"]*noindex/i);
   }
 });
 

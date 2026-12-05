@@ -82,11 +82,30 @@ test('shopper browses a store by subdomain, searches, and manages the cart', asy
   expect(robots).toContain('Disallow: /checkout');
   expect(robots).toContain(`Sitemap: ${storefrontUrl(subdomain, '/sitemap.xml')}`);
 
+  const missingProduct = await shopper.goto(storefrontUrl(subdomain, '/products/no-such-product'));
+  expect(missingProduct?.status()).toBe(404);
+  await expect(shopper.getByRole('heading', { name: 'We couldn’t find that page.' })).toBeVisible();
+  await expect(shopper.getByRole('searchbox', { name: 'Search products' })).toBeVisible();
+  await expect(shopper.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute(
+    'href',
+    '/collections/all',
+  );
+
   // Unknown subdomains show a not-found page; the bare domain shows the platform landing.
   const unknown = await shopper.goto(storefrontUrl('no-such-store'));
   expect(unknown?.status()).toBe(404);
-  await expect(shopper.getByRole('heading', { name: 'Store not found' })).toBeVisible();
-  expect((await shopper.goto(storefrontUrl('no-such-store', '/cart')))?.status()).toBe(404);
+  await expect(
+    shopper.getByRole('heading', { name: 'We couldn’t find this store.' }),
+  ).toBeVisible();
+  await expect(shopper.getByRole('link', { name: 'Visit Make E Shop' })).toHaveAttribute(
+    'href',
+    'http://localhost:3200',
+  );
+  const unknownCart = await shopper.goto(storefrontUrl('no-such-store', '/cart'));
+  expect(unknownCart?.status()).toBe(404);
+  await expect(
+    shopper.getByRole('heading', { name: 'We couldn’t find this store.' }),
+  ).toBeVisible();
   const landing = await shopper.goto('http://localhost:3210/');
   expect(landing?.status()).toBe(200);
   await expect(
@@ -97,8 +116,11 @@ test('shopper browses a store by subdomain, searches, and manages the cart', asy
   ).toBeVisible();
   // Store-only routes and unknown paths are real 404s on the platform site.
   for (const path of ['/products/anything', '/cart', '/no-such-page']) {
-    expect((await shopper.goto(`http://localhost:3210${path}`))?.status()).toBe(404);
-    await expect(shopper.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    const response = await shopper.goto(`http://localhost:3210${path}`);
+    expect(response?.status()).toBe(404);
+    await expect(
+      shopper.getByRole('heading', { name: 'This page took a wrong turn.' }),
+    ).toBeVisible();
   }
   expect((await shopper.goto('http://localhost:3210/pricing'))?.status()).toBe(200);
 });
