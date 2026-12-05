@@ -58,7 +58,7 @@ export function platformEmail(email: PlatformEmail, siteUrl: string): EmailMessa
 <tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 4px 20px">
-<a href="${esc(siteUrl)}" style="font:800 22px/28px ${FONT};color:${INK};text-decoration:none;letter-spacing:-.02em">makee<span style="color:${BRAND}">shop</span></a>
+<a href="${esc(siteUrl)}" style="text-decoration:none"><img src="${esc(siteUrl)}/brand/logo.png" width="168" height="40" alt="MakeeShop" style="display:block;border:0;height:40px;width:168px;font:800 22px/40px ${FONT};color:${INK}"></a>
 </td></tr>
 <tr><td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:36px 32px">
 <h1 style="margin:0 0 16px;font:700 22px/30px ${FONT};color:${INK}">${esc(email.heading)}</h1>
