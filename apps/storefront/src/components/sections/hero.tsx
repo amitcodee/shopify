@@ -92,6 +92,13 @@ function Wash({ className = '' }: { className?: string }) {
   );
 }
 
+/** Splits a headline before its last word, so layouts can set that word apart. */
+function splitTitle(title: string): [string, string] {
+  const trimmed = title.trim();
+  const i = trimmed.lastIndexOf(' ');
+  return i > 0 ? [trimmed.slice(0, i), trimmed.slice(i + 1)] : ['', trimmed];
+}
+
 /** Pulls a full-bleed section out of the page column and up against the header. */
 const FULL_BLEED =
   'relative -mt-[var(--store-main-y)] ml-[calc(50%-50vw)] w-screen overflow-hidden';
@@ -2270,6 +2277,202 @@ export function Hero(props: HeroProps) {
           ) : (
             <div aria-hidden="true" className="hidden rounded-xl bg-accent md:block" />
           )}
+        </section>
+      );
+    }
+
+    case 'glow': {
+      const [lead, last] = splitTitle(title);
+      return (
+        <section
+          className={`store-section ${FULL_BLEED} bg-[color-mix(in_oklab,var(--store-accent)_9%,var(--store-bg))]`}
+        >
+          <p
+            aria-hidden="true"
+            className="t-display pointer-events-none absolute inset-x-0 top-6 text-center text-[clamp(5rem,17vw,15rem)] leading-none whitespace-nowrap text-brand opacity-[0.06] select-none"
+          >
+            {shopName}
+          </p>
+          <div className="store-container relative grid items-center gap-14 py-14 md:grid-cols-[1.05fr_1fr] lg:py-20">
+            <div>
+              <Link
+                href="/collections/all"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[var(--store-bg)] py-1 pr-4 pl-1 text-xs font-semibold text-ink shadow-sm ring-1 ring-[color-mix(in_oklab,var(--store-text)_10%,transparent)]"
+              >
+                <span className="relative size-7 overflow-hidden rounded-full bg-surface">
+                  {extras[1] ? <Photo image={extras[1]} eager={false} sizes="1.75rem" /> : null}
+                </span>
+                Just in · {shopName}
+                <span aria-hidden="true">→</span>
+              </Link>
+              <h1 className="t-display mt-7 text-[2.9rem] leading-[1.02] text-brand break-words sm:text-6xl lg:text-[4.75rem]">
+                {lead ? <>{lead} </> : null}
+                <em className="font-normal text-accent italic">{last}</em>
+              </h1>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Cta label={cta} className="" />
+                <Link href="/collections" className="btn btn-ghost min-h-12 px-6 py-3 text-sm">
+                  Explore collections
+                </Link>
+              </div>
+              {tiles.length ? (
+                <div className="mt-12 border-t border-[color-mix(in_oklab,var(--store-text)_12%,transparent)] pt-6">
+                  <p className="eyebrow text-zinc-500">Shop by category</p>
+                  <ul className="mt-4 flex flex-wrap gap-5">
+                    {tiles.slice(0, 4).map((tile) => (
+                      <li key={tile.href}>
+                        <Link href={tile.href} className="group flex items-center gap-3">
+                          <span className="relative size-12 overflow-hidden rounded-full bg-surface ring-2 ring-[var(--store-bg)] transition group-hover:ring-[var(--store-accent)]">
+                            {tile.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={tile.image}
+                                srcSet={tile.imageSrcSet}
+                                sizes={tile.imageSrcSet ? '3rem' : undefined}
+                                alt=""
+                                className="absolute inset-0 h-full w-full object-cover"
+                              />
+                            ) : null}
+                          </span>
+                          <span className="text-sm font-semibold text-ink">{tile.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+            <div className="relative mx-auto w-full max-w-md md:mr-0">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2rem] bg-surface shadow-[0_50px_90px_-50px_rgb(0_0_0/0.55)]">
+                {image ? <Photo image={image} sizes="(min-width: 768px) 28rem, 90vw" /> : <Wash />}
+              </div>
+              <svg
+                viewBox="0 0 120 120"
+                aria-hidden="true"
+                className="absolute -top-4 -right-2 size-28 text-accent-contrast motion-safe:animate-[spin_24s_linear_infinite] sm:-right-6"
+              >
+                <circle cx="60" cy="60" r="60" className="fill-[var(--store-accent)]" />
+                <path id="glow-ring" d="M60 18a42 42 0 1 1 0 84a42 42 0 1 1 0-84" fill="none" />
+                <text className="fill-current text-[11px] font-semibold tracking-[0.2em] uppercase">
+                  <textPath href="#glow-ring">Shop the edit · Shop the edit ·</textPath>
+                </text>
+                <path d="M52 60h16m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.5" fill="none" />
+              </svg>
+              <Link
+                href="/collections/all"
+                className="group absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-[var(--store-bg)] p-2.5 pr-5 shadow-[0_24px_50px_-24px_rgb(0_0_0/0.55)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_8%,transparent)] sm:-left-8"
+              >
+                <span className="relative size-16 overflow-hidden rounded-xl bg-surface">
+                  {extras[0] ? <Photo image={extras[0]} eager={false} sizes="4rem" /> : <Wash />}
+                </span>
+                <span>
+                  <span className="eyebrow block text-accent">Featured</span>
+                  <span className="mt-1 block text-sm font-semibold text-ink">
+                    Shop the collection
+                  </span>
+                  <span className="mt-0.5 block text-xs text-zinc-500 transition group-hover:translate-x-1">
+                    View all →
+                  </span>
+                </span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    case 'board': {
+      const [lead, last] = splitTitle(title);
+      const [first, ...rest] = tiles;
+      return (
+        <section className="store-section rounded-[2rem] bg-surface px-5 py-12 sm:px-10 lg:px-14 lg:py-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow inline-flex rounded-full bg-[var(--store-bg)] px-3.5 py-1.5 text-accent">
+              {shopName}
+            </p>
+            <h1 className="t-display mt-6 text-4xl leading-[1.05] text-brand break-words sm:text-6xl">
+              {lead ? <span className="block">{lead}</span> : null}
+              <em className="block font-normal italic">{last}</em>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <div className="flex flex-col justify-between gap-6 rounded-3xl bg-brand p-6 text-brand-contrast sm:p-7">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="eyebrow opacity-75">Collection</p>
+                  <p className="t-title mt-3 text-2xl break-words">{first?.label ?? 'All products'}</p>
+                </div>
+                <span className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--store-brand-contrast)_15%,transparent)]">
+                  {first?.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={first.image}
+                      srcSet={first.imageSrcSet}
+                      sizes={first.imageSrcSet ? '5rem' : undefined}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : null}
+                </span>
+              </div>
+              <div>
+                <Link
+                  href={first?.href ?? '/collections/all'}
+                  className="btn btn-on-brand min-h-10 px-5 py-2 text-xs"
+                >
+                  Shop now →
+                </Link>
+              </div>
+            </div>
+            <div className="rounded-3xl bg-[var(--store-bg)] p-6 ring-1 ring-[color-mix(in_oklab,var(--store-text)_8%,transparent)] sm:p-7">
+              <p className="eyebrow text-accent">Browse</p>
+              <ul className="mt-3 divide-y divide-[color-mix(in_oklab,var(--store-text)_10%,transparent)]">
+                {(rest.length ? rest.slice(0, 4) : [{ label: 'All products', href: '/collections/all' }]).map(
+                  (tile) => (
+                    <li key={tile.href}>
+                      <Link
+                        href={tile.href}
+                        className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-ink"
+                      >
+                        <span className="break-words">{tile.label}</span>
+                        <span
+                          aria-hidden="true"
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-surface transition group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-contrast"
+                        >
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </div>
+            <div className="relative flex min-h-[16rem] flex-col justify-end overflow-hidden rounded-3xl bg-[#111111] p-6 text-[#ffffff] sm:p-7">
+              {image ? <Photo image={image} sizes="(min-width: 768px) 33vw, 100vw" /> : <Wash />}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#000000b3] via-[#00000026] to-transparent" />
+              <div className="relative">
+                <p className="eyebrow opacity-85">Our pick</p>
+                <Cta label={cta} variant="btn-on-image" className="mt-3" />
+              </div>
+            </div>
+            <div className="flex flex-col items-start gap-5 rounded-3xl bg-accent p-5 text-accent-contrast sm:flex-row sm:items-center sm:p-6 md:col-span-3">
+              <span className="relative size-16 shrink-0 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--store-accent-contrast)_20%,transparent)]">
+                {extras[0] ? <Photo image={extras[0]} eager={false} sizes="4rem" /> : null}
+              </span>
+              <p className="flex-1 text-base leading-relaxed font-medium">
+                <span className="t-title block text-xl">{shopName}</span>
+                <span className="opacity-85">{subtitle}</span>
+              </p>
+              <Link
+                href="/collections/all"
+                className="inline-flex min-h-11 items-center rounded-full bg-[var(--store-accent-contrast)] px-5 text-sm font-semibold text-[var(--store-accent)] transition hover:opacity-90"
+              >
+                Shop all →
+              </Link>
+            </div>
+          </div>
         </section>
       );
     }

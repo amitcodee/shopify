@@ -76,7 +76,7 @@ describe('theme templates', () => {
       cardStyle: 'framed',
       template: 'electronics-launch',
     });
-    expect(defaultTemplateFor('pets')?.id).toBe('pets-circles');
+    expect(defaultTemplateFor('pets')?.id).toBe('pets-board');
     expect(defaultTemplateFor('nope')).toBeUndefined();
   });
 });

@@ -1436,6 +1436,44 @@ export const THEME_STYLES = [
       headingCase: 'normal',
     },
   },
+  {
+    id: 'glow',
+    label: 'Glow',
+    description: 'A layered editorial hero: ghost wordmark, arched portrait, floating product card and stamp',
+    preset: 'split',
+    palette: 2,
+    headingFont: 'serif',
+    tokens: {
+      headerStyle: 'inline',
+      cardStyle: 'framed',
+      radius: 'large',
+      buttonStyle: 'solid',
+      imageRatio: 'portrait',
+      gridColumns: 4,
+      density: 'comfortable',
+      footerStyle: 'columns',
+      headingCase: 'normal',
+    },
+  },
+  {
+    id: 'board',
+    label: 'Board',
+    description: 'A split serif headline over a board of collection cards and a promise strip',
+    preset: 'editorial',
+    palette: 1,
+    headingFont: 'serif',
+    tokens: {
+      headerStyle: 'inline',
+      cardStyle: 'bordered',
+      radius: 'large',
+      buttonStyle: 'soft',
+      imageRatio: 'square',
+      gridColumns: 4,
+      density: 'comfortable',
+      footerStyle: 'columns',
+      headingCase: 'normal',
+    },
+  },
 ] as const satisfies readonly Style[];
 
 export type ThemeStyleId = (typeof THEME_STYLES)[number]['id'];
@@ -1446,14 +1484,14 @@ export const TEMPLATE_LOOKS = [
     id: 'editorial',
     label: 'Editorial & luxury',
     description: 'Serif type, quiet space and a magazine pace',
-    styles: ['arch', 'float', 'panorama', 'swiss'],
+    styles: ['glow', 'arch', 'float', 'panorama', 'swiss'],
     sample: 'jewelry-panorama',
   },
   {
     id: 'graphic',
     label: 'Bold & graphic',
     description: 'Big type and strong color that stop the scroll',
-    styles: ['poster', 'bold', 'ticker', 'colorblock'],
+    styles: ['poster', 'ticker', 'colorblock'],
     sample: 'kids-colorblock',
   },
   {
@@ -1467,7 +1505,7 @@ export const TEMPLATE_LOOKS = [
     id: 'soft',
     label: 'Soft & modern',
     description: 'Rounded shapes and a light, friendly feel',
-    styles: ['slideshow', 'collage', 'bento', 'fresh', 'showroom', 'pop'],
+    styles: ['board', 'slideshow', 'collage', 'bento', 'showroom', 'pop'],
     sample: 'fashion-slideshow',
   },
   {
@@ -1541,6 +1579,12 @@ const MORE_NAMES: Partial<Record<string, string>> = {
   'wellness-promo': 'Ritual',
   'art-colorblock': 'Primary',
   'art-launch': 'Easel',
+  'beauty-glow': 'Radiance',
+  'sports-glow': 'Stride',
+  'kids-glow': 'Sunny',
+  'food-board': 'Harvest',
+  'pets-board': 'Wagtail',
+  'kids-board': 'Playroom',
 };
 
 function buildTemplate(industry: Industry, style: Style, index: number): ThemeTemplate {
@@ -1586,20 +1630,22 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
 const CATALOG: { readonly [K in ThemeIndustryId]: readonly ThemeStyleId[] } = {
   fashion: ['slideshow', 'float', 'panorama', 'collage', 'swiss', 'lookbook', 'luxe', 'marquee', 'atelier'],
   electronics: ['catalog', 'launch', 'rail', 'swiss', 'ticker', 'spotlight', 'mono', 'stack', 'cinema'],
-  beauty: ['float', 'fresh', 'arch', 'bento', 'circles', 'vitrine', 'wave', 'luxe', 'gallery'],
+  beauty: ['glow', 'float', 'arch', 'bento', 'circles', 'vitrine', 'wave', 'luxe', 'gallery'],
   home: ['showroom', 'promo', 'panorama', 'bento', 'collage', 'mosaic', 'cascade', 'vitrine', 'studio'],
-  food: ['market', 'fresh', 'circles', 'poster', 'pop', 'wave', 'cascade', 'marquee'],
+  food: ['board', 'market', 'circles', 'poster', 'pop', 'wave', 'cascade', 'marquee'],
   jewelry: ['slideshow', 'panorama', 'arch', 'float', 'luxe', 'vitrine', 'spotlight', 'atelier'],
-  sports: ['bold', 'poster', 'ticker', 'launch', 'rail', 'stack', 'marquee', 'cinema'],
-  kids: ['pop', 'bento', 'colorblock', 'fresh', 'bold', 'wave', 'mosaic', 'lookbook'],
+  sports: ['glow', 'poster', 'ticker', 'launch', 'rail', 'stack', 'marquee', 'cinema'],
+  kids: ['board', 'pop', 'bento', 'colorblock', 'glow', 'wave', 'mosaic', 'lookbook'],
   books: ['promo', 'collage', 'swiss', 'colorblock', 'catalog', 'lookbook', 'mono', 'magazine'],
-  pets: ['circles', 'market', 'pop', 'showroom', 'bold', 'cascade', 'mosaic', 'stack'],
+  pets: ['board', 'circles', 'market', 'pop', 'showroom', 'cascade', 'mosaic', 'stack'],
   wellness: ['slideshow', 'showroom', 'promo', 'arch', 'rail', 'spotlight', 'mono', 'gallery'],
   art: ['poster', 'launch', 'colorblock', 'ticker', 'market', 'catalog', 'studio', 'magazine'],
 };
 
 /** Styles added most recently, badged "New" in the template store. */
 export const NEW_STYLES: readonly ThemeStyleId[] = [
+  'glow',
+  'board',
   'slideshow',
   'promo',
   'circles',

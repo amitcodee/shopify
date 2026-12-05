@@ -9,9 +9,9 @@ test('a template picked at sign-up starts the store; merchant applies another an
 
   // Sign-up link from the marketing site carries the email and the chosen template.
   await merchant.goto(
-    `${ADMIN_URL}/signup?email=${encodeURIComponent(email)}&template=beauty-classic`,
+    `${ADMIN_URL}/signup?email=${encodeURIComponent(email)}&template=beauty-glow`,
   );
-  await expect(merchant.getByText(/start with the “Velvet” template/)).toBeVisible();
+  await expect(merchant.getByText(/start with the “Radiance” template/)).toBeVisible();
   await expect(merchant.getByLabel('Email')).toHaveValue(email);
   await merchant.getByLabel('Your name').fill('Template Merchant');
   await merchant.getByLabel('Password').fill('e2e-password-123456');
@@ -22,39 +22,39 @@ test('a template picked at sign-up starts the store; merchant applies another an
   await expect(merchant.getByLabel('What will you sell?')).toHaveValue('beauty');
   const { subdomain, storeId } = await createStore(merchant, 'Glow Lab', { payments: false });
 
-  // The store starts with Velvet (Beauty · Classic).
+  // The store starts with Radiance (Beauty · Glow).
   const shopper = await browser.newPage();
   await shopper.goto(storefrontUrl(subdomain));
-  await expect(shopper.locator('body')).toHaveAttribute('data-card', 'bordered');
+  await expect(shopper.locator('body')).toHaveAttribute('data-card', 'framed');
   await expect(shopper.locator('body')).not.toHaveAttribute('data-dark', '');
 
   // Template store: filter, then apply a dark template.
   await merchant.goto(`${ADMIN_URL}/s/${storeId}/settings/theme`);
-  await expect(merchant.getByText('Velvet').first()).toBeVisible();
-  await expect(merchant.getByText('288 templates')).toBeVisible();
-  await merchant.getByRole('button', { name: 'Pet supplies' }).click();
-  await merchant.getByLabel('Search templates').fill('moon');
-  await expect(merchant.getByText('Showing 1 of 288 templates')).toBeVisible();
-  await expect(merchant.getByRole('link', { name: 'Preview Moonpaw' })).toHaveAttribute(
+  await expect(merchant.getByText('Radiance').first()).toBeVisible();
+  await expect(merchant.getByText('100 templates')).toBeVisible();
+  await merchant.getByRole('button', { name: 'Electronics & gadgets' }).click();
+  await merchant.getByLabel('Search templates').fill('ign');
+  await expect(merchant.getByText('Showing 1 of 100 templates')).toBeVisible();
+  await expect(merchant.getByRole('link', { name: 'Preview Ignite' })).toHaveAttribute(
     'href',
-    /\?theme_preview=pets-noir$/,
+    /\?theme_preview=electronics-launch$/,
   );
-  await merchant.getByRole('button', { name: 'Apply Moonpaw' }).click();
-  await expect(merchant.getByText(/“Moonpaw” applied/)).toBeVisible();
+  await merchant.getByRole('button', { name: 'Apply Ignite' }).click();
+  await expect(merchant.getByText(/“Ignite” applied/)).toBeVisible();
 
   await shopper.reload();
   await expect(shopper.locator('body')).toHaveAttribute('data-dark', '');
-  await expect(shopper.locator('body')).toHaveAttribute('data-card', 'overlay');
+  await expect(shopper.locator('body')).toHaveAttribute('data-card', 'framed');
 
   // Shoppers (or the merchant) can preview any template without saving it.
-  await shopper.goto(storefrontUrl(subdomain, '/?theme_preview=fashion-bold'));
-  await expect(shopper.getByText('Previewing “Runway”')).toBeVisible();
+  await shopper.goto(storefrontUrl(subdomain, '/?theme_preview=kids-colorblock'));
+  await expect(shopper.getByText('Previewing “Crayon”')).toBeVisible();
   await expect(shopper.locator('body')).toHaveAttribute('data-card', 'shadow');
   await shopper.goto(storefrontUrl(subdomain, '/collections/all'));
-  await expect(shopper.getByText('Previewing “Runway”')).toBeVisible();
+  await expect(shopper.getByText('Previewing “Crayon”')).toBeVisible();
   await shopper.getByRole('link', { name: 'Exit preview' }).click();
   await expect(shopper.getByText(/Previewing/)).toHaveCount(0);
-  await expect(shopper.locator('body')).toHaveAttribute('data-card', 'overlay');
+  await expect(shopper.locator('body')).toHaveAttribute('data-card', 'framed');
 
   // Unknown templates are ignored.
   await shopper.goto(storefrontUrl(subdomain, '/?theme_preview=not-a-template'));

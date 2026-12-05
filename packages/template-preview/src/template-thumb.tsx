@@ -2500,6 +2500,261 @@ export function TemplateThumb({
         </div>
       );
       break;
+    case 'glow': {
+      const words = template.sample.heroTitle.trim().split(' ');
+      const last = words.pop() ?? '';
+      hero = (
+        <div
+          className="relative overflow-hidden"
+          style={{ background: mix(s.accentColor, 9, s.backgroundColor), padding: '1.4em 1.4em 1.8em' }}
+        >
+          <p
+            className="absolute whitespace-nowrap"
+            style={{
+              ...heading,
+              left: 0,
+              right: 0,
+              top: '0.2em',
+              textAlign: 'center',
+              fontSize: '5em',
+              lineHeight: 1,
+              margin: 0,
+              color: s.brandColor,
+              opacity: 0.06,
+            }}
+          >
+            {template.name}
+          </p>
+          <div className={phone ? 'relative grid' : 'relative grid grid-cols-2 items-center'} style={{ gap: '1.4em' }}>
+            <div>
+              <span
+                className="inline-flex items-center"
+                style={{
+                  gap: '0.4em',
+                  padding: '0.2em 0.7em 0.2em 0.2em',
+                  borderRadius: 999,
+                  background: s.backgroundColor,
+                  fontSize: '0.45em',
+                  fontWeight: 650,
+                  boxShadow: '0 0.2em 0.6em -0.2em rgb(0 0 0 / 0.2)',
+                }}
+              >
+                <span className="block overflow-hidden" style={{ width: '1.8em', height: '1.8em', borderRadius: 999 }}>
+                  <Img src={extra(2)} square priority={priority} />
+                </span>
+                Just in · {template.name} →
+              </span>
+              <p
+                style={{
+                  ...heading,
+                  color: s.brandColor,
+                  fontSize: phone ? '1.8em' : '2.4em',
+                  lineHeight: 1.02,
+                  fontWeight: 700,
+                  margin: '0.45em 0 0',
+                }}
+              >
+                {words.join(' ')}{' '}
+                <em style={{ color: s.accentColor, fontWeight: 400 }}>{last}</em>
+              </p>
+              {subtitle(muted)}
+              <div className="flex items-center" style={{ gap: '0.4em', marginTop: '0.9em' }}>
+                <span style={button(s.brandColor, onBrand)}>
+                  {s.heroCta}
+                  <Icon name="arrow" size={1.05} />
+                </span>
+                <span style={{ ...buttonBase, border: `1px solid ${tint(s.textColor, 25)}`, color: s.textColor }}>
+                  Explore
+                </span>
+              </div>
+              <div
+                className="flex"
+                style={{ gap: '0.7em', marginTop: '1em', paddingTop: '0.7em', borderTop: `1px solid ${tint(s.textColor, 12)}` }}
+              >
+                {categories.slice(0, 3).map((c, i) => (
+                  <span key={c} className="flex items-center" style={{ gap: '0.35em' }}>
+                    <span className="block overflow-hidden" style={{ width: '1.5em', height: '1.5em', borderRadius: 999 }}>
+                      <Img src={extra(i + 1)} square priority={priority} />
+                    </span>
+                    <span style={{ fontSize: '0.45em', fontWeight: 650 }}>{c}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+            {phone ? null : (
+              <div className="relative" style={{ width: '82%', marginLeft: 'auto' }}>
+                {photo(hero1, {
+                  aspectRatio: '4 / 5',
+                  borderRadius: '999px 999px 1.2em 1.2em',
+                  boxShadow: '0 2.5em 4em -2.5em rgb(0 0 0 / 0.55)',
+                })}
+                <span
+                  className="absolute grid place-items-center"
+                  style={{
+                    top: '-0.5em',
+                    right: '-0.6em',
+                    width: '3.4em',
+                    height: '3.4em',
+                    borderRadius: 999,
+                    background: s.accentColor,
+                    color: onAccent,
+                    fontSize: '0.8em',
+                  }}
+                >
+                  <Icon name="arrow" size={1} />
+                </span>
+                <div
+                  className="absolute flex items-center"
+                  style={{
+                    left: '-1em',
+                    bottom: '-0.8em',
+                    gap: '0.5em',
+                    padding: '0.35em 0.9em 0.35em 0.35em',
+                    background: s.backgroundColor,
+                    borderRadius: '0.8em',
+                    boxShadow: '0 1em 2em -1em rgb(0 0 0 / 0.5)',
+                  }}
+                >
+                  {photo(extra(1), { width: '2.4em', height: '2.4em', borderRadius: '0.5em' })}
+                  <div>
+                    <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: s.accentColor }}>Featured</p>
+                    <p style={{ fontSize: '0.5em', fontWeight: 650, margin: '0.2em 0 0' }}>
+                      Shop the collection
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+      break;
+    }
+    case 'board': {
+      const words = template.sample.heroTitle.trim().split(' ');
+      const last = words.pop() ?? '';
+      const card: CSSProperties = { borderRadius: '1.1em', padding: '0.9em' };
+      hero = (
+        <div style={{ background: s.surfaceColor, borderRadius: '1.5em', padding: '1.4em 1.1em' }}>
+          <div style={{ textAlign: 'center' }}>
+            <span
+              style={{
+                ...eyebrowStyle,
+                display: 'inline-block',
+                fontSize: '0.42em',
+                color: s.accentColor,
+                background: s.backgroundColor,
+                padding: '0.4em 0.9em',
+                borderRadius: 999,
+              }}
+            >
+              {template.name}
+            </span>
+            <p
+              style={{
+                ...heading,
+                color: s.brandColor,
+                fontSize: phone ? '1.6em' : '2.1em',
+                lineHeight: 1.05,
+                fontWeight: 700,
+                margin: '0.4em 0 0',
+              }}
+            >
+              {words.join(' ')}
+              <br />
+              <em style={{ fontWeight: 400 }}>{last}</em>
+            </p>
+            {subtitle(muted, 'center')}
+          </div>
+          <div
+            className="grid"
+            style={{ gridTemplateColumns: phone ? '1fr' : 'repeat(3, 1fr)', gap: '0.5em', marginTop: '1em' }}
+          >
+            <div className="flex flex-col justify-between" style={{ ...card, background: s.brandColor, color: onBrand, gap: '0.8em' }}>
+              <div className="flex justify-between" style={{ gap: '0.5em' }}>
+                <div>
+                  <p style={{ ...eyebrowStyle, fontSize: '0.38em', opacity: 0.75 }}>Collection</p>
+                  <p style={{ ...heading, fontSize: '0.8em', fontWeight: 700, margin: '0.3em 0 0' }}>
+                    {categories[0] ?? 'All products'}
+                  </p>
+                </div>
+                {photo(extra(1), { width: '2.6em', height: '2.6em', borderRadius: '0.6em', flex: 'none' })}
+              </div>
+              <span style={{ ...button(onBrand, s.brandColor), alignSelf: 'flex-start', fontSize: '0.45em' }}>
+                Shop now →
+              </span>
+            </div>
+            {phone ? null : (
+              <div style={{ ...card, background: s.backgroundColor, border: `1px solid ${tint(s.textColor, 8)}` }}>
+                <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: s.accentColor }}>Browse</p>
+                {categories.slice(1, 4).map((c, i) => (
+                  <div
+                    key={c}
+                    className="flex items-center justify-between"
+                    style={{
+                      padding: '0.45em 0',
+                      borderTop: i ? `1px solid ${tint(s.textColor, 10)}` : 0,
+                      fontSize: '0.55em',
+                      fontWeight: 650,
+                    }}
+                  >
+                    <span className="truncate">{c}</span>
+                    <span
+                      className="grid place-items-center"
+                      style={{ width: '1.6em', height: '1.6em', borderRadius: 999, background: s.surfaceColor }}
+                    >
+                      <Icon name="arrow" size={0.8} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {phone ? null : (
+              <div className="relative flex items-end overflow-hidden" style={{ ...card, minHeight: '7em', background: '#111' }}>
+                <div style={fill}>
+                  <Img src={hero1} priority={priority} />
+                </div>
+                <div style={{ ...fill, background: 'linear-gradient(to top, rgb(0 0 0 / 0.7), transparent)' }} />
+                <div className="relative">
+                  <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: '#fff' }}>Our pick</p>
+                  {cta('#ffffff', '#111111', '0.4em')}
+                </div>
+              </div>
+            )}
+            <div
+              className="flex items-center"
+              style={{
+                ...card,
+                gridColumn: phone ? undefined : 'span 3',
+                background: s.accentColor,
+                color: onAccent,
+                gap: '0.7em',
+              }}
+            >
+              {photo(extra(2), { width: '2.4em', height: '2.4em', borderRadius: 999, flex: 'none' })}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0 }}>{template.name}</p>
+                <p className="truncate" style={{ fontSize: '0.45em', opacity: 0.85, margin: '0.2em 0 0' }}>
+                  {s.heroSubtitle}
+                </p>
+              </div>
+              <span
+                style={{
+                  ...buttonBase,
+                  borderRadius: 999,
+                  background: onAccent,
+                  color: s.accentColor,
+                  fontSize: '0.45em',
+                }}
+              >
+                Shop all →
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+      break;
+    }
     default:
       // minimal: one large photo with the headline set into its lower corner.
       hero = (

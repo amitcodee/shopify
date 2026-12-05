@@ -30,6 +30,8 @@ const FONT_NAMES: Record<string, string> = {
 
 /** The homepage hero each design style draws (see the storefront's `Hero`). */
 const LAYOUTS: Record<string, string> = {
+  glow: 'Glow — layered editorial hero with an arched portrait and floating product card',
+  board: 'Board — split serif headline over a board of collection cards',
   slideshow: 'Slideshow — full-width photo slides with centered type',
   promo: 'Promo grid — a large banner beside two collection promos',
   circles: 'Category circles — a round product photo and circular collection links',
