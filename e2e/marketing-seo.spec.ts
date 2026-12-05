@@ -88,7 +88,9 @@ test('marketing blog articles publish canonical HTML, Markdown and RSS copies', 
   expect(index?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Practical guides');
   await expect(
-    page.getByRole('link', { name: 'AEO, GEO and AI Search for Ecommerce: A Useful Content Guide' }),
+    page.getByRole('link', {
+      name: 'AEO, GEO and AI Search for Ecommerce: A Useful Content Guide',
+    }),
   ).toHaveAttribute('href', '/blog/answer-engine-optimization-ecommerce');
 
   const articlePath = '/blog/answer-engine-optimization-ecommerce';
@@ -101,17 +103,15 @@ test('marketing blog articles publish canonical HTML, Markdown and RSS copies', 
     'href',
     `${canonical}/index.md`,
   );
-  const schema = await page
-    .locator('script[type="application/ld+json"]')
-    .evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
-        const data = JSON.parse(node.textContent ?? '{}');
-        return data['@graph'] ?? [data];
-      }),
-    );
-  expect(
-    schema.find((entity) => entity['@type'] === 'BlogPosting')?.headline,
-  ).toBe('AEO, GEO and AI Search for Ecommerce: A Useful Content Guide');
+  const schema = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.flatMap((node) => {
+      const data = JSON.parse(node.textContent ?? '{}');
+      return data['@graph'] ?? [data];
+    }),
+  );
+  expect(schema.find((entity) => entity['@type'] === 'BlogPosting')?.headline).toBe(
+    'AEO, GEO and AI Search for Ecommerce: A Useful Content Guide',
+  );
   const faq = schema.find((entity) => entity['@type'] === 'FAQPage');
   expect(faq.mainEntity.length).toBeGreaterThan(0);
   for (const [index, question] of faq.mainEntity.entries()) {
@@ -131,7 +131,7 @@ test('marketing blog articles publish canonical HTML, Markdown and RSS copies', 
   expect(await feed.text()).toContain('answer-engine-optimization-ecommerce');
 });
 
-test('optional analytics load only after opt-in and can be withdrawn', async ({ page }) => {
+test('GTM uses denied consent by default while Clarity remains opt-in', async ({ page }) => {
   const requests: string[] = [];
   await page.route(/https:\/\/www\.googletagmanager\.com\/gtm\.js/, async (route) => {
     requests.push(route.request().url());
@@ -144,22 +144,69 @@ test('optional analytics load only after opt-in and can be withdrawn', async ({ 
 
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Cookie preferences' })).toBeVisible();
-  expect(requests).toEqual([]);
-  await page.getByRole('button', { name: 'Essential only' }).click();
+  expect(requests.filter((url) => url.includes('googletagmanager.com/gtm.js'))).toHaveLength(1);
+  expect(requests.filter((url) => url.includes('clarity.ms/tag/'))).toEqual([]);
+  const readConsentCalls = () =>
+    page.evaluate(() => {
+      const entries = (window as Window & { dataLayer?: unknown[] }).dataLayer ?? [];
+      return entries.flatMap((entry) => {
+        if (typeof entry !== 'object' || entry === null || !('length' in entry)) return [];
+        const args = entry as { length?: number; [index: number]: unknown };
+        if (typeof args.length !== 'number') return [];
+        return [[args[0], args[1], args[2]]];
+      });
+    });
+  let consentCalls = await readConsentCalls();
+  expect(consentCalls).toContainEqual([
+    'consent',
+    'default',
+    expect.objectContaining({
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    }),
+  ]);
+  await page.getByRole('button', { name: 'Deny analytics' }).click();
   await expect(page.getByRole('region', { name: 'Cookie preferences' })).toHaveCount(0);
-  expect(requests).toEqual([]);
+  expect(requests.filter((url) => url.includes('clarity.ms/tag/'))).toEqual([]);
 
   await page.getByRole('button', { name: 'Cookie settings' }).click();
   await page.getByRole('button', { name: 'Allow analytics' }).click();
-  await expect.poll(() => requests.length).toBe(2);
-  expect(requests.some((url) => url.includes('googletagmanager.com/gtm.js?id=GTM-K4D2K2TN'))).toBe(
-    true,
-  );
+  await expect.poll(() => requests.filter((url) => url.includes('clarity.ms/tag/')).length).toBe(1);
+  consentCalls = await readConsentCalls();
+  expect(consentCalls).toContainEqual([
+    'consent',
+    'update',
+    expect.objectContaining({ analytics_storage: 'granted' }),
+  ]);
   expect(requests).toContain('https://www.clarity.ms/tag/zoefolndiv');
 
+  await page.reload();
+  await expect
+    .poll(() => requests.filter((url) => url.includes('googletagmanager.com/gtm.js')).length)
+    .toBe(2);
+  consentCalls = await readConsentCalls();
+  expect(consentCalls).toContainEqual([
+    'consent',
+    'default',
+    expect.objectContaining({
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    }),
+  ]);
+
   await page.getByRole('button', { name: 'Cookie settings' }).click();
-  await page.getByRole('button', { name: 'Essential only' }).click();
+  await page.getByRole('button', { name: 'Deny analytics' }).click();
   expect(await page.evaluate(() => localStorage.getItem('cp-cookie-consent'))).toBe('essential');
+  consentCalls = await readConsentCalls();
+  expect(consentCalls).toContainEqual([
+    'consent',
+    'update',
+    expect.objectContaining({ analytics_storage: 'denied' }),
+  ]);
 });
 
 test('sitemap, crawler rules and answer summary expose only current marketing routes', async ({

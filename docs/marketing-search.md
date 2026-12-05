@@ -4,17 +4,17 @@ The public brand is **Make E Shop**. `MakeeShop`, `MakeEShop` and `makeeshop.in`
 
 ## Search intent and destinations
 
-| Visitor intent                     | Primary page                 | Supporting content                                              |
-| ---------------------------------- | ---------------------------- | --------------------------------------------------------------- |
-| Ecommerce website builder in India | `/`                          | Product definition, Indian payment options, setup paths, FAQ    |
-| Shopify alternative in India       | `/shopify-alternative-india` | Sourced comparison, full cost, suitability and migration limits |
-| Store subscription cost            | `/pricing`                   | Live INR plans, trial and renewal terms, gateway/platform fees  |
-| GST invoicing for an online store  | `/features/gst-invoicing`    | Invoices, credit notes, preparation and review workflow         |
-| UPI and COD for a store            | `/features/payments`         | Supported gateways and payment setup                            |
-| Move an existing catalog           | `/switch`                    | Product CSV scope, manual work and launch checklist             |
-| Choose a store design              | `/templates`                 | Filterable catalog and individual template pages                |
-| Product setup help                 | `/guides`                    | Individual task guides                                          |
-| Ecommerce education and store growth | `/blog`                    | Launch, costs, payments, migration, SEO, AI answers and SXO      |
+| Visitor intent                       | Primary page                 | Supporting content                                              |
+| ------------------------------------ | ---------------------------- | --------------------------------------------------------------- |
+| Ecommerce website builder in India   | `/`                          | Product definition, Indian payment options, setup paths, FAQ    |
+| Shopify alternative in India         | `/shopify-alternative-india` | Sourced comparison, full cost, suitability and migration limits |
+| Store subscription cost              | `/pricing`                   | Live INR plans, trial and renewal terms, gateway/platform fees  |
+| GST invoicing for an online store    | `/features/gst-invoicing`    | Invoices, credit notes, preparation and review workflow         |
+| UPI and COD for a store              | `/features/payments`         | Supported gateways and payment setup                            |
+| Move an existing catalog             | `/switch`                    | Product CSV scope, manual work and launch checklist             |
+| Choose a store design                | `/templates`                 | Filterable catalog and individual template pages                |
+| Product setup help                   | `/guides`                    | Individual task guides                                          |
+| Ecommerce education and store growth | `/blog`                      | Launch, costs, payments, migration, SEO, AI answers and SXO     |
 
 Do not create near-identical city or keyword pages without genuinely distinct product information. The removed `/features/domains` page stays removed.
 
@@ -31,7 +31,7 @@ Do not create near-identical city or keyword pages without genuinely distinct pr
 - `/llms.txt` is a supplemental navigation summary with current plan data, canonical marketing pages, guides, articles and links to the robots file, sitemap and RSS feed. Store hosts list their public collections and articles; locked or unknown stores do not publish a sitemap, feed or Markdown copy. It is not an indexing requirement or a ranking switch. Important answers are also present in server-rendered HTML.
 - The platform blog is separate from merchant-owned store blogs, even though both use `/blog` on their respective hosts. Editorial content is server-rendered, has per-article canonical/social metadata, BlogPosting and visible FAQ data, an RSS feed, sitemap entries and a clean `/blog/<slug>/index.md` copy. Keep article claims specific and verifiable; AEO/GEO/SXO terminology is not a ranking guarantee.
 - `robots.txt` is generated per host: public marketing and unlocked stores allow public pages while excluding private shopper routes; locked or unknown stores disallow crawling. Named search and answer-engine agents are allowed under the same private-route exclusions. Locked stores also return an empty sitemap and no public feed/Markdown/llms article listings. Robots rules are not access control.
-- Microsoft Clarity and Google Tag Manager load only on the platform marketing host after an explicit analytics choice. “Essential only” is the default until a choice is saved; the footer can reopen preferences and revocation signals are sent to both providers. The CSP allowlist for these hosts is restricted to the marketing domain, not merchant storefronts. Keep GTM tags limited to analytics unless a separate marketing-consent choice and matching provider configuration are implemented.
+- Google Tag Manager loads in the platform marketing host's initial HTML so scanners can detect the container. A saved analytics choice is applied before the loader; without one, every Google consent state defaults to denied. In Advanced Consent Mode, Google tags may send cookieless signals while denied; analytics storage is granted only after opt-in. Microsoft Clarity stays strictly opt-in, and both providers receive updated denied signals when consent is withdrawn. The preference UI discloses pre-consent signals. Configure every GTM tag to respect consent; custom HTML and non-Google tags need explicit consent checks. The CSP allowlist is restricted to the marketing host, not merchant storefronts.
 - Main content, comparison, internal links and native FAQ disclosures work without JavaScript. The comparison table scrolls within its own keyboard-focusable region on phones.
 
 ## Verification
@@ -53,7 +53,7 @@ The focused Playwright configuration uses an isolated public API fixture and no 
 1. Deploy the storefront and rebuilt shared contracts. Set `STOREFRONT_ROOT_DOMAIN=makeeshop.in` and the real admin/API URLs. Confirm the canonical is HTTPS on the bare domain and `www` redirects permanently.
 2. Check public business details in the platform admin. Supply the actual legal entity, address, support contact and grievance information where applicable. Add social identity links to schema only after their ownership is verified.
 3. Set `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` to the real verification tokens when using HTML-tag verification. Verify the domain in Search Console and Bing Webmaster Tools, then submit `https://makeeshop.in/sitemap.xml`.
-4. In the Clarity project, enable its consent mode so it waits for the site's `consentv2` signal. In Google Tag Manager, verify that tags respect the site's consent defaults (`analytics_storage` is granted only after opt-in; ad storage and ad personalization remain denied). Test opt-in, essential-only and withdrawal without sending production test traffic.
+4. In the Clarity project, enable its consent mode so it waits for the site's `consentv2` signal. In Google Tag Manager, verify all tags respect the initial denied defaults; analytics storage is granted only after opt-in, and ad storage, ad user data and ad personalization remain denied. Confirm custom/non-Google tags have explicit consent checks. Test initial denied state, opt-in and withdrawal in a preview or controlled test session.
 5. Inspect the homepage, comparison, pricing, GST pages and representative articles with URL Inspection and Rich Results Test. Check the rendered HTML, canonical, indexability, robots rules, sitemap, RSS and Markdown responses. Confirm CDN/firewall rules do not block legitimate crawlers.
 6. Record a pre-release baseline. Track branded and nonbranded impressions, clicks, queries, landing pages and trial conversions separately. Review real-user LCP, INP and CLS on mobile through Search Console/CrUX as data becomes available; local functional tests are not a field performance score.
 7. Review the Shopify comparison when plans, gateways or supported workflows change. The comparison links Shopify's own sources and gives its review date. Avoid unsupported “best”, “#1” or guaranteed-ranking claims.

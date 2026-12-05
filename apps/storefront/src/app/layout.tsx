@@ -21,6 +21,26 @@ import './globals.css';
 /** The admin origin, allowed to talk to the theme editor's preview frame. */
 const adminOrigin = new URL(process.env.ADMIN_PUBLIC_URL ?? 'http://localhost:3100').origin;
 
+const GTM_CONSENT_BOOTSTRAP = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+window.gtag = gtag;
+var savedAnalyticsConsent = null;
+try {
+  savedAnalyticsConsent = window.localStorage.getItem('cp-cookie-consent');
+} catch {
+  savedAnalyticsConsent = null;
+}
+gtag('consent', 'default', {
+  analytics_storage: savedAnalyticsConsent === 'analytics' ? 'granted' : 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied'
+});
+gtag('js', new Date());
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+`;
+
 // Per-request rendering is required for the CSP nonce (see src/proxy.ts) to reach Next's scripts.
 export const dynamic = 'force-dynamic';
 
@@ -84,6 +104,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {platform ? (
           <head>
             <script
+              id="gtm-consent-default"
+              nonce={requestHeaders.get('x-nonce') ?? undefined}
+              dangerouslySetInnerHTML={{ __html: GTM_CONSENT_BOOTSTRAP }}
+            />
+            <script
+              async
+              src="https://www.googletagmanager.com/gtm.js?id=GTM-K4D2K2TN"
+              nonce={requestHeaders.get('x-nonce') ?? undefined}
+            />
+            <script
               nonce={requestHeaders.get('x-nonce') ?? undefined}
               dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
             />
@@ -97,7 +127,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <MarketingAnalytics nonce={requestHeaders.get('x-nonce') ?? undefined} />
               <PlatformSite path={path}>{children}</PlatformSite>
             </>
-          ) : children}
+          ) : (
+            children
+          )}
         </body>
       </html>
     );

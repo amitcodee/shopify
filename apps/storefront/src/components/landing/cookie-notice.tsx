@@ -42,9 +42,9 @@ export function CookieNotice() {
     >
       <p className="font-semibold text-mk-fg">Choose your cookie preferences</p>
       <p className="mt-2 leading-6">
-        Essential storage keeps this site working. With your permission, Microsoft Clarity and
-        analytics tags configured in Google Tag Manager can measure how visitors use the marketing
-        site. Optional analytics stay off unless you choose to allow them.
+        Google Tag Manager uses your saved choice. Without an analytics opt-in, consent defaults to
+        denied, though Google tags may send cookieless signals. Microsoft Clarity loads only if you
+        allow analytics.
       </p>
       {storageError ? (
         <p role="alert" className="mt-3 text-sm font-medium text-red-700">
@@ -58,7 +58,7 @@ export function CookieNotice() {
           onClick={() => choose('essential')}
           className="rounded-full border border-mk-line px-4 py-2 font-semibold text-mk-fg transition hover:bg-mk-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-fg"
         >
-          Essential only
+          Deny analytics
         </button>
         <button
           type="button"

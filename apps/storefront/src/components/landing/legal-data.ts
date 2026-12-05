@@ -180,13 +180,13 @@ const privacy: LegalDoc = {
               ['Messages', 'Emails you send to support', 'To answer you'],
               [
                 'Optional website analytics',
-                'Pages visited, interaction events, browser/device details and identifiers',
-                'To understand use of the Make E Shop marketing site, only after consent',
+                'Page activity, browser/device details and identifiers; Google may also receive cookieless consent-mode signals before a choice',
+                'To understand use of the Make E Shop marketing site after consent',
               ],
             ],
           },
         },
-        'We do not receive or store payment card numbers: they are entered on Stripe’s or Razorpay’s hosted page. Optional analytics are limited to the Make E Shop marketing site and remain off until you choose to allow them.',
+        'We do not receive or store payment card numbers: they are entered on Stripe’s or Razorpay’s hosted page. Analytics storage and Clarity are limited to the Make E Shop marketing site and remain off until you choose to allow them. Google Tag Manager uses your saved choice; without an analytics opt-in its consent defaults are denied, though Google tags may send cookieless consent-mode signals while denied.',
       ],
     },
     {
@@ -219,7 +219,7 @@ const privacy: LegalDoc = {
           ],
         },
         'The current list of providers, what each receives and where, is on our Sub-processors page.',
-        'Separately, on the Make E Shop marketing site only, Microsoft Clarity and Google Tag Manager load after you allow analytics. Google Tag Manager may load tags configured for that site. These tools do not run on merchant storefronts; see the Cookie Policy for details.',
+        'Separately, on the Make E Shop marketing site only, Google Tag Manager uses the saved choice; without an analytics opt-in, all Google consent states default to denied and Google tags may send cookieless consent-mode signals. Analytics storage is enabled only after opt-in, and Microsoft Clarity loads only after opt-in. Tags in the GTM container must be configured to respect consent. These tools do not run on merchant storefronts; see the Cookie Policy for details.',
       ],
     },
     {
@@ -292,14 +292,14 @@ const cookies: LegalDoc = {
       id: 'summary',
       title: 'The short version',
       blocks: [
-        'Essential storage keeps sign-in, cart and currency features working. On the Make E Shop marketing site only, Microsoft Clarity and analytics tags managed through Google Tag Manager load only if you choose “Allow analytics”. Optional analytics do not run on merchant storefronts.',
+        'Essential storage keeps sign-in, cart and currency features working. On the Make E Shop marketing site only, Google Tag Manager uses your saved choice; without an analytics opt-in, consent defaults to denied and Google tags may send cookieless signals. Analytics storage and Microsoft Clarity are enabled only if you choose “Allow analytics”. Neither service runs on merchant storefronts.',
       ],
     },
     {
       id: 'analytics',
       title: 'Optional analytics on the Make E Shop marketing site',
       blocks: [
-        'Microsoft Clarity helps us understand page use and visitor interactions. Google Tag Manager loads the analytics tags configured for this site. These services may process page activity, browser/device details and identifiers under their own current terms. We do not load either service before you allow analytics.',
+        'Google Tag Manager loads when the marketing page opens and applies a saved analytics choice synchronously. Without a saved opt-in, analytics, advertising, user-data and personalization consent default to denied. Google tags may send cookieless consent-mode signals while consent is denied; analytics storage is enabled only after you opt in. Microsoft Clarity is not loaded until you opt in. These services may process page activity, browser/device details and identifiers under their own current terms. Tags in the GTM container must be configured to respect consent and must not bypass these defaults.',
         {
           table: {
             head: ['Technology', 'Purpose', 'Storage and control'],
@@ -321,8 +321,8 @@ const cookies: LegalDoc = {
               ],
               [
                 'Google Tag Manager',
-                'Loads the analytics tags configured for the marketing site',
-                'Only after analytics consent; individual tags may use their own storage',
+                'Manages Google tags configured for the marketing site',
+                'Uses a saved choice; otherwise defaults to denied. Google tags may send cookieless signals while denied. Analytics storage is granted only after opt-in; individual tags must respect consent',
               ],
             ],
           },
@@ -396,7 +396,7 @@ const cookies: LegalDoc = {
       id: 'control',
       title: 'Changing your choice',
       blocks: [
-        'Use Cookie settings in the site footer to allow or withdraw optional analytics. If you withdraw consent after allowing it, we send updated denied-consent signals to Clarity and Google tags. You can also block or delete storage in your browser settings; blocking essential storage may affect sign-in, carts and currency selection on merchant storefronts.',
+        'Use Cookie settings in the site footer to allow or withdraw analytics. If you deny or withdraw consent, Google consent states remain denied and Google tags may still send cookieless signals; Microsoft Clarity stays unloaded or receives an updated denied signal. You can also block or delete storage in your browser settings; blocking essential storage may affect sign-in, carts and currency selection on merchant storefronts.',
       ],
     },
     {
