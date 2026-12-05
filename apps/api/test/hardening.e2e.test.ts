@@ -200,6 +200,21 @@ describe('Phase 8 hardening', () => {
       expect(exported.body.customer.orders).toHaveLength(1);
       expect(JSON.stringify(exported.body)).not.toContain('passwordHash');
 
+      // Staff who may edit customers but not read orders get the profile without the orders.
+      const staff = await merchantWithStore(ctx);
+      await ctx.platform.storeMember.create({
+        data: {
+          storeId: store.id,
+          userId: staff.session.user.id,
+          role: 'STAFF',
+          permissions: ['customers:read', 'customers:write'],
+        },
+      });
+      const limited = await ctx.http().get(`${base}/export`).set(staff.auth).expect(200);
+      expect(limited.body.customer.email).toBe('private@example.com');
+      expect(limited.body.customer.orders).toBeUndefined();
+      expect(JSON.stringify(limited.body)).not.toContain('Secret St');
+
       await ctx.http().post(`${base}/redact`).set(auth).expect(204);
       const order = await ctx.platform.order.findFirstOrThrow({ where: { storeId: store.id } });
       expect(order.email).toMatch(/^redacted\+/);

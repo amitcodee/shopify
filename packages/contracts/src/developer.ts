@@ -45,6 +45,25 @@ export const WEBHOOK_TOPICS = [
 export const webhookTopicSchema = z.enum(WEBHOOK_TOPICS);
 export type WebhookTopic = z.infer<typeof webhookTopicSchema>;
 
+/**
+ * What a principal must be able to read to receive a topic: a subscription is a standing copy of
+ * that data, so it needs the same permissions as reading it in the admin. Order payloads carry
+ * the customer's email.
+ */
+export const WEBHOOK_TOPIC_PERMISSIONS: Record<WebhookTopic, readonly Permission[]> = {
+  'orders/paid': ['orders:read', 'customers:read'],
+  'orders/cancelled': ['orders:read', 'customers:read'],
+  'orders/fulfilled': ['orders:read', 'customers:read'],
+  'refunds/created': ['orders:read', 'customers:read'],
+  'products/created': ['products:read'],
+  'products/updated': ['products:read'],
+  'products/deleted': ['products:read'],
+};
+
+/** Permissions the caller lacks for a topic (empty when allowed). */
+export const missingTopicPermissions = (topic: WebhookTopic, granted: readonly string[]) =>
+  WEBHOOK_TOPIC_PERMISSIONS[topic].filter((p) => !granted.includes(p));
+
 /** Headers on every webhook delivery. Verify the HMAC over the raw body before trusting it. */
 export const WEBHOOK_HEADERS = {
   topic: 'x-commerce-topic',

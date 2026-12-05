@@ -40,11 +40,16 @@ export class CustomerPrivacyService {
   ) {}
 
   async export(store: StoreContext, customerId: string, actor: AuthUser, meta: RequestMeta) {
+    // Full orders (lines, payments, refunds) only for staff who may read orders; customers:write
+    // alone gets the profile and reviews, so the export is no way around order permissions.
+    const withOrders = store.permissions.includes('orders:read');
     return this.tenantDb.run(store.id, async (tx) => {
       const customer = await tx.customer.findFirst({
         where: { id: customerId, storeId: store.id },
         include: {
-          orders: { include: { lines: true, fulfillments: true, refunds: true } },
+          orders: withOrders
+            ? { include: { lines: true, fulfillments: true, refunds: true } }
+            : { select: { id: true }, take: 0 },
           reviews: {
             select: {
               productId: true,
@@ -69,9 +74,14 @@ export class CustomerPrivacyService {
         meta,
       });
       const { passwordHash: _passwordHash, ...profile } = customer;
+      const { orders, ...rest } = profile;
       return {
         exportedAt: new Date().toISOString(),
-        customer: { ...profile, hasPassword: customer.passwordHash !== null },
+        customer: {
+          ...rest,
+          ...(withOrders ? { orders } : { ordersOmitted: 'Needs orders:read access.' }),
+          hasPassword: customer.passwordHash !== null,
+        },
       };
     });
   }

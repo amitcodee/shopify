@@ -21,7 +21,7 @@ import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import { PasswordService } from '../auth/password.service.js';
 import { hashToken, SessionService } from '../auth/session.service.js';
-import type { Permission } from '@repo/contracts';
+import { type Permission, permissionsForRole } from '@repo/contracts';
 import type { AuthUser, RequestMeta, StoreContext } from '../common/request.js';
 import { ENV, type Env } from '../config/env.js';
 import { APP_DB } from '../database/database.module.js';
@@ -228,6 +228,10 @@ export class StaffService {
         throw new ForbiddenException('The store owner cannot be removed.');
       assertCanAssign(actorStore, 'STAFF', [], member, actor.id);
       await tx.storeMember.delete({ where: { id: memberId } });
+      // Their pending invitations go with them: access they handed out must not outlive theirs.
+      await tx.storeInvitation.deleteMany({
+        where: { storeId, invitedByUserId: member.userId, acceptedAt: null },
+      });
       await setTenant(tx, storeId);
       await this.audit.record(tx, {
         storeId,
@@ -266,6 +270,7 @@ export class StaffService {
     meta: RequestMeta,
   ): Promise<{ storeId: string; session: AuthSession | null }> {
     const invitation = await this.findValidInvitation(token);
+    await this.assertInviterStillCan(this.db, invitation);
     let userId: string;
     let session: AuthSession | null = null;
 
@@ -309,6 +314,7 @@ export class StaffService {
         data: { acceptedAt: new Date() },
       });
       if (claimed.count === 0) throw new NotFoundException('Invitation not found or already used.');
+      await this.assertInviterStillCan(tx, invitation);
       await tx.storeMember.upsert({
         where: { storeId_userId: { storeId: invitation.storeId, userId } },
         update: {},
@@ -331,6 +337,35 @@ export class StaffService {
       });
     });
     return { storeId: invitation.storeId, session };
+  }
+
+  /**
+   * An invitation carries its inviter's authority, so it is only as good as that authority is
+   * now: if the inviter left the store or lost the role or permissions it grants, it is void.
+   */
+  private async assertInviterStillCan(
+    db: Pick<PrismaClient, 'storeMember'>,
+    invitation: StoreInvitation,
+  ): Promise<void> {
+    const inviter = await db.storeMember.findFirst({
+      where: { storeId: invitation.storeId, userId: invitation.invitedByUserId },
+    });
+    const void_ = () => new NotFoundException('This invitation is invalid or has expired.');
+    if (!inviter) throw void_();
+    try {
+      assertCanAssign(
+        {
+          id: invitation.storeId,
+          role: inviter.role,
+          permissions: permissionsForRole(inviter.role, inviter.permissions),
+          currency: '',
+        },
+        invitation.role === 'ADMIN' ? 'ADMIN' : 'STAFF',
+        invitation.permissions,
+      );
+    } catch {
+      throw void_();
+    }
   }
 
   private async findValidInvitation(token: string): Promise<StoreInvitation> {

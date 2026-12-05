@@ -7,9 +7,11 @@ import {
   Injectable,
   Logger,
   Module,
+  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import {
+  missingTopicPermissions,
   type CreatedWebhook,
   type Webhook,
   WEBHOOK_HEADERS,
@@ -67,6 +69,14 @@ export function orderPayload(order: OrderForPayload): WebhookOrderPayload {
     })),
     createdAt: order.createdAt.toISOString(),
   };
+}
+
+/** A subscription copies the topic's data out of the store, so it needs the same read access. */
+function assertTopicAllowed(topic: string, permissions: readonly string[]): void {
+  const missing = missingTopicPermissions(topic as WebhookTopic, permissions);
+  if (missing.length > 0) {
+    throw new ForbiddenException(`The ${topic} webhook needs ${missing.join(' and ')} access.`);
+  }
 }
 
 /**
@@ -156,7 +166,9 @@ export class WebhooksService {
     input: { topic: WebhookTopic; url: string },
     actor: AuthUser,
     meta: RequestMeta,
+    permissions: readonly string[],
   ): Promise<CreatedWebhook> {
+    assertTopicAllowed(input.topic, permissions);
     if (this.env.NODE_ENV === 'production' && !input.url.startsWith('https://')) {
       throw new BadRequestException('Webhook URLs must use https.');
     }
@@ -203,9 +215,9 @@ export class WebhooksService {
   }
 
   /** Re-enables a subscription that was switched off after repeated failures. */
-  enable(storeId: string, id: string): Promise<Webhook> {
+  enable(storeId: string, id: string, permissions: readonly string[]): Promise<Webhook> {
     return this.tenantDb.run(storeId, async (tx) => {
-      await this.find(tx, storeId, id);
+      assertTopicAllowed((await this.find(tx, storeId, id)).topic, permissions);
       return this.toDto(
         await tx.webhookSubscription.update({
           where: { id },
@@ -215,9 +227,14 @@ export class WebhooksService {
     });
   }
 
-  deliveries(storeId: string, id: string): Promise<WebhookDelivery[]> {
+  deliveries(
+    storeId: string,
+    id: string,
+    permissions: readonly string[],
+  ): Promise<WebhookDelivery[]> {
     return this.tenantDb.run(storeId, async (tx) => {
-      await this.find(tx, storeId, id);
+      // Deliveries keep the payloads, so seeing them needs the topic's read permissions too.
+      assertTopicAllowed((await this.find(tx, storeId, id)).topic, permissions);
       const rows = await tx.webhookDelivery.findMany({
         where: { storeId, subscriptionId: id },
         orderBy: { createdAt: 'desc' },

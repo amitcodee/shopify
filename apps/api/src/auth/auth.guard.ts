@@ -56,7 +56,15 @@ export class AuthGuard implements CanActivate {
     const found = await this.sessions.validateApiToken(token);
     if (!found) throw new UnauthorizedException('Invalid or revoked access token.');
     const scope = new RegExp(`^/api/v\\d+/admin/stores/${found.storeId}(/|$)`);
-    if (!scope.test(req.path) || /\/api-tokens(\/|$)/.test(req.path)) {
+    // Express matches routes case-insensitively, so this deny check must too (`/API-TOKENS`
+    // reaches the token routes). It also looks at the decoded path, to be safe with escapes.
+    let path = req.path;
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      throw new ForbiddenException('Access tokens can only use their store’s Admin API.');
+    }
+    if (!scope.test(req.path) || /\/api-tokens(\/|$)/i.test(path)) {
       throw new ForbiddenException('Access tokens can only use their store’s Admin API.');
     }
     req.auth = {

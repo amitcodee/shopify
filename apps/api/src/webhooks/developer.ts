@@ -202,7 +202,7 @@ export class WebhooksController {
     @Body(new ZodPipe(webhookInputSchema)) body: z.output<typeof webhookInputSchema>,
     @ReqMeta() meta: RequestMeta,
   ): Promise<CreatedWebhook> {
-    return this.webhooks.create(store.id, body, user, meta);
+    return this.webhooks.create(store.id, body, user, meta, store.permissions);
   }
 
   @Delete(':webhookId')
@@ -225,7 +225,7 @@ export class WebhooksController {
     @CurrentStore() store: StoreContext,
     @Param('webhookId', UuidParam) id: string,
   ): Promise<Webhook> {
-    return this.webhooks.enable(store.id, id);
+    return this.webhooks.enable(store.id, id, store.permissions);
   }
 
   @Get(':webhookId/deliveries')
@@ -234,7 +234,7 @@ export class WebhooksController {
     @CurrentStore() store: StoreContext,
     @Param('webhookId', UuidParam) id: string,
   ): Promise<WebhookDelivery[]> {
-    return this.webhooks.deliveries(store.id, id);
+    return this.webhooks.deliveries(store.id, id, store.permissions);
   }
 }
 

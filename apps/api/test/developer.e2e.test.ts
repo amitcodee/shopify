@@ -78,6 +78,15 @@ describe('Developer platform: access tokens and webhooks', () => {
     await ctx.http().get(`${admin}/orders`).set(bearer).expect(403); // not granted
     await ctx.http().get('/api/v1/auth/me').set(bearer).expect(403); // not the creator's session
     await ctx.http().get(`${admin}/api-tokens`).set(bearer).expect(403); // cannot manage tokens
+    // ...whatever the path's case or encoding (the router ignores both).
+    await ctx.http().get(`${admin}/API-TOKENS`).set(bearer).expect(403);
+    await ctx.http().get(`${admin}/Api-Tokens`).set(bearer).expect(403);
+    await ctx
+      .http()
+      .post(`${admin}/API-Tokens`)
+      .set(bearer)
+      .send({ name: 'x', permissions: ['products:read'] })
+      .expect(403);
 
     const other = await proMerchant();
     await ctx.http().get(`/api/v1/admin/stores/${other.store.id}/products`).set(bearer).expect(403);
@@ -128,6 +137,18 @@ describe('Developer platform: access tokens and webhooks', () => {
       .get(`${admin}/products`)
       .set({ Authorization: `Bearer ${token.body.token}` })
       .expect(200);
+    // settings:write alone cannot subscribe to data the member cannot read: order webhooks
+    // carry orders and customer emails.
+    const hook = (topic: string) =>
+      ctx
+        .http()
+        .post(`${admin}/webhooks`)
+        .set(staff.auth)
+        .send({ topic, url: 'https://example.com/hook' });
+    const refused = await hook('orders/paid').expect(403);
+    expect(refused.body.detail).toContain('orders:read');
+    await hook('refunds/created').expect(403);
+    await hook('products/updated').expect(201);
     // The creator loses access: the token stops working with them.
     await ctx.platform.storeMember.update({
       where: { storeId_userId: { storeId: owner.store.id, userId: staff.session.user.id } },
