@@ -783,7 +783,7 @@ export class PlatformAdminService {
       platformRole: user.platformRole,
       disabled: user.disabledAt !== null,
       emailVerified: user.emailVerifiedAt !== null,
-      twoFactorEnabled: user.totpEnabledAt !== null,
+      twoFactorEnabled: user.totpEnabledAt !== null || user.mfaEmailEnabledAt !== null,
       lockedUntil:
         user.lockedUntil && user.lockedUntil > new Date() ? user.lockedUntil.toISOString() : null,
       failedLoginCount: user.failedLoginCount,

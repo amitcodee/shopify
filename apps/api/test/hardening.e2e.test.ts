@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { currentStep, totpCode } from '../src/auth/totp.js';
+import type { INestApplication } from '@nestjs/common';
+import { EMAIL_SENDER, type MemoryEmailSender } from '../src/email/email.js';
 import { MaintenanceService } from '../src/jobs/maintenance.service.js';
+import { OutboxProcessor } from '../src/outbox/outbox.service.js';
 import {
   createTestApp,
   merchantWithStore,
@@ -56,7 +59,11 @@ describe('Phase 8 hardening', () => {
         .post('/api/v1/auth/login')
         .send({ email, password })
         .expect(200);
-      expect(first.body).toEqual({ mfaRequired: true, mfaToken: expect.any(String) });
+      expect(first.body).toEqual({
+        mfaRequired: true,
+        mfaToken: expect.any(String),
+        mfaMethod: 'totp',
+      });
       expect(first.body.token).toBeUndefined();
 
       // The code used to enable 2FA cannot be replayed; the next step's code works once.
@@ -137,6 +144,92 @@ describe('Phase 8 hardening', () => {
         data: { lockedUntil: new Date(Date.now() - 1) },
       });
       await login(password).expect(200);
+    });
+
+    it('emails a sign-in code when email 2FA is on, and it counts for the platform console', async () => {
+      const app = ctx.app as INestApplication;
+      const mailbox = app.get<MemoryEmailSender>(EMAIL_SENDER);
+      const outbox = app.get(OutboxProcessor);
+      const lastCode = async (to: string): Promise<string> => {
+        await outbox.processBatch();
+        const message = mailbox.sent.findLast((m) => m.to === to);
+        const code = /^(\d{6}) is your MakeeShop security code/.exec(message?.subject ?? '')?.[1];
+        if (!code) throw new Error('no security code emailed');
+        return code;
+      };
+      const email = uniqueEmail('mfa-email');
+      const password = 'mfa-email-password-123';
+      const session = await signup(ctx, { email, password });
+      await ctx.platform.user.update({
+        where: { id: session.user.id },
+        data: { platformRole: 'SUPER_ADMIN' },
+      });
+      const auth = { Authorization: `Bearer ${session.token}` };
+
+      const sent = await ctx.http().post('/api/v1/auth/2fa/email/send').set(auth).expect(200);
+      expect(sent.body.sentTo).toMatch(/^m\*+@/);
+      await ctx
+        .http()
+        .post('/api/v1/auth/2fa/email/enable')
+        .set(auth)
+        .send({ code: '000000' })
+        .expect(401);
+      const enableCode = await lastCode(email);
+      await ctx
+        .http()
+        .post('/api/v1/auth/2fa/email/enable')
+        .set(auth)
+        .send({ code: enableCode })
+        .expect(204);
+      const me = await ctx.http().get('/api/v1/auth/me').set(auth).expect(200);
+      expect(me.body).toMatchObject({ twoFactorEnabled: true, twoFactorMethod: 'email' });
+      await ctx.http().get('/api/v1/platform/overview').set(auth).expect(200);
+      // An authenticator app cannot be added on top.
+      await ctx.http().post('/api/v1/auth/2fa/setup').set(auth).expect(409);
+
+      const login = await ctx
+        .http()
+        .post('/api/v1/auth/login')
+        .send({ email, password })
+        .expect(200);
+      expect(login.body).toMatchObject({ mfaRequired: true, mfaMethod: 'email' });
+      const first = await lastCode(email);
+      await ctx
+        .http()
+        .post('/api/v1/auth/login/mfa/resend')
+        .send({ mfaToken: login.body.mfaToken })
+        .expect(200);
+      const second = await lastCode(email);
+      if (first !== second) {
+        // Only the latest code works.
+        await ctx
+          .http()
+          .post('/api/v1/auth/login/mfa')
+          .send({ mfaToken: login.body.mfaToken, code: first })
+          .expect(401);
+      }
+      const done = await ctx
+        .http()
+        .post('/api/v1/auth/login/mfa')
+        .send({ mfaToken: login.body.mfaToken, code: second })
+        .expect(200);
+      // A used code cannot be replayed.
+      await ctx
+        .http()
+        .post('/api/v1/auth/login/mfa')
+        .send({ mfaToken: login.body.mfaToken, code: second })
+        .expect(401);
+
+      const auth2 = { Authorization: `Bearer ${done.body.token}` };
+      await ctx.http().post('/api/v1/auth/2fa/email/send').set(auth2).expect(200);
+      await ctx
+        .http()
+        .post('/api/v1/auth/2fa/disable')
+        .set(auth2)
+        .send({ code: await lastCode(email) })
+        .expect(204);
+      const off = await ctx.http().get('/api/v1/auth/me').set(auth2).expect(200);
+      expect(off.body).toMatchObject({ twoFactorEnabled: false, twoFactorMethod: null });
     });
 
     it('requires 2FA for platform admins when configured', async () => {

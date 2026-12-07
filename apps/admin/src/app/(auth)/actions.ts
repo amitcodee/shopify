@@ -19,6 +19,8 @@ function safeNext(value: FormDataEntryValue | null): string {
 /** Password step, then (for 2FA accounts) the one-time-code step with the signed challenge. */
 export async function loginAction(_: FormState, formData: FormData): Promise<FormState> {
   const mfaToken = optionalString(formData, 'mfaToken');
+  const mfaMethod = optionalString(formData, 'mfaMethod') === 'email' ? 'email' : 'totp';
+  const sentTo = optionalString(formData, 'sentTo');
   try {
     if (mfaToken) {
       const session = await api<AuthSession>('/auth/login/mfa', {
@@ -36,14 +38,40 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
           password: requiredString(formData, 'password'),
         },
       });
-      if (result.mfaRequired) return { mfaToken: result.mfaToken };
+      if (result.mfaRequired) {
+        return {
+          mfaToken: result.mfaToken,
+          mfaMethod: result.mfaMethod ?? 'totp',
+          sentTo: result.sentTo,
+        };
+      }
       await setSessionCookie(result.token, result.expiresAt);
     }
   } catch (error) {
     const state = toFormState(error, formData);
-    return mfaToken ? { ...state, mfaToken } : state;
+    return mfaToken ? { ...state, mfaToken, mfaMethod, sentTo } : state;
   }
   redirect(safeNext(formData.get('next')));
+}
+
+/** Email 2FA: send a fresh sign-in code for the same challenge. */
+export async function resendLoginCodeAction(state: FormState): Promise<FormState> {
+  if (!state?.mfaToken) return state;
+  try {
+    const { sentTo } = await api<{ sentTo: string }>('/auth/login/mfa/resend', {
+      method: 'POST',
+      auth: false,
+      body: { mfaToken: state.mfaToken },
+    });
+    return { ...state, error: undefined, sentTo, success: `New code sent to ${sentTo}.` };
+  } catch (error) {
+    return {
+      ...toFormState(error),
+      mfaToken: state.mfaToken,
+      mfaMethod: 'email',
+      sentTo: state.sentTo,
+    };
+  }
 }
 
 export async function signupAction(_: FormState, formData: FormData): Promise<FormState> {

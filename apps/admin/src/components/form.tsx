@@ -64,6 +64,8 @@ export function SubmitButton({
   value,
   size,
   fullWidth,
+  form,
+  disabled = false,
 }: {
   children: ReactNode;
   variant?: ButtonVariant;
@@ -71,15 +73,19 @@ export function SubmitButton({
   value?: string;
   size?: ButtonSize;
   fullWidth?: boolean;
+  /** Id of the form this button submits when it sits outside it. */
+  form?: string;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
+      form={form}
       name={name}
       value={value}
-      disabled={pending}
-      aria-disabled={pending}
+      disabled={pending || disabled}
+      aria-disabled={pending || disabled}
       className={`${buttonClass(variant, size)}${fullWidth ? ' w-full' : ''}`}
     >
       {pending ? (

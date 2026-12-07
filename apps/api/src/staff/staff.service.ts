@@ -303,6 +303,7 @@ export class StaffService {
           name: user.name,
           platformRole: user.platformRole,
           twoFactorEnabled: false,
+          twoFactorMethod: null,
           emailVerified: true,
         },
       };

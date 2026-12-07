@@ -8,6 +8,7 @@ import {
   type LoginResult,
   loginInputSchema,
   mfaLoginInputSchema,
+  mfaResendInputSchema,
   totpCodeInputSchema,
   type TwoFactorSetup,
   type SignupInput,
@@ -137,6 +138,38 @@ export class AuthController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<AuthSession> {
     return this.auth.completeMfaLogin(body.mfaToken, body.code, meta);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @Post('login/mfa/resend')
+  @HttpCode(200)
+  @ApiZodBody(mfaResendInputSchema)
+  resendMfaEmail(
+    @Body(new ZodPipe(mfaResendInputSchema)) body: z.output<typeof mfaResendInputSchema>,
+  ): Promise<{ sentTo: string }> {
+    return this.auth.resendMfaEmail(body.mfaToken);
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @Post('2fa/email/send')
+  @HttpCode(200)
+  sendTwoFactorEmail(@CurrentUser() user: AuthUser): Promise<{ sentTo: string }> {
+    return this.auth.sendTwoFactorEmailCode(user);
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('2fa/email/enable')
+  @HttpCode(204)
+  @ApiZodBody(totpCodeInputSchema)
+  enableEmailTwoFactor(
+    @CurrentUser() user: AuthUser,
+    @Req() req: AppRequest,
+    @Body(new ZodPipe(totpCodeInputSchema)) body: z.output<typeof totpCodeInputSchema>,
+  ): Promise<void> {
+    return this.auth.enableEmailTwoFactor(user, body.code, req.auth?.sessionId ?? '');
   }
 
   @ApiBearerAuth()

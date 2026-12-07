@@ -9,8 +9,11 @@ export type FormState =
       values?: Record<string, string>;
       /** Sign-in challenge when the account has two-factor authentication. */
       mfaToken?: string;
+      /** How the second sign-in step works, and the masked inbox an emailed code went to. */
+      mfaMethod?: 'totp' | 'email';
+      sentTo?: string;
       /** Two-factor enrolment details to show once. */
-      totpSetup?: { secret: string; otpauthUrl: string };
+      totpSetup?: { secret: string; otpauthUrl: string; qrSvg?: string };
       /** Id of a record the action created (when the page uploads its media next). */
       createdId?: string;
     }

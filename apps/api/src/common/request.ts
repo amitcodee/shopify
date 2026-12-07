@@ -8,6 +8,7 @@ export interface AuthUser {
   name: string;
   platformRole: PlatformRole;
   twoFactorEnabled: boolean;
+  twoFactorMethod: 'totp' | 'email' | null;
   emailVerified: boolean;
 }
 

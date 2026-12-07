@@ -28,6 +28,8 @@ export const currentUserSchema = z.object({
   name: z.string(),
   platformRole: platformRoleSchema,
   twoFactorEnabled: z.boolean(),
+  /** How the second step works: an authenticator app or a code emailed at each sign-in. */
+  twoFactorMethod: z.enum(['totp', 'email']).nullable().optional(),
   /** Platform staff must turn on 2FA before the platform console works (GET /auth/me only). */
   platformTwoFactorRequired: z.boolean().optional(),
   /** False until the sign-up email link is opened; creating a store requires it. */
@@ -46,7 +48,13 @@ export type AuthSession = z.infer<typeof authSessionSchema>;
 /** Login either returns a session or asks for a second factor. */
 export const loginResultSchema = z.union([
   authSessionSchema.extend({ mfaRequired: z.literal(false).optional() }),
-  z.object({ mfaRequired: z.literal(true), mfaToken: z.string() }),
+  z.object({
+    mfaRequired: z.literal(true),
+    mfaToken: z.string(),
+    /** totp: code from the authenticator app; email: a code was just emailed (to `sentTo`). */
+    mfaMethod: z.enum(['totp', 'email']).optional(),
+    sentTo: z.string().optional(),
+  }),
 ]);
 export type LoginResult = z.infer<typeof loginResultSchema>;
 
@@ -87,3 +95,6 @@ export const twoFactorSetupSchema = z.object({
   otpauthUrl: z.string(),
 });
 export type TwoFactorSetup = z.infer<typeof twoFactorSetupSchema>;
+
+/** POST /auth/login/mfa/resend: email a fresh sign-in code for an email-2FA challenge. */
+export const mfaResendInputSchema = z.strictObject({ mfaToken: z.string().min(10).max(2000) });

@@ -23,28 +23,34 @@ enum PlatformRole {
 }
 
 model User {
-  id               String       @id @default(uuid(7)) @db.Uuid
-  email            String       @unique
-  name             String
-  passwordHash     String
-  platformRole     PlatformRole @default(NONE)
-  emailVerifiedAt  DateTime?
+  id                  String       @id @default(uuid(7)) @db.Uuid
+  email               String       @unique
+  name                String
+  passwordHash        String
+  platformRole        PlatformRole @default(NONE)
+  emailVerifiedAt     DateTime?
   /// SHA-256 of the 6-digit email confirmation code; null once used or replaced.
-  emailCodeHash    String?
-  emailCodeExpires DateTime?
+  emailCodeHash       String?
+  emailCodeExpires    DateTime?
   /// Wrong guesses at the current code; the code is void after 5.
-  emailCodeTries   Int          @default(0)
-  disabledAt       DateTime?
+  emailCodeTries      Int          @default(0)
+  disabledAt          DateTime?
   /// TOTP secret, AES-256-GCM encrypted with APP_ENCRYPTION_KEY. Null when 2FA is off.
-  totpSecretEnc    String?
-  totpEnabledAt    DateTime?
+  totpSecretEnc       String?
+  totpEnabledAt       DateTime?
   /// Last accepted TOTP time step (prevents code replay).
-  totpLastStep     Int?
+  totpLastStep        Int?
+  /// Email 2FA: a 6-digit code is emailed at each sign-in. Null when off.
+  mfaEmailEnabledAt   DateTime?
+  /// SHA-256 of the current emailed sign-in code; null once used.
+  mfaEmailCodeHash    String?
+  mfaEmailCodeExpires DateTime?
+  mfaEmailCodeTries   Int          @default(0)
   /// Consecutive failed sign-in attempts (password or 2FA code); reset on success.
-  failedLoginCount Int          @default(0)
-  lockedUntil      DateTime?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  failedLoginCount    Int          @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 
   sessions               Session[]
   memberships            StoreMember[]

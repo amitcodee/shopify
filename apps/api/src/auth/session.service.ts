@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { PrismaClient } from '@repo/db';
 import { ENV, type Env } from '../config/env.js';
 import type { AuthUser, RequestMeta } from '../common/request.js';
+import { twoFactorState } from './two-factor-state.js';
 import { APP_DB } from '../database/database.module.js';
 
 const TOUCH_INTERVAL_MS = 60 * 60 * 1000;
@@ -52,7 +53,7 @@ export class SessionService {
         email: user.email,
         name: user.name,
         platformRole: user.platformRole,
-        twoFactorEnabled: user.totpEnabledAt !== null,
+        ...twoFactorState(user),
         emailVerified: user.emailVerifiedAt !== null,
       },
     };
@@ -83,7 +84,7 @@ export class SessionService {
         email: user.email,
         name: user.name,
         platformRole: user.platformRole,
-        twoFactorEnabled: user.totpEnabledAt !== null,
+        ...twoFactorState(user),
         emailVerified: user.emailVerifiedAt !== null,
       },
     };

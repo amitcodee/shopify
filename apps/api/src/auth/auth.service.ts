@@ -25,6 +25,7 @@ import { PlatformSettingsService } from '../platform/platform-settings.service.j
 import { PasswordService } from './password.service.js';
 import { SessionService } from './session.service.js';
 import { generateTotpSecret, otpauthUrl, verifyTotp } from './totp.js';
+import { twoFactorState } from './two-factor-state.js';
 
 const INVALID_CREDENTIALS = 'Invalid email or password.';
 const INVALID_CODE = 'That code is not valid. Check your authenticator app and try again.';
@@ -44,6 +45,11 @@ const INVALID_VERIFY_LINK = 'This verification link is invalid or has expired.';
 const INVALID_RESET_LINK = 'This password reset link is invalid or has expired.';
 const INVALID_UNLOCK_LINK = 'This unlock link is invalid or has expired.';
 const RESET_TTL_MS = 60 * 60 * 1000;
+/** Emailed sign-in codes (email 2FA): 10 minutes, void after a few wrong guesses. */
+const MFA_EMAIL_TTL_MS = 10 * 60 * 1000;
+const MFA_EMAIL_MAX_TRIES = 5;
+const WRONG_MFA_EMAIL_CODE = 'That code is not right. Use the latest code we emailed you.';
+const EXPIRED_MFA_EMAIL_CODE = 'This code has expired. Send a new one.';
 
 @Injectable()
 export class AuthService {
@@ -209,11 +215,16 @@ export class AuthService {
     if (user && isLocked(user)) throw new UnauthorizedException(LOCKED);
     if (user && !valid) await this.recordFailure(user.id);
     if (!user || !valid || user.disabledAt) throw new UnauthorizedException(INVALID_CREDENTIALS);
-    if (user.totpEnabledAt) {
-      return {
-        mfaRequired: true,
-        mfaToken: signToken(this.env.APP_ENCRYPTION_KEY, 'mfa-login', { uid: user.id }, MFA_TTL_MS),
-      };
+    if (user.totpEnabledAt || user.mfaEmailEnabledAt) {
+      const mfaToken = signToken(
+        this.env.APP_ENCRYPTION_KEY,
+        'mfa-login',
+        { uid: user.id },
+        MFA_TTL_MS,
+      );
+      if (user.totpEnabledAt) return { mfaRequired: true, mfaToken, mfaMethod: 'totp' };
+      await this.sendMfaEmailCode(user, 'sign-in');
+      return { mfaRequired: true, mfaToken, mfaMethod: 'email', sentTo: maskEmail(user.email) };
     }
     return this.issueSession(user, meta);
   }
@@ -226,17 +237,57 @@ export class AuthService {
       mfaToken,
     );
     const user = challenge ? await this.db.user.findUnique({ where: { id: challenge.uid } }) : null;
-    if (!user || user.disabledAt || !user.totpEnabledAt) {
+    if (!user || user.disabledAt || (!user.totpEnabledAt && !user.mfaEmailEnabledAt)) {
       throw new UnauthorizedException('Your sign-in expired. Please start again.');
     }
     if (isLocked(user)) throw new UnauthorizedException(LOCKED);
     try {
-      await this.consumeCode(user, code);
+      if (user.totpEnabledAt) await this.consumeCode(user, code);
+      else await this.consumeMfaEmailCode(user, code);
     } catch (error) {
       await this.recordFailure(user.id);
       throw error;
     }
     return this.issueSession(user, meta);
+  }
+
+  /** Emails a fresh sign-in code for an email-2FA challenge (the old code stops working). */
+  async resendMfaEmail(mfaToken: string): Promise<{ sentTo: string }> {
+    const challenge = verifyToken<{ uid: string }>(
+      this.env.APP_ENCRYPTION_KEY,
+      'mfa-login',
+      mfaToken,
+    );
+    const user = challenge ? await this.db.user.findUnique({ where: { id: challenge.uid } }) : null;
+    if (!user || user.disabledAt || user.totpEnabledAt || !user.mfaEmailEnabledAt) {
+      throw new UnauthorizedException('Your sign-in expired. Please start again.');
+    }
+    if (isLocked(user)) throw new UnauthorizedException(LOCKED);
+    await this.sendMfaEmailCode(user, 'sign-in');
+    return { sentTo: maskEmail(user.email) };
+  }
+
+  /**
+   * Email 2FA: emails a code to confirm turning it on (when 2FA is off) or off (when email 2FA
+   * is on). Not offered while an authenticator app is on.
+   */
+  async sendTwoFactorEmailCode(actor: AuthUser): Promise<{ sentTo: string }> {
+    const user = await this.db.user.findUniqueOrThrow({ where: { id: actor.id } });
+    if (user.totpEnabledAt) {
+      throw new ConflictException('Your authenticator app is on. Turn it off to use email codes.');
+    }
+    await this.sendMfaEmailCode(user, user.mfaEmailEnabledAt ? 'turn-off' : 'turn-on');
+    return { sentTo: maskEmail(user.email) };
+  }
+
+  async enableEmailTwoFactor(actor: AuthUser, code: string, keepSessionId: string): Promise<void> {
+    const user = await this.db.user.findUniqueOrThrow({ where: { id: actor.id } });
+    if (user.totpEnabledAt || user.mfaEmailEnabledAt) {
+      throw new ConflictException('Two-factor authentication is already on.');
+    }
+    await this.consumeMfaEmailCode(user, code);
+    await this.db.user.update({ where: { id: user.id }, data: { mfaEmailEnabledAt: new Date() } });
+    await this.sessions.revokeOthers(user.id, keepSessionId);
   }
 
   logout(token: string): Promise<void> {
@@ -268,14 +319,21 @@ export class AuthService {
     await this.sessions.revokeOthers(user.id, keepSessionId);
   }
 
+  /** Turns off whichever method is on; the code comes from the app or from the latest email. */
   async disableTwoFactor(actor: AuthUser, code: string, keepSessionId: string): Promise<void> {
     const user = await this.db.user.findUniqueOrThrow({ where: { id: actor.id } });
-    if (!user.totpEnabledAt) throw new BadRequestException('Two-factor authentication is not on.');
-    await this.consumeCode(user, code);
-    await this.db.user.update({
-      where: { id: user.id },
-      data: { totpEnabledAt: null, totpSecretEnc: null, totpLastStep: null },
-    });
+    if (user.totpEnabledAt) {
+      await this.consumeCode(user, code);
+      await this.db.user.update({
+        where: { id: user.id },
+        data: { totpEnabledAt: null, totpSecretEnc: null, totpLastStep: null },
+      });
+    } else if (user.mfaEmailEnabledAt) {
+      await this.consumeMfaEmailCode(user, code);
+      await this.db.user.update({ where: { id: user.id }, data: { mfaEmailEnabledAt: null } });
+    } else {
+      throw new BadRequestException('Two-factor authentication is not on.');
+    }
     await this.sessions.revokeOthers(user.id, keepSessionId);
   }
 
@@ -334,6 +392,61 @@ export class AuthService {
       data: { totpLastStep: step },
     });
     if (claimed.count === 0) throw new UnauthorizedException(INVALID_CODE);
+  }
+
+  /** Stores a new 6-digit code (replacing any earlier one) and emails it. */
+  private async sendMfaEmailCode(
+    user: User,
+    purpose: 'sign-in' | 'turn-on' | 'turn-off',
+  ): Promise<void> {
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const what = {
+      'sign-in': 'sign in to MakeeShop',
+      'turn-on': 'turn on email two-factor authentication',
+      'turn-off': 'turn off two-factor authentication',
+    }[purpose];
+    await this.db.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          mfaEmailCodeHash: hashMfaEmailCode(user.id, code),
+          mfaEmailCodeExpires: new Date(Date.now() + MFA_EMAIL_TTL_MS),
+          mfaEmailCodeTries: 0,
+        },
+      });
+      await this.outbox.enqueueEmail(tx, null, {
+        to: user.email,
+        subject: `${code} is your MakeeShop security code`,
+        text: `Hi ${user.name},\n\nYour code to ${what} is:\n\n${code}\n\nIt expires in 10 minutes. If you did not ask for it, change your password: someone may know it.`,
+      });
+    });
+  }
+
+  /** Checks an emailed code once: a match clears it, a miss counts toward the limit. */
+  private async consumeMfaEmailCode(user: User, code: string): Promise<void> {
+    if (
+      !user.mfaEmailCodeHash ||
+      !user.mfaEmailCodeExpires ||
+      user.mfaEmailCodeExpires < new Date() ||
+      user.mfaEmailCodeTries >= MFA_EMAIL_MAX_TRIES
+    ) {
+      throw new UnauthorizedException(EXPIRED_MFA_EMAIL_CODE);
+    }
+    const expected = Buffer.from(user.mfaEmailCodeHash);
+    const given = Buffer.from(hashMfaEmailCode(user.id, code));
+    if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+      await this.db.user.updateMany({
+        where: { id: user.id, mfaEmailCodeTries: { lt: MFA_EMAIL_MAX_TRIES } },
+        data: { mfaEmailCodeTries: { increment: 1 } },
+      });
+      throw new UnauthorizedException(WRONG_MFA_EMAIL_CODE);
+    }
+    // Conditional clear: two concurrent uses of one code cannot both succeed.
+    const claimed = await this.db.user.updateMany({
+      where: { id: user.id, mfaEmailCodeHash: user.mfaEmailCodeHash },
+      data: { mfaEmailCodeHash: null, mfaEmailCodeExpires: null, mfaEmailCodeTries: 0 },
+    });
+    if (claimed.count === 0) throw new UnauthorizedException(EXPIRED_MFA_EMAIL_CODE);
   }
 
   /** Enqueued in the caller's transaction: the email exists iff the account does. */
@@ -400,7 +513,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         platformRole: user.platformRole,
-        twoFactorEnabled: user.totpEnabledAt !== null,
+        ...twoFactorState(user),
         emailVerified: user.emailVerifiedAt !== null,
       },
     };
@@ -417,6 +530,16 @@ function passwordFingerprint(passwordHash: string): string {
 }
 
 /** Per-user salted, so equal codes for two accounts never share a hash. */
+function hashMfaEmailCode(userId: string, code: string): string {
+  return createHash('sha256').update(`mfa:${userId}:${code}`).digest('base64url');
+}
+
+/** a***@gmail.com: enough to recognise the inbox, not to reveal it to someone at the keyboard. */
+function maskEmail(email: string): string {
+  const [name = '', domain = ''] = email.split('@');
+  return `${name.slice(0, 1)}${'*'.repeat(Math.max(1, Math.min(name.length - 1, 6)))}@${domain}`;
+}
+
 function hashEmailCode(userId: string, code: string): string {
   return createHash('sha256').update(`${userId}:${code}`).digest('base64url');
 }
