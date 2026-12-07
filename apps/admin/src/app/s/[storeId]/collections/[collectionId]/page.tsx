@@ -1,23 +1,29 @@
-import type { Collection, Paginated, ProductListItem } from '@repo/contracts';
+import type { Collection } from '@repo/contracts';
 import { notFound } from 'next/navigation';
-import { ActionForm, SubmitButton } from '@/components/form';
-import { Card, PageHeader } from '@/components/ui';
+import { FlashToast } from '@/components/flash-toast';
+import { Badge, Card, PageHeader } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { getStore } from '@/lib/session';
+import { storefrontUrlFor } from '@/lib/storefront';
 import { ConfirmButton } from '../../confirm-button';
 import {
   deleteCollectionAction,
+  removeCollectionImageAction,
   saveCollectionAction,
-  setCollectionProductsAction,
+  searchProductsAction,
+  setCollectionImageAction,
 } from '../actions';
-import { CollectionForm } from '../collection-form';
+import { CollectionEditor } from '../collection-editor';
 
 export default async function CollectionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ storeId: string; collectionId: string }>;
+  searchParams: Promise<{ created?: string; image_failed?: string }>;
 }) {
   const { storeId, collectionId } = await params;
+  const { created, image_failed: imageFailed } = await searchParams;
   const store = await getStore(storeId);
   let collection: Collection;
   try {
@@ -27,65 +33,50 @@ export default async function CollectionPage({
     throw error;
   }
   const canWrite = store.permissions.includes('products:write');
-  const products = collection.ruleTag
-    ? null
-    : await api<Paginated<ProductListItem>>(`/admin/stores/${storeId}/products`, {
-        query: { pageSize: 100 },
-      });
-  const selected = new Set(collection.productIds);
+  const facets = await api<{ tags: string[] }>(`/admin/stores/${storeId}/products/facets`).catch(
+    () => ({ tags: [] as string[] }),
+  );
 
   return (
     <>
       <PageHeader
         title={collection.title}
         back={{ href: `/s/${storeId}/collections`, label: 'Collections' }}
+        meta={
+          <>
+            <Badge tone={collection.published ? 'green' : 'gray'}>
+              {collection.published ? 'Visible' : 'Hidden'}
+            </Badge>
+            <Badge tone={collection.ruleTag ? 'indigo' : 'gray'}>
+              {collection.ruleTag ? 'Automated' : 'Manual'}
+            </Badge>
+          </>
+        }
       />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card title="Details">
-          <CollectionForm
-            key={collection.updatedAt}
-            collection={collection}
-            canWrite={canWrite}
-            action={saveCollectionAction.bind(null, storeId, collectionId)}
-          />
-        </Card>
-        <Card
-          title="Products"
-          description={
-            collection.ruleTag
-              ? `Automatically includes active products tagged “${collection.ruleTag}” (${collection.productCount}).`
-              : 'Choose which products appear in this collection.'
-          }
-        >
-          {products ? (
-            <ActionForm action={setCollectionProductsAction.bind(null, storeId, collectionId)}>
-              <fieldset disabled={!canWrite} className="max-h-96 space-y-2 overflow-y-auto">
-                <legend className="sr-only">Products in collection</legend>
-                {products.items.map((p) => (
-                  <label key={p.id} className="flex items-center gap-2 text-sm text-slate-700">
-                    <input
-                      type="checkbox"
-                      name="productIds"
-                      value={p.id}
-                      defaultChecked={selected.has(p.id)}
-                      className="h-4 w-4 rounded border-slate-300"
-                    />
-                    {p.title}
-                    <span className="text-xs text-slate-400">{p.status.toLowerCase()}</span>
-                  </label>
-                ))}
-                {products.items.length === 0 ? (
-                  <p className="text-sm text-slate-500">Add products first.</p>
-                ) : null}
-              </fieldset>
-              {canWrite ? <SubmitButton variant="secondary">Save products</SubmitButton> : null}
-            </ActionForm>
-          ) : null}
-        </Card>
-      </div>
+      {created ? <FlashToast param="created" message="Collection created." /> : null}
+      {imageFailed ? (
+        <FlashToast
+          param="image_failed"
+          message="Collection created, but the cover image could not be uploaded. Try again below."
+        />
+      ) : null}
+      <CollectionEditor
+        key={collection.updatedAt}
+        collection={collection}
+        canWrite={canWrite}
+        storeUrl={storefrontUrlFor(store.subdomain)}
+        action={saveCollectionAction.bind(null, storeId, collectionId)}
+        setImage={setCollectionImageAction.bind(null, storeId, collectionId)}
+        removeImage={removeCollectionImageAction.bind(null, storeId, collectionId)}
+        searchProducts={searchProductsAction.bind(null, storeId)}
+        tagSuggestions={facets.tags}
+      />
       {canWrite ? (
-        <div className="mt-6">
+        <div className="mt-6 lg:max-w-[calc(100%-324px)] xl:max-w-[calc(100%-344px)]">
           <Card title="Danger zone">
+            <p className="mb-3 text-sm text-slate-600">
+              Deleting a collection keeps its products. Menu links to it stop working.
+            </p>
             <ConfirmButton
               action={deleteCollectionAction.bind(null, storeId, collectionId)}
               label="Delete collection"

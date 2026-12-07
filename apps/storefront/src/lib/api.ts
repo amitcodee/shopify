@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
 import {
+  PRODUCT_PREVIEW_HEADER,
   type ProblemDetails,
   STOREFRONT_HEADERS,
   storefrontSignaturePayload,
@@ -38,6 +39,8 @@ interface SfOptions {
   cartToken?: string | null;
   customerToken?: string | null;
   query?: Record<string, string | number | undefined>;
+  /** Admin preview token: shows a draft or scheduled product (product requests only). */
+  productPreview?: string;
 }
 
 /**
@@ -68,6 +71,9 @@ export async function sf<T>(path: string, options: SfOptions = {}): Promise<T> {
   }
   if (options.cartToken) requestHeaders.set(STOREFRONT_HEADERS.cart, options.cartToken);
   if (options.customerToken) requestHeaders.set(STOREFRONT_HEADERS.customer, options.customerToken);
+  if (options.productPreview && options.productPreview.length <= 400) {
+    requestHeaders.set(PRODUCT_PREVIEW_HEADER, options.productPreview);
+  }
   // Password-protected stores: the access token from the password page (HttpOnly cookie).
   const jar = await cookies();
   const access = jar.get(ACCESS_COOKIE)?.value;

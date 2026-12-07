@@ -30,6 +30,16 @@ export interface ProcessedImage {
  */
 @Injectable()
 export class ImageProcessor {
+  /** A plain dark 16:9 poster, for videos that come without one. */
+  async placeholder(): Promise<ProcessedImage> {
+    const png = await sharp({
+      create: { width: 1280, height: 720, channels: 3, background: { r: 30, g: 41, b: 59 } },
+    })
+      .png()
+      .toBuffer();
+    return this.process(png);
+  }
+
   /** `widths`: which resized copies to make (default: all RENDITION_WIDTHS). */
   async process(
     input: Buffer,

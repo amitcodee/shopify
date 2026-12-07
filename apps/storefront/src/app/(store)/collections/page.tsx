@@ -17,13 +17,17 @@ async function withCovers(collections: StorefrontCollection[]) {
         },
       });
       const product = first.items[0];
+      // The collection's own cover wins; otherwise its newest product's photo.
+      const cover = collection.image;
       return {
         ...collection,
         total: first.total,
-        image: product?.imageUrl ?? null,
-        imageSrcSet: product?.imageUrl
-          ? srcSetFor(product.imageUrl, product.imageRenditions)
-          : undefined,
+        image: cover?.url ?? product?.imageUrl ?? null,
+        imageSrcSet: cover
+          ? srcSetFor(cover.url, cover.renditions, cover.width)
+          : product?.imageUrl
+            ? srcSetFor(product.imageUrl, product.imageRenditions)
+            : undefined,
       };
     }),
   );

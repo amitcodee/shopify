@@ -11,10 +11,11 @@ import type {
 } from '@repo/contracts';
 import { parseCustomizations, ratingOf } from '@repo/contracts';
 import { Prisma, type TenantTx } from '@repo/db';
-import { decryptSecret } from '../common/crypto.js';
+import { decryptSecret, verifyToken } from '../common/crypto.js';
 import { ENV, type Env, decryptionKeys } from '../config/env.js';
 import { TenantDb } from '../database/database.module.js';
-import { imageRenditions } from '../catalog/product-mapper.js';
+import { imageRenditions, mediaFields } from '../catalog/product-mapper.js';
+import { PRODUCT_PREVIEW_PURPOSE } from '../catalog/products.service.js';
 import { LIVE_PRODUCT_SQL, liveProductWhere } from '../catalog/product-visibility.js';
 import { OnlineStoreService } from '../online-store/online-store.service.js';
 import { MediaUrls } from '../storage/storage.module.js';
@@ -80,6 +81,19 @@ export function isVariantAvailable(v: {
 }): boolean {
   return !v.trackInventory || v.allowBackorder || v.inventoryQuantity > 0;
 }
+
+const COLLECTION_SELECT = {
+  title: true,
+  handle: true,
+  description: true,
+  seoTitle: true,
+  seoDescription: true,
+  imageStorageKey: true,
+  imageAlt: true,
+  imageWidth: true,
+  imageHeight: true,
+  imageWidths: true,
+} satisfies Prisma.CollectionSelect;
 
 @Injectable()
 export class StorefrontCatalogService {
@@ -290,10 +304,29 @@ export class StorefrontCatalogService {
     });
   }
 
-  async getProduct(shop: ShopContext, handle: string): Promise<StorefrontProduct> {
+  /**
+   * A live product by handle. A valid admin preview token for this product shows it whatever
+   * its status (draft, scheduled or archived), flagged `preview`.
+   */
+  async getProduct(
+    shop: ShopContext,
+    handle: string,
+    previewToken?: string,
+  ): Promise<StorefrontProduct> {
+    const preview = previewToken
+      ? verifyToken<{ s: string; pid: string }>(
+          this.env.APP_ENCRYPTION_KEY,
+          PRODUCT_PREVIEW_PURPOSE,
+          previewToken,
+        )
+      : null;
+    const previewId =
+      preview && preview.s === shop.id && typeof preview.pid === 'string' ? preview.pid : null;
     const product = await this.tenantDb.run(shop.id, (tx) =>
       tx.product.findFirst({
-        where: { storeId: shop.id, handle, ...liveProductWhere() },
+        where: previewId
+          ? { storeId: shop.id, handle, id: previewId }
+          : { storeId: shop.id, handle, ...liveProductWhere() },
         include: {
           options: { orderBy: { position: 'asc' } },
           variants: {
@@ -372,7 +405,9 @@ export class StorefrontCatalogService {
         width: i.width,
         height: i.height,
         renditions: imageRenditions(i, this.media),
+        ...mediaFields(i, this.media),
       })),
+      ...(previewId && { preview: true }),
       specs: product.metafields.map((m) => ({
         key: m.key,
         label: humanizeKey(m.key),
@@ -386,24 +421,49 @@ export class StorefrontCatalogService {
   }
 
   async collections(shop: ShopContext): Promise<StorefrontCollection[]> {
-    return this.tenantDb.run(shop.id, (tx) =>
-      tx.collection.findMany({
-        where: { storeId: shop.id, published: true },
-        orderBy: { title: 'asc' },
-        select: { title: true, handle: true, description: true },
-      }),
-    );
+    return this.tenantDb
+      .run(shop.id, (tx) =>
+        tx.collection.findMany({
+          where: { storeId: shop.id, published: true },
+          orderBy: { title: 'asc' },
+          select: COLLECTION_SELECT,
+        }),
+      )
+      .then((rows) => rows.map((c) => this.collectionDto(c)));
+  }
+
+  private collectionDto(c: Prisma.CollectionGetPayload<{ select: typeof COLLECTION_SELECT }>) {
+    return {
+      title: c.title,
+      handle: c.handle,
+      description: c.description,
+      seoTitle: c.seoTitle,
+      seoDescription: c.seoDescription,
+      image:
+        c.imageStorageKey && c.imageWidth && c.imageHeight
+          ? {
+              url: this.media.url(c.imageStorageKey),
+              alt: c.imageAlt || c.title,
+              width: c.imageWidth,
+              height: c.imageHeight,
+              renditions: imageRenditions(
+                { storageKey: c.imageStorageKey, renditionWidths: c.imageWidths },
+                this.media,
+              ),
+            }
+          : null,
+    };
   }
 
   async collection(shop: ShopContext, handle: string): Promise<StorefrontCollection> {
     const collection = await this.tenantDb.run(shop.id, (tx: TenantTx) =>
       tx.collection.findFirst({
         where: { storeId: shop.id, handle, published: true },
-        select: { title: true, handle: true, description: true },
+        select: COLLECTION_SELECT,
       }),
     );
     if (!collection) throw new NotFoundException('Collection not found.');
-    return collection;
+    return this.collectionDto(collection);
   }
 
   private orderBy(

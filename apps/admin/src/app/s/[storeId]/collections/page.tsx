@@ -1,5 +1,6 @@
 import type { Collection } from '@repo/contracts';
 import Link from 'next/link';
+import { Icon } from '@/components/icons';
 import { Badge, ButtonLink, EmptyState, PageHeader, Table, Td } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
@@ -35,9 +36,34 @@ export default async function CollectionsPage({
           description="Create manual collections or automated ones based on a product tag."
         />
       ) : (
-        <Table head={['Title', 'Type', 'Products', 'Visibility']} numeric={[2]}>
+        <Table
+          head={[
+            <span key="img" className="sr-only">
+              Image
+            </span>,
+            'Title',
+            'Type',
+            'Products',
+            'Visibility',
+          ]}
+          numeric={[3]}
+        >
           {collections.map((c) => (
             <tr key={c.id}>
+              <Td>
+                {c.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={c.image.renditions.find((r) => r.width >= 200)?.url ?? c.image.url}
+                    alt=""
+                    className="h-10 w-10 rounded-md border border-slate-200 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md border border-dashed border-slate-200 text-slate-300">
+                    <Icon name="image" className="h-4 w-4" />
+                  </span>
+                )}
+              </Td>
               <Td>
                 <Link
                   href={`${base}/${c.id}`}

@@ -106,6 +106,13 @@ const PATHS = {
   calendar: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />,
   download: <path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14" />,
   upload: <path d="M12 16V5M7 9.5 12 4.5l5 5M5 20h14" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" />,
+  video: (
+    <>
+      <rect x="3" y="6" width="13" height="12" rx="2" />
+      <path d="m16 10.5 5-3v9l-5-3" />
+    </>
+  ),
   logout: <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10" />,
   image: (
     <>

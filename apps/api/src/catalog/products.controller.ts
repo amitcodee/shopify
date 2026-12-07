@@ -17,7 +17,10 @@ import {
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import {
+  externalVideoInputSchema,
   importImageInputSchema,
+  MAX_VIDEO_BYTES,
+  type ProductPreview,
   type Paginated,
   type Product,
   productBulkInputSchema,
@@ -164,6 +167,73 @@ export class ProductsController {
       user,
       meta,
     );
+  }
+
+  /**
+   * Multipart upload of one video (`file`, MP4/MOV/WebM up to 100 MB) with an optional poster
+   * image (`poster`) and `alt` text.
+   */
+  @Post(':productId/videos')
+  @RequirePermission('products:write')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileFieldsInterceptor(
+      [
+        { name: 'file', maxCount: 1 },
+        { name: 'poster', maxCount: 1 },
+      ],
+      { limits: { fileSize: MAX_VIDEO_BYTES, files: 2, fields: 5 } },
+    ),
+  )
+  addVideo(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('productId', UuidParam) productId: string,
+    @UploadedFiles()
+    uploads: { file?: Express.Multer.File[]; poster?: Express.Multer.File[] } | undefined,
+    @Body() body: { alt?: unknown },
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<Product> {
+    const file = uploads?.file?.[0];
+    if (!file) throw new BadRequestException('Attach the video in the "file" field.');
+    const poster = uploads?.poster?.[0];
+    if (poster && poster.size > MAX_IMAGE_BYTES) {
+      throw new BadRequestException('The poster image must be 20 MB or smaller.');
+    }
+    const alt = typeof body.alt === 'string' ? body.alt.trim().slice(0, 512) : '';
+    return this.products.addVideo(
+      store,
+      productId,
+      file.buffer,
+      poster?.buffer ?? null,
+      alt,
+      user,
+      meta,
+    );
+  }
+
+  @Post(':productId/videos/external')
+  @RequirePermission('products:write')
+  @ApiZodBody(externalVideoInputSchema)
+  addExternalVideo(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('productId', UuidParam) productId: string,
+    @Body(new ZodPipe(externalVideoInputSchema)) body: z.output<typeof externalVideoInputSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<Product> {
+    return this.products.addExternalVideo(store, productId, body, user, meta);
+  }
+
+  /** A signed storefront link token showing the product even while draft or scheduled. */
+  @Post(':productId/preview')
+  @HttpCode(200)
+  @RequirePermission('products:read')
+  preview(
+    @CurrentStore() store: StoreContext,
+    @Param('productId', UuidParam) productId: string,
+  ): Promise<ProductPreview> {
+    return this.products.previewToken(store.id, productId);
   }
 
   @Post(':productId/images/import')

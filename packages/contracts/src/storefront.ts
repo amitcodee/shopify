@@ -158,8 +158,13 @@ export const storefrontProductSchema = z.object({
       height: z.number(),
       /** Smaller WebP copies for `srcset` (narrowest first). */
       renditions: z.array(z.object({ width: z.number().int(), url: z.string() })).optional(),
+      /** Videos: the image is the poster; `videoUrl` is the file or the embed URL. */
+      mediaType: z.enum(['image', 'video', 'external_video']).optional(),
+      videoUrl: z.string().nullable().optional(),
     }),
   ),
+  /** True when shown through an admin preview link (draft or scheduled product). */
+  preview: z.boolean().optional(),
   /** Custom fields the merchant chose to show, in their order (e.g. "Material: Cotton"). */
   specs: z
     .array(
@@ -181,6 +186,18 @@ export const storefrontCollectionSchema = z.object({
   title: z.string(),
   handle: z.string(),
   description: z.string(),
+  seoTitle: z.string().nullable().optional(),
+  seoDescription: z.string().nullable().optional(),
+  image: z
+    .object({
+      url: z.string(),
+      alt: z.string(),
+      width: z.number(),
+      height: z.number(),
+      renditions: z.array(z.object({ width: z.number().int(), url: z.string() })),
+    })
+    .nullable()
+    .optional(),
 });
 export type StorefrontCollection = z.infer<typeof storefrontCollectionSchema>;
 

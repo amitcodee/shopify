@@ -14,7 +14,14 @@ export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');
 
 /** Keys are generated server-side only; this pattern also blocks path traversal on reads. */
 export const MEDIA_KEY =
-  /^stores\/[0-9a-f-]{36}\/(products|branding|reviews|blog)\/[0-9a-f-]{36}(?:_w\d{2,4})?\.webp$/;
+  /^stores\/[0-9a-f-]{36}\/(?:(?:products|branding|reviews|blog|collections)\/[0-9a-f-]{36}(?:_w\d{2,4})?\.webp|products\/[0-9a-f-]{36}\.(?:mp4|webm))$/;
+
+/** Content type of a stored media object, from its (server-generated) key. */
+export function mediaContentType(key: string): string {
+  if (key.endsWith('.mp4')) return 'video/mp4';
+  if (key.endsWith('.webm')) return 'video/webm';
+  return 'image/webp';
+}
 
 /** Key of an image's resized copy: `…/<id>.webp` -> `…/<id>_w600.webp`. */
 export function renditionKey(key: string, width: number): string {
@@ -22,8 +29,16 @@ export function renditionKey(key: string, width: number): string {
 }
 
 /** The stored object and all of its renditions (what to delete with the image). */
-export function imageKeys(image: { storageKey: string; renditionWidths: number[] }): string[] {
-  return [image.storageKey, ...image.renditionWidths.map((w) => renditionKey(image.storageKey, w))];
+export function imageKeys(image: {
+  storageKey: string;
+  renditionWidths: number[];
+  videoKey?: string | null;
+}): string[] {
+  return [
+    image.storageKey,
+    ...image.renditionWidths.map((w) => renditionKey(image.storageKey, w)),
+    ...(image.videoKey ? [image.videoKey] : []),
+  ];
 }
 
 export class LocalDiskStorage implements ObjectStorage {

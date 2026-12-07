@@ -1,19 +1,36 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { Collection as CollectionDto, collectionInputSchema } from '@repo/contracts';
 import type { Collection, TenantTx } from '@repo/db';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser, RequestMeta } from '../common/request.js';
 import { TenantDb } from '../database/database.module.js';
+import { ImageProcessor } from '../storage/image-processor.js';
+import { imageKeys, OBJECT_STORAGE, type ObjectStorage, renditionKey } from '../storage/storage.js';
+import { MediaUrls } from '../storage/storage.module.js';
 import { uniqueHandle } from './handles.js';
+import { imageRenditions } from './product-mapper.js';
 
 type CollectionInput = z.output<typeof collectionInputSchema>;
 
+/** Stored files of a collection's cover image (none without one). */
+function coverKeys(c: Pick<Collection, 'imageStorageKey' | 'imageWidths'>): string[] {
+  return c.imageStorageKey
+    ? imageKeys({ storageKey: c.imageStorageKey, renditionWidths: c.imageWidths })
+    : [];
+}
+
 @Injectable()
 export class CollectionsService {
+  private readonly logger = new Logger(CollectionsService.name);
+
   constructor(
     private readonly tenantDb: TenantDb,
     private readonly audit: AuditService,
+    private readonly images: ImageProcessor,
+    private readonly media: MediaUrls,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
   /** Product ids in a collection: manual membership, or ACTIVE products with the rule tag. */
@@ -43,12 +60,63 @@ export class CollectionsService {
     return rows.map((r) => r.productId);
   }
 
-  private async toDto(tx: TenantTx, c: Collection): Promise<CollectionDto> {
-    return this.dto(c, await CollectionsService.productIds(tx, c));
+  private async toDto(tx: TenantTx, c: Collection, withProducts = false): Promise<CollectionDto> {
+    const ids = await CollectionsService.productIds(tx, c);
+    if (!withProducts || ids.length === 0) return this.dto(c, ids);
+    const first = ids.slice(0, 250);
+    const rows = await tx.product.findMany({
+      where: { storeId: c.storeId, id: { in: first } },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        images: {
+          orderBy: { position: 'asc' },
+          take: 1,
+          select: { storageKey: true, renditionWidths: true },
+        },
+      },
+    });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const products = first.flatMap((id) => {
+      const p = byId.get(id);
+      if (!p) return [];
+      const img = p.images[0];
+      const thumb = img
+        ? img.renditionWidths.includes(200)
+          ? renditionKey(img.storageKey, 200)
+          : img.storageKey
+        : null;
+      return [
+        {
+          id: p.id,
+          title: p.title,
+          status: p.status,
+          thumbnailUrl: thumb ? this.media.url(thumb) : null,
+        },
+      ];
+    });
+    return { ...this.dto(c, ids), products };
   }
 
   private dto(c: Collection, productIds: string[]): CollectionDto {
     return {
+      seoTitle: c.seoTitle,
+      seoDescription: c.seoDescription,
+      image:
+        c.imageStorageKey && c.imageWidth && c.imageHeight
+          ? {
+              url: this.media.url(c.imageStorageKey),
+              alt: c.imageAlt,
+              width: c.imageWidth,
+              height: c.imageHeight,
+              renditions: imageRenditions(
+                { storageKey: c.imageStorageKey, renditionWidths: c.imageWidths },
+                this.media,
+              ),
+            }
+          : null,
+      products: [],
       id: c.id,
       title: c.title,
       handle: c.handle,
@@ -89,7 +157,7 @@ export class CollectionsService {
 
   get(storeId: string, id: string): Promise<CollectionDto> {
     return this.tenantDb.run(storeId, async (tx) =>
-      this.toDto(tx, await this.find(tx, storeId, id)),
+      this.toDto(tx, await this.find(tx, storeId, id), true),
     );
   }
 
@@ -106,6 +174,9 @@ export class CollectionsService {
           description: input.description,
           ruleTag: input.ruleTag ?? null,
           published: input.published,
+          seoTitle: input.seoTitle ?? null,
+          seoDescription: input.seoDescription ?? null,
+          imageAlt: input.imageAlt ?? '',
         },
       });
       await this.audit.record(tx, {
@@ -138,6 +209,9 @@ export class CollectionsService {
           description: input.description,
           ruleTag: input.ruleTag ?? null,
           published: input.published,
+          ...(input.seoTitle !== undefined && { seoTitle: input.seoTitle }),
+          ...(input.seoDescription !== undefined && { seoDescription: input.seoDescription }),
+          ...(input.imageAlt !== undefined && { imageAlt: input.imageAlt }),
         },
       });
       await this.audit.record(tx, {
@@ -148,8 +222,97 @@ export class CollectionsService {
         entityId: id,
         meta,
       });
-      return this.toDto(tx, updated);
+      return this.toDto(tx, updated, true);
     });
+  }
+
+  /** Sets (or replaces) the cover image; the old files are deleted after the switch. */
+  async setImage(
+    storeId: string,
+    id: string,
+    file: Buffer,
+    alt: string | undefined,
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<CollectionDto> {
+    await this.tenantDb.run(storeId, (tx) => this.find(tx, storeId, id));
+    const image = await this.images.process(file);
+    const key = `stores/${storeId}/collections/${randomUUID()}.webp`;
+    const widths = image.renditions.map((r) => r.width);
+    const newKeys = imageKeys({ storageKey: key, renditionWidths: widths });
+    let oldKeys: string[] = [];
+    try {
+      await this.storage.put(key, image.data, 'image/webp');
+      for (const r of image.renditions) {
+        await this.storage.put(renditionKey(key, r.width), r.data, 'image/webp');
+      }
+      const dto = await this.tenantDb.run(storeId, async (tx) => {
+        const existing = await this.find(tx, storeId, id);
+        oldKeys = coverKeys(existing);
+        const updated = await tx.collection.update({
+          where: { id },
+          data: {
+            imageStorageKey: key,
+            imageWidth: image.width,
+            imageHeight: image.height,
+            imageWidths: widths,
+            ...(alt !== undefined && { imageAlt: alt }),
+          },
+        });
+        await this.audit.record(tx, {
+          storeId,
+          actorUserId: actor.id,
+          action: 'collection.image_set',
+          entityType: 'collection',
+          entityId: id,
+          meta,
+        });
+        return this.toDto(tx, updated, true);
+      });
+      await this.deleteFiles(oldKeys);
+      return dto;
+    } catch (error) {
+      await this.deleteFiles(newKeys);
+      throw error;
+    }
+  }
+
+  async removeImage(
+    storeId: string,
+    id: string,
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<CollectionDto> {
+    let oldKeys: string[] = [];
+    const dto = await this.tenantDb.run(storeId, async (tx) => {
+      const existing = await this.find(tx, storeId, id);
+      oldKeys = coverKeys(existing);
+      const updated = await tx.collection.update({
+        where: { id },
+        data: { imageStorageKey: null, imageWidth: null, imageHeight: null, imageWidths: [] },
+      });
+      await this.audit.record(tx, {
+        storeId,
+        actorUserId: actor.id,
+        action: 'collection.image_removed',
+        entityType: 'collection',
+        entityId: id,
+        meta,
+      });
+      return this.toDto(tx, updated, true);
+    });
+    await this.deleteFiles(oldKeys);
+    return dto;
+  }
+
+  private async deleteFiles(keys: string[]): Promise<void> {
+    for (const key of keys) {
+      try {
+        await this.storage.delete(key);
+      } catch (error) {
+        this.logger.warn(`Could not delete ${key}: ${String(error)}`);
+      }
+    }
   }
 
   setProducts(
@@ -186,13 +349,15 @@ export class CollectionsService {
         data: { count: unique.length },
         meta,
       });
-      return this.toDto(tx, collection);
+      return this.toDto(tx, collection, true);
     });
   }
 
-  remove(storeId: string, id: string, actor: AuthUser, meta: RequestMeta): Promise<void> {
-    return this.tenantDb.run(storeId, async (tx) => {
+  async remove(storeId: string, id: string, actor: AuthUser, meta: RequestMeta): Promise<void> {
+    let keys: string[] = [];
+    await this.tenantDb.run(storeId, async (tx) => {
       const collection = await this.find(tx, storeId, id);
+      keys = coverKeys(collection);
       await tx.collection.delete({ where: { id } });
       await this.audit.record(tx, {
         storeId,
@@ -204,6 +369,7 @@ export class CollectionsService {
         meta,
       });
     });
+    await this.deleteFiles(keys);
   }
 
   private async find(tx: TenantTx, storeId: string, id: string): Promise<Collection> {

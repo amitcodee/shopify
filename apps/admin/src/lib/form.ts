@@ -11,6 +11,8 @@ export type FormState =
       mfaToken?: string;
       /** Two-factor enrolment details to show once. */
       totpSetup?: { secret: string; otpauthUrl: string };
+      /** Id of a record the action created (when the page uploads its media next). */
+      createdId?: string;
     }
   | undefined;
 

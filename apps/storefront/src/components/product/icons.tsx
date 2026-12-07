@@ -11,6 +11,8 @@ const PATHS = {
   zoom: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4-4M11 8v6M8 11h6',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4-4',
   bag: 'M5 8h14l-1 13H6L5 8Zm4 0V6a3 3 0 1 1 6 0v2',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  play: 'M8 5.5v13l10.5-6.5Z',
 } as const;
 
 export type ProductIconName = keyof typeof PATHS;

@@ -282,6 +282,15 @@ export const productInputSchema = z
      * it; null publishes now (clearing a schedule); omitted keeps the current publish time.
      */
     publishAt: z.iso.datetime({ offset: true }).nullable().optional(),
+    /**
+     * Manual collections the product belongs to. Replaces its manual memberships when present
+     * (automated collections follow their tag rule); omitted keeps them.
+     */
+    collectionIds: z
+      .array(z.uuid())
+      .max(250)
+      .transform((ids) => [...new Set(ids)])
+      .optional(),
     /** Custom fields. Replaces all of the product's metafields when present; omitted keeps them. */
     metafields: z
       .array(metafieldInputSchema)
@@ -379,6 +388,73 @@ export type ProductInput = z.input<typeof productInputSchema>;
 export type ProductInputParsed = z.output<typeof productInputSchema>;
 
 /** A resized WebP copy of an image, for `srcset`. */
+/** What a gallery item is: a photo, an uploaded video or a YouTube/Vimeo video. */
+export const productMediaTypeSchema = z.enum(['image', 'video', 'external_video']);
+export type ProductMediaType = z.infer<typeof productMediaTypeSchema>;
+
+/** Largest uploaded product video. */
+export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
+
+/**
+ * A YouTube or Vimeo link -> its privacy-friendly embed URL, or null when it is neither.
+ * Accepts watch, share (youtu.be), shorts and embed links.
+ */
+export function videoEmbedUrl(
+  raw: string,
+): { provider: 'youtube' | 'vimeo'; id: string; embedUrl: string } | null {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  const host = url.hostname.replace(/^(www\.|m\.)/, '');
+  let id: string | null = null;
+  if (host === 'youtu.be') id = url.pathname.split('/')[1] ?? null;
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const parts = url.pathname.split('/').filter(Boolean);
+    id =
+      parts[0] === 'watch'
+        ? url.searchParams.get('v')
+        : ['embed', 'shorts', 'live', 'v'].includes(parts[0] ?? '')
+          ? (parts[1] ?? null)
+          : null;
+  }
+  if (id && /^[\w-]{11}$/.test(id)) {
+    return { provider: 'youtube', id, embedUrl: `https://www.youtube-nocookie.com/embed/${id}` };
+  }
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const vid = url.pathname
+      .split('/')
+      .filter(Boolean)
+      .find((p) => /^\d{5,12}$/.test(p));
+    if (vid)
+      return { provider: 'vimeo', id: vid, embedUrl: `https://player.vimeo.com/video/${vid}` };
+  }
+  return null;
+}
+
+export const externalVideoInputSchema = z.strictObject({
+  url: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((value) => videoEmbedUrl(value) !== null, {
+      message: 'Enter a YouTube or Vimeo link',
+    }),
+  alt: z.string().trim().max(512).default(''),
+});
+export type ExternalVideoInput = z.input<typeof externalVideoInputSchema>;
+
+/** Short-lived signed link that shows a draft or scheduled product on the storefront. */
+export const productPreviewSchema = z.object({ token: z.string(), expiresAt: z.iso.datetime() });
+export type ProductPreview = z.infer<typeof productPreviewSchema>;
+/** Query parameter carrying a product preview token to the storefront product page. */
+export const PRODUCT_PREVIEW_PARAM = 'preview';
+/** Header the storefront forwards the product preview token to the API in. */
+export const PRODUCT_PREVIEW_HEADER = 'x-product-preview';
+
 export const imageRenditionSchema = z.object({ width: z.number().int(), url: z.string() });
 export type ImageRendition = z.infer<typeof imageRenditionSchema>;
 
@@ -392,6 +468,10 @@ export const productImageSchema = z.object({
   position: z.number().int(),
   /** Smaller copies, narrowest first (only widths below the original; empty for old images). */
   renditions: z.array(imageRenditionSchema),
+  /** An image, or a video whose poster is this image (`url`). */
+  mediaType: productMediaTypeSchema,
+  /** Video file (mediaType "video") or embed URL (mediaType "external_video"); else null. */
+  videoUrl: z.string().nullable(),
 });
 export type ProductImage = z.infer<typeof productImageSchema>;
 

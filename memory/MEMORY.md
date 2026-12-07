@@ -1,3 +1,3 @@
-- [Shopify clone progress](shopify-clone-progress.md) — 2026-12-05 late: blog + security fixes v1,v3-v6 pushed (7df4ea9, needs redeploy), v2,v7-v9 + audit reports pending
+- [Shopify clone progress](shopify-clone-progress.md) — 2026-12-07: product videos/collections/preview editor upgrade; earlier: security fixes v2,v7-v9 + audit reports pending
 - [Dev environment gotchas](shopify-dev-environment.md) — DB start, migrations, RLS backfills, ports (admin 3101), CRLF, one next dev per app, memory pressure
 - [User preferences](shopify-user-preferences.md) — Hinglish short asks, autonomy, premium quality, honest content, stock photos approved

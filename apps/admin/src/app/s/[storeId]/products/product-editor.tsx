@@ -23,6 +23,7 @@ import {
   useState,
   useTransition,
 } from 'react';
+import { useRouter } from 'next/navigation';
 import { Dialog } from '@/components/dialog';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, buttonClass, Card, formatDateTime, inputClass } from '@/components/ui';
@@ -44,6 +45,18 @@ import {
   SwatchEditor,
   VariantBulkEdit,
 } from './product-editor-extras';
+import {
+  CharCount,
+  type CollectionOption,
+  CollectionPicker,
+  TagInput,
+} from './organization-inputs';
+import {
+  type MediaUploaders,
+  StagedMediaCard,
+  type StagedItem,
+  uploadStagedMedia,
+} from './staged-media';
 
 interface OptionRow {
   name: string;
@@ -160,6 +173,9 @@ export function ProductEditor({
   setVariantImage,
   suppliers = [],
   searchVariants,
+  collections = [],
+  productsPath,
+  uploaders,
 }: {
   product: Product | null;
   currency: string;
@@ -169,17 +185,48 @@ export function ProductEditor({
   media?: ReactNode;
   /** Extra sidebar cards below the editor's own (duplicate, delete). */
   aside?: ReactNode;
-  /** Existing vendors and product types, offered as suggestions. */
-  suggestions?: { vendors: string[]; productTypes: string[] };
+  /** Existing vendors, product types and tags, offered as suggestions. */
+  suggestions?: { vendors: string[]; productTypes: string[]; tags?: string[] };
   setVariantImage?: (variantId: string, imageId: string | null) => Promise<ActionResult>;
   /** The store's suppliers, for the supplier picker. */
   suppliers?: { id: string; name: string; active: boolean }[];
   /** Finds variants to put in a bundle. */
   searchVariants?: (query: string) => Promise<VariantPick[]>;
+  /** The store's collections, for the collection picker. */
+  collections?: CollectionOption[];
+  /** `/s/<store>/products`: where a new product opens once its media is uploaded. */
+  productsPath?: string;
+  /** New products only: media chosen before saving is uploaded with these right after. */
+  uploaders?: MediaUploaders;
 }) {
+  const router = useRouter();
   const [state, formAction, saving] = useActionState(action, undefined);
+  const [staged, setStaged] = useState<StagedItem[]>([]);
+  const [mediaProgress, setMediaProgress] = useState<string | null>(null);
   useEffect(() => {
-    if (state?.success) toast(state.success);
+    if (!state?.createdId) {
+      if (state?.success) toast(state.success);
+      return;
+    }
+    // Created with media waiting: upload it in the chosen order, then open the product.
+    const id = state.createdId;
+    let cancelled = false;
+    void (async () => {
+      const errors = uploaders
+        ? await uploadStagedMedia(id, staged, uploaders, (text) => {
+            if (!cancelled) setMediaProgress(text);
+          })
+        : [];
+      if (cancelled) return;
+      setMediaProgress(errors.length ? null : 'Opening the product…');
+      if (errors.length) toast(`Product created, but some media failed: ${errors.join(' ')}`);
+      router.replace(`${productsPath}/${id}?created=1`);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per created product; `staged` is read at that moment on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
   const [clientError, setClientError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -194,7 +241,11 @@ export function ProductEditor({
   const [status, setStatus] = useState(product?.status ?? 'DRAFT');
   const [vendor, setVendor] = useState(product?.vendor ?? '');
   const [productType, setProductType] = useState(product?.productType ?? '');
-  const [tags, setTags] = useState(product?.tags.join(', ') ?? '');
+  const [tags, setTags] = useState<string[]>(product?.tags ?? []);
+  const [collectionIds, setCollectionIds] = useState<string[]>(() => {
+    const manual = new Set(collections.filter((c) => !c.ruleTag).map((c) => c.id));
+    return (product?.collectionIds ?? []).filter((id) => manual.has(id));
+  });
   const [seoTitle, setSeoTitle] = useState(product?.seoTitle ?? '');
   const [seoDescription, setSeoDescription] = useState(product?.seoDescription ?? '');
   const [isGiftCard, setIsGiftCard] = useState(product?.isGiftCard ?? false);
@@ -369,7 +420,8 @@ export function ProductEditor({
       status,
       vendor,
       productType,
-      tags: splitList(tags),
+      tags,
+      collectionIds,
       seoTitle,
       seoDescription,
       isGiftCard: isBundle ? false : isGiftCard,
@@ -435,6 +487,7 @@ export function ProductEditor({
     vendor,
     productType,
     tags,
+    collectionIds,
     seoTitle,
     seoDescription,
     isGiftCard,
@@ -497,6 +550,7 @@ export function ProductEditor({
     <div className="space-y-6">
       <form id={FORM_ID} action={formAction} onSubmit={onSubmit} className="contents">
         <input type="hidden" name="payload" value={JSON.stringify(payload)} />
+        {!product && staged.length > 0 ? <input type="hidden" name="withMedia" value="1" /> : null}
       </form>
       {clientError ? <Alert tone="error">{clientError}</Alert> : null}
       {state?.error ? (
@@ -554,7 +608,16 @@ export function ProductEditor({
             </Card>
           </fieldset>
 
-          {media}
+          {!product && uploaders ? (
+            <StagedMediaCard
+              items={staged}
+              onChange={setStaged}
+              disabled={saving || Boolean(state?.createdId)}
+              progress={mediaProgress}
+            />
+          ) : (
+            media
+          )}
 
           <fieldset disabled={!canWrite} className="space-y-6 [&_.space-y-1]:space-y-1.5">
             <Card
@@ -739,7 +802,9 @@ export function ProductEditor({
                                 name={name}
                                 variantId={saved?.id}
                                 imageId={saved?.imageId ?? null}
-                                images={product?.images ?? []}
+                                images={(product?.images ?? []).filter(
+                                  (i) => i.mediaType === 'image',
+                                )}
                                 imagesById={imagesById}
                                 disabled={!canWrite}
                                 setVariantImage={setVariantImage!}
@@ -1011,8 +1076,10 @@ export function ProductEditor({
                     className={input}
                     value={seoTitle}
                     maxLength={70}
+                    placeholder={title.trim() || 'Uses the product title'}
                     onChange={(e) => setSeoTitle(e.target.value)}
                   />
+                  <CharCount value={seoTitle || title} max={70} ideal={60} />
                 </div>
                 <div className="space-y-1">
                   <label htmlFor="p-seo-desc" className={label}>
@@ -1024,8 +1091,26 @@ export function ProductEditor({
                     rows={2}
                     value={seoDescription}
                     maxLength={320}
+                    placeholder="A one or two sentence summary that makes people click"
                     onChange={(e) => setSeoDescription(e.target.value)}
                   />
+                  <div className="flex items-center justify-between gap-2">
+                    <CharCount value={seoDescription} max={320} ideal={160} />
+                    {!seoDescription.trim() && description.trim() ? (
+                      <button
+                        type="button"
+                        className="text-[13px] font-medium text-indigo-600 hover:text-indigo-500"
+                        onClick={() =>
+                          setSeoDescription(
+                            description.trim().replace(/\s+/g, ' ').slice(0, 157).trimEnd() +
+                              (description.trim().length > 157 ? '…' : ''),
+                          )
+                        }
+                      >
+                        Use the description
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </Card>
@@ -1147,19 +1232,31 @@ export function ProductEditor({
                   </datalist>
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="p-tags" className={label}>
-                    Tags
-                  </label>
-                  <input
-                    id="p-tags"
-                    form={FORM_ID}
-                    className={input}
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
-                    placeholder="summer, cotton"
+                  <span className={label}>Collections</span>
+                  <CollectionPicker
+                    collections={collections}
+                    value={collectionIds}
+                    onChange={setCollectionIds}
+                    tags={tags}
+                    disabled={!canWrite}
+                    manageHref={productsPath?.replace(/\/products$/, '/collections')}
                   />
                   <p className={hint}>
-                    Comma separated. Tags power automated collections and search.
+                    Shoppers browse collections from your menus. Automated ones (
+                    <Icon name="sparkles" className="inline h-3 w-3" />) follow tags.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <span className={label}>Tags</span>
+                  <TagInput
+                    value={tags}
+                    onChange={setTags}
+                    suggestions={suggestions?.tags}
+                    disabled={!canWrite}
+                  />
+                  <p className={hint}>
+                    Press Enter or comma to add. Tags power automated collections, filters and
+                    search.
                   </p>
                 </div>
                 <div className="space-y-1">
@@ -1289,8 +1386,21 @@ export function ProductEditor({
               ? 'Changes go live when saved.'
               : 'New products start as drafts unless you set them to Active.'}
           </p>
-          <button type="submit" form={FORM_ID} className={buttonClass('primary')} disabled={saving}>
-            {saving ? 'Saving…' : product ? 'Save product' : 'Create product'}
+          <button
+            type="submit"
+            form={FORM_ID}
+            className={buttonClass('primary')}
+            disabled={saving || Boolean(mediaProgress) || Boolean(state?.createdId)}
+          >
+            {mediaProgress
+              ? 'Uploading media…'
+              : saving
+                ? 'Saving…'
+                : product
+                  ? 'Save product'
+                  : staged.length
+                    ? 'Create product and upload media'
+                    : 'Create product'}
           </button>
         </div>
       ) : null}

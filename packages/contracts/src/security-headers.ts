@@ -19,6 +19,8 @@ export function contentSecurityPolicy(options: {
   frameOrigins?: string[];
   /** Origins scripts may call (e.g. a payment provider's checkout). */
   connectOrigins?: string[];
+  /** Where audio/video may load from (defaults to the image origins: media is served together). */
+  mediaOrigins?: string[];
 }): string {
   const ancestors = Array.isArray(options.frameAncestors)
     ? options.frameAncestors.join(' ') || "'none'"
@@ -30,6 +32,7 @@ export function contentSecurityPolicy(options: {
       .trim(),
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: ${options.imageOrigins.join(' ')}`.trim(),
+    `media-src 'self' blob: ${(options.mediaOrigins ?? options.imageOrigins).join(' ')}`.trim(),
     `font-src 'self' data:`,
     `connect-src 'self' ${(options.connectOrigins ?? []).join(' ')}${options.dev ? ' ws: wss:' : ''}`
       .replace(/\s+/g, ' ')

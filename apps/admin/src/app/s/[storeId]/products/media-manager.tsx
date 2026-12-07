@@ -15,6 +15,7 @@ import { Icon } from '@/components/icons';
 import { Alert, buttonClass, Card, inputClass } from '@/components/ui';
 import type { ActionResult } from './actions';
 import { imageSrc, imageSrcSet } from './images';
+import { VideoDialog } from './video-dialog';
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 const ACCEPT_EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
@@ -37,6 +38,7 @@ type Op =
 
 type DialogState =
   | { kind: 'url' }
+  | { kind: 'video' }
   | { kind: 'alt'; image: ProductImage; index: number }
   | { kind: 'delete'; image: ProductImage; index: number }
   | null;
@@ -78,10 +80,14 @@ export function MediaManager({
   reorder,
   updateAlt,
   remove,
+  uploadVideo,
+  addExternalVideo,
 }: {
   images: ProductImage[];
   canWrite: boolean;
   upload: (formData: FormData) => Promise<ActionResult>;
+  uploadVideo: (formData: FormData) => Promise<ActionResult>;
+  addExternalVideo: (url: string, alt: string) => Promise<ActionResult>;
   importFromUrl: (url: string, alt: string) => Promise<ActionResult>;
   reorder: (imageIds: string[]) => Promise<ActionResult>;
   updateAlt: (imageId: string, alt: string) => Promise<ActionResult>;
@@ -277,16 +283,26 @@ export function MediaManager({
         <Icon name="link" className="-ml-0.5 h-4 w-4 text-slate-500" />
         Add from URL
       </button>
+      <button
+        type="button"
+        className={buttonClass('ghost', 'sm')}
+        onClick={() => setDialog({ kind: 'video' })}
+        disabled={room <= 0}
+      >
+        <Icon name="video" className="-ml-0.5 h-4 w-4 text-slate-500" />
+        Add video
+      </button>
     </>
   ) : null;
+  const videoCount = shown.filter((i) => i.mediaType !== 'image').length;
 
   return (
     <Card
       title="Media"
       description={
         shown.length
-          ? `${shown.length} of ${MAX_IMAGES} images · the first is the main photo${canWrite ? '; drag to reorder' : ''}`
-          : 'Photos shoppers see on the product page and in listings.'
+          ? `${shown.length} of ${MAX_IMAGES} items${videoCount ? ` (${videoCount} video${videoCount === 1 ? '' : 's'})` : ''} · the first is the cover${canWrite ? '; drag to reorder' : ''}`
+          : 'Photos and videos shoppers see on the product page. The first is the cover in listings.'
       }
       actions={shown.length ? addButtons : null}
     >
@@ -329,7 +345,8 @@ export function MediaManager({
               <>
                 <div className="mt-3 flex flex-wrap justify-center gap-2">{addButtons}</div>
                 <p className="mt-2 text-xs text-slate-500">
-                  or drop files here · JPEG, PNG, WebP, GIF or AVIF up to 20 MB
+                  or drop images here · JPEG, PNG, WebP, GIF or AVIF up to 20 MB · videos: MP4, MOV,
+                  WebM up to 100 MB or a YouTube/Vimeo link
                 </p>
               </>
             ) : (
@@ -340,7 +357,8 @@ export function MediaManager({
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-5">
             {ordered.map((image, index) => {
               const featured = index === 0;
-              const label = `image ${index + 1}`;
+              const isVideo = image.mediaType !== 'image';
+              const label = `${isVideo ? 'video' : 'image'} ${index + 1}`;
               return (
                 <li
                   key={image.id}
@@ -373,10 +391,28 @@ export function MediaManager({
                     loading={index > 7 ? 'lazy' : undefined}
                     className="aspect-square h-full w-full object-cover"
                   />
+                  {isVideo ? (
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span
+                        className={`flex items-center justify-center rounded-full bg-slate-900/70 text-white shadow-md ring-1 ring-white/40 ${featured ? 'h-14 w-14' : 'h-9 w-9'}`}
+                      >
+                        <Icon
+                          name="play"
+                          className={featured ? 'ml-1 h-6 w-6' : 'ml-0.5 h-4 w-4'}
+                          strokeWidth={2}
+                        />
+                      </span>
+                    </span>
+                  ) : null}
                   <span className="pointer-events-none absolute top-1.5 left-1.5 flex items-center gap-1">
                     {featured ? (
                       <span className="rounded-md bg-slate-900/75 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                        Main
+                        Cover
+                      </span>
+                    ) : null}
+                    {isVideo ? (
+                      <span className="rounded-md bg-indigo-600/90 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                        {image.mediaType === 'external_video' ? 'Embed' : 'Video'}
                       </span>
                     ) : null}
                     {!image.alt ? (
@@ -418,6 +454,22 @@ export function MediaManager({
                         />
                       </span>
                       <span className="flex gap-1">
+                        {index > 0 ? (
+                          <TileButton
+                            icon="star"
+                            label={`Make ${label} the cover`}
+                            disabled={busy}
+                            onClick={() =>
+                              commitOrder(
+                                move(
+                                  shown.map((i) => i.id),
+                                  index,
+                                  0,
+                                ),
+                              )
+                            }
+                          />
+                        ) : null}
                         <TileButton
                           icon="pencil"
                           label={`Edit alt text of ${label}`}
@@ -539,6 +591,15 @@ export function MediaManager({
           onSubmit={(url, urlAlt) => runDialog(() => importFromUrl(url, urlAlt))}
         />
       ) : null}
+      {dialog?.kind === 'video' ? (
+        <VideoDialog
+          error={dialogError}
+          pending={pending}
+          onClose={closeDialog}
+          onUpload={(formData) => runDialog(() => uploadVideo(formData))}
+          onLink={(url, linkAlt) => runDialog(() => addExternalVideo(url, linkAlt))}
+        />
+      ) : null}
       {dialog?.kind === 'alt' ? (
         <AltDialog
           image={dialog.image}
@@ -557,7 +618,7 @@ export function MediaManager({
       ) : null}
       {dialog?.kind === 'delete' ? (
         <Dialog
-          title={`Delete image ${dialog.index + 1}?`}
+          title={`Delete ${dialog.image.mediaType === 'image' ? 'image' : 'video'} ${dialog.index + 1}?`}
           description="It is removed from the gallery and from any variant that shows it. This cannot be undone."
           onClose={closeDialog}
           size="sm"
@@ -575,7 +636,7 @@ export function MediaManager({
                 }
               >
                 {pending ? <Spinner /> : null}
-                Delete image
+                Delete
               </button>
             </>
           }
@@ -609,7 +670,7 @@ function TileButton({
   disabled,
   danger,
 }: {
-  icon: 'chevronLeft' | 'chevronRight' | 'pencil' | 'trash';
+  icon: 'chevronLeft' | 'chevronRight' | 'pencil' | 'trash' | 'star';
   label: string;
   onClick: () => void;
   disabled?: boolean;

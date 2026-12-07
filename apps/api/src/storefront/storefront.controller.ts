@@ -29,6 +29,7 @@ import {
   type ProductCardPage,
   type Shop,
   STOREFRONT_HEADERS,
+  PRODUCT_PREVIEW_HEADER,
   THEME_DRAFT_HEADER,
   type StorefrontCollection,
   type StorefrontPage,
@@ -132,8 +133,16 @@ export class StorefrontController {
   product(
     @CurrentShop() shop: ShopContext,
     @Param('handle') handle: string,
+    @Req() req: Request,
   ): Promise<StorefrontProduct> {
-    return this.catalog.getProduct(shop, handle.slice(0, 120));
+    // Admin "Preview" links carry a signed token that also shows drafts and scheduled products.
+    const raw = req.headers[PRODUCT_PREVIEW_HEADER];
+    const token = Array.isArray(raw) ? raw[0] : raw;
+    return this.catalog.getProduct(
+      shop,
+      handle.slice(0, 120),
+      token && token.length <= 400 ? token : undefined,
+    );
   }
 
   @Get('pages/:handle')

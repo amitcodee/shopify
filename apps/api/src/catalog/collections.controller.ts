@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,9 +8,12 @@ import {
   Param,
   Post,
   Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import {
   type Collection,
   collectionInputSchema,
@@ -20,6 +24,7 @@ import type { AuthUser, RequestMeta, StoreContext } from '../common/request.js';
 import { CurrentStore, CurrentUser, ReqMeta } from '../common/request.js';
 import { UuidParam } from '../common/uuid-param.pipe.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
+import { MAX_IMAGE_BYTES } from '../storage/image-processor.js';
 import { RequirePermission, StoreAccessGuard } from '../tenancy/store-access.guard.js';
 import { CollectionsService } from './collections.service.js';
 
@@ -84,6 +89,37 @@ export class CollectionsController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<Collection> {
     return this.collections.setProducts(store.id, id, body.productIds, user, meta);
+  }
+
+  /** Multipart: the cover image in `file`, optional `alt`. Replaces any current image. */
+  @Post(':collectionId/image')
+  @RequirePermission('products:write')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 3 } }),
+  )
+  setImage(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('collectionId', UuidParam) id: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() body: { alt?: unknown },
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<Collection> {
+    if (!file) throw new BadRequestException('Attach the image in the "file" field.');
+    const alt = typeof body.alt === 'string' ? body.alt.trim().slice(0, 512) : undefined;
+    return this.collections.setImage(store.id, id, file.buffer, alt, user, meta);
+  }
+
+  @Delete(':collectionId/image')
+  @RequirePermission('products:write')
+  removeImage(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('collectionId', UuidParam) id: string,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<Collection> {
+    return this.collections.removeImage(store.id, id, user, meta);
   }
 
   @Delete(':collectionId')

@@ -1,10 +1,16 @@
-import type { Product, Supplier } from '@repo/contracts';
+import type { Collection, Product, Supplier } from '@repo/contracts';
 import { notFound } from 'next/navigation';
 import { ActionForm, SubmitButton } from '@/components/form';
 import { Badge, Card, formatDateTime, PageHeader } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { getStore } from '@/lib/session';
+import { storefrontUrlFor } from '@/lib/storefront';
+import { isLiveNow } from '../status';
+import { ProductViewButtons } from '../view-buttons';
 import {
+  addExternalVideoAction,
+  productPreviewUrlAction,
+  uploadVideoAction,
   deleteImageAction,
   deleteProductAction,
   duplicateProductAction,
@@ -40,18 +46,27 @@ export default async function ProductPage({
     throw error;
   }
   const canWrite = store.permissions.includes('products:write');
-  const facets = await api<{ vendors: string[]; productTypes: string[] }>(
-    `/admin/stores/${storeId}/products/facets`,
-  ).catch(() => ({ vendors: [], productTypes: [] }));
-  const suppliers = await api<Supplier[]>(`/admin/stores/${storeId}/suppliers`).catch(
-    () => [] as Supplier[],
-  );
+  const [facets, suppliers, collections] = await Promise.all([
+    api<{ vendors: string[]; productTypes: string[]; tags: string[] }>(
+      `/admin/stores/${storeId}/products/facets`,
+    ).catch(() => ({ vendors: [], productTypes: [], tags: [] })),
+    api<Supplier[]>(`/admin/stores/${storeId}/suppliers`).catch(() => [] as Supplier[]),
+    api<Collection[]>(`/admin/stores/${storeId}/collections`).catch(() => [] as Collection[]),
+  ]);
+  const liveUrl = `${storefrontUrlFor(store.subdomain)}/products/${product.handle}`;
 
   return (
     <>
       <PageHeader
         title={product.title}
         back={{ href: `/s/${storeId}/products`, label: 'Products' }}
+        actions={
+          <ProductViewButtons
+            liveUrl={liveUrl}
+            live={isLiveNow(product)}
+            preview={productPreviewUrlAction.bind(null, storeId, productId)}
+          />
+        }
         meta={
           <>
             <Badge tone={statusTone(product.status)}>
@@ -81,6 +96,8 @@ export default async function ProductPage({
         suppliers={suppliers}
         searchVariants={searchVariantsAction.bind(null, storeId)}
         suggestions={facets}
+        collections={collections.map((c) => ({ id: c.id, title: c.title, ruleTag: c.ruleTag }))}
+        productsPath={`/s/${storeId}/products`}
         setVariantImage={setVariantImageAction.bind(null, storeId, productId)}
         media={
           <MediaManager
@@ -91,6 +108,8 @@ export default async function ProductPage({
             reorder={reorderImagesAction.bind(null, storeId, productId)}
             updateAlt={updateImageAltAction.bind(null, storeId, productId)}
             remove={deleteImageAction.bind(null, storeId, productId)}
+            uploadVideo={uploadVideoAction.bind(null, storeId, productId)}
+            addExternalVideo={addExternalVideoAction.bind(null, storeId, productId)}
           />
         }
         aside={

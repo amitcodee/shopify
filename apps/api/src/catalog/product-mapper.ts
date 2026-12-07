@@ -67,7 +67,22 @@ export function toImageDto(
     height: img.height,
     position: img.position,
     renditions: imageRenditions(img, media),
+    ...mediaFields(img, media),
   };
+}
+
+/** Gallery item kind plus the playable URL of a video (its file, or the embed URL). */
+export function mediaFields(
+  img: { mediaType: string; videoKey: string | null; videoUrl: string | null },
+  media: MediaUrls,
+): { mediaType: 'image' | 'video' | 'external_video'; videoUrl: string | null } {
+  if (img.mediaType === 'video' && img.videoKey) {
+    return { mediaType: 'video', videoUrl: media.url(img.videoKey) };
+  }
+  if (img.mediaType === 'external_video' && img.videoUrl) {
+    return { mediaType: 'external_video', videoUrl: img.videoUrl };
+  }
+  return { mediaType: 'image', videoUrl: null };
 }
 
 /** Profit and margin (percent of price, one decimal) for a unit cost; null without a cost. */

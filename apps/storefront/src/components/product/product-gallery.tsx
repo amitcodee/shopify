@@ -8,6 +8,71 @@ import { VARIANT_IMAGE_EVENT, type VariantImageDetail } from './variant-image';
 
 type Image = StorefrontProduct['images'][number];
 
+const isVideo = (image: Image | undefined) =>
+  Boolean(image?.videoUrl && (image.mediaType === 'video' || image.mediaType === 'external_video'));
+
+/**
+ * A gallery video. Uploaded files use the native player; YouTube/Vimeo show their poster and
+ * load the embed only when the shopper presses play (no third-party requests before that).
+ */
+function GalleryVideo({ image, title, index }: { image: Image; title: string; index: number }) {
+  const [playing, setPlaying] = useState(false);
+  const label = image.alt || `${title} video`;
+  if (image.mediaType === 'video') {
+    return (
+      <video
+        src={image.videoUrl ?? undefined}
+        poster={image.url}
+        controls
+        playsInline
+        preload="none"
+        aria-label={label}
+        className="h-full w-full bg-[#000000] object-contain"
+      />
+    );
+  }
+  if (playing) {
+    const src = new URL(image.videoUrl!);
+    src.searchParams.set('autoplay', '1');
+    src.searchParams.set('rel', '0');
+    return (
+      <iframe
+        src={src.toString()}
+        title={label}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        className="h-full w-full border-0 bg-[#000000]"
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      aria-label={`Play video ${index + 1}: ${label}`}
+      className="group/video relative block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image.url}
+        srcSet={srcSetOf(image)}
+        sizes={MAIN_SIZES}
+        alt=""
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+      <span className="absolute inset-0 grid place-items-center bg-[#00000026] transition group-hover/video:bg-[#00000040]">
+        <span className="grid size-16 place-items-center rounded-full bg-page/95 text-zinc-900 shadow-lg transition group-hover/video:scale-105">
+          <ProductIcon name="play" className="ml-1 size-7" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 /**
  * Width of the main image box: the 7fr column of the product page (82rem wide at most) less
  * the thumbnail column; the full width on phones.
@@ -62,6 +127,14 @@ export function ProductGallery({
     setActive(index);
   }, []);
 
+  // Videos keep playing off-screen otherwise.
+  useEffect(() => {
+    track.current?.querySelectorAll('video').forEach((video) => {
+      const slide = video.closest('[data-slide]');
+      if (slide && Number(slide.getAttribute('data-slide')) !== active) video.pause();
+    });
+  }, [active]);
+
   const onScroll = () => {
     const el = track.current;
     const width = el?.getBoundingClientRect().width ?? 0;
@@ -69,6 +142,7 @@ export function ProductGallery({
   };
 
   const openViewer = (index: number) => {
+    if (isVideo(images[index])) return;
     setZoomed(index);
     dialog.current?.showModal();
     document.documentElement.style.setProperty('overflow', 'hidden');
@@ -118,6 +192,16 @@ export function ProductGallery({
 
   const zoomedImage = images[zoomed];
   const step = (delta: number) => (index: number) => (index + delta + count) % count;
+  // The full-screen viewer shows photos only: arrows skip videos.
+  const photoCount = images.filter((image) => !isVideo(image)).length;
+  const stepPhoto = (delta: number) => (index: number) => {
+    let next = index;
+    for (let n = 0; n < count; n++) {
+      next = (next + delta + count) % count;
+      if (!isVideo(images[next])) return next;
+    }
+    return index;
+  };
 
   return (
     <div className="md:flex md:items-start md:gap-4">
@@ -130,7 +214,7 @@ export function ProductGallery({
                 onClick={() => show(i)}
                 aria-label={`Show image ${i + 1} of ${count}`}
                 aria-current={active === i ? 'true' : undefined}
-                className={`block w-full overflow-hidden rounded-lg bg-zinc-100 ring-offset-2 ring-offset-page transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`relative block w-full overflow-hidden rounded-lg bg-zinc-100 ring-offset-2 ring-offset-page transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active === i ? 'ring-2 ring-zinc-900' : 'opacity-70 hover:opacity-100'
                 }`}
               >
@@ -146,6 +230,13 @@ export function ProductGallery({
                   decoding="async"
                   className="aspect-square w-full object-cover"
                 />
+                {isVideo(image) ? (
+                  <span className="pointer-events-none absolute inset-0 grid place-items-center">
+                    <span className="grid size-7 place-items-center rounded-full bg-page/90 text-zinc-900 shadow">
+                      <ProductIcon name="play" className="ml-0.5 size-3.5" />
+                    </span>
+                  </span>
+                ) : null}
               </button>
             </li>
           ))}
@@ -161,34 +252,40 @@ export function ProductGallery({
           {images.map((image, i) => (
             <div
               key={image.id ?? image.url}
+              data-slide={i}
               className={`relative w-full shrink-0 snap-center ${ratio}`}
             >
-              <button
-                type="button"
-                onClick={() => openViewer(i)}
-                aria-label={`Zoom image ${i + 1} of ${count}`}
-                className="block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image.url}
-                  srcSet={srcSetOf(image)}
-                  sizes={MAIN_SIZES}
-                  alt={image.alt || (i === 0 ? title : '')}
-                  width={image.width}
-                  height={image.height}
-                  loading={i === initialIndex ? 'eager' : 'lazy'}
-                  fetchPriority={i === initialIndex ? 'high' : undefined}
-                  decoding={i === initialIndex ? undefined : 'async'}
-                  className="h-full w-full object-cover"
-                />
-              </button>
+              {isVideo(image) ? (
+                <GalleryVideo image={image} title={title} index={i} />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openViewer(i)}
+                  aria-label={`Zoom image ${i + 1} of ${count}`}
+                  className="block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image.url}
+                    srcSet={srcSetOf(image)}
+                    sizes={MAIN_SIZES}
+                    alt={image.alt || (i === 0 ? title : '')}
+                    width={image.width}
+                    height={image.height}
+                    loading={i === initialIndex ? 'eager' : 'lazy'}
+                    fetchPriority={i === initialIndex ? 'high' : undefined}
+                    decoding={i === initialIndex ? undefined : 'async'}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              )}
             </div>
           ))}
         </div>
 
         <span
           aria-hidden="true"
+          hidden={isVideo(images[active])}
           className="pointer-events-none absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-page/85 text-zinc-900 opacity-0 shadow-sm transition group-hover/gallery:opacity-100"
         >
           <ProductIcon name="zoom" className="size-4" />
@@ -241,15 +338,15 @@ export function ProductGallery({
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') setZoomed(step(-1));
-          if (e.key === 'ArrowRight') setZoomed(step(1));
+          if (e.key === 'ArrowLeft') setZoomed(stepPhoto(-1));
+          if (e.key === 'ArrowRight') setZoomed(stepPhoto(1));
         }}
         className="m-0 h-dvh max-h-none w-screen max-w-none bg-page p-0 text-zinc-900 backdrop:bg-[#000000cc]"
       >
         <div className="pointer-events-none flex h-full flex-col">
           <div className="pointer-events-auto flex items-center justify-between px-4 py-3 text-sm">
             <span aria-live="polite" className="text-zinc-500">
-              {zoomed + 1} / {count}
+              {images.slice(0, zoomed + 1).filter((image) => !isVideo(image)).length} / {photoCount}
             </span>
             <button
               type="button"
@@ -275,11 +372,11 @@ export function ProductGallery({
                 className="pointer-events-auto max-h-full w-auto max-w-full object-contain"
               />
             ) : null}
-            {count > 1 ? (
+            {photoCount > 1 ? (
               <>
                 <button
                   type="button"
-                  onClick={() => setZoomed(step(-1))}
+                  onClick={() => setZoomed(stepPhoto(-1))}
                   aria-label="Previous image"
                   className="pointer-events-auto absolute left-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-page/90 shadow-md transition hover:bg-zinc-100 md:left-4"
                 >
@@ -287,7 +384,7 @@ export function ProductGallery({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setZoomed(step(1))}
+                  onClick={() => setZoomed(stepPhoto(1))}
                   aria-label="Next image"
                   className="pointer-events-auto absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-page/90 shadow-md transition hover:bg-zinc-100 md:right-4"
                 >

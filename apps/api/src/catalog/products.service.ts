@@ -6,10 +6,15 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  PayloadTooLargeException,
+  UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import {
   MAX_IMAGES_PER_PRODUCT,
+  MAX_VIDEO_BYTES,
   type Paginated,
+  type ProductPreview,
+  videoEmbedUrl,
   type Product,
   type ProductBulkResult,
   type ProductFacets,
@@ -32,11 +37,24 @@ import { isProductScheduled } from './product-visibility.js';
 import { PlanLimits } from '../platform/plans.service.js';
 import { RemoteFetchError, UnsafeUrlError } from '../webhooks/safe-http.js';
 import { WebhookEmitter } from '../webhooks/webhooks.service.js';
+import { signToken } from '../common/crypto.js';
+import { ENV, type Env } from '../config/env.js';
 import { RemoteImageFetcher } from './image-fetcher.js';
 import { changeLevel, defaultLocation } from './inventory-levels.js';
 import { bundlesContaining, refreshBundleVariants, setBundleComponents } from './bundles.js';
 
 type VariantInput = ProductInputParsed['variants'][number];
+
+/** Must match the storefront catalog's check (storefront-catalog.service.ts). */
+export const PRODUCT_PREVIEW_PURPOSE = 'product-preview';
+const PRODUCT_PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** Container format of an uploaded video, from its first bytes (never from the filename). */
+function videoFormat(data: Buffer): 'mp4' | 'webm' | null {
+  if (data.length > 12 && data.subarray(4, 8).toString('latin1') === 'ftyp') return 'mp4';
+  if (data.length > 4 && data.readUInt32BE(0) === 0x1a45dfa3) return 'webm';
+  return null;
+}
 type BulkInput = z.output<typeof productBulkInputSchema>;
 
 /** Stored customizations: kept ids stay (carts refer to them), new fields get one. */
@@ -117,7 +135,29 @@ export class ProductsService {
     private readonly webhooks: WebhookEmitter,
     private readonly fetcher: RemoteImageFetcher,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
+    @Inject(ENV) private readonly env: Env,
   ) {}
+
+  /** Signed link token that shows this product on the storefront whatever its status. */
+  async previewToken(storeId: string, productId: string): Promise<ProductPreview> {
+    await this.tenantDb.run(storeId, async (tx) => {
+      const found = await tx.product.findFirst({
+        where: { id: productId, storeId },
+        select: { id: true },
+      });
+      if (!found) throw new NotFoundException('Product not found.');
+    });
+    const ttl = PRODUCT_PREVIEW_TTL_MS;
+    return {
+      token: signToken(
+        this.env.APP_ENCRYPTION_KEY,
+        PRODUCT_PREVIEW_PURPOSE,
+        { s: storeId, pid: productId },
+        ttl,
+      ),
+      expiresAt: new Date(Date.now() + ttl).toISOString(),
+    };
+  }
 
   async list(storeId: string, query: ProductListQuery): Promise<Paginated<ProductListItem>> {
     const empty = { items: [], page: query.page, pageSize: query.pageSize, total: 0 };
@@ -329,6 +369,9 @@ export class ProductsService {
         }
         if (input.isBundle) await refreshBundleVariants(tx, store.id, variantIds);
         if (input.metafields) await this.replaceMetafields(tx, store.id, created.id, input);
+        if (input.collectionIds) {
+          await this.syncCollections(tx, store.id, created.id, input.collectionIds);
+        }
 
         await this.audit.record(tx, {
           storeId: store.id,
@@ -462,6 +505,9 @@ export class ProductsService {
         if (input.isBundle) await refreshBundleVariants(tx, store.id, variantIds);
         else await refreshBundleVariants(tx, store.id, usedInBundles);
         if (input.metafields) await this.replaceMetafields(tx, store.id, productId, input);
+        if (input.collectionIds) {
+          await this.syncCollections(tx, store.id, productId, input.collectionIds);
+        }
 
         await this.audit.record(tx, {
           storeId: store.id,
@@ -658,6 +704,83 @@ export class ProductsService {
     return this.get(store.id, productId);
   }
 
+  /**
+   * Adds an uploaded MP4/WebM video to the gallery. Its poster (a frame the browser captured,
+   * or any image) is processed like a photo; without one a plain dark poster is used.
+   */
+  async addVideo(
+    store: StoreContext,
+    productId: string,
+    file: Buffer,
+    poster: Buffer | null,
+    alt: string,
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<Product> {
+    if (file.length > MAX_VIDEO_BYTES) {
+      throw new PayloadTooLargeException('Videos must be 100 MB or smaller.');
+    }
+    const format = videoFormat(file);
+    if (!format) throw new UnsupportedMediaTypeException('Upload an MP4, MOV or WebM video.');
+    await this.assertRoomForImages(store.id, productId, 1);
+    const image = poster ? await this.images.process(poster) : await this.images.placeholder();
+    const videoKey = `stores/${store.id}/products/${randomUUID()}.${format}`;
+    await this.storage.put(videoKey, file, format === 'mp4' ? 'video/mp4' : 'video/webm');
+    try {
+      await this.saveImages(
+        store,
+        productId,
+        [image],
+        alt,
+        actor,
+        meta,
+        { source: 'upload' },
+        {
+          mediaType: 'video',
+          videoKey,
+        },
+      );
+    } catch (error) {
+      await this.deleteFiles([videoKey]);
+      throw error;
+    }
+    return this.get(store.id, productId);
+  }
+
+  /** Adds a YouTube or Vimeo video (played in its privacy-friendly embed). */
+  async addExternalVideo(
+    store: StoreContext,
+    productId: string,
+    input: { url: string; alt: string },
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<Product> {
+    const video = videoEmbedUrl(input.url);
+    if (!video) throw new BadRequestException('Enter a YouTube or Vimeo link.');
+    await this.assertRoomForImages(store.id, productId, 1);
+    let poster: ProcessedImage | null = null;
+    if (video.provider === 'youtube') {
+      try {
+        poster = await this.images.process(
+          await this.fetcher.fetch(`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`),
+        );
+      } catch (error) {
+        this.logger.warn(`No YouTube thumbnail for ${video.id}: ${String(error)}`);
+      }
+    }
+    await this.saveImages(
+      store,
+      productId,
+      [poster ?? (await this.images.placeholder())],
+      input.alt,
+      actor,
+      meta,
+      { source: 'url', url: input.url },
+      { mediaType: 'external_video', videoUrl: video.embedUrl },
+    );
+    return this.get(store.id, productId);
+  }
+
   /** Downloads a merchant-supplied image URL, turning network failures into 400s. */
   async download(url: string): Promise<Buffer> {
     try {
@@ -786,9 +909,12 @@ export class ProductsService {
       if (imageId) {
         const image = await tx.productImage.findFirst({
           where: { id: imageId, productId, storeId: store.id },
-          select: { id: true },
+          select: { id: true, mediaType: true },
         });
         if (!image) throw new BadRequestException('Variant images must be images of this product.');
+        if (image.mediaType !== 'image') {
+          throw new BadRequestException('Choose a photo for the variant, not a video.');
+        }
       }
       await tx.productVariant.update({ where: { id: variantId }, data: { imageId } });
       await this.audit.record(tx, {
@@ -844,6 +970,48 @@ export class ProductsService {
   private async assertSupplier(tx: TenantTx, storeId: string, supplierId: string): Promise<void> {
     const supplier = await tx.supplier.findFirst({ where: { id: supplierId, storeId } });
     if (!supplier) throw new BadRequestException('Choose an existing supplier.');
+  }
+
+  /**
+   * The product's manual collections become exactly `ids` (new ones put it last). Automated
+   * collections follow their tag rule, so they cannot be picked.
+   */
+  private async syncCollections(
+    tx: TenantTx,
+    storeId: string,
+    productId: string,
+    ids: string[],
+  ): Promise<void> {
+    const found = ids.length
+      ? await tx.collection.findMany({
+          where: { storeId, id: { in: ids } },
+          select: { id: true, ruleTag: true, title: true },
+        })
+      : [];
+    if (found.length !== ids.length) throw new BadRequestException('Choose existing collections.');
+    const automated = found.find((c) => c.ruleTag);
+    if (automated) {
+      throw new BadRequestException(
+        `"${automated.title}" is automated: add the tag "${automated.ruleTag}" instead.`,
+      );
+    }
+    await tx.collectionProduct.deleteMany({
+      where: { storeId, productId, collectionId: { notIn: ids } },
+    });
+    const current = await tx.collectionProduct.findMany({
+      where: { storeId, productId },
+      select: { collectionId: true },
+    });
+    const have = new Set(current.map((c) => c.collectionId));
+    for (const collectionId of ids.filter((id) => !have.has(id))) {
+      const last = await tx.collectionProduct.aggregate({
+        where: { storeId, collectionId },
+        _max: { position: true },
+      });
+      await tx.collectionProduct.create({
+        data: { storeId, collectionId, productId, position: (last._max.position ?? -1) + 1 },
+      });
+    }
   }
 
   /** Replace semantics: the input list becomes the product's metafields, in its order. */
@@ -924,6 +1092,7 @@ export class ProductsService {
     actor: AuthUser,
     meta: RequestMeta,
     source: { source: 'upload' | 'url' | 'csv'; url?: string },
+    video?: { mediaType: 'video' | 'external_video'; videoKey?: string; videoUrl?: string },
   ): Promise<void> {
     const stored = processed.map((image) => ({
       image,
@@ -959,6 +1128,11 @@ export class ProductsService {
               height: image.height,
               renditionWidths: image.renditions.map((r) => r.width),
               position: count + i,
+              ...(video && {
+                mediaType: video.mediaType,
+                videoKey: video.videoKey ?? null,
+                videoUrl: video.videoUrl ?? null,
+              }),
             },
           });
           created.push(row.id);
@@ -966,7 +1140,7 @@ export class ProductsService {
         await this.audit.record(tx, {
           storeId: store.id,
           actorUserId: actor.id,
-          action: 'product.image_added',
+          action: video ? 'product.video_added' : 'product.image_added',
           entityType: 'product',
           entityId: productId,
           data: { imageIds: created, ...source },

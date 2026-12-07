@@ -55,7 +55,11 @@ export function proxy(request: NextRequest) {
       ]
     : [];
   const trackerImageOrigins = isPlatformHost
-    ? [...clarityOrigins, 'https://www.google-analytics.com', 'https://region1.google-analytics.com']
+    ? [
+        ...clarityOrigins,
+        'https://www.google-analytics.com',
+        'https://region1.google-analytics.com',
+      ]
     : [];
   const csp = contentSecurityPolicy({
     nonce,
@@ -67,7 +71,7 @@ export function proxy(request: NextRequest) {
     formActionOrigins: [adminOrigin],
     frameAncestors: draftToken ? [adminOrigin] : "'none'",
     // Video blocks embed YouTube's privacy-enhanced player.
-    frameOrigins: ['https://www.youtube-nocookie.com'],
+    frameOrigins: ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
   });
 
   const headers = new Headers(request.headers);

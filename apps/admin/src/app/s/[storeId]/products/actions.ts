@@ -1,10 +1,18 @@
 'use server';
 
-import type { InventoryItem, Product } from '@repo/contracts';
+import {
+  type InventoryItem,
+  MAX_VIDEO_BYTES,
+  type Product,
+  PRODUCT_PREVIEW_PARAM,
+  type ProductPreview,
+} from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { type FormState, toFormState } from '@/lib/form';
+import { getStore } from '@/lib/session';
+import { storefrontUrlFor } from '@/lib/storefront';
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
@@ -34,6 +42,10 @@ export async function saveProductAction(
   }
 
   revalidatePath(`/s/${storeId}/products`);
+  // A new product with media waiting: the editor uploads it, then opens the product.
+  if (!productId && formData.get('withMedia') === '1') {
+    return { success: 'Product created.', createdId: saved.id };
+  }
   if (!productId) redirect(`/s/${storeId}/products/${saved.id}?created=1`);
   // The editor remounts with the saved product, so confirm through the URL.
   redirect(`/s/${storeId}/products/${productId}?saved=1`);
@@ -109,6 +121,77 @@ export async function uploadImagesAction(
     ok: true,
     message: files.length === 1 ? 'Image uploaded.' : `${files.length} images uploaded.`,
   };
+}
+
+/** Uploads one video (MP4, MOV or WebM) with the poster frame the browser captured. */
+export async function uploadVideoAction(
+  storeId: string,
+  productId: string,
+  formData: FormData,
+): Promise<ActionResult> {
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'Choose a video.' };
+  if (file.size > MAX_VIDEO_BYTES) {
+    return { ok: false, error: `${file.name} is larger than 100 MB.` };
+  }
+  const body = new FormData();
+  body.append('file', file, file.name);
+  const poster = formData.get('poster');
+  if (poster instanceof File && poster.size > 0) body.append('poster', poster, 'poster.jpg');
+  const alt = String(formData.get('alt') ?? '').trim();
+  if (alt) body.set('alt', alt);
+  try {
+    await api(`${productPath(storeId, productId)}/videos`, { method: 'POST', body });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 415) {
+      return { ok: false, error: 'That video format is not supported. Use MP4, MOV or WebM.' };
+    }
+    if (error instanceof ApiError && error.status === 413) {
+      return { ok: false, error: 'That video is too large. Use files up to 100 MB.' };
+    }
+    return failure(error, 'The video could not be uploaded.');
+  }
+  revalidatePath(`/s/${storeId}/products/${productId}`);
+  return { ok: true, message: 'Video added.' };
+}
+
+/** Adds a YouTube or Vimeo video by its link. */
+export async function addExternalVideoAction(
+  storeId: string,
+  productId: string,
+  url: string,
+  alt: string,
+): Promise<ActionResult> {
+  try {
+    await api(`${productPath(storeId, productId)}/videos/external`, {
+      method: 'POST',
+      body: { url: url.trim(), alt: alt.trim() },
+    });
+  } catch (error) {
+    return failure(error, 'The video could not be added.');
+  }
+  revalidatePath(`/s/${storeId}/products/${productId}`);
+  return { ok: true, message: 'Video added.' };
+}
+
+/** Storefront link that shows the product as shoppers will see it, even before it is live. */
+export async function productPreviewUrlAction(
+  storeId: string,
+  productId: string,
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  try {
+    const [store, product, preview] = await Promise.all([
+      getStore(storeId),
+      api<Product>(productPath(storeId, productId)),
+      api<ProductPreview>(`${productPath(storeId, productId)}/preview`, { method: 'POST' }),
+    ]);
+    const url = new URL(`${storefrontUrlFor(store.subdomain)}/products/${product.handle}`);
+    url.searchParams.set(PRODUCT_PREVIEW_PARAM, preview.token);
+    return { ok: true, url: url.toString() };
+  } catch (error) {
+    const result = failure(error, 'The preview link could not be created.');
+    return result.ok ? { ok: false, error: 'Try again.' } : result;
+  }
 }
 
 export async function importImageAction(

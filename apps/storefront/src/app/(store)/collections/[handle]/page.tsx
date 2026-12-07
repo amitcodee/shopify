@@ -11,7 +11,8 @@ import { CatalogToolbar } from '@/components/product/catalog-toolbar';
 import { EmptyState } from '@/components/product/empty-state';
 import { PageLinks, ProductGrid } from '@/components/product-grid';
 import { isNotFound, sf } from '@/lib/api';
-import { getShop } from '@/lib/shop';
+import { srcSetFor } from '@/lib/images';
+import { getShop, storeOrigin } from '@/lib/shop';
 
 async function getCollection(handle: string): Promise<StorefrontCollection | null> {
   if (handle === 'all') return { title: 'All products', handle: 'all', description: '' };
@@ -29,9 +30,19 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const collection = await getCollection((await params).handle);
-  return collection
-    ? { title: collection.title, description: collection.description || undefined }
-    : {};
+  if (!collection) return {};
+  const description =
+    collection.seoDescription ?? (collection.description.slice(0, 160) || undefined);
+  return {
+    title: collection.seoTitle ?? collection.title,
+    description,
+    alternates: { canonical: `${await storeOrigin()}/collections/${collection.handle}` },
+    openGraph: {
+      title: collection.seoTitle ?? collection.title,
+      description,
+      images: collection.image ? [collection.image.url] : undefined,
+    },
+  };
 }
 
 export default async function CollectionPage({
@@ -65,6 +76,25 @@ export default async function CollectionPage({
           { label: collection.title },
         ]}
       />
+      {collection.image ? (
+        <div className="mb-8 overflow-hidden rounded-xl bg-zinc-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={collection.image.url}
+            srcSet={srcSetFor(
+              collection.image.url,
+              collection.image.renditions,
+              collection.image.width,
+            )}
+            sizes="(min-width: 1312px) 1280px, 100vw"
+            alt={collection.image.alt}
+            width={collection.image.width}
+            height={collection.image.height}
+            fetchPriority="high"
+            className="aspect-[16/9] w-full object-cover sm:aspect-[3/1]"
+          />
+        </div>
+      ) : null}
       <header className="mb-8 max-w-3xl">
         <h1 className="page-title t-title text-zinc-900">{collection.title}</h1>
         {collection.description ? (

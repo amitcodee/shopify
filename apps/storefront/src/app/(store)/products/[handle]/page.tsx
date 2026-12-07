@@ -1,5 +1,6 @@
 import {
   minorToDecimalString,
+  PRODUCT_PREVIEW_PARAM,
   type ProductCardPage,
   type Shop,
   type StorefrontCollection,
@@ -23,22 +24,40 @@ import { RatingSummary } from '@/components/product/stars';
 import { ProductReviewsSection } from './reviews';
 import { VariantPicker } from './variant-picker';
 
-const getProduct = cache(async (handle: string): Promise<StorefrontProduct | null> => {
-  try {
-    return await sf<StorefrontProduct>(`/products/${encodeURIComponent(handle)}`);
-  } catch (error) {
-    if (isNotFound(error)) return null;
-    throw error;
-  }
-});
+const getProduct = cache(
+  async (handle: string, preview?: string): Promise<StorefrontProduct | null> => {
+    try {
+      return await sf<StorefrontProduct>(`/products/${encodeURIComponent(handle)}`, {
+        productPreview: preview,
+      });
+    } catch (error) {
+      if (isNotFound(error)) return null;
+      throw error;
+    }
+  },
+);
+
+/** The admin's preview token from `?preview=`, if any. */
+function previewToken(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' && value.length <= 400 ? value : undefined;
+}
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ handle: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const product = await getProduct((await params).handle);
+  const product = await getProduct(
+    (await params).handle,
+    previewToken((await searchParams)[PRODUCT_PREVIEW_PARAM]),
+  );
   if (!product) return {};
+  // Preview links show unpublished products: never index or share them.
+  if (product.preview) {
+    return { title: `Preview: ${product.title}`, robots: { index: false, follow: false } };
+  }
   const description = product.seoDescription ?? product.description.slice(0, 160);
   return {
     title: product.seoTitle ?? product.title,
@@ -131,6 +150,7 @@ export default async function ProductPage({
     reviews?: string | string[];
     review_sort?: string | string[];
     review_stars?: string | string[];
+    preview?: string | string[];
   }>;
 }) {
   const { handle } = await params;
@@ -139,11 +159,15 @@ export default async function ProductPage({
     reviews: rawReviewsPage,
     review_sort: rawReviewSort,
     review_stars: rawReviewStars,
+    preview: rawPreview,
   } = await searchParams;
   const reviewSort = typeof rawReviewSort === 'string' ? rawReviewSort.slice(0, 20) : undefined;
   const reviewStars = typeof rawReviewStars === 'string' ? rawReviewStars.slice(0, 1) : undefined;
   const reviewsPage = Math.min(1000, Math.max(1, Number(rawReviewsPage) || 1));
-  const [product, shop] = await Promise.all([getProduct(handle), getShop()]);
+  const [product, shop] = await Promise.all([
+    getProduct(handle, previewToken(rawPreview)),
+    getShop(),
+  ]);
   if (!product || !shop) notFound();
   const [related, crumbCollection, origin] = await Promise.all([
     getRelated(product),
@@ -199,6 +223,19 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd([structured, breadcrumbList]) }}
       />
+      {product.preview ? (
+        <div
+          role="status"
+          className="mb-6 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <ProductIcon name="eye" className="mt-0.5 size-4 shrink-0" />
+          <p>
+            <strong className="font-semibold">Preview.</strong> This product is not live yet, so
+            only people with this link can see it and it cannot be bought. Set it to Active in your
+            admin to publish it.
+          </p>
+        </div>
+      ) : null}
       <Breadcrumbs items={crumbs} />
       <div className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-20">
         {/* The gallery stays in view beside long descriptions, unless a sticky header is there. */}
@@ -262,7 +299,7 @@ export default async function ProductPage({
           </div>
         </div>
       </div>
-      {shop.apps.productReviews.enabled && !product.isGiftCard ? (
+      {shop.apps.productReviews.enabled && !product.isGiftCard && !product.preview ? (
         <ProductReviewsSection
           handle={product.handle}
           page={reviewsPage}

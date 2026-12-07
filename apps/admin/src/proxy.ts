@@ -64,8 +64,15 @@ export function proxy(request: NextRequest) {
   const csp = contentSecurityPolicy({
     nonce,
     dev: !isProd,
-    imageOrigins: [...mediaOrigins, ...RAZORPAY_IMAGES],
-    frameOrigins: [storefrontFrames, ...RAZORPAY_FRAMES],
+    // YouTube thumbnails preview video links before they are saved.
+    imageOrigins: [...mediaOrigins, ...RAZORPAY_IMAGES, 'https://i.ytimg.com'],
+    mediaOrigins,
+    frameOrigins: [
+      storefrontFrames,
+      ...RAZORPAY_FRAMES,
+      'https://www.youtube-nocookie.com',
+      'https://player.vimeo.com',
+    ],
     connectOrigins: RAZORPAY_CONNECT,
   });
   const { pathname, search } = request.nextUrl;

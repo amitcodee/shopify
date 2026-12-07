@@ -213,7 +213,7 @@ export function Breadcrumbs({
         {crumbs.map((crumb, i) => {
           const last = i === crumbs.length - 1 && !deeper;
           return (
-            <li key={crumb.href} className="flex min-w-0 items-center gap-1.5">
+            <li key={`${i}-${crumb.href}`} className="flex min-w-0 items-center gap-1.5">
               {i > 0 ? (
                 <Icon name="chevronRight" className="h-3.5 w-3.5 text-slate-400" strokeWidth={2} />
               ) : null}

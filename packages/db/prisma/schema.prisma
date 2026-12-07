@@ -436,6 +436,13 @@ model ProductImage {
   /// Widths of the stored WebP renditions (empty for images uploaded before renditions).
   renditionWidths Int[]    @default([])
   position        Int      @default(0)
+  /// "image", "video" (uploaded file in videoKey; storageKey is its poster) or "external_video"
+  /// (YouTube/Vimeo embed in videoUrl; storageKey is its poster).
+  mediaType       String   @default("image")
+  /// Uploaded video file (`stores/<id>/products/<uuid>.mp4|webm`).
+  videoKey        String?
+  /// Embed URL of an external video (youtube-nocookie.com or player.vimeo.com).
+  videoUrl        String?
   createdAt       DateTime @default(now())
 
   product  Product          @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
@@ -485,7 +492,14 @@ model Collection {
   ruleTag         String?
   published       Boolean  @default(true)
   isDefault       Boolean  @default(false)
+  /// Cover image (WebP; renditions `<key>_w<width>.webp` for each of imageWidths).
   imageStorageKey String?
+  imageAlt        String   @default("")
+  imageWidth      Int?
+  imageHeight     Int?
+  imageWidths     Int[]    @default([])
+  seoTitle        String?
+  seoDescription  String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
