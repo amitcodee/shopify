@@ -20,7 +20,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Are there paid templates?',
-    a: `Yes, a few premium designs (${PREMIUM_STYLES.map((s) => s.label).join(', ')}), each bought once per store from ${inr(PREMIUM_FROM_PRICE)}, inclusive of all taxes. You can preview them free on your own products first. The other ${FREE_TEMPLATE_COUNT} templates are included in every plan, and the Pro plan includes every premium design too.`,
+    a: `${FREE_TEMPLATE_COUNT} templates are free, one for every industry. The rest are sold by design style (${PREMIUM_STYLES.length} styles): buy a style once per store from ${inr(PREMIUM_FROM_PRICE)}, inclusive of all taxes, and use it in every industry. You can preview any of them free on your own products first, and the Pro plan includes every design.`,
   },
   {
     q: 'Can I switch templates later?',

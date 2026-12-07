@@ -130,7 +130,9 @@ export async function SiteFooter() {
                 </a>
               </li>
             ))}
-            <li><CookiePreferencesButton /></li>
+            <li>
+              <CookiePreferencesButton />
+            </li>
             <li>Plan prices are in Indian rupees, inclusive of all taxes.</li>
           </ul>
         </div>

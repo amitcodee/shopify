@@ -82,15 +82,30 @@ export class TemplatePurchasesService {
     return new Map(rows.map((r) => [r.styleId, r.paidAt ?? new Date(0)]));
   }
 
+  /**
+   * The paid style the store's live design already uses. Styles that were free when the store
+   * picked them stay usable after they became paid: the store keeps its design and can restyle
+   * within it, but switching to another paid style needs a purchase.
+   */
+  private async grandfatheredStyle(storeId: string): Promise<string | null> {
+    const store = await this.db.store.findUnique({
+      where: { id: storeId },
+      select: { themeSettings: true },
+    });
+    const settings = store?.themeSettings as { template?: unknown } | null;
+    return typeof settings?.template === 'string' ? premiumStyleOf(settings.template) : null;
+  }
+
   /** Plans with `premium_templates` include every premium style without buying it. */
   private includedInPlan(storeId: string): Promise<boolean> {
     return planHasFeature(this.db, storeId, 'premium_templates');
   }
 
   async list(storeId: string): Promise<PremiumTemplate[]> {
-    const [owned, included] = await Promise.all([
+    const [owned, included, inUse] = await Promise.all([
       this.ownedStyles(storeId),
       this.includedInPlan(storeId),
+      this.grandfatheredStyle(storeId),
     ]);
     return PREMIUM_STYLES.map((s) => ({
       styleId: s.id,
@@ -98,7 +113,7 @@ export class TemplatePurchasesService {
       description: s.description,
       price: s.premium.price,
       currency: 'INR' as const,
-      owned: included || owned.has(s.id),
+      owned: included || owned.has(s.id) || inUse === s.id,
       includedInPlan: included,
       purchasedAt: owned.get(s.id)?.toISOString() ?? null,
     }));
@@ -126,6 +141,7 @@ export class TemplatePurchasesService {
     const styleId = premiumStyleOf(template);
     if (!styleId) return;
     if (await this.includedInPlan(storeId)) return;
+    if ((await this.grandfatheredStyle(storeId)) === styleId) return;
     const paid = await this.db.templatePurchase.findFirst({
       where: { storeId, styleId, status: 'PAID' },
       select: { id: true },

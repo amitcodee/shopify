@@ -41,7 +41,12 @@ export function MarketingBlogIndex() {
       url: `${origin}/blog/${article.slug}`,
       datePublished: article.publishedAt,
       dateModified: article.updatedAt,
-      author: { '@type': 'Organization', '@id': `${origin}/#organization`, name: BRAND.name, url: `${origin}/about` },
+      author: {
+        '@type': 'Organization',
+        '@id': `${origin}/#organization`,
+        name: BRAND.name,
+        url: `${origin}/about`,
+      },
       image: `${origin}/media/marketing/${article.photo}.webp`,
       description: article.description,
     })),
@@ -64,17 +69,40 @@ export function MarketingBlogIndex() {
           </p>
         </header>
 
-        <nav aria-label="Choose a starting point" className="mt-8 flex flex-wrap gap-3 text-sm font-medium text-mk-accent">
-          <a href="/blog/what-is-make-e-shop" className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface">New to Make E Shop?</a>
-          <a href="/blog/start-online-store-india" className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface">Plan your store launch</a>
-          <a href="/blog/ecommerce-seo-checklist-india" className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface">Improve search visibility</a>
+        <nav
+          aria-label="Choose a starting point"
+          className="mt-8 flex flex-wrap gap-3 text-sm font-medium text-mk-accent"
+        >
+          <a
+            href="/blog/what-is-make-e-shop"
+            className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface"
+          >
+            New to Make E Shop?
+          </a>
+          <a
+            href="/blog/start-online-store-india"
+            className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface"
+          >
+            Plan your store launch
+          </a>
+          <a
+            href="/blog/ecommerce-seo-checklist-india"
+            className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface"
+          >
+            Improve search visibility
+          </a>
         </nav>
 
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETING_ARTICLES.map((article) => (
             <li key={article.slug}>
               <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-mk-line bg-mk-bg transition hover:-translate-y-1 hover:shadow-[0_20px_50px_-25px_rgb(0_0_0/0.25)]">
-                <a href={`/blog/${article.slug}`} aria-hidden="true" tabIndex={-1} className="block overflow-hidden">
+                <a
+                  href={`/blog/${article.slug}`}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className="block overflow-hidden"
+                >
                   <div className="aspect-[16/10] overflow-hidden bg-mk-subtle">
                     <Photo
                       name={article.photo}
@@ -92,7 +120,9 @@ export function MarketingBlogIndex() {
                       {article.title}
                     </a>
                   </h2>
-                  <p className="mt-3 flex-1 text-sm leading-6 text-mk-muted">{article.description}</p>
+                  <p className="mt-3 flex-1 text-sm leading-6 text-mk-muted">
+                    {article.description}
+                  </p>
                   <p className="mt-5 text-xs text-mk-dim">
                     <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
                     <span aria-hidden="true"> · </span>
@@ -127,7 +157,12 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
       inLanguage: 'en-IN',
       articleSection: article.category,
       abstract: article.summary,
-      author: { '@type': 'Organization', '@id': `${origin}/#organization`, name: BRAND.name, url: `${origin}/about` },
+      author: {
+        '@type': 'Organization',
+        '@id': `${origin}/#organization`,
+        name: BRAND.name,
+        url: `${origin}/about`,
+      },
       publisher: { '@type': 'Organization', name: BRAND.name, url: origin },
       isPartOf: { '@type': 'Blog', '@id': `${origin}/blog#blog` },
     },
@@ -149,13 +184,19 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@graph': schema }) }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({ '@context': 'https://schema.org', '@graph': schema }),
+        }}
       />
       <article className="mx-auto max-w-[90rem] px-5 py-12 sm:px-8 sm:py-16 xl:px-[5.5rem]">
         <nav aria-label="Breadcrumb" className="text-sm text-mk-muted">
-          <a href="/" className="hover:text-mk-fg hover:underline">Home</a>
+          <a href="/" className="hover:text-mk-fg hover:underline">
+            Home
+          </a>
           <span aria-hidden="true"> / </span>
-          <a href="/blog" className="hover:text-mk-fg hover:underline">Journal</a>
+          <a href="/blog" className="hover:text-mk-fg hover:underline">
+            Journal
+          </a>
           <span aria-hidden="true"> / </span>
           <span aria-current="page">{article.title}</span>
         </nav>
@@ -167,16 +208,23 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
           <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-[-0.04em] text-mk-fg sm:text-6xl">
             {article.title}
           </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-mk-muted">{article.summary}</p>
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-mk-muted">
+            {article.summary}
+          </p>
           <p className="mt-6 text-sm text-mk-dim">
-            By <a href="/about" rel="author" className="underline underline-offset-4 hover:text-mk-fg">{BRAND.name}</a>
+            By{' '}
+            <a href="/about" rel="author" className="underline underline-offset-4 hover:text-mk-fg">
+              {BRAND.name}
+            </a>
             <span aria-hidden="true"> · </span>
             <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
             <span aria-hidden="true"> · </span>
             {articleReadingMinutes(article)} min read
           </p>
           {article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10) ? (
-            <p className="mt-2 text-sm text-mk-dim">Updated <time dateTime={article.updatedAt}>{dateLabel(article.updatedAt)}</time></p>
+            <p className="mt-2 text-sm text-mk-dim">
+              Updated <time dateTime={article.updatedAt}>{dateLabel(article.updatedAt)}</time>
+            </p>
           ) : null}
         </header>
 
@@ -186,12 +234,20 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
 
         <div className="mx-auto mt-12 grid max-w-5xl gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16">
           <div className="min-w-0 max-w-3xl">
-            <section aria-labelledby="key-takeaways" className="rounded-2xl bg-mk-surface p-6 sm:p-8">
-              <h2 id="key-takeaways" className="font-[family-name:var(--font-display)] text-2xl font-semibold text-mk-fg">
+            <section
+              aria-labelledby="key-takeaways"
+              className="rounded-2xl bg-mk-surface p-6 sm:p-8"
+            >
+              <h2
+                id="key-takeaways"
+                className="font-[family-name:var(--font-display)] text-2xl font-semibold text-mk-fg"
+              >
                 Key takeaways
               </h2>
               <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-mk-muted">
-                {article.takeaways.map((item) => <li key={item}>{item}</li>)}
+                {article.takeaways.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ul>
             </section>
 
@@ -202,11 +258,15 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                     {section.title}
                   </h2>
                   <div className="mt-4 space-y-4 text-base leading-8 text-mk-muted">
-                    {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
                   </div>
                   {section.checklist ? (
                     <ul className="mt-5 list-disc space-y-2 pl-5 text-base leading-7 text-mk-muted">
-                      {section.checklist.map((item) => <li key={item}>{item}</li>)}
+                      {section.checklist.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
                     </ul>
                   ) : null}
                   {section.table ? (
@@ -218,18 +278,30 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                         <thead className="bg-mk-subtle text-mk-fg">
                           <tr>
                             {section.table.columns.map((column) => (
-                              <th key={column} scope="col" className="px-4 py-3 font-semibold">{column}</th>
+                              <th key={column} scope="col" className="px-4 py-3 font-semibold">
+                                {column}
+                              </th>
                             ))}
                           </tr>
                         </thead>
                         <tbody>
                           {section.table.rows.map((row) => (
                             <tr key={row.join('|')} className="border-t border-mk-line">
-                              {row.map((cell, index) => (
-                                index === 0
-                                  ? <th key={cell} scope="row" className="px-4 py-3 font-medium text-mk-fg">{cell}</th>
-                                  : <td key={`${index}-${cell}`} className="px-4 py-3 text-mk-muted">{cell}</td>
-                              ))}
+                              {row.map((cell, index) =>
+                                index === 0 ? (
+                                  <th
+                                    key={cell}
+                                    scope="row"
+                                    className="px-4 py-3 font-medium text-mk-fg"
+                                  >
+                                    {cell}
+                                  </th>
+                                ) : (
+                                  <td key={`${index}-${cell}`} className="px-4 py-3 text-mk-muted">
+                                    {cell}
+                                  </td>
+                                ),
+                              )}
                             </tr>
                           ))}
                         </tbody>
@@ -239,7 +311,9 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                   {section.links?.length ? (
                     <ul className="mt-5 space-y-2 text-sm">
                       {section.links.map((link) => (
-                        <li key={link.href}><ArticleLink href={link.href}>{link.label}</ArticleLink></li>
+                        <li key={link.href}>
+                          <ArticleLink href={link.href}>{link.label}</ArticleLink>
+                        </li>
                       ))}
                     </ul>
                   ) : null}
@@ -248,8 +322,15 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
             </div>
 
             {article.faqs.length ? (
-              <section id="faq" aria-labelledby="faq-title" className="mt-14 border-t border-mk-line pt-10">
-                <h2 id="faq-title" className="font-[family-name:var(--font-display)] text-3xl font-semibold text-mk-fg">
+              <section
+                id="faq"
+                aria-labelledby="faq-title"
+                className="mt-14 border-t border-mk-line pt-10"
+              >
+                <h2
+                  id="faq-title"
+                  className="font-[family-name:var(--font-display)] text-3xl font-semibold text-mk-fg"
+                >
                   Frequently asked questions
                 </h2>
                 <div className="mt-5 divide-y divide-mk-line">
@@ -257,7 +338,9 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                     <details key={faq.q} className="group py-4">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-mk-fg [&::-webkit-details-marker]:hidden">
                         {faq.q}
-                        <span aria-hidden="true" className="text-mk-accent group-open:rotate-45">+</span>
+                        <span aria-hidden="true" className="text-mk-accent group-open:rotate-45">
+                          +
+                        </span>
                       </summary>
                       <p className="mt-3 leading-7 text-mk-muted">{faq.a}</p>
                     </details>
@@ -268,8 +351,9 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
 
             <div className="mt-14 rounded-2xl bg-mk-fg p-7 text-mk-bg sm:p-9">
               <p className="text-sm leading-6 text-mk-bg/75">
-                Make E Shop brings storefront, catalog and order tools together for Indian businesses.
-                Review the product details and current plans to see whether it fits your workflow.
+                Make E Shop brings storefront, catalog and order tools together for Indian
+                businesses. Review the product details and current plans to see whether it fits your
+                workflow.
               </p>
               <ArticleLink href={article.cta.href}>{article.cta.label}</ArticleLink>
             </div>
@@ -277,25 +361,43 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
 
           <aside className="order-first lg:order-last">
             <nav aria-label="On this page" className="lg:sticky lg:top-24">
-              <p className="text-xs font-semibold tracking-[0.12em] text-mk-dim uppercase">On this page</p>
+              <p className="text-xs font-semibold tracking-[0.12em] text-mk-dim uppercase">
+                On this page
+              </p>
               <ol className="mt-3 space-y-2 border-l border-mk-line text-sm">
                 {article.sections.map((section) => (
                   <li key={section.id}>
-                    <a href={`#${section.id}`} className="-ml-px block border-l border-transparent py-1 pl-4 text-mk-muted hover:border-mk-accent hover:text-mk-fg">
+                    <a
+                      href={`#${section.id}`}
+                      className="-ml-px block border-l border-transparent py-1 pl-4 text-mk-muted hover:border-mk-accent hover:text-mk-fg"
+                    >
                       {section.title}
                     </a>
                   </li>
                 ))}
                 {article.faqs.length ? (
-                  <li><a href="#faq" className="-ml-px block border-l border-transparent py-1 pl-4 text-mk-muted hover:border-mk-accent hover:text-mk-fg">FAQs</a></li>
+                  <li>
+                    <a
+                      href="#faq"
+                      className="-ml-px block border-l border-transparent py-1 pl-4 text-mk-muted hover:border-mk-accent hover:text-mk-fg"
+                    >
+                      FAQs
+                    </a>
+                  </li>
                 ) : null}
               </ol>
             </nav>
           </aside>
         </div>
 
-        <section aria-labelledby="related-title" className="mx-auto mt-20 max-w-5xl border-t border-mk-line pt-12">
-          <h2 id="related-title" className="font-[family-name:var(--font-display)] text-3xl font-semibold text-mk-fg">
+        <section
+          aria-labelledby="related-title"
+          className="mx-auto mt-20 max-w-5xl border-t border-mk-line pt-12"
+        >
+          <h2
+            id="related-title"
+            className="font-[family-name:var(--font-display)] text-3xl font-semibold text-mk-fg"
+          >
             More practical guides
           </h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -303,15 +405,23 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
               const related = MARKETING_ARTICLES.find((candidate) => candidate.slug === slug);
               return related ? (
                 <li key={slug} className="rounded-xl border border-mk-line p-5">
-                  <p className="text-xs font-semibold tracking-wide text-mk-accent uppercase">{related.category}</p>
-                  <a href={`/blog/${related.slug}`} className="mt-2 block font-semibold leading-6 text-mk-fg hover:underline">
+                  <p className="text-xs font-semibold tracking-wide text-mk-accent uppercase">
+                    {related.category}
+                  </p>
+                  <a
+                    href={`/blog/${related.slug}`}
+                    className="mt-2 block font-semibold leading-6 text-mk-fg hover:underline"
+                  >
                     {related.title}
                   </a>
                 </li>
               ) : null;
             })}
           </ul>
-          <a href="/blog" className="mt-7 inline-block text-sm font-semibold text-mk-accent hover:underline">
+          <a
+            href="/blog"
+            className="mt-7 inline-block text-sm font-semibold text-mk-accent hover:underline"
+          >
             Browse all articles
           </a>
         </section>

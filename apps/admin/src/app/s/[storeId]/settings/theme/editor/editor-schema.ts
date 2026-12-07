@@ -33,7 +33,12 @@ export type EditorField =
       options: { value: string; label: string }[];
     }
   | { type: 'columns'; key: 'gridColumns'; label: string }
-  | { type: 'image'; key: 'logoUrl' | 'faviconUrl'; label: string; help?: string }
+  | {
+      type: 'image';
+      key: 'logoUrl' | 'faviconUrl' | 'heroImageUrl';
+      label: string;
+      help?: string;
+    }
   | {
       type: 'range';
       key: KeysOf<number>;
@@ -90,7 +95,20 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
       { type: 'preset', label: 'Homepage layout' },
       { type: 'text', key: 'heroTitle', label: 'Heading', max: 80, placeholder: 'Your store name' },
       { type: 'textarea', key: 'heroSubtitle', label: 'Text', max: 200 },
+      {
+        type: 'image',
+        key: 'heroImageUrl',
+        label: 'Hero image',
+        help: 'Optional. Without one the hero shows your newest product photos. Wide photos (16:9) work best.',
+      },
       { type: 'text', key: 'heroCta', label: 'Button label', max: 30, placeholder: 'Shop now' },
+      {
+        type: 'text',
+        key: 'heroLink',
+        label: 'Button link',
+        max: 300,
+        placeholder: '/collections/all',
+      },
     ],
   },
   trustBar: {
@@ -299,19 +317,40 @@ export type BlockField =
   | { kind: 'select'; key: string; label: string; options: { value: string; label: string }[] }
   | { kind: 'image'; key: string; label: string; help?: string }
   | { kind: 'toggle'; key: string; label: string }
+  | { kind: 'datetime'; key: string; label: string; help?: string }
+  | { kind: 'collection'; key: string; label: string; help?: string }
   | {
       kind: 'items';
-      key: 'items';
+      key: 'items' | 'tabs';
       label: string;
+      help?: string;
       itemLabel: string;
       max: number;
-      fields: { key: string; label: string; kind: 'text' | 'textarea'; max: number }[];
+      fields: ItemField[];
     };
+
+/** A setting of one item in a list block (slides, cards, logos…). */
+export type ItemField =
+  | { key: string; label: string; kind: 'text' | 'textarea' | 'link'; max: number }
+  | { key: string; label: string; kind: 'image' }
+  | { key: string; label: string; kind: 'video' }
+  | { key: string; label: string; kind: 'collection'; emptyLabel: string };
+
+export type BlockCategory = 'Text' | 'Media' | 'Products' | 'Promotion' | 'Trust' | 'Layout';
+export const BLOCK_CATEGORIES: BlockCategory[] = [
+  'Text',
+  'Media',
+  'Products',
+  'Promotion',
+  'Trust',
+  'Layout',
+];
 
 export interface BlockDef {
   label: string;
   description: string;
   icon: IconName;
+  category: BlockCategory;
   fields: BlockField[];
 }
 
@@ -333,6 +372,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Heading',
     description: 'A big title to start a part of the page.',
     icon: 'pencil',
+    category: 'Text',
     fields: [
       { kind: 'text', key: 'eyebrow', label: 'Small text above', max: 60 },
       { kind: 'text', key: 'text', label: 'Heading', max: 120 },
@@ -353,12 +393,14 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Paragraph',
     description: 'Plain text. Leave a blank line between paragraphs.',
     icon: 'book',
+    category: 'Text',
     fields: [{ kind: 'textarea', key: 'text', label: 'Text', max: 3000 }, ALIGN],
   },
   image: {
     label: 'Image',
     description: 'One picture, optionally linked.',
     icon: 'image',
+    category: 'Media',
     fields: [
       { kind: 'image', key: 'imageUrl', label: 'Image' },
       { kind: 'text', key: 'alt', label: 'Description for screen readers', max: 160 },
@@ -379,6 +421,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Image with text',
     description: 'A picture beside a title, text and button.',
     icon: 'layers',
+    category: 'Media',
     fields: [
       { kind: 'image', key: 'imageUrl', label: 'Image' },
       {
@@ -401,6 +444,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Cover banner',
     description: 'A full-color or photo banner with a call to action.',
     icon: 'sparkles',
+    category: 'Promotion',
     fields: [
       {
         kind: 'image',
@@ -429,6 +473,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Button',
     description: 'A single call-to-action button.',
     icon: 'link',
+    category: 'Layout',
     fields: [
       { kind: 'text', key: 'label', label: 'Label', max: 30 },
       { kind: 'link', key: 'link', label: 'Link', max: 300, help: LINK_HELP },
@@ -449,6 +494,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Features',
     description: 'Up to six short selling points in cards.',
     icon: 'star',
+    category: 'Trust',
     fields: [
       { kind: 'text', key: 'title', label: 'Title', max: 80 },
       {
@@ -466,10 +512,20 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
   },
   testimonials: {
     label: 'Testimonials',
-    description: 'Quotes from happy customers.',
+    description: 'Quotes from happy customers, as a grid or a slider.',
     icon: 'users',
+    category: 'Trust',
     fields: [
       { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Layout',
+        options: [
+          { value: 'grid', label: 'Grid' },
+          { value: 'slider', label: 'Slider' },
+        ],
+      },
       {
         kind: 'items',
         key: 'items',
@@ -485,10 +541,22 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
   },
   faq: {
     label: 'FAQ',
-    description: 'Questions that open to show the answer.',
+    description: 'Questions that open to show the answer (accordion).',
     icon: 'help',
+    category: 'Text',
     fields: [
       { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'select',
+        key: 'style',
+        label: 'Style',
+        options: [
+          { value: 'lines', label: 'Lines' },
+          { value: 'boxed', label: 'Boxed' },
+          { value: 'columns', label: 'Two columns' },
+        ],
+      },
+      { kind: 'toggle', key: 'openFirst', label: 'Open the first question' },
       {
         kind: 'items',
         key: 'items',
@@ -506,6 +574,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Video',
     description: 'A YouTube video, played on your page.',
     icon: 'desktop',
+    category: 'Media',
     fields: [
       { kind: 'text', key: 'title', label: 'Title (optional)', max: 120 },
       {
@@ -521,6 +590,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: 'Spacer',
     description: 'Empty space, with an optional line.',
     icon: 'grip',
+    category: 'Layout',
     fields: [
       {
         kind: 'select',
@@ -533,6 +603,465 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
         ],
       },
       { kind: 'toggle', key: 'divider', label: 'Show a line' },
+    ],
+  },
+  slideshow: {
+    label: 'Slideshow',
+    description: 'Full-width slides that move on their own, each with a title and button.',
+    icon: 'layers',
+    category: 'Media',
+    fields: [
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Slides',
+        itemLabel: 'Slide',
+        max: 8,
+        fields: [
+          { key: 'imageUrl', label: 'Image', kind: 'image' },
+          { key: 'title', label: 'Title', kind: 'text', max: 120 },
+          { key: 'text', label: 'Text', kind: 'textarea', max: 300 },
+          { key: 'buttonLabel', label: 'Button label', kind: 'text', max: 30 },
+          { key: 'link', label: 'Button link', kind: 'link', max: 300 },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'height',
+        label: 'Height',
+        options: [
+          { value: 'sm', label: 'Short' },
+          { value: 'md', label: 'Medium' },
+          { value: 'lg', label: 'Tall' },
+        ],
+      },
+      ALIGN,
+      { kind: 'toggle', key: 'autoplay', label: 'Move to the next slide on its own' },
+    ],
+  },
+  gallery: {
+    label: 'Image gallery',
+    description: 'A grid of photos, each optionally linked.',
+    icon: 'image',
+    category: 'Media',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title (optional)', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Images',
+        itemLabel: 'Image',
+        max: 12,
+        fields: [
+          { key: 'imageUrl', label: 'Image', kind: 'image' },
+          { key: 'alt', label: 'Description for screen readers', kind: 'text', max: 160 },
+          { key: 'link', label: 'Link (optional)', kind: 'link', max: 300 },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'columns',
+        label: 'Per row on computers',
+        options: [
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'ratio',
+        label: 'Image shape',
+        options: [
+          { value: 'square', label: 'Square' },
+          { value: 'portrait', label: 'Tall' },
+          { value: 'landscape', label: 'Wide' },
+          { value: 'natural', label: 'Original' },
+        ],
+      },
+    ],
+  },
+  columns: {
+    label: 'Image cards',
+    description: 'Cards with a picture, title, text and link: categories, offers or highlights.',
+    icon: 'collections',
+    category: 'Media',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      { kind: 'textarea', key: 'text', label: 'Text below the title', max: 300 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Cards',
+        itemLabel: 'Card',
+        max: 6,
+        fields: [
+          { key: 'imageUrl', label: 'Image', kind: 'image' },
+          { key: 'title', label: 'Title', kind: 'text', max: 80 },
+          { key: 'text', label: 'Text', kind: 'textarea', max: 300 },
+          { key: 'buttonLabel', label: 'Link label', kind: 'text', max: 30 },
+          { key: 'link', label: 'Link', kind: 'link', max: 300 },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'columns',
+        label: 'Per row on computers',
+        options: [
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'ratio',
+        label: 'Image shape',
+        options: [
+          { value: 'square', label: 'Square' },
+          { value: 'portrait', label: 'Tall' },
+          { value: 'landscape', label: 'Wide' },
+          { value: 'natural', label: 'Original' },
+        ],
+      },
+      ALIGN,
+    ],
+  },
+  collection: {
+    label: 'Featured collection',
+    description: 'Products from one collection, as a grid or a scrolling row.',
+    icon: 'products',
+    category: 'Products',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80, placeholder: 'Shop the collection' },
+      {
+        kind: 'collection',
+        key: 'handle',
+        label: 'Collection',
+        help: 'Leave on "Newest products" to show what you added last.',
+      },
+      {
+        kind: 'select',
+        key: 'limit',
+        label: 'Products',
+        options: [
+          { value: '4', label: '4' },
+          { value: '8', label: '8' },
+          { value: '12', label: '12' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Layout',
+        options: [
+          { value: 'grid', label: 'Grid' },
+          { value: 'carousel', label: 'Scrolling row' },
+          { value: 'spotlight', label: 'Spotlight' },
+          { value: 'list', label: 'List' },
+        ],
+      },
+      { kind: 'text', key: 'buttonLabel', label: 'Button label (grid)', max: 30 },
+    ],
+  },
+  logos: {
+    label: 'Logo list',
+    description: 'Logos of brands you sell, press or partners.',
+    icon: 'star',
+    category: 'Trust',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Logos',
+        itemLabel: 'Logo',
+        max: 12,
+        fields: [
+          { key: 'imageUrl', label: 'Logo', kind: 'image' },
+          { key: 'alt', label: 'Name', kind: 'text', max: 80 },
+          { key: 'link', label: 'Link (optional)', kind: 'link', max: 300 },
+        ],
+      },
+      { kind: 'toggle', key: 'grayscale', label: 'Grey until hovered' },
+    ],
+  },
+  stats: {
+    label: 'Numbers',
+    description: 'Big figures with a label, like "10,000+ happy customers".',
+    icon: 'chart',
+    category: 'Trust',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title (optional)', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Numbers',
+        itemLabel: 'Number',
+        max: 6,
+        fields: [
+          { key: 'value', label: 'Figure', kind: 'text', max: 20 },
+          { key: 'label', label: 'Label', kind: 'text', max: 80 },
+        ],
+      },
+    ],
+  },
+  quote: {
+    label: 'Quote',
+    description: 'One large quote, from a customer or about your brand.',
+    icon: 'users',
+    category: 'Trust',
+    fields: [
+      { kind: 'textarea', key: 'text', label: 'Quote', max: 600 },
+      { kind: 'text', key: 'author', label: 'Name', max: 60 },
+      { kind: 'text', key: 'role', label: 'Detail', max: 80, placeholder: 'Verified buyer, Pune' },
+      { kind: 'image', key: 'imageUrl', label: 'Photo (optional)' },
+    ],
+  },
+  countdown: {
+    label: 'Countdown timer',
+    description: 'A live timer to the end of a sale or a launch.',
+    icon: 'clock',
+    category: 'Promotion',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 120 },
+      { kind: 'textarea', key: 'text', label: 'Text', max: 300 },
+      { kind: 'datetime', key: 'endsAt', label: 'Ends at', help: "In your computer's time zone." },
+      { kind: 'text', key: 'buttonLabel', label: 'Button label', max: 30 },
+      { kind: 'link', key: 'buttonLink', label: 'Button link', max: 300, help: LINK_HELP },
+      {
+        kind: 'text',
+        key: 'expiredText',
+        label: 'After it ends, show',
+        max: 120,
+        help: 'Leave empty to hide the block once the time is up.',
+      },
+    ],
+  },
+  marquee: {
+    label: 'Scrolling text',
+    description: 'A moving band of short messages, like offers or perks.',
+    icon: 'sparkles',
+    category: 'Promotion',
+    fields: [
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Messages',
+        itemLabel: 'Message',
+        max: 10,
+        fields: [{ key: 'text', label: 'Text', kind: 'text', max: 80 }],
+      },
+      {
+        kind: 'select',
+        key: 'speed',
+        label: 'Speed',
+        options: [
+          { value: 'slow', label: 'Slow' },
+          { value: 'normal', label: 'Normal' },
+          { value: 'fast', label: 'Fast' },
+        ],
+      },
+      { kind: 'link', key: 'link', label: 'Link (optional)', max: 300, help: LINK_HELP },
+    ],
+  },
+  steps: {
+    label: 'Steps',
+    description: 'Numbered steps, like how ordering or custom work goes.',
+    icon: 'checkCircle',
+    category: 'Text',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Steps',
+        itemLabel: 'Step',
+        max: 6,
+        fields: [
+          { key: 'title', label: 'Title', kind: 'text', max: 60 },
+          { key: 'text', label: 'Text', kind: 'textarea', max: 240 },
+        ],
+      },
+    ],
+  },
+  productTabs: {
+    label: 'Product tabs',
+    description: 'Tabs like New in / Bestsellers / Sale, each showing a collection.',
+    icon: 'products',
+    category: 'Products',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'items',
+        key: 'tabs',
+        label: 'Tabs',
+        itemLabel: 'Tab',
+        max: 5,
+        fields: [
+          { key: 'label', label: 'Tab name', kind: 'text', max: 30 },
+          { key: 'handle', label: 'Collection', kind: 'collection', emptyLabel: 'Newest products' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'limit',
+        label: 'Products per tab',
+        options: [
+          { value: '4', label: '4' },
+          { value: '8', label: '8' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Layout',
+        options: [
+          { value: 'grid', label: 'Grid' },
+          { value: 'carousel', label: 'Scrolling row' },
+        ],
+      },
+    ],
+  },
+  collectionList: {
+    label: 'Collection list',
+    description: 'Your collections with their cover photos: grid, slider, circles or mosaic.',
+    icon: 'collections',
+    category: 'Products',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Design',
+        options: [
+          { value: 'grid', label: 'Grid' },
+          { value: 'overlay', label: 'Cards' },
+          { value: 'slider', label: 'Slider' },
+          { value: 'circles', label: 'Circles' },
+          { value: 'mosaic', label: 'Mosaic' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'columns',
+        label: 'Columns (grid and cards)',
+        options: [
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+        ],
+      },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Collections',
+        itemLabel: 'Collection',
+        max: 12,
+        help: 'Leave empty to show every published collection.',
+        fields: [
+          {
+            key: 'handle',
+            label: 'Collection',
+            kind: 'collection',
+            emptyLabel: 'Pick a collection',
+          },
+        ],
+      },
+    ],
+  },
+  reviews: {
+    label: 'Product reviews',
+    description: 'The latest real reviews from your Product reviews app.',
+    icon: 'star',
+    category: 'Trust',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'select',
+        key: 'minRating',
+        label: 'Show reviews with',
+        options: [
+          { value: '4', label: '4 stars and up' },
+          { value: '5', label: '5 stars only' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'limit',
+        label: 'How many',
+        options: [
+          { value: '3', label: '3' },
+          { value: '6', label: '6' },
+          { value: '9', label: '9' },
+        ],
+      },
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Layout',
+        options: [
+          { value: 'grid', label: 'Grid' },
+          { value: 'slider', label: 'Slider' },
+        ],
+      },
+      { kind: 'toggle', key: 'showProduct', label: 'Link to the reviewed product' },
+    ],
+  },
+  cta: {
+    label: 'Call to action',
+    description: 'A banner with a heading and one or two buttons.',
+    icon: 'discounts',
+    category: 'Promotion',
+    fields: [
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Design',
+        options: [
+          { value: 'boxed', label: 'Box' },
+          { value: 'split', label: 'Split' },
+          { value: 'centered', label: 'Centered' },
+          { value: 'inline', label: 'Row' },
+        ],
+      },
+      { kind: 'image', key: 'imageUrl', label: 'Photo (box and split designs)' },
+      { kind: 'text', key: 'eyebrow', label: 'Small text above', max: 60 },
+      { kind: 'text', key: 'title', label: 'Heading', max: 120 },
+      { kind: 'textarea', key: 'text', label: 'Text', max: 300 },
+      { kind: 'text', key: 'buttonLabel', label: 'Button label', max: 30 },
+      { kind: 'link', key: 'buttonLink', label: 'Button link', max: 300, help: LINK_HELP },
+      { kind: 'text', key: 'secondLabel', label: 'Second button label', max: 30 },
+      { kind: 'link', key: 'secondLink', label: 'Second button link', max: 300, help: LINK_HELP },
+    ],
+  },
+  videoGrid: {
+    label: 'Video grid',
+    description: 'Several YouTube or Vimeo videos side by side; each loads when played.',
+    icon: 'video',
+    category: 'Media',
+    fields: [
+      { kind: 'text', key: 'title', label: 'Title', max: 80 },
+      {
+        kind: 'select',
+        key: 'columns',
+        label: 'Columns',
+        options: [
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+        ],
+      },
+      {
+        kind: 'items',
+        key: 'items',
+        label: 'Videos',
+        itemLabel: 'Video',
+        max: 9,
+        fields: [
+          { key: 'url', label: 'YouTube or Vimeo link', kind: 'video' },
+          { key: 'title', label: 'Title', kind: 'text', max: 120 },
+        ],
+      },
     ],
   },
 };

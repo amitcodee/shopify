@@ -170,3 +170,21 @@ export function reviewerName(name: string | null | undefined, email: string): st
   const last = rest.at(-1);
   return last ? `${first} ${last.charAt(0).toUpperCase()}.` : (first ?? 'Customer');
 }
+
+/** GET /storefront/reviews: the store's latest published reviews, for the homepage block. */
+export const recentReviewsQuerySchema = z.strictObject({
+  limit: z.coerce.number().int().min(1).max(12).default(6),
+  minRating: z.coerce.number().int().min(1).max(5).default(4),
+});
+export type RecentReviewsQuery = z.output<typeof recentReviewsQuerySchema>;
+
+export const recentReviewSchema = z.object({
+  id: z.string(),
+  rating: z.number().int(),
+  title: z.string(),
+  body: z.string(),
+  authorName: z.string(),
+  date: z.string(),
+  product: z.object({ title: z.string(), handle: z.string() }),
+});
+export type RecentReview = z.infer<typeof recentReviewSchema>;

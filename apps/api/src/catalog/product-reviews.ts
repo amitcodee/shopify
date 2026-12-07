@@ -33,6 +33,9 @@ import {
   type ProductReviews,
   type ProductReviewsQuery,
   productReviewsQuerySchema,
+  type RecentReview,
+  type RecentReviewsQuery,
+  recentReviewsQuerySchema,
   ratingOf,
   type ReviewHelpful,
   reviewHelpfulInputSchema,
@@ -233,6 +236,36 @@ export class ProductReviewsService {
         stars,
         total,
       };
+    });
+  }
+
+  /**
+   * The newest published reviews across the store's live products, at or above a star rating.
+   * Empty while the reviews app is off, so a homepage block simply hides.
+   */
+  recent(shop: ShopContext, query: RecentReviewsQuery): Promise<RecentReview[]> {
+    if (!shop.apps.productReviews.enabled) return Promise.resolve([]);
+    return this.tenantDb.run(shop.id, async (tx) => {
+      const rows = await tx.productReview.findMany({
+        where: {
+          storeId: shop.id,
+          status: 'PUBLISHED',
+          rating: { gte: query.minRating },
+          product: liveProductWhere(),
+        },
+        orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+        take: query.limit,
+        include: { product: { select: { title: true, handle: true } } },
+      });
+      return rows.map((r) => ({
+        id: r.id,
+        rating: r.rating,
+        title: r.title ?? '',
+        body: r.body,
+        authorName: r.authorName,
+        date: (r.publishedAt ?? r.createdAt).toISOString(),
+        product: { title: r.product.title, handle: r.product.handle },
+      }));
     });
   }
 
@@ -654,6 +687,23 @@ export class ProductReviewsService {
 
   remove(store: StoreContext, id: string, actor: AuthUser, meta: RequestMeta) {
     return this.change(store, id, actor, meta, 'review.deleted', () => null);
+  }
+}
+
+/** The store's latest reviews (homepage "Reviews" block). */
+@ApiTags('Storefront')
+@Public()
+@UseGuards(StorefrontGuard)
+@Controller('storefront/reviews')
+export class StorefrontRecentReviewsController {
+  constructor(private readonly reviews: ProductReviewsService) {}
+
+  @Get()
+  recent(
+    @CurrentShop() shop: ShopContext,
+    @Query(new ZodPipe(recentReviewsQuerySchema)) query: RecentReviewsQuery,
+  ): Promise<RecentReview[]> {
+    return this.reviews.recent(shop, query);
   }
 }
 

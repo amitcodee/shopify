@@ -1248,3 +1248,58 @@ html:has(body[data-motion='off']) {
     text-decoration-color: currentColor;
   }
 }
+
+/*
+ * Homepage block and section designs (components/sections/section-frame.tsx): background bands,
+ * full-width bands, and the space after a section.
+ */
+.section-band-wrap {
+  margin-bottom: var(--store-section, 3rem);
+}
+.section-band .store-section:last-child {
+  margin-bottom: 0;
+}
+.section-rounded {
+  border-radius: var(--radius-2xl, 1rem);
+}
+.section-bleed {
+  margin-inline: calc(50% - 50vw);
+}
+.section-space-none:not(.section-band-wrap) .store-section,
+.section-band-wrap.section-space-none {
+  margin-bottom: 0;
+}
+.section-space-sm:not(.section-band-wrap) .store-section,
+.section-band-wrap.section-space-sm {
+  margin-bottom: calc(var(--store-section, 3rem) * 0.4);
+}
+.section-space-lg:not(.section-band-wrap) .store-section,
+.section-band-wrap.section-space-lg {
+  margin-bottom: calc(var(--store-section, 3rem) * 1.6);
+}
+
+/* The scrolling text band (marquee block). */
+@keyframes block-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-marquee {
+    animation: block-marquee var(--marquee-duration, 30s) linear infinite;
+  }
+  .block-marquee-wrap:hover .block-marquee {
+    animation-play-state: paused;
+  }
+}
+
+/* The Festive hero: arch photo frames (the motif border is an inline SVG pattern). */
+.festive-arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}
+[data-style='festive'] {
+  --display-weight: 500;
+  --title-weight: 500;
+  --title-tracking: -0.01em;
+  --eyebrow-tracking: 0.22em;
+}

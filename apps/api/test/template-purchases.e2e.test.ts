@@ -29,17 +29,31 @@ describe('Premium templates: development provider', () => {
     const admin = `/api/v1/admin/stores/${m.store.id}`;
 
     const list = await ctx.http().get(`${admin}/premium-templates`).set(m.auth).expect(200);
-    expect(list.body.map((t: { styleId: string; price: number }) => [t.styleId, t.price])).toEqual([
-      ['atelier', 149_900],
-      ['gallery', 99_900],
-      ['cinema', 199_900],
-      ['magazine', 249_900],
-      ['studio', 299_900],
-    ]);
+    // Every active style is sold (36); only each industry's lead design is free.
+    const prices = new Map(
+      list.body.map((t: { styleId: string; price: number }) => [t.styleId, t.price]),
+    );
+    expect(prices.size).toBe(36);
+    expect(prices.get('atelier')).toBe(149_900);
+    expect(prices.get('festive')).toBe(89_900);
+    expect(prices.get('slideshow')).toBe(39_900);
+    expect(prices.has('minimal')).toBe(false);
     expect(list.body.every((t: { owned: boolean }) => !t.owned)).toBe(true);
 
-    // Free templates apply as before; a premium one is refused with a 402 and a code.
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('fashion-luxe')).expect(200);
+    // A free template applies; a paid one is refused with a 402 and a code.
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send(themeFor('fashion-slideshow'))
+      .expect(200);
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send(themeFor('beauty-slideshow'))
+      .expect(402);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('fashion-luxe')).expect(402);
     const refused = await ctx
       .http()
       .put(`${admin}/theme`)
@@ -97,6 +111,23 @@ describe('Premium templates: development provider', () => {
       .set(other.auth)
       .send(themeFor('fashion-atelier'))
       .expect(402);
+  });
+
+  it('keeps a store on a style that was free when it picked it', async () => {
+    const m = await merchantWithStore(ctx);
+    const admin = `/api/v1/admin/stores/${m.store.id}`;
+    // Saved before the style became paid.
+    await ctx.platform.store.update({
+      where: { id: m.store.id },
+      data: { themePreset: 'split', themeSettings: themeFor('beauty-arch').settings },
+    });
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('beauty-arch')).expect(200);
+    // Same style in another industry: still theirs. Another paid style: needs buying.
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('home-arch')).expect(200);
+    const list = await ctx.http().get(`${admin}/premium-templates`).set(m.auth).expect(200);
+    const owned = list.body.filter((t: { owned: boolean }) => t.owned);
+    expect(owned.map((t: { styleId: string }) => t.styleId)).toEqual(['arch']);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('home-promo')).expect(402);
   });
 
   it('includes every premium template on a plan with premium_templates', async () => {
@@ -230,7 +261,12 @@ describe('Premium templates: Razorpay', () => {
       .set(early.headers)
       .send(early.body)
       .expect(200);
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('wellness-gallery')).expect(402);
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send(themeFor('wellness-gallery'))
+      .expect(402);
 
     fake.orderStatus = 'paid';
     const paid = razorpayWebhook({
@@ -243,6 +279,11 @@ describe('Premium templates: Razorpay', () => {
       .set(paid.headers)
       .send(paid.body)
       .expect(200);
-    await ctx.http().put(`${admin}/theme`).set(m.auth).send(themeFor('wellness-gallery')).expect(200);
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send(themeFor('wellness-gallery'))
+      .expect(200);
   });
 });

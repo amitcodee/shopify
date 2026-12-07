@@ -64,7 +64,7 @@ export function proxy(request: NextRequest) {
   const csp = contentSecurityPolicy({
     nonce,
     dev: !isProd,
-    imageOrigins: [...mediaOrigins, ...trackerImageOrigins],
+    imageOrigins: [...mediaOrigins, ...trackerImageOrigins, 'https://i.ytimg.com'],
     defaultOrigins: clarityOrigins,
     scriptOrigins: trackerScriptOrigins,
     connectOrigins: trackerConnectOrigins,

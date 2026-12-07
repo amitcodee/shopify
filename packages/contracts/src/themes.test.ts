@@ -9,6 +9,11 @@ import {
   TEMPLATE_LOOKS,
   THEME_TEMPLATES,
   RETIRED_STYLES,
+  EXCLUDED_TEMPLATES,
+  FREE_TEMPLATE_COUNT,
+  FREE_TEMPLATE_IDS,
+  premiumStyleOf,
+  withSampleBlocks,
 } from './themes.js';
 
 function luminance(hex: string): number {
@@ -25,10 +30,21 @@ function contrast(a: string, b: string): number {
 }
 
 describe('theme templates', () => {
-  it('offers 300+ templates: every active style in every industry, unique ids and names', () => {
+  it('offers 530 templates, 15 free (one per industry), unique ids and names', () => {
     const active = THEME_STYLES.filter((s) => !RETIRED_STYLES.includes(s.id));
-    expect(THEME_TEMPLATES).toHaveLength(THEME_INDUSTRIES.length * active.length);
-    expect(THEME_TEMPLATES.length).toBeGreaterThanOrEqual(300);
+    expect(THEME_TEMPLATES).toHaveLength(
+      THEME_INDUSTRIES.length * active.length - EXCLUDED_TEMPLATES.length,
+    );
+    expect(THEME_TEMPLATES).toHaveLength(530);
+    expect(FREE_TEMPLATE_COUNT).toBe(15);
+    expect(FREE_TEMPLATE_IDS).toHaveLength(THEME_INDUSTRIES.length);
+    for (const id of EXCLUDED_TEMPLATES) expect(findThemeTemplate(id)).toBeUndefined();
+    // Free means free: the 15 defaults need nothing bought; every other template names its style.
+    for (const t of THEME_TEMPLATES) {
+      expect(premiumStyleOf(t.id)).toBe(t.premium ? t.style : null);
+      if (t.premium) expect(t.premium.price).toBeGreaterThanOrEqual(29_900);
+    }
+    expect(premiumStyleOf('fashion-minimal')).toBeNull();
     expect(THEME_TEMPLATES.some((t) => RETIRED_STYLES.includes(t.style))).toBe(false);
     expect(new Set(THEME_TEMPLATES.map((t) => t.id)).size).toBe(THEME_TEMPLATES.length);
     expect(new Set(THEME_TEMPLATES.map((t) => t.name)).size).toBe(THEME_TEMPLATES.length);
@@ -79,6 +95,32 @@ describe('theme templates', () => {
     });
     expect(defaultTemplateFor('pets')?.id).toBe('pets-board');
     expect(defaultTemplateFor('nope')).toBeUndefined();
+  });
+});
+
+describe('template looks', () => {
+  it('gives styles their own section bands and previews industry sample blocks only', () => {
+    const stack = findThemeTemplate('fashion-stack')!;
+    expect(stack.settings.sectionStyles.newsletter).toMatchObject({
+      background: 'accent',
+      width: 'full',
+    });
+    expect(findThemeTemplate('fashion-swiss')!.settings.sectionStyles.newsletter?.background).toBe(
+      'dark',
+    );
+    // Applying a template restyles sections but never adds blocks.
+    const applied = applyThemeTemplate(stack, THEME_TEMPLATES[0]!.settings).settings;
+    expect(applied.sectionStyles).toEqual(stack.settings.sectionStyles);
+    expect(applied.blocks).toEqual([]);
+    // Previews show the sample blocks, after the trust bar and the latest products.
+    const preview = withSampleBlocks(applied, stack);
+    expect(preview.blocks.map((b) => b.type)).toEqual(['marquee', 'quote']);
+    const order = preview.sectionOrder;
+    expect(order[order.indexOf('trustBar') + 1]).toBe('b-sample01');
+    expect(order[order.indexOf('featuredProducts') + 1]).toBe('b-sample02');
+    // A store with its own blocks previews with them.
+    const own = { ...applied, blocks: [preview.blocks[1]!] };
+    expect(withSampleBlocks(own, stack)).toBe(own);
   });
 });
 

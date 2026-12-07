@@ -1,5 +1,6 @@
 import {
   homeSlots,
+  templateMediaFolder,
   type HomeSection,
   type Paginated,
   type ProductCardPage,
@@ -18,6 +19,7 @@ import {
 } from '@/components/sections/featured-collections';
 import { Hero, type HeroImage } from '@/components/sections/hero';
 import { NewsletterSection } from '@/components/sections/newsletter-section';
+import { SectionFrame } from '@/components/sections/section-frame';
 import { SectionHeader } from '@/components/sections/section-header';
 import { TrustBar } from '@/components/sections/trust-bar';
 import { requestHost, sf, StorefrontApiError } from '@/lib/api';
@@ -128,8 +130,10 @@ export default async function HomePage() {
   // industry photos stand in, so the preview shows the design as intended.
   let heroImage: HeroImage | null = photos[0]?.image ?? null;
   let heroExtras: HeroImage[] = photos.slice(1).map((p) => p.image);
-  if (preview) {
-    const base = `/media/templates/${preview.industry}`;
+  if (settings.heroImageUrl) {
+    heroImage = { src: settings.heroImageUrl, alt: '' };
+  } else if (preview) {
+    const base = `/media/templates/${templateMediaFolder(preview.industry)}`;
     heroImage = { src: `${base}/hero.webp`, alt: '' };
     heroExtras = ['p1', 'p2', 'p3'].map((name) => ({ src: `${base}/${name}.webp`, alt: '' }));
   }
@@ -209,6 +213,7 @@ export default async function HomePage() {
           title={settings.heroTitle || shop.name}
           subtitle={settings.heroSubtitle || 'Discover our latest products.'}
           cta={settings.heroCta || 'Shop now'}
+          ctaHref={settings.heroLink || undefined}
           image={heroImage}
           extras={heroExtras}
           tiles={features
@@ -223,13 +228,21 @@ export default async function HomePage() {
       </div>
       {homeSlots(settings).map((slot) =>
         slot.kind === 'block' ? (
-          <div key={slot.id} data-section={slot.id}>
-            <ContentBlock block={slot.block} />
-          </div>
+          <SectionFrame key={slot.id} id={slot.id} design={slot.block.design} theme={settings}>
+            <ContentBlock
+              block={slot.block}
+              context={{ currency: shop.currency, theme: settings }}
+            />
+          </SectionFrame>
         ) : blocks[slot.id] ? (
-          <div key={slot.id} data-section={slot.id}>
+          <SectionFrame
+            key={slot.id}
+            id={slot.id}
+            design={settings.sectionStyles[slot.id]}
+            theme={settings}
+          >
             {blocks[slot.id]}
-          </div>
+          </SectionFrame>
         ) : null,
       )}
     </>

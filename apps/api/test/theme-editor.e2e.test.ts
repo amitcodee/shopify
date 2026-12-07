@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { THEME_DRAFT_HEADER, type Theme } from '@repo/contracts';
+import { DEFAULT_SECTION_DESIGN, THEME_DRAFT_HEADER, type Theme } from '@repo/contracts';
 import {
   THEME_AI_CLIENT,
   type ThemeAiClient,
@@ -149,7 +149,9 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
         settings: { blocks: [block], sectionOrder: ['b-1a2b3c4d', 'trustBar', 'b-ffffffff'] },
       })
       .expect(200);
-    expect(saved.body.settings.blocks).toEqual([{ ...block, style: 'solid', align: 'left' }]);
+    expect(saved.body.settings.blocks).toEqual([
+      { ...block, style: 'solid', align: 'left', design: DEFAULT_SECTION_DESIGN },
+    ]);
     // Block ids keep their place; every built-in section is still listed.
     expect(saved.body.settings.sectionOrder.slice(0, 2)).toEqual(['b-1a2b3c4d', 'trustBar']);
     expect(saved.body.settings.sectionOrder).toContain('newsletter');
@@ -166,6 +168,118 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
         .put(`${admin}/theme/draft`)
         .set(m.auth)
         .send({ preset: 'minimal', settings: { blocks: [bad] } })
+        .expect(400);
+    }
+  });
+
+  it('saves block and section designs, new block types and hero settings, and rejects unsafe ones', async () => {
+    const { m, admin } = await setup();
+    const design = {
+      background: 'custom',
+      color: '#1e3a8a',
+      imageUrl: 'https://cdn.example.com/bg.webp',
+      overlay: 55,
+      padding: 'lg',
+      width: 'full',
+      hideOn: 'mobile',
+    };
+    const blocks = [
+      { id: 'b-00000001', type: 'heading', text: 'Hi', design },
+      {
+        id: 'b-00000002',
+        type: 'slideshow',
+        items: [
+          { imageUrl: 'https://cdn.example.com/s.webp', title: 'Sale', link: '/collections/sale' },
+        ],
+      },
+      { id: 'b-00000003', type: 'collection', handle: 'summer', layout: 'carousel' },
+      { id: 'b-00000004', type: 'countdown', endsAt: '2030-01-01T00:00:00.000Z' },
+      { id: 'b-00000005', type: 'marquee', items: [{ text: 'Free shipping' }], speed: 'fast' },
+      {
+        id: 'b-00000006',
+        type: 'gallery',
+        items: [{ imageUrl: 'https://cdn.example.com/g.webp' }],
+      },
+      {
+        id: 'b-00000007',
+        type: 'productTabs',
+        tabs: [
+          { label: 'New in', handle: '' },
+          { label: 'Sale', handle: 'sale' },
+        ],
+      },
+      { id: 'b-00000008', type: 'collectionList', items: [{ handle: 'summer' }], layout: 'mosaic' },
+      { id: 'b-00000009', type: 'reviews', minRating: '5', layout: 'slider' },
+      {
+        id: 'b-00000010',
+        type: 'cta',
+        title: 'Join us',
+        layout: 'split',
+        buttonLink: '/pages/about',
+      },
+      {
+        id: 'b-00000011',
+        type: 'videoGrid',
+        items: [{ url: 'https://youtu.be/dQw4w9WgXcQ', title: 'Unboxing' }],
+      },
+      { id: 'b-00000012', type: 'faq', style: 'boxed', openFirst: true, items: [] },
+    ];
+    const saved = await ctx
+      .http()
+      .put(`${admin}/theme/draft`)
+      .set(m.auth)
+      .send({
+        preset: 'minimal',
+        settings: {
+          blocks,
+          sectionStyles: { newsletter: { background: 'brand', padding: 'xl' } },
+          heroImageUrl: 'https://cdn.example.com/hero.webp',
+          heroLink: '/collections/summer',
+        },
+      })
+      .expect(200);
+    const settings = saved.body.settings as Theme['settings'];
+    expect(settings.blocks[0]!.design).toEqual({ ...DEFAULT_SECTION_DESIGN, ...design });
+    expect(settings.blocks[1]!.design).toEqual(DEFAULT_SECTION_DESIGN);
+    expect(settings.blocks.map((b) => b.type)).toEqual([
+      'heading',
+      'slideshow',
+      'collection',
+      'countdown',
+      'marquee',
+      'gallery',
+      'productTabs',
+      'collectionList',
+      'reviews',
+      'cta',
+      'videoGrid',
+      'faq',
+    ]);
+    expect(settings.sectionStyles.newsletter).toMatchObject({ background: 'brand', padding: 'xl' });
+    expect(settings).toMatchObject({
+      heroImageUrl: 'https://cdn.example.com/hero.webp',
+      heroLink: '/collections/summer',
+    });
+
+    for (const bad of [
+      { blocks: [{ ...blocks[0], design: { ...design, color: 'red;}' } }] },
+      { blocks: [{ ...blocks[0], design: { ...design, imageUrl: 'javascript:alert(1)' } }] },
+      { blocks: [{ ...blocks[0], design: { ...design, overlay: 400 } }] },
+      { blocks: [{ ...blocks[1], items: [{ link: 'javascript:alert(1)' }] }] },
+      { blocks: [{ ...blocks[2], handle: '../admin' }] },
+      { blocks: [{ ...blocks[3], endsAt: 'soon' }] },
+      { blocks: [{ ...blocks[6], tabs: [{ label: 'X', handle: '../x' }] }] },
+      { blocks: [{ ...blocks[8], limit: '50' }] },
+      { blocks: [{ ...blocks[9], secondLink: 'javascript:alert(1)' }] },
+      { blocks: [{ ...blocks[10], items: [{ url: 'https://evil.example/v.mp4' }] }] },
+      { sectionStyles: { hero: { background: 'brand' } } },
+      { heroLink: '//evil.example' },
+    ]) {
+      await ctx
+        .http()
+        .put(`${admin}/theme/draft`)
+        .set(m.auth)
+        .send({ preset: 'minimal', settings: bad })
         .expect(400);
     }
   });

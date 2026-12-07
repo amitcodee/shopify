@@ -16,6 +16,7 @@ import {
 import {
   FREE_TEMPLATE_COUNT,
   PREMIUM_FROM_PRICE,
+  PREMIUM_TEMPLATE_COUNT,
   PREMIUM_STYLES,
   yearlySavingPercent,
 } from '@repo/contracts';
@@ -379,12 +380,13 @@ export async function PricingPage() {
         <div className="mx-auto mt-8 flex max-w-3xl flex-col items-start gap-4 rounded-xl bg-mk-surface px-6 py-5 ring-1 ring-mk-line sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold text-mk-fg">
-              Optional: premium templates from {inr(PREMIUM_FROM_PRICE)}, one-time
+              {FREE_TEMPLATE_COUNT} free templates; {PREMIUM_TEMPLATE_COUNT} more from{' '}
+              {inr(PREMIUM_FROM_PRICE)}, one-time
             </p>
             <p className="mt-1 text-sm text-mk-muted">
-              {PREMIUM_STYLES.map((s) => s.label).join(', ')}. Buy once per store and use the design
-              for every industry, or get every premium design included on Pro. The{' '}
-              {FREE_TEMPLATE_COUNT} other templates are free on every plan.
+              Every industry has a free design. Paid designs are sold by style (
+              {PREMIUM_STYLES.length} styles): buy one once per store and use it in every industry,
+              or get all of them on Pro.
             </p>
           </div>
           <a href="/templates" className={`${buttonSecondary} shrink-0`}>

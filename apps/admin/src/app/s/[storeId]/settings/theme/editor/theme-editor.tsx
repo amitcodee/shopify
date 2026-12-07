@@ -5,6 +5,8 @@ import {
   type BlockId,
   type BlockType,
   findThemeTemplate,
+  HOME_SECTIONS,
+  type HomeSection,
   type HomeSlot,
   isBlockId,
   MAX_BLOCKS,
@@ -28,10 +30,11 @@ import {
   saveAppsAction,
   saveDraftAction,
 } from './actions';
-import { BlockSettings } from './block-settings';
+import { BlockSettings, DesignSettings } from './block-settings';
 import { FieldControl } from './editor-fields';
 import {
   AI_IDEAS,
+  BLOCK_CATEGORIES,
   BLOCK_DEFS,
   blockSummary,
   PREVIEW_PAGES,
@@ -679,7 +682,17 @@ export function ThemeEditor({
                 onClick={() => setSelected(null)}
               />
             </div>
-            <BlockSettings block={selectedBlock} onChange={updateBlock} disabled={!canEdit} />
+            <BlockSettings
+              key={selectedBlock.id}
+              block={selectedBlock}
+              onChange={updateBlock}
+              disabled={!canEdit}
+              colors={{
+                brand: theme.settings.brandColor,
+                accent: theme.settings.accentColor,
+                surface: theme.settings.surfaceColor,
+              }}
+            />
           </aside>
         ) : selectedSection ? (
           <aside
@@ -699,6 +712,7 @@ export function ThemeEditor({
               </button>
             </div>
             <SectionSettings
+              key={selectedSection}
               id={selectedSection}
               storeId={storeId}
               theme={theme}
@@ -1061,25 +1075,38 @@ function BlockInserter({ onInsert, full }: { onInsert: (type: BlockType) => void
           <Icon name="close" className="h-4 w-4" />
         </button>
       </div>
-      <div className="mt-2 grid grid-cols-3 gap-1">
-        {types.map((type) => (
-          <button
-            key={type}
-            type="button"
-            title={BLOCK_DEFS[type].description}
-            onClick={() => {
-              onInsert(type);
-              setOpen(false);
-              setQuery('');
-            }}
-            className="flex flex-col items-center gap-1.5 rounded-lg px-1 py-2.5 text-center text-[11px] leading-tight font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-800"
-          >
-            <Icon name={BLOCK_DEFS[type].icon} className="h-5 w-5" />
-            {BLOCK_DEFS[type].label}
-          </button>
-        ))}
+      <div className="mt-2 max-h-[26rem] space-y-2 overflow-y-auto">
+        {BLOCK_CATEGORIES.map((category) => {
+          const inCategory = types.filter((type) => BLOCK_DEFS[type].category === category);
+          if (inCategory.length === 0) return null;
+          return (
+            <div key={category}>
+              <p className="px-1 pb-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                {category}
+              </p>
+              <div className="grid grid-cols-3 gap-1">
+                {inCategory.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    title={BLOCK_DEFS[type].description}
+                    onClick={() => {
+                      onInsert(type);
+                      setOpen(false);
+                      setQuery('');
+                    }}
+                    className="flex flex-col items-center gap-1.5 rounded-lg px-1 py-2.5 text-center text-[11px] leading-tight font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-800"
+                  >
+                    <Icon name={BLOCK_DEFS[type].icon} className="h-5 w-5" />
+                    {BLOCK_DEFS[type].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
         {types.length === 0 ? (
-          <p className="col-span-3 py-3 text-center text-xs text-slate-500">No blocks found.</p>
+          <p className="py-3 text-center text-xs text-slate-500">No blocks found.</p>
         ) : null}
       </div>
     </div>
@@ -1136,8 +1163,34 @@ function SectionSettings({
           </Link>
         </p>
       ) : null}
+      {isHomeSection(id) ? (
+        <div className="-mx-4 -mb-4">
+          <DesignSettings
+            design={theme.settings.sectionStyles?.[id]}
+            disabled={!canEdit}
+            colors={{
+              brand: theme.settings.brandColor,
+              accent: theme.settings.accentColor,
+              surface: theme.settings.surfaceColor,
+            }}
+            onChange={(design) =>
+              onChange({
+                ...theme,
+                settings: {
+                  ...theme.settings,
+                  sectionStyles: { ...(theme.settings.sectionStyles ?? {}), [id]: design },
+                },
+              })
+            }
+          />
+        </div>
+      ) : null}
     </div>
   );
+}
+
+function isHomeSection(id: SectionId): id is HomeSection {
+  return (HOME_SECTIONS as readonly string[]).includes(id);
 }
 
 /**

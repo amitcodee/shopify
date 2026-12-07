@@ -50,6 +50,7 @@ export function StorePreview({
       sample: {
         heroTitle: s.heroTitle || template.sample.heroTitle,
         announcement: s.announcement,
+        blocks: [],
       },
     };
     return (

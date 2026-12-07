@@ -429,8 +429,8 @@ describe('Shipping, taxes, discounts, domains, themes', () => {
       settings: { ...themeSettingsSchema.parse({}), ...theme.settings },
     });
 
-    // Every catalog template is a theme the API accepts as-is.
-    const template = findThemeTemplate('electronics-launch')!;
+    // Every catalog template is a theme the API accepts as-is (here a free one).
+    const template = findThemeTemplate('electronics-catalog')!;
     const applied = { preset: template.preset, settings: template.settings };
     await ctx.http().put(`${admin}/theme`).set(merchant.auth).send(applied).expect(200);
     expect((await sf('get', '/shop').expect(200)).body.theme).toEqual(applied);

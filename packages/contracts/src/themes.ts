@@ -1,4 +1,7 @@
+import { type SectionDesign, type ThemeBlock, themeBlockSchema } from './blocks.js';
 import {
+  type HomeSection,
+  type HomeSlot,
   type ThemeFont,
   type ThemePreset,
   type ThemeSettings,
@@ -565,6 +568,139 @@ export const THEME_INDUSTRIES = [
       'Gazette',
       'Confection',
       'Bauhaus',
+    ],
+  },
+  {
+    id: 'ethnic',
+    label: 'Ethnic wear & sarees',
+    body: 'humanist',
+    heading: 'serif',
+    palettes: [
+      p('#7f1d1d', '#b45309', '#fffbf5', '#fbefe3', '#2a1410'),
+      p('#14532d', '#b45309', '#fdfcf7', '#f1efe3', '#1a2e1f'),
+      p('#4a044e', '#db2777', '#fffafc', '#fbeef5', '#2e0a2f'),
+    ],
+    copy: {
+      heroSubtitle: 'Handwoven sarees, kurtas and festive wear, made by artisans across India.',
+      heroCta: 'Shop the edit',
+      featuredTitle: 'New in ethnic',
+    },
+    sample: {
+      heroTitle: 'Woven with tradition',
+      announcement: 'Free shipping across India on orders over ₹1,499',
+    },
+    names: [
+      'Banarasi',
+      'Chanderi',
+      'Kanjivaram',
+      'Zari',
+      'Ikat',
+      'Bandhani',
+      'Phulkari',
+      'Paithani',
+      'Chikan',
+      'Jamdani',
+      'Kalamkari',
+      'Patola',
+      'Mulmul',
+      'Angrakha',
+      'Dupatta',
+      'Kurti',
+      'Lehenga',
+      'Anarkali',
+      'Mirror Work',
+      'Gota',
+      'Ajrakh',
+      'Tussar',
+      'Leheriya',
+      'Sozni',
+    ],
+  },
+  {
+    id: 'footwear',
+    label: 'Footwear & bags',
+    body: 'geometric',
+    heading: 'condensed',
+    palettes: [
+      p('#111827', '#ea580c', '#ffffff', '#f3f4f6', '#111827'),
+      p('#1f2937', '#0d9488', '#fafaf9', '#efeeea', '#1c1917'),
+      p('#0c4a6e', '#e11d48', '#ffffff', '#f0f7fb', '#0b2537'),
+    ],
+    copy: {
+      heroSubtitle: 'Sneakers, sandals and everyday bags, built for comfort and made to keep up.',
+      heroCta: 'Find your pair',
+      featuredTitle: 'Fresh drops',
+    },
+    sample: { heroTitle: 'Every step, sorted', announcement: 'Easy size exchanges within 15 days' },
+    names: [
+      'Stepwell',
+      'Sole',
+      'Lace',
+      'Heel',
+      'Loafer',
+      'Kolhapuri',
+      'Mojari',
+      'Trek',
+      'Strap',
+      'Buckle',
+      'Tote',
+      'Satchel',
+      'Duffel',
+      'Suede',
+      'Insole',
+      'Pace',
+      'Gait',
+      'Footnote',
+      'Cobbler',
+      'Sling',
+      'Clog',
+      'Saddle',
+      'Brogue',
+      'Espadrille',
+    ],
+  },
+  {
+    id: 'gifts',
+    label: 'Gifts & festive',
+    body: 'rounded',
+    heading: 'serif',
+    palettes: [
+      p('#831843', '#ca8a04', '#fffbfb', '#fcf0f3', '#2b0d1a'),
+      p('#7c2d12', '#15803d', '#fffdf7', '#f7efe1', '#2a160b'),
+      p('#1e3a8a', '#d97706', '#ffffff', '#eff3fb', '#0f1d40'),
+    ],
+    copy: {
+      heroSubtitle:
+        'Hampers, keepsakes and festive gifts, wrapped with care and delivered on time.',
+      heroCta: 'Find a gift',
+      featuredTitle: 'Gifts they will love',
+    },
+    sample: { heroTitle: 'Made to be given', announcement: 'Free gift wrap on every order' },
+    names: [
+      'Hamper',
+      'Ribbon',
+      'Diya',
+      'Rangoli',
+      'Keepsake',
+      'Toran',
+      'Mithai',
+      'Wrap',
+      'Bouquet',
+      'Confetti',
+      'Lantern',
+      'Marigold',
+      'Petal',
+      'Tinsel',
+      'Garland',
+      'Sparkle',
+      'Treasure',
+      'Token',
+      'Bow',
+      'Festoon',
+      'Cherish',
+      'Thali',
+      'Kumkum',
+      'Utsav',
     ],
   },
 ] as const satisfies readonly Industry[];
@@ -1477,6 +1613,27 @@ export const THEME_STYLES = [
       headingCase: 'normal',
     },
   },
+  {
+    id: 'festive',
+    label: 'Festive',
+    description:
+      'An ornate festive frame: a scalloped arch photo, a centered serif headline, a motif border and gold accents',
+    preset: 'classic',
+    palette: 0,
+    headingFont: 'serif',
+    premium: { price: 89_900 },
+    tokens: {
+      headerStyle: 'centered',
+      cardStyle: 'framed',
+      radius: 'large',
+      buttonStyle: 'solid',
+      imageRatio: 'portrait',
+      gridColumns: 4,
+      density: 'comfortable',
+      footerStyle: 'dark',
+      headingCase: 'normal',
+    },
+  },
 ] as const satisfies readonly Style[];
 
 export type ThemeStyleId = (typeof THEME_STYLES)[number]['id'];
@@ -1520,8 +1677,8 @@ export const TEMPLATE_LOOKS = [
   },
   {
     id: 'value',
-    label: 'Value designs',
-    description: 'Richer layouts and unique compositions at an accessible price',
+    label: 'Rich layouts',
+    description: 'Unique compositions with depth, motion and layered photos',
     styles: [
       'luxe',
       'lookbook',
@@ -1537,9 +1694,16 @@ export const TEMPLATE_LOOKS = [
     sample: 'fashion-luxe',
   },
   {
+    id: 'festive',
+    label: 'Festive & Indian',
+    description: 'Ornate frames, warm golds and serif type for festive and ethnic stores',
+    styles: ['festive'],
+    sample: 'ethnic-festive',
+  },
+  {
     id: 'premium',
-    label: 'Premium',
-    description: 'The richest layouts, bought once per store',
+    label: 'Signature',
+    description: 'Our most elaborate designs, each a complete look',
     styles: ['gallery', 'atelier', 'cinema', 'magazine', 'studio'],
     sample: 'fashion-atelier',
   },
@@ -1561,11 +1725,303 @@ export interface ThemeTemplate {
   description: string;
   preset: ThemePreset;
   settings: ThemeSettings;
-  /** Placeholder headline and announcement for previews only. */
-  sample: { heroTitle: string; announcement: string };
+  /**
+   * Preview-only content: a placeholder headline and announcement, and sample blocks that show
+   * how a homepage in this industry can look. Applying a template never adds them to a store.
+   */
+  sample: { heroTitle: string; announcement: string; blocks: ThemeBlock[] };
   /** Paid templates only: one-time price in paise (INR) for the whole style, per store. */
   premium: { price: number; currency: 'INR' } | null;
 }
+
+// ── What sets templates apart beyond colors and fonts ──────────────────────────
+
+type SectionLook = Partial<Record<HomeSection, Partial<SectionDesign>>>;
+
+const band = (
+  background: SectionDesign['background'],
+  padding: SectionDesign['padding'] = 'lg',
+  width: SectionDesign['width'] = 'contained',
+): Partial<SectionDesign> => ({ background, padding, width });
+
+const EDITORIAL_LOOK: SectionLook = {
+  brandStory: band('surface'),
+  newsletter: band('surface'),
+};
+const GRAPHIC_LOOK: SectionLook = {
+  trustBar: band('dark', 'sm', 'full'),
+  newsletter: band('accent', 'xl', 'full'),
+};
+const CATALOG_LOOK: SectionLook = {
+  trustBar: band('surface', 'sm'),
+  collections: { spacing: 'sm' },
+  newsletter: band('dark'),
+};
+const DARK_LOOK: SectionLook = {
+  trustBar: band('surface', 'sm'),
+  newsletter: band('surface'),
+};
+
+/**
+ * Each style's homepage rhythm: which built-in sections sit on a color band, how wide and how
+ * airy. Together with the hero layout this is what makes two templates feel different.
+ */
+const STYLE_SECTIONS: Partial<Record<ThemeStyleId, SectionLook>> = {
+  glow: EDITORIAL_LOOK,
+  arch: { ...EDITORIAL_LOOK, featuredProducts: { spacing: 'lg' } },
+  float: { newsletter: band('brand') },
+  panorama: { ...EDITORIAL_LOOK, trustBar: band('surface', 'sm', 'full') },
+  swiss: { trustBar: { spacing: 'sm' }, newsletter: band('dark', 'md') },
+  luxe: EDITORIAL_LOOK,
+  lookbook: { brandStory: band('surface', 'xl', 'full'), newsletter: band('surface') },
+  atelier: { brandStory: band('dark', 'xl', 'full'), newsletter: band('surface') },
+  gallery: { featuredProducts: { spacing: 'lg' }, newsletter: band('surface', 'xl') },
+  magazine: { trustBar: band('dark', 'sm', 'full'), brandStory: band('surface', 'xl') },
+  festive: {
+    trustBar: band('brand', 'sm', 'full'),
+    brandStory: band('surface'),
+    newsletter: band('brand', 'xl'),
+  },
+  poster: GRAPHIC_LOOK,
+  ticker: GRAPHIC_LOOK,
+  colorblock: { ...GRAPHIC_LOOK, featuredProducts: band('surface', 'lg', 'full') },
+  marquee: { ...GRAPHIC_LOOK, trustBar: band('brand', 'sm', 'full') },
+  promo: CATALOG_LOOK,
+  circles: { ...CATALOG_LOOK, newsletter: band('accent') },
+  rail: CATALOG_LOOK,
+  market: { ...CATALOG_LOOK, trustBar: band('accent', 'sm', 'full') },
+  catalog: CATALOG_LOOK,
+  board: { brandStory: band('surface'), newsletter: band('brand') },
+  slideshow: { trustBar: band('surface', 'sm', 'full'), newsletter: band('surface') },
+  collage: { newsletter: band('accent', 'lg') },
+  bento: { featuredProducts: band('surface', 'md'), newsletter: band('brand') },
+  showroom: { featuredProducts: { spacing: 'lg' }, newsletter: band('surface', 'xl') },
+  pop: { trustBar: band('accent', 'sm', 'full'), newsletter: band('accent', 'xl') },
+  launch: DARK_LOOK,
+  spotlight: DARK_LOOK,
+  mono: { ...DARK_LOOK, brandStory: band('surface', 'xl', 'full') },
+  cinema: { ...DARK_LOOK, trustBar: band('surface', 'sm', 'full') },
+  mosaic: { trustBar: band('dark', 'sm', 'full'), newsletter: band('brand') },
+  vitrine: { newsletter: band('surface', 'xl') },
+  cascade: { featuredProducts: band('surface', 'lg'), newsletter: band('brand') },
+  wave: { newsletter: band('brand', 'xl', 'full') },
+  stack: {
+    trustBar: band('brand', 'sm', 'full'),
+    featuredProducts: band('surface', 'lg', 'full'),
+    brandStory: band('brand', 'lg', 'full'),
+    newsletter: band('accent', 'lg', 'full'),
+  },
+  studio: { brandStory: band('accent'), newsletter: band('surface') },
+};
+
+type SampleBlock = Record<string, unknown> & { type: ThemeBlock['type'] };
+
+const marquee = (...items: string[]): SampleBlock => ({
+  type: 'marquee',
+  items: items.map((text) => ({ text })),
+  design: band('dark', 'sm', 'full'),
+});
+const steps = (title: string, ...items: [string, string][]): SampleBlock => ({
+  type: 'steps',
+  title,
+  items: items.map(([t, text]) => ({ title: t, text })),
+});
+const features = (title: string, ...items: [string, string][]): SampleBlock => ({
+  type: 'features',
+  title,
+  items: items.map(([t, text]) => ({ title: t, text })),
+});
+const quote = (text: string, author: string): SampleBlock => ({
+  type: 'quote',
+  text,
+  author,
+  design: band('surface'),
+});
+
+/** Preview-only sample blocks per industry: the first goes after the trust bar, the second
+ * after the latest products. */
+const SAMPLE_BLOCKS: Record<ThemeIndustryId, readonly [SampleBlock, SampleBlock]> = {
+  fashion: [
+    marquee('New season styles', 'Easy 7-day returns', 'Cash on delivery'),
+    quote('The fit is perfect and the fabric feels even better in person.', 'Priya, Pune'),
+  ],
+  electronics: [
+    marquee('Genuine products', 'Brand warranty', 'Fast delivery'),
+    features(
+      'Why shop with us',
+      ['Brand warranty', 'Every product comes with the maker’s warranty.'],
+      ['Checked before dispatch', 'Tested and sealed before it ships.'],
+      ['Easy EMI', 'Pay in instalments on most cards.'],
+    ),
+  ],
+  beauty: [
+    steps(
+      'Your three-step routine',
+      ['Cleanse', 'A gentle wash that keeps skin soft.'],
+      ['Treat', 'A serum for what your skin needs today.'],
+      ['Protect', 'Moisturise and finish with sunscreen.'],
+    ),
+    quote('My skin has never felt this calm.', 'Ananya, Bengaluru'),
+  ],
+  home: [
+    marquee('Handpicked for your home', 'Safe, sturdy packaging', 'Easy returns'),
+    quote('Every piece arrived perfectly packed and looks even better at home.', 'Rohan, Delhi'),
+  ],
+  food: [
+    steps(
+      'How it works',
+      ['Pick your groceries', 'Fresh produce, staples and treats.'],
+      ['We pack them fresh', 'Chilled and sorted the same day.'],
+      ['Delivered to your door', 'In a slot that suits you.'],
+    ),
+    marquee('Farm fresh', 'Same-day delivery', 'No preservatives'),
+  ],
+  jewelry: [
+    quote('Delicate, beautifully finished and exactly as pictured.', 'Meera, Jaipur'),
+    features(
+      'Made to last',
+      ['Hallmarked metals', 'Solid gold and sterling silver.'],
+      ['Finished by hand', 'Polished and checked piece by piece.'],
+      ['Gift ready', 'Every order arrives in a keepsake box.'],
+    ),
+  ],
+  sports: [
+    marquee('Built for performance', 'Free shipping over ₹999', 'Easy returns'),
+    features(
+      'Gear that keeps up',
+      ['Tested outdoors', 'Made for real training, not just the shelf.'],
+      ['Right size, first time', 'Clear size guides on every product.'],
+      ['Easy exchanges', 'Swap sizes without the hassle.'],
+    ),
+  ],
+  kids: [
+    features(
+      'Made for little ones',
+      ['Safe materials', 'Non-toxic, child-friendly finishes.'],
+      ['Right for their age', 'Every toy lists the ages it suits.'],
+      ['Gift wrapping', 'Add a note and we wrap it for you.'],
+    ),
+    {
+      type: 'faq',
+      title: 'Parents ask',
+      items: [
+        {
+          question: 'Are the toys safe for toddlers?',
+          answer: 'Each product lists its age range.',
+        },
+        { question: 'Can I send it as a gift?', answer: 'Yes, add gift wrap at checkout.' },
+      ],
+    },
+  ],
+  books: [
+    quote('A room without books is like a body without a soul.', 'Marcus Tullius Cicero'),
+    features(
+      'For every reader',
+      ['Handpicked shelves', 'New releases and timeless classics.'],
+      ['Carefully packed', 'Books arrive in mint condition.'],
+      ['Gift a book', 'Add a note and we wrap it.'],
+    ),
+  ],
+  pets: [
+    steps(
+      'Food plans in three steps',
+      ['Tell us about your pet', 'Breed, age and what they love.'],
+      ['We pick the right food', 'Portions that suit their needs.'],
+      ['Delivered every month', 'Pause or change any time.'],
+    ),
+    quote('Our dog waits by the door for every delivery now.', 'Kabir, Mumbai'),
+  ],
+  wellness: [
+    steps(
+      'Start your ritual',
+      ['Choose your goal', 'Sleep, energy, calm or focus.'],
+      ['Try it for a month', 'Small daily habits that add up.'],
+      ['Feel the difference', 'Adjust as you go.'],
+    ),
+    {
+      type: 'faq',
+      title: 'Good to know',
+      items: [
+        {
+          question: 'Are your products vegetarian?',
+          answer: 'Each product lists its ingredients.',
+        },
+        {
+          question: 'How soon will I see results?',
+          answer: 'It varies; most routines take weeks.',
+        },
+      ],
+    },
+  ],
+  art: [
+    quote('Art enables us to find ourselves and lose ourselves at the same time.', 'Thomas Merton'),
+    steps(
+      'Commission a piece',
+      ['Share your idea', 'Tell us the size, colors and mood.'],
+      ['See a sketch', 'Approve the draft before we paint.'],
+      ['Receive your art', 'Framed, packed and delivered.'],
+    ),
+  ],
+  ethnic: [
+    marquee('Handwoven by artisans', 'Free shipping over ₹1,499', 'Easy 7-day returns'),
+    features(
+      'Made the traditional way',
+      ['Pure fabrics', 'Silk, cotton and linen, true to the weave.'],
+      ['Artisan made', 'Woven and embroidered by hand.'],
+      ['Ready to wear', 'Blouse stitching and fall-pico on request.'],
+    ),
+  ],
+  footwear: [
+    marquee('Free size exchange', 'Cash on delivery', 'Fresh drops every week'),
+    features(
+      'Comfort, sorted',
+      ['Cushioned soles', 'All-day comfort, from the first wear.'],
+      ['True to size', 'A size chart on every pair.'],
+      ['Easy exchanges', 'Wrong size? Swap it within 15 days.'],
+    ),
+  ],
+  gifts: [
+    steps(
+      'Gifting made easy',
+      ['Choose a gift', 'Hampers, keepsakes and festive boxes.'],
+      ['Add a message', 'We print your note on a card.'],
+      ['We wrap and deliver', 'On the date you pick.'],
+    ),
+    marquee('Free gift wrap', 'Personal message card', 'Delivery on your date'),
+  ],
+};
+
+function sampleBlocks(industry: ThemeIndustryId): ThemeBlock[] {
+  return SAMPLE_BLOCKS[industry].map((block, i) =>
+    themeBlockSchema.parse({ ...block, id: `b-sample0${i + 1}` }),
+  );
+}
+
+/**
+ * Settings for previewing a template on a store: its sample blocks are shown only when the
+ * store has no blocks of its own, placed after the trust bar and after the latest products.
+ */
+export function withSampleBlocks(settings: ThemeSettings, template: ThemeTemplate): ThemeSettings {
+  if (settings.blocks.length > 0) return settings;
+  const [first, second] = template.sample.blocks;
+  const order: HomeSlot[] = [];
+  for (const id of settings.sectionOrder) {
+    order.push(id);
+    if (id === 'trustBar' && first) order.push(first.id as HomeSlot);
+    if (id === 'featuredProducts' && second) order.push(second.id as HomeSlot);
+  }
+  return { ...settings, blocks: template.sample.blocks, sectionOrder: order };
+}
+
+/** Folder of preview photos for an industry (newer industries borrow a close match). */
+export function templateMediaFolder(industry: string): string {
+  return TEMPLATE_MEDIA[industry] ?? industry;
+}
+const TEMPLATE_MEDIA: Record<string, string> = {
+  ethnic: 'fashion',
+  footwear: 'sports',
+  gifts: 'home',
+};
 
 /** Names for the newer styles, which sit past the end of each industry's `names` list. */
 const MORE_NAMES: Partial<Record<string, string>> = {
@@ -1601,7 +2057,12 @@ const MORE_NAMES: Partial<Record<string, string>> = {
   'kids-board': 'Playdate',
 };
 
-function buildTemplate(industry: Industry, style: Style, index: number): ThemeTemplate {
+function buildTemplate(
+  industry: Industry,
+  style: Style,
+  index: number,
+  free: boolean,
+): ThemeTemplate {
   const palette = industry.palettes[style.palette];
   const dark = style.dark === true;
   const settings = themeSettingsSchema.parse({
@@ -1614,6 +2075,7 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
     textColor: dark ? '#ededf0' : palette.text,
     font: industry.body,
     headingFont: style.headingFont ?? industry.heading,
+    sectionStyles: STYLE_SECTIONS[style.id as ThemeStyleId] ?? {},
     ...industry.copy,
   });
   return {
@@ -1630,8 +2092,8 @@ function buildTemplate(industry: Industry, style: Style, index: number): ThemeTe
     description: `${style.description}.`,
     preset: style.preset,
     settings,
-    sample: industry.sample,
-    premium: style.premium ? { price: style.premium.price, currency: 'INR' } : null,
+    sample: { ...industry.sample, blocks: sampleBlocks(industry.id as ThemeIndustryId) },
+    premium: free ? null : { price: stylePrice(style.id as ThemeStyleId), currency: 'INR' },
   };
 }
 
@@ -1682,10 +2144,14 @@ const FEATURED: { readonly [K in ThemeIndustryId]: readonly ThemeStyleId[] } = {
   pets: ['board', 'circles', 'market', 'pop', 'showroom', 'cascade', 'mosaic', 'stack'],
   wellness: ['slideshow', 'showroom', 'promo', 'arch', 'rail', 'spotlight', 'mono', 'gallery'],
   art: ['poster', 'launch', 'colorblock', 'ticker', 'market', 'catalog', 'studio', 'magazine'],
+  ethnic: ['festive', 'slideshow', 'arch', 'panorama', 'luxe', 'lookbook', 'glow', 'atelier'],
+  footwear: ['launch', 'rail', 'poster', 'float', 'ticker', 'spotlight', 'stack', 'marquee'],
+  gifts: ['circles', 'festive', 'board', 'pop', 'promo', 'bento', 'cascade', 'wave'],
 };
 
 /** Styles added most recently, badged "New" in the template store. */
 export const NEW_STYLES: readonly ThemeStyleId[] = [
+  'festive',
   'glow',
   'board',
   'slideshow',
@@ -1702,7 +2168,7 @@ export const NEW_STYLES: readonly ThemeStyleId[] = [
  * Plain early styles kept only so stores that still use them render; no longer offered as
  * templates.
  */
-export const RETIRED_STYLES: readonly ThemeStyleId[] = [
+const RETIRED_STYLE_IDS = [
   'minimal',
   'classic',
   'split',
@@ -1713,6 +2179,25 @@ export const RETIRED_STYLES: readonly ThemeStyleId[] = [
   'editorial',
   'bold',
   'fresh',
+] as const satisfies readonly ThemeStyleId[];
+export const RETIRED_STYLES: readonly ThemeStyleId[] = RETIRED_STYLE_IDS;
+
+/**
+ * Style and industry pairs left out of the catalog because the design works against the
+ * products: dark, dramatic or loud layouts for kids, pets and calm wellness stores, poster
+ * type for fine jewelry, and so on. 15 industries x 36 styles - these 10 = 530 templates.
+ */
+export const EXCLUDED_TEMPLATES: readonly string[] = [
+  'kids-launch',
+  'kids-cinema',
+  'kids-mono',
+  'pets-launch',
+  'pets-cinema',
+  'wellness-ticker',
+  'jewelry-poster',
+  'jewelry-ticker',
+  'books-launch',
+  'food-mono',
 ];
 
 /** An industry's styles in catalog order: its featured designs, then every other active style. */
@@ -1721,23 +2206,65 @@ function catalogStyles(industry: ThemeIndustryId): ThemeStyleId[] {
   const others = THEME_STYLES.map((s) => s.id as ThemeStyleId).filter(
     (id) => !featured.includes(id) && !RETIRED_STYLES.includes(id),
   );
-  return [...featured, ...others];
+  return [...featured, ...others].filter((id) => !EXCLUDED_TEMPLATES.includes(`${industry}-${id}`));
 }
 
 /**
- * Every template: each industry in every active style. Grouped by industry; within one, free
- * before paid, featured designs first.
+ * The free templates: each industry's lead design (also the default for new stores in that
+ * industry). Every other template is paid; buying a style unlocks it in every industry.
+ */
+export const FREE_TEMPLATE_IDS: readonly string[] = THEME_INDUSTRIES.map(
+  (industry) => `${industry.id}-${FEATURED[industry.id][0]}`,
+);
+
+/**
+ * One-time prices (paise, INR) for styles that were free before every template but the 15
+ * industry defaults became paid. Richer layouts cost more; signature styles keep their price.
+ */
+const ESSENTIAL_PRICES: Partial<Record<ThemeStyleId, number>> = {
+  catalog: 29_900,
+  market: 29_900,
+  poster: 29_900,
+  rail: 29_900,
+  showroom: 29_900,
+  arch: 29_900,
+  ticker: 29_900,
+  pop: 29_900,
+  swiss: 29_900,
+  bento: 29_900,
+  slideshow: 39_900,
+  promo: 39_900,
+  circles: 39_900,
+  launch: 39_900,
+  float: 39_900,
+  colorblock: 39_900,
+  panorama: 39_900,
+  collage: 39_900,
+  glow: 39_900,
+  board: 39_900,
+};
+
+/** A style's one-time price in paise. */
+function stylePrice(id: ThemeStyleId): number {
+  const style = THEME_STYLES.find((s) => s.id === id) as Style | undefined;
+  return style?.premium?.price ?? ESSENTIAL_PRICES[id] ?? 29_900;
+}
+
+/**
+ * Every template: each industry in every active style that suits it. Grouped by industry; within
+ * one, the free design first, then featured designs, then the rest.
  */
 export const THEME_TEMPLATES: readonly ThemeTemplate[] = THEME_INDUSTRIES.flatMap((industry) =>
   catalogStyles(industry.id).map((styleId) => {
     const index = THEME_STYLES.findIndex((s) => s.id === styleId);
-    return buildTemplate(industry, THEME_STYLES[index]!, index);
+    const id = `${industry.id}-${styleId}`;
+    return buildTemplate(industry, THEME_STYLES[index]!, index, FREE_TEMPLATE_IDS.includes(id));
   }),
 ).sort(
   (a, b) =>
     THEME_INDUSTRIES.findIndex((i) => i.id === a.industry) -
       THEME_INDUSTRIES.findIndex((i) => i.id === b.industry) ||
-    (a.premium?.price ?? 0) - (b.premium?.price ?? 0),
+    (a.premium ? 1 : 0) - (b.premium ? 1 : 0),
 );
 
 const BY_ID = new Map(THEME_TEMPLATES.map((t) => [t.id, t]));
@@ -1748,21 +2275,30 @@ export function findThemeTemplate(id: string): ThemeTemplate | undefined {
 
 /** Paid styles (each covers all industries), in catalog order. */
 export const PREMIUM_STYLES = THEME_STYLES.filter(
-  (s): s is Extract<(typeof THEME_STYLES)[number], { premium: { price: number } }> =>
-    'premium' in s,
-);
-export type PremiumStyleId = (typeof PREMIUM_STYLES)[number]['id'];
+  (s) => !(RETIRED_STYLES as readonly string[]).includes(s.id),
+).map((s) => ({
+  id: s.id as ActiveStyleId,
+  label: s.label,
+  description: s.description,
+  premium: { price: stylePrice(s.id) },
+}));
+type ActiveStyleId = Exclude<ThemeStyleId, (typeof RETIRED_STYLE_IDS)[number]>;
+export type PremiumStyleId = ActiveStyleId;
 
-/** The lowest premium price in paise, for "from ₹…" copy. */
+/** The lowest style price in paise, for "from ₹…" copy. */
 export const PREMIUM_FROM_PRICE = Math.min(...PREMIUM_STYLES.map((s) => s.premium.price));
 
 /** Templates any store can apply without buying anything. */
 export const FREE_TEMPLATE_COUNT = THEME_TEMPLATES.filter((t) => t.premium === null).length;
-/** Paid templates (premium styles x industries). */
+/** Paid templates. */
 export const PREMIUM_TEMPLATE_COUNT = THEME_TEMPLATES.length - FREE_TEMPLATE_COUNT;
 
-/** The premium style a template id or `settings.template` value belongs to, if it is paid. */
+/**
+ * The style a template id or `settings.template` value needs bought, or null when it is free
+ * (an industry's free design, or a retired style kept only for old stores).
+ */
 export function premiumStyleOf(templateId: string): PremiumStyleId | null {
+  if (FREE_TEMPLATE_IDS.includes(templateId)) return null;
   const style = PREMIUM_STYLES.find((s) => templateId.endsWith(`-${s.id}`));
   return style ? style.id : null;
 }
@@ -1792,6 +2328,7 @@ const DESIGN_FIELDS = [
   'gridColumns',
   'density',
   'footerStyle',
+  'sectionStyles',
 ] as const satisfies readonly (keyof ThemeSettings)[];
 
 /** Template copy used only where the merchant has not written their own. */

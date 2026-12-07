@@ -1,6 +1,7 @@
 'use server';
 
 import type {
+  Collection,
   StoreApps,
   Theme,
   ThemeAiResult,
@@ -95,4 +96,14 @@ export async function uploadThemeAssetAction(storeId: string, form: FormData) {
       body: form,
     }),
   );
+}
+
+/** Published and hidden collections, for the "Featured collection" block's picker. */
+export async function listCollectionsAction(
+  storeId: string,
+): Promise<{ handle: string; title: string; published: boolean }[]> {
+  const list = await api<Collection[]>(`${base(storeId)}/collections`).catch(
+    () => [] as Collection[],
+  );
+  return list.map((c) => ({ handle: c.handle, title: c.title, published: c.published }));
 }

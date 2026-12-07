@@ -198,7 +198,7 @@ export function FieldControl({
     );
   }
 
-  const value = s[field.key];
+  const value = s[field.key] ?? '';
   const counter = (
     <span className="mt-1 block text-right text-[11px] text-slate-400 tabular-nums">
       {value.length}/{field.max}

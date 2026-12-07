@@ -1,3 +1,4 @@
+import { templateMediaFolder } from '@repo/contracts';
 /* eslint-disable @next/next/no-img-element -- static same-origin photos with explicit sizes; next/image adds nothing here. */
 
 /** Marketing photography in public/media/marketing, with intrinsic sizes and default alt text. */
@@ -97,12 +98,12 @@ export function Photo({
 
 /** Photo shown for each industry (public/media/templates/<industry>/hero.webp). */
 export function industryPhoto(industry: string): string {
-  return `/media/templates/${industry}/hero.webp`;
+  return `/media/templates/${templateMediaFolder(industry)}/hero.webp`;
 }
 
 /** Product photo `n` (1–4) for an industry. */
 export function productPhoto(industry: string, n: number): string {
-  return `/media/templates/${industry}/p${((((n - 1) % 4) + 4) % 4) + 1}.webp`;
+  return `/media/templates/${templateMediaFolder(industry)}/p${((((n - 1) % 4) + 4) % 4) + 1}.webp`;
 }
 
 /** A plain industry photo (hero or product), lazy unless `priority`. */

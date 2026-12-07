@@ -1,15 +1,20 @@
 /* eslint-disable @next/next/no-img-element -- static same-origin photos with explicit sizes; next/image adds nothing here. */
-import { contrastingText, THEME_FONT_STACKS as FONTS, type ThemeTemplate } from '@repo/contracts';
+import {
+  contrastingText,
+  templateMediaFolder,
+  THEME_FONT_STACKS as FONTS,
+  type ThemeTemplate,
+} from '@repo/contracts';
 import type { CSSProperties, ReactNode } from 'react';
 import { sampleCategories, sampleProduct } from './template-samples';
 
 function industryPhoto(industry: string): string {
-  return `/media/templates/${industry}/hero.webp`;
+  return `/media/templates/${templateMediaFolder(industry)}/hero.webp`;
 }
 
 /** Product photo `n` (1-4, wrapping) for an industry. */
 function productPhoto(industry: string, n: number): string {
-  return `/media/templates/${industry}/p${((((n - 1) % 4) + 4) % 4) + 1}.webp`;
+  return `/media/templates/${templateMediaFolder(industry)}/p${((((n - 1) % 4) + 4) % 4) + 1}.webp`;
 }
 
 /** Corner radius per template setting, in em of the thumbnail's base size. */
@@ -1393,7 +1398,12 @@ export function TemplateThumb({
             </svg>
             <div
               className={phone ? 'grid' : 'grid grid-cols-2'}
-              style={{ padding: '1.2em 1em', gap: '1em', alignItems: 'center', position: 'relative' }}
+              style={{
+                padding: '1.2em 1em',
+                gap: '1em',
+                alignItems: 'center',
+                position: 'relative',
+              }}
             >
               <div>
                 {title('currentColor', phone ? 1.5 : 2)}
@@ -1456,7 +1466,10 @@ export function TemplateThumb({
       break;
     }
     case 'marquee': {
-      const stripPhotos = [hero1, ...Array.from({ length: 3 }, (_, i) => productPhoto(ind, i + 2 + offset))];
+      const stripPhotos = [
+        hero1,
+        ...Array.from({ length: 3 }, (_, i) => productPhoto(ind, i + 2 + offset)),
+      ];
       hero = (
         <div>
           {title(s.brandColor, phone ? 1.8 : 3, { lineHeight: 0.86 })}
@@ -1516,7 +1529,10 @@ export function TemplateThumb({
             {phone ? null : photo(hero1, { aspectRatio: '4 / 3' })}
           </div>
           {stackTiles.length >= 2 ? (
-            <div className="grid grid-cols-2" style={{ borderRadius: `0 0 ${r} ${r}`, overflow: 'hidden' }}>
+            <div
+              className="grid grid-cols-2"
+              style={{ borderRadius: `0 0 ${r} ${r}`, overflow: 'hidden' }}
+            >
               {stackTiles.map((c, i) => (
                 <div
                   key={c}
@@ -1528,7 +1544,14 @@ export function TemplateThumb({
                   }}
                 >
                   <p style={{ fontSize: '0.6em', fontWeight: 650 }}>{c}</p>
-                  <p style={{ fontSize: '0.42em', fontWeight: 600, marginTop: '0.3em', opacity: 0.8 }}>
+                  <p
+                    style={{
+                      fontSize: '0.42em',
+                      fontWeight: 600,
+                      marginTop: '0.3em',
+                      opacity: 0.8,
+                    }}
+                  >
                     Shop now →
                   </p>
                 </div>
@@ -2187,10 +2210,25 @@ export function TemplateThumb({
           style={{ background: bg, borderRadius: r, minHeight: '5.6em' }}
         >
           <div style={{ padding: '0.7em' }}>
-            <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0, color: s.textColor }}>
+            <p
+              style={{
+                ...heading,
+                fontSize: '0.7em',
+                fontWeight: 700,
+                margin: 0,
+                color: s.textColor,
+              }}
+            >
               {label}
             </p>
-            <p style={{ fontSize: '0.45em', fontWeight: 650, marginTop: '0.5em', color: s.accentColor }}>
+            <p
+              style={{
+                fontSize: '0.45em',
+                fontWeight: 650,
+                marginTop: '0.5em',
+                color: s.accentColor,
+              }}
+            >
               Shop now →
             </p>
           </div>
@@ -2198,7 +2236,10 @@ export function TemplateThumb({
         </div>
       );
       hero = (
-        <div className={phone ? 'grid' : 'grid'} style={{ gridTemplateColumns: phone ? '1fr' : '1.9fr 1fr', gap: '0.6em' }}>
+        <div
+          className={phone ? 'grid' : 'grid'}
+          style={{ gridTemplateColumns: phone ? '1fr' : '1.9fr 1fr', gap: '0.6em' }}
+        >
           <div
             className="relative flex items-center overflow-hidden"
             style={{ borderRadius: r, minHeight: '11.8em', background: s.surfaceColor }}
@@ -2222,7 +2263,11 @@ export function TemplateThumb({
           {phone ? null : (
             <div className="grid" style={{ gap: '0.6em' }}>
               {promoCard(categories[0] ?? 'New in', 1, mix(s.accentColor, 16, s.backgroundColor))}
-              {promoCard(categories[1] ?? 'Best sellers', 2, mix(s.brandColor, 10, s.backgroundColor))}
+              {promoCard(
+                categories[1] ?? 'Best sellers',
+                2,
+                mix(s.brandColor, 10, s.backgroundColor),
+              )}
             </div>
           )}
         </div>
@@ -2234,7 +2279,12 @@ export function TemplateThumb({
         <div>
           <div
             className={phone ? 'grid' : 'grid grid-cols-2 items-center'}
-            style={{ background: s.surfaceColor, borderRadius: '1.6em', padding: '1.3em 1.4em', gap: '1em' }}
+            style={{
+              background: s.surfaceColor,
+              borderRadius: '1.6em',
+              padding: '1.3em 1.4em',
+              gap: '1em',
+            }}
           >
             <div>
               {eyebrow(template.name, s.accentColor)}
@@ -2243,7 +2293,10 @@ export function TemplateThumb({
               {cta()}
             </div>
             {phone ? null : (
-              <div className="relative" style={{ width: '78%', aspectRatio: '1', margin: '0 auto' }}>
+              <div
+                className="relative"
+                style={{ width: '78%', aspectRatio: '1', margin: '0 auto' }}
+              >
                 <div
                   style={{
                     ...fill,
@@ -2269,7 +2322,10 @@ export function TemplateThumb({
                   borderRadius: 999,
                   border: `1px solid ${tint(s.textColor, 12)}`,
                 })}
-                <p className="truncate" style={{ fontSize: '0.45em', fontWeight: 650, marginTop: '0.5em' }}>
+                <p
+                  className="truncate"
+                  style={{ fontSize: '0.45em', fontWeight: 650, marginTop: '0.5em' }}
+                >
                   {c}
                 </p>
               </div>
@@ -2296,7 +2352,13 @@ export function TemplateThumb({
             {subtitle(s.textColor)}
             <div className="flex" style={{ gap: '0.4em', marginTop: '0.9em' }}>
               <span style={button(s.accentColor, onAccent)}>{s.heroCta}</span>
-              <span style={{ ...buttonBase, border: `1px solid ${tint(s.textColor, 30)}`, color: s.textColor }}>
+              <span
+                style={{
+                  ...buttonBase,
+                  border: `1px solid ${tint(s.textColor, 30)}`,
+                  color: s.textColor,
+                }}
+              >
                 Collections
               </span>
             </div>
@@ -2318,7 +2380,10 @@ export function TemplateThumb({
             </div>
           </div>
           {phone ? null : (
-            <div className="relative" style={{ width: '70%', aspectRatio: '4 / 5', margin: '0 auto' }}>
+            <div
+              className="relative"
+              style={{ width: '70%', aspectRatio: '4 / 5', margin: '0 auto' }}
+            >
               <div
                 style={{
                   position: 'absolute',
@@ -2378,7 +2443,9 @@ export function TemplateThumb({
               {photo(extra(1), { width: '2.2em', height: '2.2em', borderRadius: '0.5em' })}
               <div>
                 <p style={{ ...eyebrowStyle, fontSize: '0.4em', color: s.accentColor }}>New in</p>
-                <p style={{ fontSize: '0.5em', fontWeight: 650, margin: '0.2em 0 0' }}>Shop the latest →</p>
+                <p style={{ fontSize: '0.5em', fontWeight: 650, margin: '0.2em 0 0' }}>
+                  Shop the latest →
+                </p>
               </div>
             </div>
           )}
@@ -2416,51 +2483,143 @@ export function TemplateThumb({
           >
             {template.name}
           </p>
-          <div className={phone ? 'relative grid' : 'relative grid grid-cols-2 items-center'} style={{ gap: '1em' }}>
+          <div
+            className={phone ? 'relative grid' : 'relative grid grid-cols-2 items-center'}
+            style={{ gap: '1em' }}
+          >
             <div>
               {title('currentColor', phone ? 1.7 : 2.3)}
               {subtitle('currentColor')}
               {cta()}
             </div>
-            {phone ? null : (
-              photo(hero1, {
-                width: '78%',
-                aspectRatio: '1',
-                margin: '0 auto',
-                borderRadius: '1.2em',
-                transform: 'rotate(-3deg)',
-                border: `0.35em solid ${mix(s.backgroundColor, 85, 'transparent')}`,
-                boxShadow: '0 2em 3em -1.5em rgb(0 0 0 / 0.55)',
-              })
-            )}
+            {phone
+              ? null
+              : photo(hero1, {
+                  width: '78%',
+                  aspectRatio: '1',
+                  margin: '0 auto',
+                  borderRadius: '1.2em',
+                  transform: 'rotate(-3deg)',
+                  border: `0.35em solid ${mix(s.backgroundColor, 85, 'transparent')}`,
+                  boxShadow: '0 2em 3em -1.5em rgb(0 0 0 / 0.55)',
+                })}
           </div>
         </div>
       );
       break;
+    case 'festive': {
+      const arch = (src: string, style?: CSSProperties) =>
+        photo(src, {
+          aspectRatio: '3 / 4',
+          borderRadius: '999em 999em 0.8em 0.8em',
+          boxShadow: '0 1.2em 2em -1.2em rgb(0 0 0 / 0.5)',
+          ...style,
+        });
+      const motif = (bottom: boolean) => (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            [bottom ? 'bottom' : 'top']: 0,
+            height: '0.5em',
+            opacity: 0.7,
+            background: `radial-gradient(circle at 50% ${bottom ? '100%' : '0'}, ${s.accentColor} 0.32em, transparent 0.34em) 0 0 / 1em 0.5em repeat-x`,
+          }}
+        />
+      );
+      hero = (
+        <div
+          className="relative overflow-hidden"
+          style={{
+            margin: `0 -${pad}em`,
+            background: mix(s.accentColor, 8, s.backgroundColor),
+            padding: `1.6em ${pad + 0.6}em 1.6em`,
+          }}
+        >
+          {motif(false)}
+          <div
+            className="grid items-center"
+            style={{ gridTemplateColumns: phone ? '1fr' : '1fr 1.3fr 1fr', gap: '1.2em' }}
+          >
+            {phone ? null : arch(hero1)}
+            <div style={{ textAlign: 'center' }}>
+              {eyebrow(`✦ ${template.name} ✦`, s.accentColor)}
+              {title(s.brandColor, phone ? 1.6 : 1.9, { fontWeight: 500 })}
+              <p style={{ color: s.accentColor, margin: '0.5em 0 0', fontSize: '0.7em' }}>
+                ── ✦ ──
+              </p>
+              {subtitle(muted, 'center')}
+              <div className="flex justify-center">{cta()}</div>
+              {phone ? arch(hero1, { width: '60%', margin: '1em auto 0' }) : null}
+            </div>
+            {phone ? null : arch(extra(1), { marginTop: '2.4em' })}
+          </div>
+          <div className="flex justify-center" style={{ gap: '0.8em', marginTop: '1.2em' }}>
+            {categories.slice(0, 3).map((c, i) => (
+              <div key={c} style={{ textAlign: 'center' }}>
+                {arch(extra(i + 2), {
+                  width: '3.4em',
+                  aspectRatio: '4 / 5',
+                  boxShadow: `0 0 0 0.15em ${tint(s.accentColor, 45)}`,
+                })}
+                <span style={{ fontSize: '0.45em', fontWeight: 650 }}>{c}</span>
+              </div>
+            ))}
+          </div>
+          {motif(true)}
+        </div>
+      );
+      break;
+    }
     case 'panorama':
       hero = (
         <div>
           <div
             className="relative flex items-end justify-center overflow-hidden"
-            style={{ borderRadius: r, aspectRatio: phone ? '4 / 3' : '21 / 9', background: '#111', textAlign: 'center' }}
+            style={{
+              borderRadius: r,
+              aspectRatio: phone ? '4 / 3' : '21 / 9',
+              background: '#111',
+              textAlign: 'center',
+            }}
           >
             <div style={fill}>
               <Img src={hero1} priority={priority} />
             </div>
-            <div style={{ ...fill, background: 'linear-gradient(to top, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.15), transparent)' }} />
+            <div
+              style={{
+                ...fill,
+                background:
+                  'linear-gradient(to top, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.15), transparent)',
+              }}
+            />
             <div className="relative" style={{ padding: '0 1.5em 1.2em', color: '#fff' }}>
               {title('#ffffff', phone ? 1.5 : 2)}
               {subtitle('#ffffff', 'center')}
               {cta('#ffffff', '#111111')}
             </div>
           </div>
-          <div className="grid" style={{ gridTemplateColumns: `repeat(${phone ? 2 : 3}, 1fr)`, gap: '0.6em', marginTop: '0.6em' }}>
+          <div
+            className="grid"
+            style={{
+              gridTemplateColumns: `repeat(${phone ? 2 : 3}, 1fr)`,
+              gap: '0.6em',
+              marginTop: '0.6em',
+            }}
+          >
             {categories.slice(0, phone ? 2 : 3).map((c, i) => (
               <div key={c}>
                 {photo(extra(i + 1), { aspectRatio: '4 / 3', borderRadius: r })}
-                <div className="flex justify-between" style={{ marginTop: '0.4em', alignItems: 'baseline' }}>
+                <div
+                  className="flex justify-between"
+                  style={{ marginTop: '0.4em', alignItems: 'baseline' }}
+                >
                   <span style={{ ...heading, fontSize: '0.6em', fontWeight: 700 }}>{c}</span>
-                  <span style={{ ...eyebrowStyle, fontSize: '0.4em', color: s.accentColor }}>Shop →</span>
+                  <span style={{ ...eyebrowStyle, fontSize: '0.4em', color: s.accentColor }}>
+                    Shop →
+                  </span>
                 </div>
               </div>
             ))}
@@ -2472,7 +2631,9 @@ export function TemplateThumb({
       hero = phone ? (
         <div className="grid" style={{ gap: '0.5em' }}>
           {photo(hero1, { aspectRatio: '4 / 3', borderRadius: r })}
-          <div style={{ background: s.brandColor, color: onBrand, borderRadius: r, padding: '1em' }}>
+          <div
+            style={{ background: s.brandColor, color: onBrand, borderRadius: r, padding: '1em' }}
+          >
             {title('currentColor', 1.5)}
             {subtitle('currentColor')}
             {cta(onBrand, s.brandColor)}
@@ -2500,7 +2661,12 @@ export function TemplateThumb({
           {photo(extra(2), { gridColumn: 'span 2', borderRadius: r })}
           <div
             className="flex flex-col justify-end"
-            style={{ background: s.accentColor, color: onAccent, borderRadius: r, padding: '0.7em' }}
+            style={{
+              background: s.accentColor,
+              color: onAccent,
+              borderRadius: r,
+              padding: '0.7em',
+            }}
           >
             <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0 }}>
               {categories[0] ?? 'New in'}
@@ -2539,7 +2705,10 @@ export function TemplateThumb({
           >
             {template.name}
           </p>
-          <div className={phone ? 'relative grid' : 'relative grid grid-cols-2 items-center'} style={{ gap: '1.4em' }}>
+          <div
+            className={phone ? 'relative grid' : 'relative grid grid-cols-2 items-center'}
+            style={{ gap: '1.4em' }}
+          >
             <div>
               <span
                 className="inline-flex items-center"
@@ -2553,7 +2722,10 @@ export function TemplateThumb({
                   boxShadow: '0 0.2em 0.6em -0.2em rgb(0 0 0 / 0.2)',
                 }}
               >
-                <span className="block overflow-hidden" style={{ width: '1.8em', height: '1.8em', borderRadius: 999 }}>
+                <span
+                  className="block overflow-hidden"
+                  style={{ width: '1.8em', height: '1.8em', borderRadius: 999 }}
+                >
                   <Img src={extra(2)} square priority={priority} />
                 </span>
                 Just in · {template.name} →
@@ -2568,8 +2740,7 @@ export function TemplateThumb({
                   margin: '0.45em 0 0',
                 }}
               >
-                {words.join(' ')}{' '}
-                <em style={{ color: s.accentColor, fontWeight: 400 }}>{last}</em>
+                {words.join(' ')} <em style={{ color: s.accentColor, fontWeight: 400 }}>{last}</em>
               </p>
               {subtitle(muted)}
               <div className="flex items-center" style={{ gap: '0.4em', marginTop: '0.9em' }}>
@@ -2577,17 +2748,31 @@ export function TemplateThumb({
                   {s.heroCta}
                   <Icon name="arrow" size={1.05} />
                 </span>
-                <span style={{ ...buttonBase, border: `1px solid ${tint(s.textColor, 25)}`, color: s.textColor }}>
+                <span
+                  style={{
+                    ...buttonBase,
+                    border: `1px solid ${tint(s.textColor, 25)}`,
+                    color: s.textColor,
+                  }}
+                >
                   Explore
                 </span>
               </div>
               <div
                 className="flex"
-                style={{ gap: '0.7em', marginTop: '1em', paddingTop: '0.7em', borderTop: `1px solid ${tint(s.textColor, 12)}` }}
+                style={{
+                  gap: '0.7em',
+                  marginTop: '1em',
+                  paddingTop: '0.7em',
+                  borderTop: `1px solid ${tint(s.textColor, 12)}`,
+                }}
               >
                 {categories.slice(0, 3).map((c, i) => (
                   <span key={c} className="flex items-center" style={{ gap: '0.35em' }}>
-                    <span className="block overflow-hidden" style={{ width: '1.5em', height: '1.5em', borderRadius: 999 }}>
+                    <span
+                      className="block overflow-hidden"
+                      style={{ width: '1.5em', height: '1.5em', borderRadius: 999 }}
+                    >
                       <Img src={extra(i + 1)} square priority={priority} />
                     </span>
                     <span style={{ fontSize: '0.45em', fontWeight: 650 }}>{c}</span>
@@ -2605,14 +2790,34 @@ export function TemplateThumb({
                 <svg
                   viewBox="0 0 120 120"
                   className="absolute"
-                  style={{ top: '-0.7em', right: '-0.7em', width: '3.6em', height: '3.6em', color: onAccent }}
+                  style={{
+                    top: '-0.7em',
+                    right: '-0.7em',
+                    width: '3.6em',
+                    height: '3.6em',
+                    color: onAccent,
+                  }}
                 >
                   <circle cx="60" cy="60" r="60" fill={s.accentColor} />
-                  <path id={`ring-${template.id}`} d="M60 18a42 42 0 1 1 0 84a42 42 0 1 1 0-84" fill="none" />
-                  <text fill="currentColor" style={{ fontSize: 11, fontWeight: 650, letterSpacing: '0.2em' }}>
-                    <textPath href={`#ring-${template.id}`}>SHOP THE EDIT · SHOP THE EDIT ·</textPath>
+                  <path
+                    id={`ring-${template.id}`}
+                    d="M60 18a42 42 0 1 1 0 84a42 42 0 1 1 0-84"
+                    fill="none"
+                  />
+                  <text
+                    fill="currentColor"
+                    style={{ fontSize: 11, fontWeight: 650, letterSpacing: '0.2em' }}
+                  >
+                    <textPath href={`#ring-${template.id}`}>
+                      SHOP THE EDIT · SHOP THE EDIT ·
+                    </textPath>
                   </text>
-                  <path d="M52 60h16m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.5" fill="none" />
+                  <path
+                    d="M52 60h16m-6-6 6 6-6 6"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    fill="none"
+                  />
                 </svg>
                 <div
                   className="absolute flex items-center"
@@ -2628,7 +2833,9 @@ export function TemplateThumb({
                 >
                   {photo(extra(1), { width: '2.4em', height: '2.4em', borderRadius: '0.5em' })}
                   <div>
-                    <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: s.accentColor }}>Featured</p>
+                    <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: s.accentColor }}>
+                      Featured
+                    </p>
                     <p style={{ fontSize: '0.5em', fontWeight: 650, margin: '0.2em 0 0' }}>
                       Shop the collection
                     </p>
@@ -2679,24 +2886,50 @@ export function TemplateThumb({
           </div>
           <div
             className="grid"
-            style={{ gridTemplateColumns: phone ? '1fr' : 'repeat(3, 1fr)', gap: '0.5em', marginTop: '1em' }}
+            style={{
+              gridTemplateColumns: phone ? '1fr' : 'repeat(3, 1fr)',
+              gap: '0.5em',
+              marginTop: '1em',
+            }}
           >
-            <div className="flex flex-col justify-between" style={{ ...card, background: s.brandColor, color: onBrand, gap: '0.8em' }}>
+            <div
+              className="flex flex-col justify-between"
+              style={{ ...card, background: s.brandColor, color: onBrand, gap: '0.8em' }}
+            >
               <div className="flex justify-between" style={{ gap: '0.5em' }}>
                 <div>
                   <p style={{ ...eyebrowStyle, fontSize: '0.38em', opacity: 0.75 }}>Collection</p>
-                  <p style={{ ...heading, fontSize: '0.8em', fontWeight: 700, margin: '0.3em 0 0' }}>
+                  <p
+                    style={{ ...heading, fontSize: '0.8em', fontWeight: 700, margin: '0.3em 0 0' }}
+                  >
                     {categories[0] ?? 'All products'}
                   </p>
                 </div>
-                {photo(extra(1), { width: '2.6em', height: '2.6em', borderRadius: '0.6em', flex: 'none' })}
+                {photo(extra(1), {
+                  width: '2.6em',
+                  height: '2.6em',
+                  borderRadius: '0.6em',
+                  flex: 'none',
+                })}
               </div>
-              <span style={{ ...button(onBrand, s.brandColor), alignSelf: 'flex-start', fontSize: '0.45em' }}>
+              <span
+                style={{
+                  ...button(onBrand, s.brandColor),
+                  alignSelf: 'flex-start',
+                  fontSize: '0.45em',
+                }}
+              >
                 Shop now →
               </span>
             </div>
             {phone ? null : (
-              <div style={{ ...card, background: s.backgroundColor, border: `1px solid ${tint(s.textColor, 8)}` }}>
+              <div
+                style={{
+                  ...card,
+                  background: s.backgroundColor,
+                  border: `1px solid ${tint(s.textColor, 8)}`,
+                }}
+              >
                 <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: s.accentColor }}>Browse</p>
                 {categories.slice(1, 4).map((c, i) => (
                   <div
@@ -2712,7 +2945,12 @@ export function TemplateThumb({
                     <span className="truncate">{c}</span>
                     <span
                       className="grid place-items-center"
-                      style={{ width: '1.6em', height: '1.6em', borderRadius: 999, background: s.surfaceColor }}
+                      style={{
+                        width: '1.6em',
+                        height: '1.6em',
+                        borderRadius: 999,
+                        background: s.surfaceColor,
+                      }}
                     >
                       <Icon name="arrow" size={0.8} />
                     </span>
@@ -2721,11 +2959,19 @@ export function TemplateThumb({
               </div>
             )}
             {phone ? null : (
-              <div className="relative flex items-end overflow-hidden" style={{ ...card, minHeight: '7em', background: '#111' }}>
+              <div
+                className="relative flex items-end overflow-hidden"
+                style={{ ...card, minHeight: '7em', background: '#111' }}
+              >
                 <div style={fill}>
                   <Img src={hero1} priority={priority} />
                 </div>
-                <div style={{ ...fill, background: 'linear-gradient(to top, rgb(0 0 0 / 0.7), transparent)' }} />
+                <div
+                  style={{
+                    ...fill,
+                    background: 'linear-gradient(to top, rgb(0 0 0 / 0.7), transparent)',
+                  }}
+                />
                 <div className="relative">
                   <p style={{ ...eyebrowStyle, fontSize: '0.38em', color: '#fff' }}>Our pick</p>
                   {cta('#ffffff', '#111111', '0.4em')}
@@ -2742,10 +2988,20 @@ export function TemplateThumb({
                 gap: '0.7em',
               }}
             >
-              {photo(extra(2), { width: '2.4em', height: '2.4em', borderRadius: 999, flex: 'none' })}
+              {photo(extra(2), {
+                width: '2.4em',
+                height: '2.4em',
+                borderRadius: 999,
+                flex: 'none',
+              })}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0 }}>{template.name}</p>
-                <p className="truncate" style={{ fontSize: '0.45em', opacity: 0.85, margin: '0.2em 0 0' }}>
+                <p style={{ ...heading, fontSize: '0.7em', fontWeight: 700, margin: 0 }}>
+                  {template.name}
+                </p>
+                <p
+                  className="truncate"
+                  style={{ fontSize: '0.45em', opacity: 0.85, margin: '0.2em 0 0' }}
+                >
                   {s.heroSubtitle}
                 </p>
               </div>

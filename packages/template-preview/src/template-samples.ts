@@ -1,3 +1,5 @@
+import { templateMediaFolder } from '@repo/contracts';
+
 /**
  * Sample shop content for template previews only: three category names and one product per
  * photo in public/media/templates/<industry>/p1–p4.webp (names match what each photo shows).
@@ -11,6 +13,18 @@ export const TEMPLATE_SAMPLES: Record<
   string,
   { categories: readonly [string, string, string]; products: readonly SampleProduct[] }
 > = {
+  ethnic: {
+    categories: ['Sarees', 'Kurtas', 'Festive wear'],
+    products: [],
+  },
+  footwear: {
+    categories: ['Sneakers', 'Sandals', 'Bags'],
+    products: [],
+  },
+  gifts: {
+    categories: ['Hampers', 'Keepsakes', 'Festive boxes'],
+    products: [],
+  },
   art: {
     categories: ['Prints', 'Originals', 'Ceramics'],
     products: [
@@ -123,10 +137,21 @@ export const TEMPLATE_SAMPLES: Record<
 
 /** Sample product `n` (1–4, wrapping) for an industry, matching `productPhoto(industry, n)`. */
 export function sampleProduct(industry: string, n: number): SampleProduct {
-  const list = TEMPLATE_SAMPLES[industry]?.products ?? [{ name: 'Product', price: 40 }];
+  // Products must match the photos, so industries that borrow photos borrow their products.
+  const own = TEMPLATE_SAMPLES[industry]?.products;
+  const list = (own?.length ? own : TEMPLATE_SAMPLES[templateMediaFolder(industry)]?.products) ?? [
+    { name: 'Product', price: 40 },
+  ];
   return list[(((n - 1) % list.length) + list.length) % list.length]!;
 }
 
 export function sampleCategories(industry: string): readonly string[] {
-  return TEMPLATE_SAMPLES[industry]?.categories ?? ['New in', 'Bestsellers', 'Gifts'];
+  return (
+    TEMPLATE_SAMPLES[industry]?.categories ??
+    TEMPLATE_SAMPLES[templateMediaFolder(industry)]?.categories ?? [
+      'New in',
+      'Bestsellers',
+      'Gifts',
+    ]
+  );
 }

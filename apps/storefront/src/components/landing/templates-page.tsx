@@ -18,8 +18,8 @@ export function TemplatesPage({ query }: { query: TemplatesQuery }) {
             Browse all templates
           </h1>
           <p className="mt-3 max-w-2xl text-base text-mk-muted">
-            Store designs made for Indian businesses. Preview any of them free, then change
-            colors, fonts and sections without code.
+            Store designs made for Indian businesses. Preview any of them free, then change colors,
+            fonts and sections without code.
           </p>
           <div className="mt-10 sm:mt-12">
             <TemplateGallery

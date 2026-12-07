@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   applyThemeTemplate,
+  withSampleBlocks,
   type Cart,
   findThemeTemplate,
   parseStoreApps,
@@ -63,6 +64,8 @@ export const getShop = cache(async (): Promise<Shop | null> => {
   const preview = await getThemePreview();
   if (!preview) return shop;
   const theme = applyThemeTemplate(preview, shop.theme.settings);
+  // Sample blocks show what the design can do, unless the store has blocks of its own.
+  theme.settings = withSampleBlocks(theme.settings, preview);
   // Sample copy fills in only what the merchant has not written themselves.
   theme.settings.heroTitle ||= preview.sample.heroTitle;
   theme.settings.announcement ||= preview.sample.announcement;

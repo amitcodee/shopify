@@ -25,6 +25,7 @@ import { OrdersService } from '../orders/orders.service.js';
 import {
   ProductReviewsService,
   ReviewsController,
+  StorefrontRecentReviewsController,
   StorefrontReviewsController,
 } from '../catalog/product-reviews.js';
 import {
@@ -66,6 +67,7 @@ import { DeveloperModule } from '../webhooks/developer.js';
     TaxInvoicesController,
     GstReturnsController,
     ReviewsController,
+    StorefrontRecentReviewsController,
     StorefrontReviewsController,
     StorefrontReviewEmailsController,
     StorefrontInvoicesController,

@@ -207,6 +207,22 @@ describe('Product reviews', () => {
     expect(await names({ stars: 2 })).toMatchObject({ names: [], total: 0 });
     expect(await names({ sort: 'bogus', stars: 9 })).toMatchObject({ sort: 'newest', total: 2 });
 
+    // The homepage block's store-wide feed: newest first, filtered by stars, with the product.
+    const recent = await sf('get', '/reviews').expect(200);
+    expect(recent.body).toEqual([
+      expect.objectContaining({
+        authorName: 'Ada',
+        rating: 5,
+        title: '',
+        product: { title: 'Linen shirt', handle: 'linen-shirt' },
+      }),
+      expect.objectContaining({ authorName: 'Grace H.', rating: 4 }),
+    ]);
+    expect(recent.body[0]).not.toHaveProperty('photos');
+    const fiveOnly = await sf('get', '/reviews').query({ minRating: 5, limit: 1 }).expect(200);
+    expect(fiveOnly.body.map((r: { authorName: string }) => r.authorName)).toEqual(['Ada']);
+    await sf('get', '/reviews').query({ limit: 500 }).expect(400);
+
     await sf('put', `/products/linen-shirt/reviews/${graceId}/helpful`, { customer: ada })
       .send({ helpful: false })
       .expect(200)

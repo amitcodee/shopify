@@ -3,6 +3,7 @@ import {
   type BlockId,
   isBlockId,
   MAX_BLOCKS,
+  sectionDesignSchema,
   type ThemeBlock,
   themeBlockSchema,
 } from './blocks.js';
@@ -133,6 +134,18 @@ export const themeSettingsSchema = z.strictObject({
   heroTitle: z.string().trim().max(80).default(''),
   heroSubtitle: z.string().trim().max(200).default(''),
   heroCta: z.string().trim().max(30).default(''),
+  /** Hero photo uploaded in the editor; replaces the product photo the hero shows otherwise. */
+  heroImageUrl: imageUrl,
+  /** Where the hero button goes. */
+  heroLink: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(
+      (v) => v === '' || /^\/(?!\/)[^\s]*$/.test(v) || /^https:\/\/[^\s/]+\.[^\s]+$/i.test(v),
+      'Use a store path like /collections/all or a full https:// link',
+    )
+    .default(''),
   featuredTitle: z.string().trim().max(40).default(''),
   announcement: z.string().trim().max(120).default(''),
   /** Header stays visible while scrolling. */
@@ -143,6 +156,8 @@ export const themeSettingsSchema = z.strictObject({
   sectionOrder,
   /** Content blocks added in the editor; placed by their id in `sectionOrder`. */
   blocks: z.array(themeBlockSchema).max(MAX_BLOCKS).default([]),
+  /** Background, spacing and visibility of the built-in homepage sections. */
+  sectionStyles: z.partialRecord(z.enum(HOME_SECTIONS), sectionDesignSchema).default({}),
   /** The latest-products grid. */
   showFeatured: z.boolean().default(true),
   showTrustBar: z.boolean().default(true),

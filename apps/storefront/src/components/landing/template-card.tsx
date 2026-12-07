@@ -79,7 +79,7 @@ export function TemplateCard({
           <BrowserBar name={t.name} />
           <TemplateScreen template={t} height={lg ? '23rem' : '18rem'} />
         </a>
-        {(
+        {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-2 rounded-b-2xl bg-gradient-to-t from-[#020617a6] to-transparent px-4 pt-20 pb-4 opacity-0 transition duration-300 group-focus-within/template:opacity-100 group-hover/template:opacity-100 *:pointer-events-auto [@media(hover:none)]:opacity-100">
             <a
               href={`${signupUrl}?template=${t.id}`}
@@ -100,7 +100,7 @@ export function TemplateCard({
               <span className="sr-only"> of {t.name} (opens in a new tab)</span>
             </a>
           </div>
-        )}
+        }
       </div>
       <div className="mt-4 flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
@@ -110,10 +110,14 @@ export function TemplateCard({
             </a>
           </H>
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-mk-dim">
-            <span className="truncate">{t.industryLabel.split(' & ')[0]} · {t.styleLabel}</span>
+            <span className="truncate">
+              {t.industryLabel.split(' & ')[0]} · {t.styleLabel}
+            </span>
             <span
               className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ${
-                t.premium ? 'text-mk-fg ring-mk-line' : 'text-emerald-700 ring-emerald-200 bg-emerald-50'
+                t.premium
+                  ? 'text-mk-fg ring-mk-line'
+                  : 'text-emerald-700 ring-emerald-200 bg-emerald-50'
               }`}
             >
               {t.premium ? inr(t.premium.price) : 'Free'}

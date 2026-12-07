@@ -6,7 +6,6 @@ import {
   FREE_TEMPLATE_COUNT,
   PREMIUM_STYLES,
   THEME_INDUSTRIES,
-  THEME_STYLES,
   THEME_TEMPLATES,
   type ThemeTemplate,
 } from '@repo/contracts';
@@ -133,7 +132,7 @@ function Hero({ terms }: { terms: PlanTerms | null }) {
       <div className="border-t border-mk-line bg-mk-bg/70">
         <dl className={`${wrap} grid grid-cols-3 divide-x divide-mk-line py-5 sm:py-6`}>
           {[
-            [FREE_TEMPLATE_COUNT, 'Free templates'],
+            [THEME_TEMPLATES.length, 'Store templates'],
             [THEME_INDUSTRIES.length, 'Industries'],
             [SUPPORTED_CURRENCIES.length, 'Display currencies'],
           ].map(([value, label]) => (
@@ -214,8 +213,8 @@ function StoreStage() {
       <div className={wrap}>
         <StoreTabs tabs={tabs} />
         <p className="mt-10 text-lg text-mk-muted">
-          {THEME_STYLES.length - PREMIUM_STYLES.length} free design styles and{' '}
-          {PREMIUM_STYLES.length} premium ones, across {THEME_INDUSTRIES.length} industries.{' '}
+          {PREMIUM_STYLES.length} design styles across {THEME_INDUSTRIES.length} industries,{' '}
+          {FREE_TEMPLATE_COUNT} of them free to start with.{' '}
           <a href="/templates" className={inlineLink}>
             See all {THEME_TEMPLATES.length} templates
           </a>

@@ -22,6 +22,8 @@ export interface HeroProps {
   title: string;
   subtitle: string;
   cta: string;
+  /** Where the button goes (default: all products). */
+  ctaHref?: string;
   /** The lead photo (a product photo, or the template's photo while previewing). */
   image: HeroImage | null;
   /** Further photos for layouts that use more than one (classic, split, editorial). */
@@ -31,19 +33,18 @@ export interface HeroProps {
 }
 
 function Cta({
+  href,
   label,
   variant = '',
   className = 'mt-8',
 }: {
+  href: string;
   label: string;
   variant?: string;
   className?: string;
 }) {
   return (
-    <Link
-      href="/collections/all"
-      className={`btn ${variant} ${className} min-h-12 px-7 py-3 text-sm`}
-    >
+    <Link href={href} className={`btn ${variant} ${className} min-h-12 px-7 py-3 text-sm`}>
       {label}
       <span aria-hidden="true" className="text-base leading-none">
         →
@@ -109,6 +110,7 @@ const FULL_BLEED =
  */
 export function Hero(props: HeroProps) {
   const { style, title, subtitle, cta, image, extras, tiles, shopName } = props;
+  const ctaHref = props.ctaHref || '/collections/all';
 
   switch (style) {
     case 'bold':
@@ -121,7 +123,7 @@ export function Hero(props: HeroProps) {
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed opacity-85">{subtitle}</p>
             <div>
-              <Cta label={cta} variant="btn-on-brand" />
+              <Cta href={ctaHref} label={cta} variant="btn-on-brand" />
             </div>
           </div>
           <div className="relative order-first aspect-[4/3] bg-accent md:order-none md:aspect-auto md:min-h-[34rem]">
@@ -145,7 +147,7 @@ export function Hero(props: HeroProps) {
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg">
               {subtitle}
             </p>
-            <Cta label={cta} />
+            <Cta href={ctaHref} label={cta} />
           </div>
           {strip.length === 3 ? (
             <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-[1fr_1.6fr_1fr]">
@@ -186,7 +188,7 @@ export function Hero(props: HeroProps) {
               {title}
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-            <Cta label={cta} />
+            <Cta href={ctaHref} label={cta} />
           </div>
           <div className="relative order-1 md:order-2">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface md:aspect-[4/5]">
@@ -225,6 +227,7 @@ export function Hero(props: HeroProps) {
             <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <p className="max-w-md text-lg leading-relaxed opacity-90">{subtitle}</p>
               <Cta
+                href={ctaHref}
                 label={cta}
                 variant={image ? 'btn-on-image' : 'btn-on-brand'}
                 className="self-start sm:self-auto"
@@ -257,7 +260,7 @@ export function Hero(props: HeroProps) {
                   <p className="max-w-md font-heading text-xl leading-relaxed text-zinc-700 italic">
                     {subtitle}
                   </p>
-                  <Cta label={cta} />
+                  <Cta href={ctaHref} label={cta} />
                 </div>
               </div>
             </div>
@@ -307,7 +310,12 @@ export function Hero(props: HeroProps) {
                 {subtitle}
               </p>
               <div>
-                <Cta label={cta} variant={image ? 'btn-on-image' : ''} className="mt-6" />
+                <Cta
+                  href={ctaHref}
+                  label={cta}
+                  variant={image ? 'btn-on-image' : ''}
+                  className="mt-6"
+                />
               </div>
             </div>
           </div>
@@ -363,7 +371,7 @@ export function Hero(props: HeroProps) {
               <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed opacity-90 md:mx-0">
                 {subtitle}
               </p>
-              <Cta label={cta} variant="btn-on-banner" />
+              <Cta href={ctaHref} label={cta} variant="btn-on-banner" />
             </div>
             {image ? (
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-[0_30px_60px_-24px_rgb(0_0_0/0.5)] ring-1 ring-[#ffffff33] md:rotate-[1.5deg]">
@@ -394,7 +402,7 @@ export function Hero(props: HeroProps) {
             <p className="mt-8 max-w-md text-base leading-relaxed text-[#f4f4f5d9] sm:text-lg">
               {subtitle}
             </p>
-            <Cta label={cta} variant="btn-on-image" className="mt-10" />
+            <Cta href={ctaHref} label={cta} variant="btn-on-image" className="mt-10" />
           </div>
         </section>
       );
@@ -415,7 +423,7 @@ export function Hero(props: HeroProps) {
                 {subtitle}
               </p>
               <div>
-                <Cta label={cta} />
+                <Cta href={ctaHref} label={cta} />
               </div>
             </div>
             <div className="relative order-first m-3 aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-surface md:order-none md:aspect-auto md:min-h-[26rem]">
@@ -491,7 +499,7 @@ export function Hero(props: HeroProps) {
               </h1>
               <p className="mt-4 max-w-sm text-base leading-relaxed opacity-90">{subtitle}</p>
               <div>
-                <Cta label={cta} variant="btn-on-brand" className="mt-7" />
+                <Cta href={ctaHref} label={cta} variant="btn-on-brand" className="mt-7" />
               </div>
             </div>
           </div>
@@ -565,7 +573,7 @@ export function Hero(props: HeroProps) {
                   {title}
                 </h1>
                 <p className="mt-5 max-w-md text-lg leading-relaxed opacity-85">{subtitle}</p>
-                <Cta label={cta} variant="btn-accent" />
+                <Cta href={ctaHref} label={cta} variant="btn-accent" />
               </div>
               {image ? (
                 <div className="relative mx-auto w-full max-w-[24rem] md:max-w-[26rem]">
@@ -624,7 +632,7 @@ export function Hero(props: HeroProps) {
           </h1>
           <div className="mt-7 flex flex-col gap-5 border-t-4 border-accent pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-lg text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-            <Cta label={cta} className="self-start sm:self-auto" />
+            <Cta href={ctaHref} label={cta} className="self-start sm:self-auto" />
           </div>
           {strip.length > 0 ? (
             <div
@@ -667,7 +675,7 @@ export function Hero(props: HeroProps) {
                 {subtitle}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Cta label={cta} className="" />
+                <Cta href={ctaHref} label={cta} className="" />
                 <Link
                   href="/collections"
                   className="text-sm font-semibold text-ink underline underline-offset-4"
@@ -773,7 +781,12 @@ export function Hero(props: HeroProps) {
                   {subtitle}
                 </p>
                 <div>
-                  <Cta label={cta} variant={image ? 'btn-on-image' : ''} className="mt-6" />
+                  <Cta
+                    href={ctaHref}
+                    label={cta}
+                    variant={image ? 'btn-on-image' : ''}
+                    className="mt-6"
+                  />
                 </div>
               </div>
             </div>
@@ -810,7 +823,7 @@ export function Hero(props: HeroProps) {
             <h1 className="t-display text-4xl break-words sm:text-5xl lg:text-6xl">{title}</h1>
             <p className="mt-5 max-w-sm text-base leading-relaxed opacity-90">{subtitle}</p>
             <div>
-              <Cta label={cta} variant="btn-on-brand" className="mt-7" />
+              <Cta href={ctaHref} label={cta} variant="btn-on-brand" className="mt-7" />
             </div>
           </div>
           <div className="relative col-span-2 min-h-[16rem] bg-surface">
@@ -879,7 +892,7 @@ export function Hero(props: HeroProps) {
                 {title}
               </h1>
               <p className="mt-5 max-w-sm text-base leading-relaxed text-zinc-600">{subtitle}</p>
-              <Cta label={cta} className="mt-7" />
+              <Cta href={ctaHref} label={cta} className="mt-7" />
             </div>
             <figure>
               <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-[var(--store-bg)]">
@@ -935,7 +948,7 @@ export function Hero(props: HeroProps) {
                 {title}
               </h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-700">{subtitle}</p>
-              <Cta label={cta} />
+              <Cta href={ctaHref} label={cta} />
             </div>
             <div className="grid grid-cols-3 items-end gap-2 sm:gap-3">
               {steps.map((photo, i) =>
@@ -978,7 +991,7 @@ export function Hero(props: HeroProps) {
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-zinc-600">
               {subtitle}
             </p>
-            <Cta label={cta} variant="btn-accent" />
+            <Cta href={ctaHref} label={cta} variant="btn-accent" />
             {image ? (
               <div className="relative mx-auto mt-12 aspect-[16/10] max-w-3xl overflow-hidden rounded-[2rem] bg-surface shadow-[0_50px_120px_-30px_color-mix(in_oklab,var(--store-accent)_60%,transparent)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_14%,transparent)]">
                 <Photo image={image} sizes="(min-width: 768px) 48rem, 100vw" />
@@ -1016,7 +1029,7 @@ export function Hero(props: HeroProps) {
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-700">{subtitle}</p>
             <div>
-              <Cta label={cta} />
+              <Cta href={ctaHref} label={cta} />
             </div>
             {extras[0] ? (
               <div className="relative mt-10 hidden aspect-[16/9] max-w-sm overflow-hidden bg-[var(--store-bg)] lg:block">
@@ -1035,7 +1048,7 @@ export function Hero(props: HeroProps) {
             <h1 className="t-display text-5xl text-brand break-words sm:text-7xl">{title}</h1>
             <div>
               <p className="max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-              <Cta label={cta} className="mt-6" />
+              <Cta href={ctaHref} label={cta} className="mt-6" />
             </div>
           </div>
           {looks.length > 0 ? (
@@ -1080,7 +1093,7 @@ export function Hero(props: HeroProps) {
               <h1 className="t-display text-5xl break-words sm:text-6xl lg:text-7xl">{title}</h1>
               <div className="mt-8">
                 <p className="max-w-sm text-base leading-relaxed opacity-90">{subtitle}</p>
-                <Cta label={cta} variant="btn-on-brand" className="mt-6" />
+                <Cta href={ctaHref} label={cta} variant="btn-on-brand" className="mt-6" />
               </div>
             </div>
           </div>
@@ -1098,7 +1111,7 @@ export function Hero(props: HeroProps) {
                 {title}
               </h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-700">{subtitle}</p>
-              <Cta label={cta} />
+              <Cta href={ctaHref} label={cta} />
             </div>
             <div className="relative mx-auto grid w-full max-w-xl grid-cols-3 items-center">
               {cards.map((photo, i) =>
@@ -1147,7 +1160,7 @@ export function Hero(props: HeroProps) {
           <div className="grid gap-6 border-t border-[color-mix(in_oklab,var(--store-text)_22%,transparent)] pt-6 md:grid-cols-12">
             <div className="md:col-span-3">
               <p className="text-sm leading-relaxed text-zinc-600">{subtitle}</p>
-              <Cta label={cta} className="mt-5" />
+              <Cta href={ctaHref} label={cta} className="mt-5" />
               {index.length > 0 ? (
                 <ol className="mt-8 border-t border-[color-mix(in_oklab,var(--store-text)_22%,transparent)]">
                   {index.map((tile, i) => (
@@ -1217,7 +1230,7 @@ export function Hero(props: HeroProps) {
                     {subtitle}
                   </p>
                   <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-                    <Cta label={cta} className="" />
+                    <Cta href={ctaHref} label={cta} className="" />
                     <Link
                       href="/collections"
                       className="eyebrow text-ink underline decoration-[color-mix(in_oklab,var(--store-text)_35%,transparent)] underline-offset-[6px] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--store-text)]"
@@ -1315,7 +1328,7 @@ export function Hero(props: HeroProps) {
               <p className="mt-7 max-w-sm text-base leading-relaxed text-zinc-600 sm:text-lg">
                 {subtitle}
               </p>
-              <Cta label={cta} className="mt-9" />
+              <Cta href={ctaHref} label={cta} className="mt-9" />
             </div>
             <figure className="relative md:col-span-7 lg:col-span-8 lg:grid lg:grid-cols-[minmax(0,1fr)_11rem] lg:items-end lg:gap-8">
               <div
@@ -1424,7 +1437,7 @@ export function Hero(props: HeroProps) {
                     {subtitle}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                    <Cta label={cta} variant="btn-on-image" className="" />
+                    <Cta href={ctaHref} label={cta} variant="btn-on-image" className="" />
                     <Link
                       href="/collections"
                       className="eyebrow text-[#f4f4f5] underline decoration-[#ffffff66] underline-offset-[6px] hover:decoration-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffffff]"
@@ -1508,7 +1521,7 @@ export function Hero(props: HeroProps) {
                 {subtitle}
               </p>
               <div className="mt-8 md:mt-auto md:pt-8">
-                <Cta label={cta} className="" />
+                <Cta href={ctaHref} label={cta} className="" />
               </div>
             </div>
             <figure className="relative order-1 md:order-2">
@@ -1680,7 +1693,7 @@ export function Hero(props: HeroProps) {
                   <p className="mt-1 truncate text-sm font-semibold text-ink">
                     {thumb?.alt || shopName}
                   </p>
-                  <Cta label={cta} className="mt-3" />
+                  <Cta href={ctaHref} label={cta} className="mt-3" />
                 </div>
               </div>
             </div>
@@ -1707,7 +1720,7 @@ export function Hero(props: HeroProps) {
                 {title}
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-700">{subtitle}</p>
-              <Cta label={cta} />
+              <Cta href={ctaHref} label={cta} />
             </div>
             {image ? (
               <div className="relative mx-auto w-full max-w-md">
@@ -1735,7 +1748,7 @@ export function Hero(props: HeroProps) {
               {title}
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-            <Cta label={cta} />
+            <Cta href={ctaHref} label={cta} />
           </div>
           <div className="relative mx-auto flex h-[26rem] w-full max-w-lg items-center justify-center sm:h-[32rem]">
             {cards.map((photo, i) => (
@@ -1771,10 +1784,7 @@ export function Hero(props: HeroProps) {
               preserveAspectRatio="none"
               className="absolute right-0 bottom-0 left-0 h-16 w-full text-[var(--store-bg)] sm:h-20"
             >
-              <path
-                fill="currentColor"
-                d="M0 60c240-40 480 20 720 10S1200 30 1440 70v50H0Z"
-              />
+              <path fill="currentColor" d="M0 60c240-40 480 20 720 10S1200 30 1440 70v50H0Z" />
             </svg>
             <div className="relative grid items-center gap-10 px-6 pt-10 pb-24 sm:px-12 sm:pt-14 sm:pb-28 md:grid-cols-2 lg:px-16">
               <div>
@@ -1782,7 +1792,7 @@ export function Hero(props: HeroProps) {
                   {title}
                 </h1>
                 <p className="mt-5 max-w-md text-lg leading-relaxed opacity-85">{subtitle}</p>
-                <Cta label={cta} variant="btn-accent" />
+                <Cta href={ctaHref} label={cta} variant="btn-accent" />
               </div>
               {image ? (
                 <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl shadow-[0_30px_60px_-24px_rgb(0_0_0/0.5)] ring-1 ring-[#ffffff22]">
@@ -1831,7 +1841,7 @@ export function Hero(props: HeroProps) {
             </h1>
             <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-lg text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-              <Cta label={cta} className="self-start sm:self-auto" />
+              <Cta href={ctaHref} label={cta} className="self-start sm:self-auto" />
             </div>
           </div>
           {strip.length > 0 ? (
@@ -1865,12 +1875,10 @@ export function Hero(props: HeroProps) {
         <section className="store-section space-y-0">
           <div className="grid overflow-hidden rounded-t-2xl bg-brand text-brand-contrast md:grid-cols-2">
             <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
-              <h1 className="t-display text-4xl break-words sm:text-6xl lg:text-7xl">
-                {title}
-              </h1>
+              <h1 className="t-display text-4xl break-words sm:text-6xl lg:text-7xl">{title}</h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed opacity-90">{subtitle}</p>
               <div>
-                <Cta label={cta} variant="btn-on-brand" />
+                <Cta href={ctaHref} label={cta} variant="btn-on-brand" />
               </div>
             </div>
             <div className="relative order-first aspect-[4/3] bg-accent md:order-none md:aspect-auto md:min-h-[28rem]">
@@ -1924,7 +1932,7 @@ export function Hero(props: HeroProps) {
             </h1>
             <div aria-hidden="true" className="mt-6 h-1 w-20 bg-accent" />
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-            <Cta label={cta} className="mt-8" />
+            <Cta href={ctaHref} label={cta} className="mt-8" />
             {image ? (
               <div className="relative mx-auto mt-14 aspect-square w-full max-w-sm overflow-hidden rounded-full bg-surface shadow-[0_40px_100px_-20px_color-mix(in_oklab,var(--store-accent)_50%,transparent)] ring-1 ring-[color-mix(in_oklab,var(--store-text)_14%,transparent)]">
                 <Photo image={image} sizes="(min-width: 768px) 24rem, 90vw" />
@@ -1963,9 +1971,11 @@ export function Hero(props: HeroProps) {
                       </p>
                     </>
                   ) : (
-                    <p className="t-display on-photo text-4xl break-words sm:text-5xl">{shopName}</p>
+                    <p className="t-display on-photo text-4xl break-words sm:text-5xl">
+                      {shopName}
+                    </p>
                   )}
-                  <Cta label={cta} variant="btn-on-image" />
+                  <Cta href={ctaHref} label={cta} variant="btn-on-image" />
                 </div>
               </div>
             ))}
@@ -2010,7 +2020,7 @@ export function Hero(props: HeroProps) {
                 {title}
               </h1>
               <p className="mt-4 text-base leading-relaxed text-zinc-600">{subtitle}</p>
-              <Cta label={cta} className="mt-7" />
+              <Cta href={ctaHref} label={cta} className="mt-7" />
             </div>
           </div>
           {promos.length ? (
@@ -2063,7 +2073,7 @@ export function Hero(props: HeroProps) {
                 {title}
               </h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
-              <Cta label={cta} />
+              <Cta href={ctaHref} label={cta} />
             </div>
             <div className="relative mx-auto aspect-square w-full max-w-md">
               <div
@@ -2079,7 +2089,10 @@ export function Hero(props: HeroProps) {
             <ul className="flex flex-wrap justify-center gap-6 sm:gap-10">
               {tiles.slice(0, 6).map((tile) => (
                 <li key={tile.href}>
-                  <Link href={tile.href} className="group flex w-24 flex-col items-center gap-3 text-center sm:w-28">
+                  <Link
+                    href={tile.href}
+                    className="group flex w-24 flex-col items-center gap-3 text-center sm:w-28"
+                  >
                     <span className="relative size-24 overflow-hidden rounded-full bg-surface ring-1 ring-[color-mix(in_oklab,var(--store-text)_12%,transparent)] transition group-hover:ring-2 group-hover:ring-[var(--store-accent)] sm:size-28">
                       {tile.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -2112,7 +2125,7 @@ export function Hero(props: HeroProps) {
               </h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed opacity-75">{subtitle}</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Cta label={cta} variant="btn-accent" className="" />
+                <Cta href={ctaHref} label={cta} variant="btn-accent" className="" />
                 <Link href="/collections" className="btn btn-ghost min-h-12 px-6 py-3 text-sm">
                   Browse collections
                 </Link>
@@ -2155,7 +2168,7 @@ export function Hero(props: HeroProps) {
             <p className="eyebrow text-accent">{shopName}</p>
             <h1 className="t-display mt-3 text-4xl text-brand break-words sm:text-5xl">{title}</h1>
             <p className="mt-4 text-base leading-relaxed text-zinc-600">{subtitle}</p>
-            <Cta label={cta} className="mt-6" />
+            <Cta href={ctaHref} label={cta} className="mt-6" />
           </div>
           {extras[0] ? (
             <Link
@@ -2187,9 +2200,11 @@ export function Hero(props: HeroProps) {
           </p>
           <div className="store-container relative grid items-center gap-10 py-16 md:grid-cols-2 lg:py-24">
             <div>
-              <h1 className="t-display text-[2.75rem] break-words sm:text-6xl lg:text-7xl">{title}</h1>
+              <h1 className="t-display text-[2.75rem] break-words sm:text-6xl lg:text-7xl">
+                {title}
+              </h1>
               <p className="mt-5 max-w-md text-lg leading-relaxed opacity-90">{subtitle}</p>
-              <Cta label={cta} />
+              <Cta href={ctaHref} label={cta} />
             </div>
             <div className="relative mx-auto aspect-square w-full max-w-md -rotate-3 overflow-hidden rounded-3xl bg-surface shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)] ring-8 ring-[color-mix(in_oklab,var(--store-bg)_85%,transparent)]">
               {image ? <Photo image={image} sizes="(min-width: 768px) 28rem, 90vw" /> : <Wash />}
@@ -2210,11 +2225,13 @@ export function Hero(props: HeroProps) {
               <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">
                 {subtitle}
               </p>
-              <Cta label={cta} variant="btn-on-image" className="mt-6" />
+              <Cta href={ctaHref} label={cta} variant="btn-on-image" className="mt-6" />
             </div>
           </div>
           {cards.length ? (
-            <div className={`grid gap-4 ${cards.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+            <div
+              className={`grid gap-4 ${cards.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
+            >
               {cards.map((tile) => (
                 <Link key={tile.href} href={tile.href} className="group block">
                   <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-surface">
@@ -2255,7 +2272,7 @@ export function Hero(props: HeroProps) {
             <h1 className="t-display text-4xl break-words sm:text-5xl">{title}</h1>
             <p className="mt-4 max-w-md text-base leading-relaxed opacity-85">{subtitle}</p>
             <div>
-              <Cta label={cta} variant="btn-on-brand" className="mt-6" />
+              <Cta href={ctaHref} label={cta} variant="btn-on-brand" className="mt-6" />
             </div>
           </div>
           <div className="relative hidden min-h-[12rem] overflow-hidden rounded-xl bg-surface md:block">
@@ -2277,6 +2294,91 @@ export function Hero(props: HeroProps) {
           ) : (
             <div aria-hidden="true" className="hidden rounded-xl bg-accent md:block" />
           )}
+        </section>
+      );
+    }
+
+    case 'festive': {
+      const side = extras[0] ?? image;
+      return (
+        <section
+          className={`store-section ${FULL_BLEED} overflow-hidden bg-[color-mix(in_oklab,var(--store-accent)_8%,var(--store-bg))]`}
+        >
+          <FestiveBorder />
+          <div className="store-container relative grid items-center gap-10 py-12 md:grid-cols-[1fr_1.25fr_1fr] lg:py-16">
+            <div className="relative mx-auto hidden w-full max-w-[17rem] md:block">
+              <div className="festive-arch relative aspect-[3/4] overflow-hidden bg-surface shadow-[0_40px_70px_-45px_rgb(0_0_0/0.6)]">
+                {image ? <Photo image={image} sizes="17rem" /> : <Wash />}
+              </div>
+            </div>
+            <div className="text-center">
+              <p className="eyebrow inline-flex items-center gap-3 text-accent">
+                <span aria-hidden="true">✦</span>
+                {shopName}
+                <span aria-hidden="true">✦</span>
+              </p>
+              <h1 className="t-display mt-5 text-[2.6rem] leading-[1.05] text-brand break-words sm:text-6xl lg:text-[4.25rem]">
+                {title}
+              </h1>
+              <div
+                aria-hidden="true"
+                className="mx-auto mt-6 flex items-center justify-center gap-3 text-accent"
+              >
+                <span className="h-px w-14 bg-current opacity-60" />
+                <svg viewBox="0 0 24 24" className="size-5" fill="currentColor">
+                  <path d="M12 2c1.2 3.6 2.6 5 6.2 6.2-3.6 1.2-5 2.6-6.2 6.2-1.2-3.6-2.6-5-6.2-6.2C9.4 7 10.8 5.6 12 2Zm0 14.5c.6 1.8 1.3 2.5 3.1 3.1-1.8.6-2.5 1.3-3.1 3.1-.6-1.8-1.3-2.5-3.1-3.1 1.8-.6 2.5-1.3 3.1-3.1Z" />
+                </svg>
+                <span className="h-px w-14 bg-current opacity-60" />
+              </div>
+              <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-zinc-600">
+                {subtitle}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Cta href={ctaHref} label={cta} className="" />
+                <Link href="/collections" className="btn btn-ghost min-h-12 px-6 py-3 text-sm">
+                  All collections
+                </Link>
+              </div>
+              <div className="festive-arch relative mx-auto mt-10 aspect-[4/5] w-full max-w-xs overflow-hidden bg-surface md:hidden">
+                {image ? <Photo image={image} sizes="20rem" /> : <Wash />}
+              </div>
+            </div>
+            <div className="relative mx-auto hidden w-full max-w-[17rem] md:mt-24 md:block">
+              <div className="festive-arch relative aspect-[3/4] overflow-hidden bg-surface shadow-[0_40px_70px_-45px_rgb(0_0_0/0.6)]">
+                {side ? <Photo image={side} sizes="17rem" /> : <Wash />}
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute -top-5 -left-5 grid size-16 place-items-center rounded-full bg-accent text-2xl text-accent-contrast shadow-lg"
+              >
+                ✿
+              </span>
+            </div>
+          </div>
+          {tiles.length ? (
+            <ul className="store-container relative flex flex-wrap justify-center gap-4 pb-12 sm:gap-6">
+              {tiles.slice(0, 5).map((tile) => (
+                <li key={tile.href}>
+                  <Link href={tile.href} className="group flex flex-col items-center gap-2">
+                    <span className="festive-arch relative h-24 w-20 overflow-hidden bg-surface ring-2 ring-[color-mix(in_oklab,var(--store-accent)_45%,transparent)] transition group-hover:ring-[var(--store-accent)] sm:h-28 sm:w-24">
+                      {tile.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={tile.image}
+                          srcSet={tile.imageSrcSet}
+                          sizes={tile.imageSrcSet ? '6rem' : undefined}
+                          alt=""
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="text-sm font-semibold text-ink">{tile.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <FestiveBorder bottom />
         </section>
       );
     }
@@ -2311,7 +2413,7 @@ export function Hero(props: HeroProps) {
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-600">{subtitle}</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Cta label={cta} className="" />
+                <Cta href={ctaHref} label={cta} className="" />
                 <Link href="/collections" className="btn btn-ghost min-h-12 px-6 py-3 text-sm">
                   Explore collections
                 </Link>
@@ -2357,7 +2459,12 @@ export function Hero(props: HeroProps) {
                 <text className="fill-current text-[11px] font-semibold tracking-[0.2em] uppercase">
                   <textPath href="#glow-ring">Shop the edit · Shop the edit ·</textPath>
                 </text>
-                <path d="M52 60h16m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.5" fill="none" />
+                <path
+                  d="M52 60h16m-6-6 6 6-6 6"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  fill="none"
+                />
               </svg>
               <Link
                 href="/collections/all"
@@ -2395,14 +2502,18 @@ export function Hero(props: HeroProps) {
               {lead ? <span className="block">{lead}</span> : null}
               <em className="block font-normal italic">{last}</em>
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-zinc-600">{subtitle}</p>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-zinc-600">
+              {subtitle}
+            </p>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             <div className="flex flex-col justify-between gap-6 rounded-3xl bg-brand p-6 text-brand-contrast sm:p-7">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="eyebrow opacity-75">Collection</p>
-                  <p className="t-title mt-3 text-2xl break-words">{first?.label ?? 'All products'}</p>
+                  <p className="t-title mt-3 text-2xl break-words">
+                    {first?.label ?? 'All products'}
+                  </p>
                 </div>
                 <span className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--store-brand-contrast)_15%,transparent)]">
                   {first?.image ? (
@@ -2429,24 +2540,25 @@ export function Hero(props: HeroProps) {
             <div className="rounded-3xl bg-[var(--store-bg)] p-6 ring-1 ring-[color-mix(in_oklab,var(--store-text)_8%,transparent)] sm:p-7">
               <p className="eyebrow text-accent">Browse</p>
               <ul className="mt-3 divide-y divide-[color-mix(in_oklab,var(--store-text)_10%,transparent)]">
-                {(rest.length ? rest.slice(0, 4) : [{ label: 'All products', href: '/collections/all' }]).map(
-                  (tile) => (
-                    <li key={tile.href}>
-                      <Link
-                        href={tile.href}
-                        className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-ink"
+                {(rest.length
+                  ? rest.slice(0, 4)
+                  : [{ label: 'All products', href: '/collections/all' }]
+                ).map((tile) => (
+                  <li key={tile.href}>
+                    <Link
+                      href={tile.href}
+                      className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-ink"
+                    >
+                      <span className="break-words">{tile.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className="grid size-8 shrink-0 place-items-center rounded-full bg-surface transition group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-contrast"
                       >
-                        <span className="break-words">{tile.label}</span>
-                        <span
-                          aria-hidden="true"
-                          className="grid size-8 shrink-0 place-items-center rounded-full bg-surface transition group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-contrast"
-                        >
-                          →
-                        </span>
-                      </Link>
-                    </li>
-                  ),
-                )}
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="relative flex min-h-[16rem] flex-col justify-end overflow-hidden rounded-3xl bg-[#111111] p-6 text-[#ffffff] sm:p-7">
@@ -2454,7 +2566,7 @@ export function Hero(props: HeroProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-[#000000b3] via-[#00000026] to-transparent" />
               <div className="relative">
                 <p className="eyebrow opacity-85">Our pick</p>
-                <Cta label={cta} variant="btn-on-image" className="mt-3" />
+                <Cta href={ctaHref} label={cta} variant="btn-on-image" className="mt-3" />
               </div>
             </div>
             <div className="flex flex-col items-start gap-5 rounded-3xl bg-accent p-5 text-accent-contrast sm:flex-row sm:items-center sm:p-6 md:col-span-3">
@@ -2488,7 +2600,7 @@ export function Hero(props: HeroProps) {
               {title}
             </h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed opacity-90">{subtitle}</p>
-            <Cta label={cta} variant="btn-on-image" />
+            <Cta href={ctaHref} label={cta} variant="btn-on-image" />
           </div>
         </section>
       ) : (
@@ -2499,9 +2611,28 @@ export function Hero(props: HeroProps) {
               {title}
             </h1>
             <p className="mt-6 max-w-xl text-lg text-zinc-600">{subtitle}</p>
-            <Cta label={cta} />
+            <Cta href={ctaHref} label={cta} />
           </div>
         </section>
       );
   }
+}
+
+/** A repeating gold motif band along the top or bottom edge of the Festive hero. */
+function FestiveBorder({ bottom = false }: { bottom?: boolean }) {
+  const id = bottom ? 'festive-motif-b' : 'festive-motif-t';
+  return (
+    <svg
+      aria-hidden="true"
+      className={`absolute inset-x-0 h-4 w-full text-accent opacity-75 ${bottom ? 'bottom-0 rotate-180' : 'top-0'}`}
+    >
+      <defs>
+        <pattern id={id} width="24" height="16" patternUnits="userSpaceOnUse">
+          <path d="M0 0h24v4c-4 0-6 2-6 6 0-4-2-6-6-6s-6 2-6 6c0-4-2-6-6-6Z" fill="currentColor" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="16" fill={`url(#${id})`} />
+    </svg>
+  );
 }
