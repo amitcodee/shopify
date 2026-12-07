@@ -195,7 +195,7 @@ export type ThemeSettings = z.output<typeof themeSettingsSchema>;
 export function homeSlots(
   settings: Pick<ThemeSettings, 'sectionOrder' | 'blocks'>,
 ): ({ kind: 'section'; id: HomeSection } | { kind: 'block'; id: BlockId; block: ThemeBlock })[] {
-  const byId = new Map(settings.blocks.map((b) => [b.id as string, b]));
+  const byId = new Map(settings.blocks.map((b) => [b.id, b]));
   const placed = new Set<string>();
   const slots: ReturnType<typeof homeSlots> = [];
   for (const id of settings.sectionOrder) {

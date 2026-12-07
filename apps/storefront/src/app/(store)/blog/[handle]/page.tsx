@@ -42,7 +42,12 @@ export async function generateMetadata({
     const url = `${siteUrl()}${path}`;
     const base = marketingMetadata(path);
     const photo = PHOTOS[article.photo];
-    const image = { url: `${siteUrl()}/media/marketing/${article.photo}.webp`, width: photo.w, height: photo.h, alt: photo.alt };
+    const image = {
+      url: `${siteUrl()}/media/marketing/${article.photo}.webp`,
+      width: photo.w,
+      height: photo.h,
+      alt: photo.alt,
+    };
     return {
       ...base,
       authors: [{ name: BRAND.name, url: `${siteUrl()}/about` }],
@@ -170,7 +175,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ handl
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@graph': graph }) }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({ '@context': 'https://schema.org', '@graph': graph }),
+        }}
       />
       <article>
         <header className="mx-auto max-w-3xl text-center">
@@ -192,7 +199,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ handl
           </nav>
           <h1 className="page-title t-title mt-5 text-balance">{post.title}</h1>
           {post.excerpt ? (
-            <p data-summary className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-zinc-600">
+            <p
+              data-summary
+              className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-zinc-600"
+            >
               {post.excerpt}
             </p>
           ) : null}
@@ -268,7 +278,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ handl
       </article>
 
       {post.related.length > 0 ? (
-        <section aria-labelledby="related-heading" className="mx-auto mt-20 max-w-5xl border-t border-zinc-200 pt-12">
+        <section
+          aria-labelledby="related-heading"
+          className="mx-auto mt-20 max-w-5xl border-t border-zinc-200 pt-12"
+        >
           <h2 id="related-heading" className="t-title text-2xl">
             Keep reading
           </h2>

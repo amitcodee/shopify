@@ -245,6 +245,26 @@ describe('Shipping, taxes, discounts, domains, themes', () => {
         (d: { code: string }) => d.code === 'ONCE',
       ).usedCount as number;
     expect(await usedCount()).toBe(0);
+
+    // SEC-02: while that order waits for payment it holds ONCE's only use, so a second unpaid
+    // order cannot take the same discount.
+    const rival = (await sf('post', '/cart').expect(201)).body.token as string;
+    const rivalVariant = await ctx.platform.productVariant.findFirstOrThrow({
+      where: { storeId: merchant.store.id },
+    });
+    await sf('post', '/cart/lines', { cart: rival })
+      .send({ variantId: rivalVariant.id, quantity: 1 })
+      .expect(201);
+    const held = await sf('post', '/checkout', { cart: rival })
+      .send({
+        email: 'c@example.com',
+        shippingAddress: address('US'),
+        discountCode: 'ONCE',
+        idempotencyKey: randomUUID(),
+      })
+      .expect(400);
+    expect(held.body.detail).toMatch(/usage limit/);
+
     await payMock(sf, placed.body.paymentUrl);
     expect(await usedCount()).toBe(1);
 

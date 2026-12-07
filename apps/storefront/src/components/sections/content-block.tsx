@@ -1,9 +1,4 @@
-import {
-  type ThemeBlock,
-  type ThemeBlockOf,
-  type ThemeSettings,
-  youtubeId,
-} from '@repo/contracts';
+import { type ThemeBlock, type ThemeBlockOf, type ThemeSettings, youtubeId } from '@repo/contracts';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import {

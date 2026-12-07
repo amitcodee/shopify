@@ -13,4 +13,6 @@ Content must stay honest: no fake customers, testimonials, logos, ratings or sta
 
 They may interrupt a long build/test run — when interrupted, stop and ask how to proceed rather than retrying.
 
-Related: [[shopify-clone-progress]], [[shopify-dev-environment]].
+Work only in `D:\shopify`: no extra git worktrees or copy folders (2026-12-07: "ek hi folder mai kam kro"). They also switch machines (desktop and laptop), so anything worth keeping goes into committed `memory/` and gets pushed.
+
+Related: [[production-audit-2026-12]], [[shopify-clone-progress]], [[shopify-dev-environment]].

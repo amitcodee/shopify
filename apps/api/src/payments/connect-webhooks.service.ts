@@ -5,6 +5,7 @@ import { PLATFORM_DB } from '../database/database.module.js';
 import { CONNECT_PROVIDERS, type ConnectProvider } from './connect-provider.js';
 import { PaymentAccountsService } from './payment-accounts.service.js';
 import { InvalidWebhookError } from './payment-provider.js';
+import { claimWebhookReceipt } from './webhook-receipts.js';
 
 /**
  * Verifies, de-duplicates and applies Connect (connected-account) webhooks. Same contract as
@@ -38,11 +39,9 @@ export class ConnectWebhooksService {
 
     // Own namespace in WebhookEvent: Connect and payment endpoints have separate event streams.
     const key = { provider: `${providerName}-connect`, eventId: outcome.eventId };
-    const inserted = await this.db.webhookEvent.createMany({
-      data: [{ ...key, type: outcome.type }],
-      skipDuplicates: true,
-    });
-    if (inserted.count === 0) return { received: true, duplicate: true };
+    if ((await claimWebhookReceipt(this.db, key, outcome.type)) === 'duplicate') {
+      return { received: true, duplicate: true };
+    }
 
     try {
       await this.accounts.applyWebhook(providerName, outcome);

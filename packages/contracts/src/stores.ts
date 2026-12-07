@@ -71,7 +71,11 @@ export const ONBOARDING_SOURCES = [
 export const ONBOARDING_STAGES = [
   { id: 'starting', label: 'Just starting', text: 'I have an idea or products, not yet selling.' },
   { id: 'offline', label: 'Selling in person', text: 'I have a shop, stall or sell at events.' },
-  { id: 'social', label: 'Selling on social media', text: 'Instagram, WhatsApp or Facebook orders.' },
+  {
+    id: 'social',
+    label: 'Selling on social media',
+    text: 'Instagram, WhatsApp or Facebook orders.',
+  },
   { id: 'online', label: 'Selling online already', text: 'Marketplaces or another website.' },
 ] as const;
 export const ONBOARDING_CHANNELS = [
@@ -88,7 +92,10 @@ const ids = <T extends readonly { id: string }[]>(list: T) =>
 export const onboardingAnswersSchema = z.strictObject({
   heardFrom: z.enum(ids(ONBOARDING_SOURCES)).optional(),
   stage: z.enum(ids(ONBOARDING_STAGES)).optional(),
-  channels: z.array(z.enum(ids(ONBOARDING_CHANNELS))).max(ONBOARDING_CHANNELS.length).optional(),
+  channels: z
+    .array(z.enum(ids(ONBOARDING_CHANNELS)))
+    .max(ONBOARDING_CHANNELS.length)
+    .optional(),
   industry: z.string().trim().max(40).optional(),
 });
 export type OnboardingAnswers = z.infer<typeof onboardingAnswersSchema>;

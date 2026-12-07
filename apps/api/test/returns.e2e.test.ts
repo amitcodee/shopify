@@ -7,6 +7,7 @@ import {
   createTestApp,
   merchantWithStore,
   payMock,
+  registerCustomer,
   resetDatabase,
   storefrontClient,
   type TestContext,
@@ -45,15 +46,11 @@ describe('Returns', () => {
       .set(m.auth)
       .send({ title: 'Mug', status: 'ACTIVE', variants: [{ price: 1000, inventoryQuantity: 10 }] })
       .expect(201);
-    const customer = (
-      await sf('post', '/customers/register')
-        .send({
-          name: 'Grace',
-          email: `grace-${randomUUID().slice(0, 6)}@example.com`,
-          password: 'grace-password-123',
-        })
-        .expect(201)
-    ).body.session.token as string;
+    const customer = await registerCustomer(ctx, sf, {
+      name: 'Grace',
+      email: `grace-${randomUUID().slice(0, 6)}@example.com`,
+      password: 'grace-password-123',
+    });
     const cart = (await sf('post', '/cart').expect(201)).body.token as string;
     await sf('post', '/cart/lines', { cart })
       .send({ variantId: product.body.variants[0].id, quantity })
@@ -169,12 +166,11 @@ describe('Returns', () => {
     await ctx.http().post(`${o.admin}/returns/${first.body.id}/approve`).set(o.m.auth).expect(409);
 
     // Someone else's account cannot see or return the order.
-    const stranger = (
-      await o
-        .sf('post', '/customers/register')
-        .send({ name: 'Eve', email: 'eve@example.com', password: 'eve-password-123' })
-        .expect(201)
-    ).body.session.token as string;
+    const stranger = await registerCustomer(ctx, o.sf, {
+      name: 'Eve',
+      email: 'eve@example.com',
+      password: 'eve-password-123',
+    });
     await o
       .sf('post', `/customers/me/orders/${o.number}/returns`, { customer: stranger })
       .send({ lines: [{ orderLineId: o.lineId, quantity: 1, reason: 'OTHER' }] })

@@ -123,7 +123,7 @@ instead of Caddy:
 ### makeeshop.in (production domain)
 
 - DNS at the registrar: `A makeeshop.in`, `A www`, `A admin`, `A api`, `A demo` → the server IP
-  (`200.234.38.152`); `A *` → the same IP so every store subdomain resolves. See "Store
+  (the server's public IP); `A *` → the same IP so every store subdomain resolves. See "Store
   subdomains" below for HTTPS on new store addresses.
 - Variables: `ROOT_DOMAIN=makeeshop.in`, `APP_STAGE=staging` until Postmark is configured
   (`APP_STAGE=production` refuses the local mailbox), optional `GOOGLE_SITE_VERIFICATION` and
@@ -136,6 +136,7 @@ instead of Caddy:
 - Storefront domains: `https://makeeshop.in:3000,https://www.makeeshop.in:3000,https://demo.makeeshop.in:3000`.
 - After the first deploy: submit `https://makeeshop.in/sitemap.xml` in Google Search Console and
   Bing Webmaster Tools; `/llms.txt` describes the product to AI assistants.
+
 4. Deploy, then seed demo data once from the API container's terminal: `node dist/seed.js`.
 
 ### Store subdomains (`<store>.makeeshop.in`)
@@ -163,12 +164,12 @@ Three pieces, all one-time:
      first attempt failed: Hostinger's nameservers publish the TXT record slowly)
    - `environment:` `HOSTINGER_API_TOKEN=<token from hPanel → API>` (set only in Coolify),
      `HOSTINGER_PROPAGATION_TIMEOUT=900`, `HOSTINGER_POLLING_INTERVAL=15`, `HOSTINGER_TTL=300`
-   Working since 2026-12-05: `*.makeeshop.in` from Let's Encrypt, issued about 3 minutes after
-   a proxy restart. Coolify's TLS Certificates page lists only `acme.json`, so the wildcard
-   (in `acme-dns.json`) does not appear there.
-   Save, then Restart Proxy. If the proxy logs `unrecognized DNS provider`, move the domain's
-   DNS to Cloudflare (provider `cloudflare`, `CF_DNS_API_TOKEN` scoped to this zone).
-   Without this step store addresses still route, but browsers show a certificate warning.
+     Working since 2026-12-05: `*.makeeshop.in` from Let's Encrypt, issued about 3 minutes after
+     a proxy restart. Coolify's TLS Certificates page lists only `acme.json`, so the wildcard
+     (in `acme-dns.json`) does not appear there.
+     Save, then Restart Proxy. If the proxy logs `unrecognized DNS provider`, move the domain's
+     DNS to Cloudflare (provider `cloudflare`, `CF_DNS_API_TOKEN` scoped to this zone).
+     Without this step store addresses still route, but browsers show a certificate warning.
 
 The API also forgets its cached "no store at this host" answer when a store is created, so an
 address opened before the store existed works immediately afterwards.

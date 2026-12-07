@@ -42,7 +42,6 @@ export class CustomerAuthService {
     host: string,
     input: z.output<typeof customerRegisterInputSchema>,
   ): Promise<CustomerRegisterResult> {
-    const passwordHash = await this.passwords.hash(input.password);
     return this.tenantDb.run(shop.id, async (tx) => {
       const existing = await tx.customer.findUnique({
         where: { storeId_email: { storeId: shop.id, email: input.email } },
@@ -55,19 +54,19 @@ export class CustomerAuthService {
         await this.sendLink(tx, shop, host, existing, 'ACTIVATE');
         return { status: 'activation_sent' as const };
       }
+      // New email: same rule. Orders are matched to accounts by email, so an account that never
+      // proved its address could collect a real owner's later guest orders (SEC-01). The account
+      // starts without a password; the emailed link sets it and signs the customer in.
       const customer = await tx.customer.create({
         data: {
           storeId: shop.id,
           email: input.email,
           name: input.name,
-          passwordHash,
           acceptsMarketing: input.acceptsMarketing,
         },
       });
-      return {
-        status: 'created' as const,
-        session: await this.createSession(tx, shop.id, customer),
-      };
+      await this.sendLink(tx, shop, host, customer, 'ACTIVATE');
+      return { status: 'activation_sent' as const };
     });
   }
 

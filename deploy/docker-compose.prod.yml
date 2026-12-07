@@ -16,7 +16,9 @@ services:
     restart: unless-stopped
     env_file: env/postgres.env
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Postgres 18 images keep data in /var/lib/postgresql/18/docker: mount the parent, as in
+      # docker-compose.coolify.yml, or the data lands in an anonymous volume.
+      - pgdata:/var/lib/postgresql
       - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
     # Conservative tuning for a shared 2-4 GB host; raise shared_buffers to ~25% of RAM on a
     # dedicated one. Slow statements (>1 s) and lock waits are logged for diagnosis.

@@ -9,6 +9,7 @@ import {
   createStore,
   createTestApp,
   payMock,
+  registerCustomer,
   resetDatabase,
   signup,
   storefrontClient,
@@ -49,15 +50,11 @@ describe('Product reviews', () => {
     const variantId = product.body.variants[0].id as string;
 
     async function register(name: string) {
-      return (
-        await sf('post', '/customers/register')
-          .send({
-            name,
-            email: `${name.split(' ')[0]!.toLowerCase()}-${randomUUID().slice(0, 6)}@example.com`,
-            password: 'review-password-123',
-          })
-          .expect(201)
-      ).body.session.token as string;
+      return registerCustomer(ctx, sf, {
+        name,
+        email: `${name.split(' ')[0]!.toLowerCase()}-${randomUUID().slice(0, 6)}@example.com`,
+        password: 'review-password-123',
+      });
     }
     async function buy(customer: string) {
       const cart = (await sf('post', '/cart').expect(201)).body.token as string;
@@ -281,11 +278,11 @@ describe('Product reviews', () => {
       .send({ ...apps, productReviews: { enabled: true, autoPublish: false } })
       .expect(200);
     const email = `meera-${randomUUID().slice(0, 6)}@example.com`;
-    const customer = (
-      await sf('post', '/customers/register')
-        .send({ name: 'Meera Nair', email, password: 'review-password-123' })
-        .expect(201)
-    ).body.session.token as string;
+    const customer = await registerCustomer(ctx, sf, {
+      name: 'Meera Nair',
+      email,
+      password: 'review-password-123',
+    });
     const cart = (await sf('post', '/cart').expect(201)).body.token as string;
     await sf('post', '/cart/lines', { cart }).send({ variantId, quantity: 1 }).expect(201);
     const placed = await sf('post', '/checkout', { cart, customer })
@@ -393,11 +390,11 @@ describe('Product reviews', () => {
       .expect(200);
 
     const email = `lin-${randomUUID().slice(0, 6)}@example.com`;
-    const customer = (
-      await sf('post', '/customers/register')
-        .send({ name: 'Lin Wu', email, password: 'review-password-123' })
-        .expect(201)
-    ).body.session.token as string;
+    const customer = await registerCustomer(ctx, sf, {
+      name: 'Lin Wu',
+      email,
+      password: 'review-password-123',
+    });
     const cart = (await sf('post', '/cart').expect(201)).body.token as string;
     await sf('post', '/cart/lines', { cart }).send({ variantId: mug, quantity: 1 }).expect(201);
     await sf('post', '/cart/lines', { cart }).send({ variantId: bowl, quantity: 2 }).expect(201);

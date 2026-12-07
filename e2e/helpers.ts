@@ -36,6 +36,14 @@ export function emailLinkToken(purpose: 'verify-email' | 'reset-password', email
   });
 }
 
+/** Token of the newest emailed storefront link (random tokens, e.g. account activation). */
+export function outboxLinkToken(email: string, pathPrefix: string): string {
+  return execFileSync(process.execPath, ['scripts/outbox-link-token.js', email, pathPrefix], {
+    cwd: 'packages/db',
+    encoding: 'utf8',
+  });
+}
+
 /** Opens the verification link and confirms; lands on store onboarding. */
 export async function verifyEmail(page: Page, email: string) {
   await page.goto(`${ADMIN_URL}/verify-email/${emailLinkToken('verify-email', email)}`);

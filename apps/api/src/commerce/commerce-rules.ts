@@ -125,6 +125,31 @@ export class DiscountRules {
   }
 
   /**
+   * Holds one use of a limited code for an order being placed. Uses are counted when an order
+   * leaves PENDING_PAYMENT (paid, free or cash on delivery confirmed), so orders still waiting
+   * for payment count as held: without this, any number of unpaid orders could each pass the
+   * limit check before the first one is paid. The row lock serialises concurrent checkouts.
+   * Holds end on their own when the order is paid (the use is then counted), cancelled or expired.
+   */
+  async reserve(tx: TenantTx, storeId: string, discountId: string): Promise<boolean> {
+    const [locked] = await tx.$queryRaw<
+      { code: string; usageLimit: number | null; usedCount: number }[]
+    >`SELECT code, "usageLimit", "usedCount" FROM "DiscountCode"
+      WHERE id = ${discountId}::uuid AND "storeId" = ${storeId}::uuid FOR UPDATE`;
+    if (!locked) return false;
+    if (locked.usageLimit === null) return true;
+    const held = await tx.order.count({
+      where: {
+        storeId,
+        discountCode: locked.code,
+        status: 'PENDING_PAYMENT',
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+    });
+    return locked.usedCount + held < locked.usageLimit;
+  }
+
+  /**
    * Counts a redemption once the order is paid, so unpaid checkouts cannot burn limited codes.
    * The payment has already succeeded, so the count is capped at the limit instead of failing.
    */

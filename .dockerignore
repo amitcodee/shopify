@@ -11,3 +11,12 @@ packages/db/src/generated
 test-results
 playwright-report
 .git
+# Deploy-time secrets and local notes never belong in an image layer (COPY . . in the build stage).
+**/*.env
+deploy/env
+.coolify-token
+**/*.pem
+**/*.key
+audit-evidence
+memory
+reports

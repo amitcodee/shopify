@@ -559,8 +559,8 @@ export class OrderLifecycle {
         where: { id: paymentId },
         data: { status: 'SUCCEEDED', providerPaymentId: outcome.providerPaymentId },
       });
-      if (order.discountCode) await this.discounts.redeem(tx, storeId, order.discountCode);
 
+      // A cancelled order does not use up its discount code, even when a late payment lands.
       if (order.status === 'CANCELLED') {
         await tx.order.update({
           where: { id: order.id },
@@ -576,10 +576,26 @@ export class OrderLifecycle {
         return;
       }
 
-      await tx.order.update({
-        where: { id: order.id },
+      // Each attempt has its own Payment row, so the row lock above does not stop a second
+      // capture for the same order. Claim the order's single unpaid -> paid transition: a
+      // concurrent claim waits on the order row, then matches nothing, so the side effects below
+      // (discount use, invoice, gift cards, webhook, emails) run once per order.
+      const claimed = await tx.order.updateMany({
+        where: { id: order.id, storeId, paidAt: null, status: { not: 'CANCELLED' } },
         data: { status: 'OPEN', financialStatus: 'PAID', paidAt: new Date(), expiresAt: null },
       });
+      if (claimed.count === 0) {
+        await this.event(
+          tx,
+          storeId,
+          order.id,
+          'duplicate_payment',
+          'A second payment arrived for an order that is already paid. Refund it from the order page.',
+        );
+        this.logger.warn(`Duplicate payment ${paymentId} on order ${order.id}`);
+        return;
+      }
+      if (order.discountCode) await this.discounts.redeem(tx, storeId, order.discountCode);
       if (order.cartId) await tx.cart.deleteMany({ where: { id: order.cartId, storeId } });
       await this.completeDraft(tx, storeId, order.id);
       await this.event(tx, storeId, order.id, 'paid', 'Payment received.');

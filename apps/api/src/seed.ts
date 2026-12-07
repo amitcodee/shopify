@@ -112,8 +112,15 @@ async function main(): Promise<void> {
   }
 
   console.log('Seed complete:');
-  console.log(`  super-admin  ${ADMIN.email} / ${ADMIN.password}`);
-  console.log(`  merchant     ${MERCHANT.email} / ${MERCHANT.password}  (store "demo")`);
+  // Passwords from SEED_* come from the deploy environment: never echo them into container logs.
+  const shown = (fromEnv: string | undefined, password: string) =>
+    fromEnv ? '(password from environment)' : password;
+  console.log(
+    `  super-admin  ${ADMIN.email} / ${shown(process.env.SEED_ADMIN_PASSWORD, ADMIN.password)}`,
+  );
+  console.log(
+    `  merchant     ${MERCHANT.email} / ${shown(process.env.SEED_MERCHANT_PASSWORD, MERCHANT.password)}  (store "demo")`,
+  );
 }
 
 main()

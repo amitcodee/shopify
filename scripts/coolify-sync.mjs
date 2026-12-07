@@ -12,7 +12,18 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const BASE = process.env.COOLIFY_URL ?? 'http://200.234.38.152:8000';
+// No default: the panel address is not kept in this public repo, and the token must only travel
+// over HTTPS.
+const BASE = process.env.COOLIFY_URL;
+if (!BASE) {
+  console.error('Set COOLIFY_URL to the Coolify panel address (https://...).');
+  process.exit(1);
+}
+// Plain HTTP sends the API token in clear text: allowed only on purpose, until the panel has TLS.
+if (!BASE.startsWith('https://') && process.env.COOLIFY_ALLOW_HTTP !== '1') {
+  console.error('COOLIFY_URL is not https. Put the panel behind TLS, or set COOLIFY_ALLOW_HTTP=1.');
+  process.exit(1);
+}
 const NAME = process.env.COOLIFY_RESOURCE ?? 'shopify';
 // `none` keeps the Razorpay offer off: trial subscribers (most merchants) cannot use it anyway, and
 // the intro price reaches everyone through the separate intro mandate.
@@ -69,7 +80,11 @@ const [apps, services] = await Promise.all([
 const candidates = [
   ...apps.map((r) => ({ kind: 'applications', r })),
   ...services.map((r) => ({ kind: 'services', r })),
-].filter(({ r }) => String(r.name ?? '').toLowerCase().startsWith(NAME));
+].filter(({ r }) =>
+  String(r.name ?? '')
+    .toLowerCase()
+    .startsWith(NAME),
+);
 if (candidates.length !== 1) {
   console.error(
     `Expected one resource named ${NAME}*, found: ${candidates.map(({ r }) => r.name).join(', ') || 'none'}`,

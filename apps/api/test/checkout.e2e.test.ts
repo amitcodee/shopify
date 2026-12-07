@@ -11,6 +11,7 @@ import {
 import {
   createTestApp,
   merchantWithStore,
+  registerCustomer,
   resetDatabase,
   storefrontClient,
   type TestContext,
@@ -222,6 +223,92 @@ describe('Checkout, payments & orders', () => {
     await sf('get', `/orders/${token.slice(0, -2)}xx`).expect(404);
     const other = await setup();
     await other.sf('get', `/orders/${token}`).expect(404);
+  });
+
+  it('a second successful payment for one order runs the paid side effects only once (SEC-04)', async () => {
+    const { sf, variantId, merchant } = await setup();
+    const cart = await cartWith(sf, variantId, 1);
+    const placed = await checkout(sf, cart).expect(201);
+    const first = await ctx.platform.payment.findFirstOrThrow({
+      where: { storeId: merchant.store.id },
+    });
+    // A second attempt for the same order, as a shopper retrying from another tab would open.
+    await ctx.platform.payment.create({
+      data: {
+        storeId: first.storeId,
+        orderId: first.orderId,
+        provider: first.provider,
+        providerRef: 'mockpay_second_attempt',
+        amount: first.amount,
+        currency: first.currency,
+        returnUrl: first.returnUrl,
+      },
+    });
+
+    await pay(sf, placed.body.paymentUrl);
+    await sf('post', '/checkout/mock-payments/mockpay_second_attempt')
+      .send({ outcome: 'succeed' })
+      .expect(200);
+    while ((await outbox.processBatch()) > 0);
+
+    const order = await ctx.platform.order.findUniqueOrThrow({
+      where: { id: first.orderId },
+      include: { payments: true, events: true },
+    });
+    // Both captures stay visible (the second must be refunded), but the order is paid once.
+    expect(order.payments.map((p) => p.status).sort()).toEqual(['SUCCEEDED', 'SUCCEEDED']);
+    expect(order.events.filter((e) => e.type === 'paid')).toHaveLength(1);
+    expect(order.events.filter((e) => e.type === 'duplicate_payment')).toHaveLength(1);
+    const toShopper = mailbox.sent.filter((m) => m.to === 'ada@example.com');
+    expect(toShopper).toHaveLength(1);
+  });
+
+  it('a webhook receipt left unprocessed by a crash does not swallow the retry (SEC-05)', async () => {
+    const { sf, variantId, merchant } = await setup();
+    const cart = await cartWith(sf, variantId, 1);
+    const placed = await checkout(sf, cart).expect(201);
+    const reference = placed.body.paymentUrl.split('/checkout/pay/')[1];
+    const provider = new MockPaymentProvider(
+      process.env.MOCK_PAYMENT_WEBHOOK_SECRET ?? 'mock-sandbox-webhook-secret',
+    );
+    const webhook = provider.buildWebhook(reference, 'succeed', 2500, 'USD');
+    const eventId = (JSON.parse(webhook.body.toString()) as { id: string }).id;
+    const send = () =>
+      ctx
+        .http()
+        .post('/api/v1/webhooks/payments/mock')
+        .set(MOCK_SIGNATURE_HEADER, webhook.signature)
+        .set('content-type', 'application/json')
+        .send(webhook.body.toString());
+
+    // A receipt from an earlier delivery whose process died before finishing.
+    await ctx.platform.webhookEvent.create({
+      data: { provider: 'mock', eventId, type: 'payment.succeeded', receivedAt: new Date(0) },
+    });
+    // One still inside its lease is in flight: ask the provider to retry instead of dropping it.
+    const fresh = provider.buildWebhook(reference, 'succeed', 2500, 'USD');
+    const freshId = (JSON.parse(fresh.body.toString()) as { id: string }).id;
+    await ctx.platform.webhookEvent.create({
+      data: { provider: 'mock', eventId: freshId, type: 'payment.succeeded' },
+    });
+    await ctx
+      .http()
+      .post('/api/v1/webhooks/payments/mock')
+      .set(MOCK_SIGNATURE_HEADER, fresh.signature)
+      .set('content-type', 'application/json')
+      .send(fresh.body.toString())
+      .expect(503);
+
+    expect((await send().expect(200)).body).toEqual({ received: true });
+    const order = await ctx.platform.order.findFirstOrThrow({
+      where: { storeId: merchant.store.id },
+    });
+    expect(order.financialStatus).toBe('PAID');
+    const receipt = await ctx.platform.webhookEvent.findUniqueOrThrow({
+      where: { provider_eventId: { provider: 'mock', eventId } },
+    });
+    expect(receipt.processedAt).not.toBeNull();
+    expect((await send().expect(200)).body).toEqual({ received: true, duplicate: true });
   });
 
   it('webhooks: rejects bad signatures, ignores duplicates, and refuses mismatched amounts', async () => {
@@ -448,11 +535,22 @@ describe('Checkout, payments & orders', () => {
 
   it('customer accounts: register, sign in, see own orders; guests must verify email first', async () => {
     const { sf, variantId, host } = await setup();
-    const registered = await sf('post', '/customers/register')
-      .send({ name: 'Grace', email: 'grace@example.com', password: 'grace-password-123' })
+    // SEC-01: registering a brand-new email gives no session and no usable password until the
+    // emailed link is opened, so nobody can claim an address (and its future orders) they do not own.
+    const squatted = await sf('post', '/customers/register')
+      .send({ name: 'Mallory', email: 'victim@example.com', password: 'mallory-password-1' })
       .expect(201);
-    expect(registered.body.status).toBe('created');
-    const customer = registered.body.session.token as string;
+    expect(squatted.body).toEqual({ status: 'activation_sent' });
+    await sf('post', '/customers/login')
+      .send({ email: 'victim@example.com', password: 'mallory-password-1' })
+      .expect(401);
+
+    const customer = await registerCustomer(ctx, sf, {
+      name: 'Grace',
+      email: 'grace@example.com',
+      password: 'grace-password-123',
+    });
+    mailbox.sent.length = 0;
 
     const cart = await cartWith(sf, variantId, 1);
     const placed = await sf('post', '/checkout', { cart, customer })

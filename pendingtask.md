@@ -3,12 +3,12 @@
 Updated 2026-11-12. Staging is live on Coolify (200.234.38.152:8000 → Student Projects →
 production → resource `shopify:master-…`, compose `deploy/docker-compose.coolify.yml`).
 
-| What | URL |
-| --- | --- |
-| Marketing + pricing | https://shop.200.234.38.152.sslip.io/pricing |
-| Demo store | https://demo.shop.200.234.38.152.sslip.io |
-| Merchant admin | https://admin.shop.200.234.38.152.sslip.io |
-| API health | https://api.shop.200.234.38.152.sslip.io/api/v1/health/ready |
+| What                | URL                                                          |
+| ------------------- | ------------------------------------------------------------ |
+| Marketing + pricing | https://shop.200.234.38.152.sslip.io/pricing                 |
+| Demo store          | https://demo.shop.200.234.38.152.sslip.io                    |
+| Merchant admin      | https://admin.shop.200.234.38.152.sslip.io                   |
+| API health          | https://api.shop.200.234.38.152.sslip.io/api/v1/health/ready |
 
 Logins: `merchant@example.com` and `admin@example.com`. Passwords are the `SEED_MERCHANT_PASSWORD`
 and `SEED_ADMIN_PASSWORD` values in Coolify → resource → Environment Variables.

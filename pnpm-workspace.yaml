@@ -35,4 +35,4 @@ overrides:
   # @sentry/bundler-plugins and typescript-estree (which moves to minimatch 11 in later releases).
   'cross-spawn@>=7.0.0 <7.1.0': '^7.1.2'
   'glob@>=13.0.5 <14.0.6': '^14.0.7'
-  'minimatch@>=10.0.0 <11.0.8': '^11.0.10'
+  'minimatch@>=10.0.0 <11.0.10': '^11.0.10'

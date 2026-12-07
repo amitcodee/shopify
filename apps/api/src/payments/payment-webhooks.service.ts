@@ -11,6 +11,9 @@ import {
   type WebhookOutcome,
 } from './payment-provider.js';
 import { StoreGatewaysService } from './store-gateways/store-gateways.service.js';
+import { claimWebhookReceipt } from './webhook-receipts.js';
+
+export { WebhookInFlightError } from './webhook-receipts.js';
 
 /**
  * Verifies, de-duplicates and applies payment-provider webhooks. A webhook is only "consumed"
@@ -113,11 +116,12 @@ export class PaymentWebhooksService {
       byPaymentId: (id: string) => Promise<{ id: string; storeId: string } | null>;
     },
   ): Promise<{ received: true; duplicate?: true }> {
-    const inserted = await this.db.webhookEvent.createMany({
-      data: [{ provider: eventKey, eventId: outcome.eventId, type: outcome.type }],
-      skipDuplicates: true,
-    });
-    if (inserted.count === 0) return { received: true, duplicate: true };
+    const claim = await claimWebhookReceipt(
+      this.db,
+      { provider: eventKey, eventId: outcome.eventId },
+      outcome.type,
+    );
+    if (claim === 'duplicate') return { received: true, duplicate: true };
 
     try {
       if (outcome.kind === 'refund_updated') {

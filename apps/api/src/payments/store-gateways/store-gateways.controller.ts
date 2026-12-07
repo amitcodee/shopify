@@ -40,7 +40,7 @@ import { ApiZodBody, ZodPipe } from '../../common/zod.js';
 import { PLATFORM_DB } from '../../database/database.module.js';
 import { RequirePermission, StoreAccessGuard } from '../../tenancy/store-access.guard.js';
 import { InvalidWebhookError } from '../payment-provider.js';
-import { PaymentWebhooksService } from '../payment-webhooks.service.js';
+import { PaymentWebhooksService, WebhookInFlightError } from '../payment-webhooks.service.js';
 import { StoreGatewaysService } from './store-gateways.service.js';
 
 function gatewayId(value: string): StoreGatewayId {
@@ -240,7 +240,12 @@ export class StoreGatewayPublicController {
       }
       throw error;
     }
-    await this.webhooks.applyStoreGateway(storeId, id, outcome);
+    try {
+      await this.webhooks.applyStoreGateway(storeId, id, outcome);
+    } catch (error) {
+      // The gateway's webhook is applying this same result right now: show the order anyway.
+      if (!(error instanceof WebhookInFlightError)) throw error;
+    }
     const reference =
       outcome.kind === 'payment_succeeded' || outcome.kind === 'payment_failed'
         ? outcome.providerRef

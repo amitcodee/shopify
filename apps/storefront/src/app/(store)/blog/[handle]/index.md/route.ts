@@ -1,5 +1,9 @@
 import { BRAND, blogBlocksToMarkdown, type StorefrontBlogPost } from '@repo/contracts';
-import { articleReadingMinutes, articleWordCount, findMarketingArticle } from '@/components/landing/blog-data';
+import {
+  articleReadingMinutes,
+  articleWordCount,
+  findMarketingArticle,
+} from '@/components/landing/blog-data';
 import { isNotFound, requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
@@ -45,12 +49,16 @@ export async function GET(
               ...section.table.rows.map((row) => `| ${row.join(' | ')} |`),
             ]
           : []),
-        ...(section.links ?? []).map((link) =>
-          `- [${link.label}](${link.href.startsWith('http') ? link.href : `${origin}${link.href}`})`,
+        ...(section.links ?? []).map(
+          (link) =>
+            `- [${link.label}](${link.href.startsWith('http') ? link.href : `${origin}${link.href}`})`,
         ),
       ]),
       ...(article.faqs.length
-        ? ['## Frequently asked questions', ...article.faqs.flatMap((faq) => [`### ${faq.q}`, faq.a])]
+        ? [
+            '## Frequently asked questions',
+            ...article.faqs.flatMap((faq) => [`### ${faq.q}`, faq.a]),
+          ]
         : []),
       '## Related articles',
       ...article.related.flatMap((slug) => {

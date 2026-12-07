@@ -8,14 +8,22 @@ const sellingGuideSlugs = [
   'inventory-management-small-online-store',
 ];
 
-test('selling guides are discoverable, readable without JavaScript and consistent across formats', async ({ browser, baseURL, request }) => {
+test('selling guides are discoverable, readable without JavaScript and consistent across formats', async ({
+  browser,
+  baseURL,
+  request,
+}) => {
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const sitemapXml = await sitemap.text();
   const feed = await request.get('/blog/feed.xml');
   expect(feed.status()).toBe(200);
   const feedXml = await feed.text();
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
   const page = await context.newPage();
   const internalLinks = new Set<string>();
   const titles = new Set<string>();
@@ -39,18 +47,31 @@ test('selling guides are discoverable, readable without JavaScript and consisten
       expect(new URL(image!).pathname).toMatch(/^\/media\/marketing\/.+\.webp$/);
       const imageResponse = await request.get(new URL(image!).pathname);
       expect(imageResponse.status()).toBe(200);
-      const graph = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.flatMap((node) => {
-        const data = JSON.parse(node.textContent ?? '{}');
-        return data['@graph'] ?? [data];
-      }));
+      const graph = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+        nodes.flatMap((node) => {
+          const data = JSON.parse(node.textContent ?? '{}');
+          return data['@graph'] ?? [data];
+        }),
+      );
       const article = graph.find((item) => item['@type'] === 'BlogPosting');
       expect(article.headline).toBe(title);
       expect(article.image).toContain(image);
       await expect(page.locator('a[rel="author"]')).toHaveText(article.author.name);
-      await expect(page.locator('a[rel="author"]')).toHaveAttribute('href', new URL(article.author.url).pathname);
-      await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', article.datePublished);
-      await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute('content', article.dateModified);
-      expect(sitemapXml).toContain(`<loc>${canonical}</loc>\n<lastmod>${article.dateModified}</lastmod>`);
+      await expect(page.locator('a[rel="author"]')).toHaveAttribute(
+        'href',
+        new URL(article.author.url).pathname,
+      );
+      await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute(
+        'content',
+        article.datePublished,
+      );
+      await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute(
+        'content',
+        article.dateModified,
+      );
+      expect(sitemapXml).toContain(
+        `<loc>${canonical}</loc>\n<lastmod>${article.dateModified}</lastmod>`,
+      );
       expect(feedXml).toContain(`<link>${canonical}</link>`);
       const markdown = await request.get(`${path}/index.md`);
       expect(markdown.status()).toBe(200);
@@ -65,8 +86,13 @@ test('selling guides are discoverable, readable without JavaScript and consisten
         await expect(item.locator('p')).toBeVisible();
         await expect(item.locator('p')).toHaveText(question.acceptedAnswer.text);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      for (const href of await page.locator('article a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) internalLinks.add(href);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+      for (const href of await page
+        .locator('article a[href^="/"]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')!)))
+        internalLinks.add(href);
     }
     for (const path of internalLinks) {
       expect((await request.get(path)).status(), `Broken guide link: ${path}`).toBe(200);

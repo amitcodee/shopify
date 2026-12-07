@@ -1,3 +1,4 @@
 - [Shopify clone progress](shopify-clone-progress.md) — 2026-12-07: settings redesign pushed (6961cfa, not yet deployed); Razorpay webhooks + new live key on makeeshop.in (IP whitelisted, payment untested); AI apps + section design live (0bfb23e)
 - [Dev environment gotchas](shopify-dev-environment.md) — DB start, migrations, RLS backfills, ports (admin 3101), CRLF, one next dev per app, memory pressure
 - [User preferences](shopify-user-preferences.md) — Hinglish short asks, autonomy, premium quality, honest content, stock photos approved
+- [Production audit Dec 2026](production-audit-2026-12.md) — 2026-12-07: SEC-01/02/04/05 fixed + pushed; full suite/Playwright pending; resume from AUDIT_PROGRESS.md

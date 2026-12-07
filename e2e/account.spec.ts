@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp, storefrontUrl } from './helpers';
+import { createStore, outboxLinkToken, signUp, storefrontUrl } from './helpers';
 
 test('customer registers, buys while signed in, sees order history, signs out and back in', async ({
   browser,
@@ -22,6 +22,12 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await shopper.getByLabel('Email', { exact: true }).fill('casey@example.com');
   await shopper.getByLabel('Password', { exact: true }).fill('casey-password-123');
   await shopper.getByRole('button', { name: 'Create account' }).click();
+  // The address is proven before the account exists: the emailed link sets the password.
+  await expect(shopper.getByText('Almost done: we sent you an email.')).toBeVisible();
+  const token = outboxLinkToken('casey@example.com', '/account/activate/');
+  await shopper.goto(storefrontUrl(subdomain, `/account/activate/${token}`));
+  await shopper.getByLabel('New password').fill('casey-password-123');
+  await shopper.getByRole('button', { name: 'Activate account' }).click();
   await expect(shopper.getByRole('heading', { name: 'Your account' })).toBeVisible();
   await expect(shopper.getByText('You haven’t placed any orders yet.')).toBeVisible();
 

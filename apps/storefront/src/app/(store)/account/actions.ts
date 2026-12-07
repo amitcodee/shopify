@@ -58,9 +58,10 @@ export async function registerAction(_: FormResult, formData: FormData): Promise
     return toResult(error);
   }
   if (result.status === 'activation_sent') {
+    // Same message for a new email and for one with past guest orders: it must not reveal which.
     return {
       success:
-        'We found your previous orders. Check your email for a link to activate your account.',
+        'Almost done: we sent you an email. Open the link in it to confirm your address and set your password.',
     };
   }
   await setCustomerToken(result.session.token, result.session.expiresAt);

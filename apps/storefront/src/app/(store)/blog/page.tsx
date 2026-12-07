@@ -151,7 +151,10 @@ export default async function BlogPage({
                     {featured.excerpt}
                   </p>
                 ) : null}
-                <span aria-hidden="true" className="mt-6 inline-block text-sm font-medium text-zinc-900">
+                <span
+                  aria-hidden="true"
+                  className="mt-6 inline-block text-sm font-medium text-zinc-900"
+                >
                   Read the story{' '}
                   <span className="inline-block transition group-hover:translate-x-1">→</span>
                 </span>

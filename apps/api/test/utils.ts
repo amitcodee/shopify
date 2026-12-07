@@ -10,6 +10,8 @@ import { AppModule } from '../src/app.module.js';
 import { type Env, loadEnv } from '../src/config/env.js';
 import { GATEWAYS, type Gateways } from '../src/payments/payments.module.js';
 import { configureApp } from '../src/configure-app.js';
+import { EMAIL_SENDER, type MemoryEmailSender } from '../src/email/email.js';
+import { OutboxProcessor } from '../src/outbox/outbox.service.js';
 import { signStorefrontRequest } from '../src/storefront/storefront.guard.js';
 
 export interface TestContext {
@@ -180,6 +182,32 @@ export function storefrontClient(ctx: TestContext, host: string) {
     if (tokens.currency) req.set(STOREFRONT_HEADERS.currency, tokens.currency);
     return req;
   };
+}
+
+/**
+ * Registers a shopper the way a real one does: register, open the emailed activation link, set
+ * the password. Returns the customer session token.
+ */
+export async function registerCustomer(
+  ctx: TestContext,
+  sf: ReturnType<typeof storefrontClient>,
+  input: { name: string; email: string; password: string },
+): Promise<string> {
+  const registered = await sf('post', '/customers/register').send(input).expect(201);
+  expect(registered.body).toEqual({ status: 'activation_sent' });
+  const app = ctx.app as INestApplication;
+  const outbox = app.get(OutboxProcessor);
+  const mailbox = app.get<MemoryEmailSender>(EMAIL_SENDER);
+  while ((await outbox.processBatch()) > 0);
+  const message = mailbox.sent.findLast(
+    (m) => m.to === input.email && m.subject.startsWith('Activate your'),
+  );
+  const token = /\/account\/activate\/([\w-]+)/.exec(message?.text ?? '')?.[1];
+  if (!token) throw new Error(`No activation email for ${input.email}`);
+  const activated = await sf('post', '/customers/activate')
+    .send({ token, password: input.password })
+    .expect(200);
+  return activated.body.token as string;
 }
 
 /** Completes a sandbox payment from the `paymentUrl` returned by checkout. */

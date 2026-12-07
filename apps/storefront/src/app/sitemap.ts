@@ -23,7 +23,9 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     ...LEGAL_DOCS.map((d) => `/legal/${d.slug}`),
   ];
   // Only editorial articles have reliable content dates; never use request-time lastmod.
-  const articleDates = new Map(MARKETING_ARTICLES.map((article) => [`/blog/${article.slug}`, article.updatedAt]));
+  const articleDates = new Map(
+    MARKETING_ARTICLES.map((article) => [`/blog/${article.slug}`, article.updatedAt]),
+  );
   return paths.map((path) => ({
     url: `${origin}${path}`,
     ...(articleDates.has(path) ? { lastModified: articleDates.get(path) } : {}),

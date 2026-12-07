@@ -335,7 +335,7 @@ export class StoreThemesController {
     @CurrentUser() user: AuthUser,
     @ReqMeta() meta: RequestMeta,
   ): Promise<StoreTheme> {
-    return this.themes.create(store, body as z.output<typeof storeThemeCreateSchema>, user, meta);
+    return this.themes.create(store, body, user, meta);
   }
 
   @Patch(':themeId')

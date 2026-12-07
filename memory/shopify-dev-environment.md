@@ -9,7 +9,7 @@ metadata:
 ---
 
 - Start Postgres with `& D:\shopify\scripts\dev-db.ps1 start` (PowerShell, absolute path). It stops when the machine sleeps; the script may report failure while the server still comes up.
-- `prisma migrate dev` hangs on the shadow DB here. Generate SQL with `pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` (in packages/db), write the migration folder by hand, then `pnpm migrate:deploy` and `pnpm migrate:test`. Run `prisma format` *before* text-editing schema.prisma (it re-aligns columns). A failed deploy is recorded in `_prisma_migrations` — delete that row in both dev and test DBs before retrying.
+- `prisma migrate dev` hangs on the shadow DB here. Generate SQL with `pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` (in packages/db), write the migration folder by hand, then `pnpm migrate:deploy` and `pnpm migrate:test`. Run `prisma format` _before_ text-editing schema.prisma (it re-aligns columns). A failed deploy is recorded in `_prisma_migrations` — delete that row in both dev and test DBs before retrying.
 - Forced RLS also binds the table owner: data backfills in migrations must `ALTER TABLE … NO FORCE ROW LEVEL SECURITY` around the statement, then restore `FORCE`.
 - Other projects on this machine (techcadd-panel, institue-saas dev servers/DBs) load CPU/RAM; that causes random API test timeouts and slow `next start` (Playwright webServer timeout raised to 180s). A failing test that passes alone is usually this.
 - Bash heredocs containing `<handle>`-style text sometimes fail to parse in this tool; write such files with the Write tool or Python.

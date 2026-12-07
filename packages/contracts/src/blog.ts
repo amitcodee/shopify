@@ -434,7 +434,7 @@ export const seoScore = (checks: readonly SeoCheck[]) =>
 
 // ── Markdown (for AI agents and the /index.md copy of each post) ────────────────
 
-const mdEscapeCell = (v: string) => v.replace(/\|/g, '\|');
+const mdEscapeCell = (v: string) => v.replace(/\|/g, '\\|');
 
 /** Inline text as Markdown: the markers are already Markdown; unsafe links become plain text. */
 const inlineMd = (input: string) =>

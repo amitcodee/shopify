@@ -228,6 +228,13 @@ export class CheckoutService {
           quote.discount?.message ?? 'This discount code is not valid.',
         );
       }
+      if (
+        quote.discount?.applied &&
+        quote.discount.discountId &&
+        !(await this.discounts.reserve(tx, shop.id, quote.discount.discountId))
+      ) {
+        throw new BadRequestException('This discount code has reached its usage limit.');
+      }
       if (quote.giftCardError) throw new BadRequestException(quote.giftCardError);
       // Paid orders need somewhere to settle: no stock is reserved for a store that cannot
       // take payments yet.

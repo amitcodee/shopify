@@ -57,4 +57,5 @@ customer's data, deletes the photo files too; erasure now also removes the custo
 helpful marks (it used to leave them).
 
 ## Not done
+
 - Importing reviews from another platform (they could not be verified against orders here).

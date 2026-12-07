@@ -24,13 +24,13 @@ Do not create near-identical city or keyword pages without genuinely distinct pr
 
 Five original articles extend the existing launch, payment and SEO library. The [Shopify India guides hub](https://www.shopify.com/in/blog/topics/guides) informed the educational format; its article copy was not reused. Topics were chosen from gaps in this site's library and the product's supported workflows, not measured keyword volume or a ranking forecast.
 
-| Search intent / example queries | New article | Next useful destination |
-| --- | --- | --- |
-| What is Make E Shop, how MakeeShop works | `/blog/what-is-make-e-shop` | `/guides/create-your-store`, `/features`, `/pricing` |
-| How to sell clothes online in India, clothing store size variants | `/blog/sell-clothes-online-india` | `/guides/add-products`, `/templates` |
-| Domain vs hosting for an online store, connect a store domain | `/blog/domain-vs-hosting-online-store` | `/guides/connect-a-domain` |
-| Product photography with a phone, product photos at home | `/blog/product-photography-phone` | `/guides/add-products` |
-| Inventory management for a small online store, SKU stock checklist | `/blog/inventory-management-small-online-store` | `/features/inventory` |
+| Search intent / example queries                                    | New article                                     | Next useful destination                              |
+| ------------------------------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------- |
+| What is Make E Shop, how MakeeShop works                           | `/blog/what-is-make-e-shop`                     | `/guides/create-your-store`, `/features`, `/pricing` |
+| How to sell clothes online in India, clothing store size variants  | `/blog/sell-clothes-online-india`               | `/guides/add-products`, `/templates`                 |
+| Domain vs hosting for an online store, connect a store domain      | `/blog/domain-vs-hosting-online-store`          | `/guides/connect-a-domain`                           |
+| Product photography with a phone, product photos at home           | `/blog/product-photography-phone`               | `/guides/add-products`                               |
+| Inventory management for a small online store, SKU stock checklist | `/blog/inventory-management-small-online-store` | `/features/inventory`                                |
 
 The homepage remains the primary destination for the brand and broad ecommerce-builder intent; `/pricing` owns plan searches. The new brand article explains the product through a practical example. Brand variants refer to the same entity; do not create duplicate pages for each spelling. Add queries naturally where they answer the reader's question, not as repetitive lists or hidden text.
 

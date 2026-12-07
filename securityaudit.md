@@ -27,13 +27,13 @@ No application fixes, deployments, production configuration changes, real purcha
 
 ### Scope actually exercised
 
-| Perspective | Work performed |
-| --- | --- |
-| Visitor / prospective merchant | Read homepage, pricing, template catalog, security and policy content; inspect signup/login entry pages, public links and redirects. |
-| Shopper | Fetch demo catalog, a product, search with/without results, cart, empty checkout and unauthenticated account entry. Inspect returned HTML and stream redirects. |
-| Adversarial tester | Unauthenticated API probes; invalid admin cookie; framework-prefetch header; unsigned webhook; empty login payload; harmless search escaping; CORS preflight; two accidental-file exposure checks. |
-| Source reviewer | Trace customer identity, checkout, discounts, payment state transitions, billing, webhook receipts, staff authorization, tenant context, uploads, SSRF protections, configuration, cookies, public claims and tests. |
-| Local tester | Execute real service methods against stubbed persistence/provider boundaries; run existing database-free API tests and contract tests; query current npm dependency advisories. |
+| Perspective                    | Work performed                                                                                                                                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitor / prospective merchant | Read homepage, pricing, template catalog, security and policy content; inspect signup/login entry pages, public links and redirects.                                                                                 |
+| Shopper                        | Fetch demo catalog, a product, search with/without results, cart, empty checkout and unauthenticated account entry. Inspect returned HTML and stream redirects.                                                      |
+| Adversarial tester             | Unauthenticated API probes; invalid admin cookie; framework-prefetch header; unsigned webhook; empty login payload; harmless search escaping; CORS preflight; two accidental-file exposure checks.                   |
+| Source reviewer                | Trace customer identity, checkout, discounts, payment state transitions, billing, webhook receipts, staff authorization, tenant context, uploads, SSRF protections, configuration, cookies, public claims and tests. |
+| Local tester                   | Execute real service methods against stubbed persistence/provider boundaries; run existing database-free API tests and contract tests; query current npm dependency advisories.                                      |
 
 ### Evidence labels
 
@@ -66,20 +66,20 @@ No application fixes, deployments, production configuration changes, real purcha
 
 Severity reflects potential application impact and prerequisites. Priority is the recommended work order. No CVSS score is assigned where live reachability or deployment parity is unverified.
 
-| ID | Severity | Priority | Finding | Evidence |
-| --- | --- | --- | --- | --- |
-| SEC-01 | High | P1 | New shopper accounts do not prove email ownership before receiving a session | LOCAL + SOURCE |
-| SEC-02 | Medium | P1 | Discount usage limits do not reserve uses before payment | LOCAL + SOURCE |
-| SEC-03 | High | P1 | Mandate authentication switches plan entitlements before a subscription charge | LOCAL + SOURCE |
-| SEC-04 | High | P1 | Multiple payments can repeat one order's paid side effects | LOCAL + SOURCE |
-| SEC-05 | Medium | P1 | An interrupted webhook receipt can permanently suppress a retry | LOCAL + SOURCE |
-| DEP-01 | Medium | P1 | Dependency advisory backlog: Nodemailer runtime dependency and minimatch tooling dependency | DEPENDENCY + SOURCE |
-| OPS-01 | Medium | P2 | Live readiness reports Redis down | LIVE, observed twice |
-| UX-01 | Medium | P2 | Pro pricing advertises Google Sheets integrations without an implementation found | LIVE + SOURCE |
-| UX-02 | Medium | P2 | Grievance page promises a named officer but renders only generic support contact | LIVE + SOURCE |
-| QA-01 | Low | P2 | Default contract tests collect stale compiled tests | LOCAL |
-| UX-03 | Low | P3 | Homepage counts retired styles as currently available free styles | LIVE + SOURCE |
-| OPS-02 | Low | P2 | Public release identifier remains `0.0.0-dev` | LIVE + SOURCE |
+| ID     | Severity | Priority | Finding                                                                                     | Evidence             |
+| ------ | -------- | -------- | ------------------------------------------------------------------------------------------- | -------------------- |
+| SEC-01 | High     | P1       | New shopper accounts do not prove email ownership before receiving a session                | LOCAL + SOURCE       |
+| SEC-02 | Medium   | P1       | Discount usage limits do not reserve uses before payment                                    | LOCAL + SOURCE       |
+| SEC-03 | High     | P1       | Mandate authentication switches plan entitlements before a subscription charge              | LOCAL + SOURCE       |
+| SEC-04 | High     | P1       | Multiple payments can repeat one order's paid side effects                                  | LOCAL + SOURCE       |
+| SEC-05 | Medium   | P1       | An interrupted webhook receipt can permanently suppress a retry                             | LOCAL + SOURCE       |
+| DEP-01 | Medium   | P1       | Dependency advisory backlog: Nodemailer runtime dependency and minimatch tooling dependency | DEPENDENCY + SOURCE  |
+| OPS-01 | Medium   | P2       | Live readiness reports Redis down                                                           | LIVE, observed twice |
+| UX-01  | Medium   | P2       | Pro pricing advertises Google Sheets integrations without an implementation found           | LIVE + SOURCE        |
+| UX-02  | Medium   | P2       | Grievance page promises a named officer but renders only generic support contact            | LIVE + SOURCE        |
+| QA-01  | Low      | P2       | Default contract tests collect stale compiled tests                                         | LOCAL                |
+| UX-03  | Low      | P3       | Homepage counts retired styles as currently available free styles                           | LIVE + SOURCE        |
+| OPS-02 | Low      | P2       | Public release identifier remains `0.0.0-dev`                                               | LIVE + SOURCE        |
 
 ## 4. Security and payment findings
 
@@ -263,13 +263,13 @@ The service first inserts a unique webhook receipt. If the insert reports a dupl
 **Severity:** Medium for the application finding; registry severities include High. **Priority:** P1.  
 **Evidence:** Fresh successful registry query via `pnpm audit --json`; command exits 1 because advisories exist.
 
-| Registry result | Count |
-| --- | ---: |
-| Critical | 0 |
-| High | 4 |
-| Moderate | 15 |
-| Low | 2 |
-| Total advisory records | 21 |
+| Registry result        | Count |
+| ---------------------- | ----: |
+| Critical               |     0 |
+| High                   |     4 |
+| Moderate               |    15 |
+| Low                    |     2 |
+| Total advisory records |    21 |
 
 Twenty records affect the direct runtime dependency `nodemailer@7.0.13`. One low advisory affects `minimatch@11.0.9` through the development dependency `@nestjs/cli`.
 
@@ -294,7 +294,7 @@ The repository CI contains `pnpm audit --audit-level high`; the sampled dependen
 `GET https://api.makeeshop.in/api/v1/health/ready` returned HTTP 200 with:
 
 ```json
-{"status":"ok","database":"up","redis":"down"}
+{ "status": "ok", "database": "up", "redis": "down" }
 ```
 
 Evidence: [first response](audit-evidence/api-ready.json), [repeat response](audit-evidence/ready-repeat.json), and their timestamps in the manifest.
@@ -393,33 +393,33 @@ The homepage describes 30 free styles and 15 premium styles across 12 industries
 
 The evidence manifest contains 39 saved requests: 25 HTTP 200, one 204, one 301, three 307, one 308, two 400, two 401 and four 404. An initial successful HEAD reachability check is not counted among those 39 saved request/response pairs. Initial sandbox/browser failures are tooling limitations, not site outages.
 
-| Test | Observed result | Interpretation |
-| --- | --- | --- |
-| HTTP root | 301 to HTTPS | HTTPS redirection observed. |
-| `www` root | 308 to apex | Canonical redirect observed. |
-| Homepage, pricing, templates | 200 with content | Public acquisition pages respond. Content defects are recorded above. |
-| Admin login/signup | 200 with form markup | Entry pages render server content; submission and browser behavior untested. |
-| Admin `/platform`, no session | 307 | Unauthenticated page access redirected. |
-| Admin `/platform`, fabricated cookie | 307 to `/login?expired=1` | Cookie presence alone did not grant access. |
-| Admin `/platform`, `next-router-prefetch: 1` | 307 to `/login?expired=1` | Backend auth still enforced despite middleware matcher exemption. |
-| API `/auth/me`, no bearer | 401 | No anonymous identity data returned. |
-| API `/storefront/shop`, unsigned | 401 | Signed storefront boundary enforced for this route. |
-| Login with `{}` | 400, field validation errors | Missing credentials rejected without attempting a real account login. |
-| Billing webhook with `{}`, no signature | 400, invalid signature | Unsigned billing input rejected. Other webhook variants not live-tested. |
-| CORS with `Origin: https://audit.invalid` | 204; no `Access-Control-Allow-Origin` | No CORS grant to the arbitrary origin. `Allow-Credentials: true` alone is not a bypass. |
-| Unknown API route | 404, problem JSON | No stack trace in sampled error. |
-| Unknown marketing route | 404 | Proper not-found status in the sampled route. |
-| Root `/.env`, `/.git/HEAD` | 404 | Neither file exposed at the checked URLs; not a comprehensive secret scan. |
-| Demo home/product | 200 with catalog and product data | Public catalog paths work at HTTP/HTML level. |
-| Search `linen` | One matching product | Basic search result found. |
-| Search random absent product | Zero results with recovery copy | Empty search state present. |
-| Search inert markup plus quotes | Escaped text; no raw `<audit-probe>` element | Basic output escaping observed. Not a full reflected/stored/DOM XSS test. |
-| Demo cart without cookie | Empty cart + continue-shopping link | Empty state present. |
-| Demo checkout without cart | HTTP 200 streaming response containing redirect to `/cart` | Next.js stream redirect; not classified as a stuck checkout from raw status alone. |
-| Demo account without session | HTTP 200 streaming response containing redirect to `/account/login` | Account gate indicated; destination interaction untested. |
-| Root robots and sitemap | 200 | Both available; every sitemap URL was not crawled. |
-| Admin robots | 200 with `Disallow: /` | Crawler exclusion present; robots is not an access control. |
-| Readiness | Redis down, database up, twice | OPS-01. |
+| Test                                         | Observed result                                                     | Interpretation                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| HTTP root                                    | 301 to HTTPS                                                        | HTTPS redirection observed.                                                             |
+| `www` root                                   | 308 to apex                                                         | Canonical redirect observed.                                                            |
+| Homepage, pricing, templates                 | 200 with content                                                    | Public acquisition pages respond. Content defects are recorded above.                   |
+| Admin login/signup                           | 200 with form markup                                                | Entry pages render server content; submission and browser behavior untested.            |
+| Admin `/platform`, no session                | 307                                                                 | Unauthenticated page access redirected.                                                 |
+| Admin `/platform`, fabricated cookie         | 307 to `/login?expired=1`                                           | Cookie presence alone did not grant access.                                             |
+| Admin `/platform`, `next-router-prefetch: 1` | 307 to `/login?expired=1`                                           | Backend auth still enforced despite middleware matcher exemption.                       |
+| API `/auth/me`, no bearer                    | 401                                                                 | No anonymous identity data returned.                                                    |
+| API `/storefront/shop`, unsigned             | 401                                                                 | Signed storefront boundary enforced for this route.                                     |
+| Login with `{}`                              | 400, field validation errors                                        | Missing credentials rejected without attempting a real account login.                   |
+| Billing webhook with `{}`, no signature      | 400, invalid signature                                              | Unsigned billing input rejected. Other webhook variants not live-tested.                |
+| CORS with `Origin: https://audit.invalid`    | 204; no `Access-Control-Allow-Origin`                               | No CORS grant to the arbitrary origin. `Allow-Credentials: true` alone is not a bypass. |
+| Unknown API route                            | 404, problem JSON                                                   | No stack trace in sampled error.                                                        |
+| Unknown marketing route                      | 404                                                                 | Proper not-found status in the sampled route.                                           |
+| Root `/.env`, `/.git/HEAD`                   | 404                                                                 | Neither file exposed at the checked URLs; not a comprehensive secret scan.              |
+| Demo home/product                            | 200 with catalog and product data                                   | Public catalog paths work at HTTP/HTML level.                                           |
+| Search `linen`                               | One matching product                                                | Basic search result found.                                                              |
+| Search random absent product                 | Zero results with recovery copy                                     | Empty search state present.                                                             |
+| Search inert markup plus quotes              | Escaped text; no raw `<audit-probe>` element                        | Basic output escaping observed. Not a full reflected/stored/DOM XSS test.               |
+| Demo cart without cookie                     | Empty cart + continue-shopping link                                 | Empty state present.                                                                    |
+| Demo checkout without cart                   | HTTP 200 streaming response containing redirect to `/cart`          | Next.js stream redirect; not classified as a stuck checkout from raw status alone.      |
+| Demo account without session                 | HTTP 200 streaming response containing redirect to `/account/login` | Account gate indicated; destination interaction untested.                               |
+| Root robots and sitemap                      | 200                                                                 | Both available; every sitemap URL was not crawled.                                      |
+| Admin robots                                 | 200 with `Disallow: /`                                              | Crawler exclusion present; robots is not an access control.                             |
+| Readiness                                    | Redis down, database up, twice                                      | OPS-01.                                                                                 |
 
 ### Headers and session design
 
@@ -440,20 +440,20 @@ The evidence manifest contains 39 saved requests: 25 HTTP 200, one 204, one 301,
 
 This section records positive implementation evidence, not a blanket security guarantee.
 
-| Area | Evidence reviewed | Limit |
-| --- | --- | --- |
-| Staff authentication | Global auth guard; hashed random sessions; disabled-user checks; TOTP replay-step claim | Full login/recovery and revocation races not exercised against DB. |
-| Tenant authorization | `StoreAccessGuard` verifies membership and permissions; `TenantDb.run()` establishes tenant transaction context | Actual deployed RLS policies/roles and cross-tenant endpoints not integration-tested. |
-| API-token restriction | Store-scoped path check and case-insensitive denial of token-management paths | Current source inspected; deployed fix unverified. |
-| Staff invitations | Current inviter authority rechecked at acceptance | Role-change race tests not run. |
-| Customer exports | Order export data requires `orders:read` | Live permissions untested. |
-| Payment authenticity | Signature validation and amount/currency checks; live unsigned billing event rejected | Race/idempotency defects remain; signature checking alone is insufficient. |
-| SSRF protection | Public-address checks, DNS pinning, no webhook redirects; image redirect revalidation and byte limits | Existing unit tests passed; no production private-network requests sent. |
-| Uploaded images | Decode/re-encode to WebP; SVG refused; size/pixel limits; constrained media key | Real upload UI/object-storage permissions untested. |
-| Custom domains | TXT proof, verified-owner conflict checks, uniqueness logic | No DNS changes or takeover attempts made. |
-| Raw SQL / XSS review | Reviewed queries use bound parameters; structured-data rendering uses escaping helper patterns | This was a targeted review, not proof of absence across all code paths. |
-| Rate limiting | Shared Redis/Postgres implementation, tighter auth limits | No live threshold or multi-instance load test; Redis degradation recorded. |
-| Platform MFA | Current Coolify compose defaults `REQUIRE_PLATFORM_2FA` to true | Effective live environment and administrator enrollment unverified. |
+| Area                  | Evidence reviewed                                                                                               | Limit                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Staff authentication  | Global auth guard; hashed random sessions; disabled-user checks; TOTP replay-step claim                         | Full login/recovery and revocation races not exercised against DB.                    |
+| Tenant authorization  | `StoreAccessGuard` verifies membership and permissions; `TenantDb.run()` establishes tenant transaction context | Actual deployed RLS policies/roles and cross-tenant endpoints not integration-tested. |
+| API-token restriction | Store-scoped path check and case-insensitive denial of token-management paths                                   | Current source inspected; deployed fix unverified.                                    |
+| Staff invitations     | Current inviter authority rechecked at acceptance                                                               | Role-change race tests not run.                                                       |
+| Customer exports      | Order export data requires `orders:read`                                                                        | Live permissions untested.                                                            |
+| Payment authenticity  | Signature validation and amount/currency checks; live unsigned billing event rejected                           | Race/idempotency defects remain; signature checking alone is insufficient.            |
+| SSRF protection       | Public-address checks, DNS pinning, no webhook redirects; image redirect revalidation and byte limits           | Existing unit tests passed; no production private-network requests sent.              |
+| Uploaded images       | Decode/re-encode to WebP; SVG refused; size/pixel limits; constrained media key                                 | Real upload UI/object-storage permissions untested.                                   |
+| Custom domains        | TXT proof, verified-owner conflict checks, uniqueness logic                                                     | No DNS changes or takeover attempts made.                                             |
+| Raw SQL / XSS review  | Reviewed queries use bound parameters; structured-data rendering uses escaping helper patterns                  | This was a targeted review, not proof of absence across all code paths.               |
+| Rate limiting         | Shared Redis/Postgres implementation, tighter auth limits                                                       | No live threshold or multi-instance load test; Redis degradation recorded.            |
+| Platform MFA          | Current Coolify compose defaults `REQUIRE_PLATFORM_2FA` to true                                                 | Effective live environment and administrator enrollment unverified.                   |
 
 ## 9. Local validation ledger
 
@@ -517,51 +517,51 @@ Existing API unit coverage in this run includes TOTP/crypto, configuration valid
 
 Use two disposable stores, owner/admin/restricted-staff users, two shopper identities, synthetic addresses, a test mailbox and payment-provider sandbox credentials. These tests are **not completed** by this report.
 
-| Area | Required cases | Pass condition |
-| --- | --- | --- |
-| Tenant isolation | Swap store/product/customer/order/media/support IDs between the two stores; try scoped tokens | No cross-store data or write effects; denied requests do not disclose sensitive existence. |
-| Staff permissions | Read-only tokens, revoked membership, downgraded inviter, export permissions, webhook topic permissions | Current role caps every route and asynchronous effect. |
-| Shopper identity | Pre-registration, guest-first registration, reset, activation replay, disabled customer, cross-store token | Email ownership precedes account/order access; revocation is consistent. |
-| Merchant identity | Wrong/expired sessions, reset replay, lockout recovery, MFA replay and concurrent use | Correct denial, bounded lockout and no MFA/session bypass. |
-| Checkout | Quantity boundaries, unavailable variant, changed price, currency, tax/shipping, idempotency and two-tab behavior | Server totals are authoritative and repeat submissions do not create unintended orders. |
-| Discounts | Final-use contention, cancellation, expiry, zero-total, COD and duplicate callbacks | Reservations and paid uses reconcile without overuse. |
-| Payments | Distinct attempts, duplicate/out-of-order events, incorrect amount/currency, worker crash, late payment | Every charge reconciles; exactly one fulfillment/issuance per order. |
-| Subscriptions | Future-start mandate, authentication without charge, upgrade failure, cancellation, stale events | Entitlements follow the defined paid-period policy. |
-| Refunds / gift cards | Concurrent refund, late failure, partial refund, simultaneous redemption and paid gift-card purchase | Balance and issuance invariants hold; no repeated units/refunds. |
-| Uploads / content | Unsupported format, misleading MIME, oversized dimensions, review ownership, unsafe links | Bounded resource use and no active content or unauthorized attachment access. |
-| Domains | Concurrent claims, changed verification, ownership revocation, routing/cache propagation | Only verified current ownership routes traffic. |
-| Browser/mobile | Menus, dialogs, filters, variants, add/remove cart, validation, back/refresh, consent toggles | Usable at small/large viewports with mouse, touch and keyboard. |
-| Privacy/analytics | Opt-out, opt-in, withdrawal, storefront separation; inspect actual network requests | Runtime behavior matches the published choice and policy. |
-| Resilience | Redis unavailable, database timeout, gateway timeout, interrupted deployment | Bounded failure, recovery and visible alerts without inconsistent orders. |
-| Operations | Deployment identity, restore rehearsal, TLS renewal, DNS email records, log redaction | Evidence exists for the actual deployed environment. |
+| Area                 | Required cases                                                                                                    | Pass condition                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Tenant isolation     | Swap store/product/customer/order/media/support IDs between the two stores; try scoped tokens                     | No cross-store data or write effects; denied requests do not disclose sensitive existence. |
+| Staff permissions    | Read-only tokens, revoked membership, downgraded inviter, export permissions, webhook topic permissions           | Current role caps every route and asynchronous effect.                                     |
+| Shopper identity     | Pre-registration, guest-first registration, reset, activation replay, disabled customer, cross-store token        | Email ownership precedes account/order access; revocation is consistent.                   |
+| Merchant identity    | Wrong/expired sessions, reset replay, lockout recovery, MFA replay and concurrent use                             | Correct denial, bounded lockout and no MFA/session bypass.                                 |
+| Checkout             | Quantity boundaries, unavailable variant, changed price, currency, tax/shipping, idempotency and two-tab behavior | Server totals are authoritative and repeat submissions do not create unintended orders.    |
+| Discounts            | Final-use contention, cancellation, expiry, zero-total, COD and duplicate callbacks                               | Reservations and paid uses reconcile without overuse.                                      |
+| Payments             | Distinct attempts, duplicate/out-of-order events, incorrect amount/currency, worker crash, late payment           | Every charge reconciles; exactly one fulfillment/issuance per order.                       |
+| Subscriptions        | Future-start mandate, authentication without charge, upgrade failure, cancellation, stale events                  | Entitlements follow the defined paid-period policy.                                        |
+| Refunds / gift cards | Concurrent refund, late failure, partial refund, simultaneous redemption and paid gift-card purchase              | Balance and issuance invariants hold; no repeated units/refunds.                           |
+| Uploads / content    | Unsupported format, misleading MIME, oversized dimensions, review ownership, unsafe links                         | Bounded resource use and no active content or unauthorized attachment access.              |
+| Domains              | Concurrent claims, changed verification, ownership revocation, routing/cache propagation                          | Only verified current ownership routes traffic.                                            |
+| Browser/mobile       | Menus, dialogs, filters, variants, add/remove cart, validation, back/refresh, consent toggles                     | Usable at small/large viewports with mouse, touch and keyboard.                            |
+| Privacy/analytics    | Opt-out, opt-in, withdrawal, storefront separation; inspect actual network requests                               | Runtime behavior matches the published choice and policy.                                  |
+| Resilience           | Redis unavailable, database timeout, gateway timeout, interrupted deployment                                      | Bounded failure, recovery and visible alerts without inconsistent orders.                  |
+| Operations           | Deployment identity, restore rehearsal, TLS renewal, DNS email records, log redaction                             | Evidence exists for the actual deployed environment.                                       |
 
 ## 12. Dependency advisory inventory
 
 All entries below came from the saved registry response. They are not all demonstrated application attack paths. Minimum patched versions are advisory-specific; select a release that clears the complete current inventory.
 
-| Package | Severity | Advisory | Minimum patch |
-| --- | --- | --- | --- |
-| nodemailer 7.0.13 | Low | [GHSA-c7w3-x93f-qmm8](https://github.com/advisories/GHSA-c7w3-x93f-qmm8) — envelope size command injection | 8.0.4 |
-| nodemailer 7.0.13 | Moderate | [GHSA-vvjj-xcjg-gr5g](https://github.com/advisories/GHSA-vvjj-xcjg-gr5g) — transport-name command injection | 8.0.5 |
-| nodemailer 7.0.13 | Moderate | [GHSA-268h-hp4c-crq3](https://github.com/advisories/GHSA-268h-hp4c-crq3) — List header comment injection | 8.0.9 |
-| nodemailer 7.0.13 | Moderate | [GHSA-wqvq-jvpq-h66f](https://github.com/advisories/GHSA-wqvq-jvpq-h66f) — JSON transport access restriction bypass | 8.0.9 |
-| nodemailer 7.0.13 | High | [GHSA-p6gq-j5cr-w38f](https://github.com/advisories/GHSA-p6gq-j5cr-w38f) — raw-message access restriction bypass | 9.0.1 |
-| nodemailer 7.0.13 | Moderate | [GHSA-8m3c-c648-2xjj](https://github.com/advisories/GHSA-8m3c-c648-2xjj) — legacy content-resolution restriction bypass | 9.1.1 |
-| nodemailer 7.0.13 | Moderate | [GHSA-wmmp-3585-3rmp](https://github.com/advisories/GHSA-wmmp-3585-3rmp) — IDN domain validation | 9.1.0 |
-| nodemailer 7.0.13 | High | [GHSA-2x7j-588g-ccc2](https://github.com/advisories/GHSA-2x7j-588g-ccc2) — quadratic address parsing | 9.1.0 |
-| nodemailer 7.0.13 | Moderate | [GHSA-cc9r-2j5m-2m83](https://github.com/advisories/GHSA-cc9r-2j5m-2m83) — comment/domain validation | 9.1.0 |
-| nodemailer 7.0.13 | Moderate | [GHSA-6vj9-mwq6-2f5v](https://github.com/advisories/GHSA-6vj9-mwq6-2f5v) — cross-transport DNS/TLS cache | 10.0.2 |
-| nodemailer 7.0.13 | Moderate | [GHSA-8vvx-rff5-p5rq](https://github.com/advisories/GHSA-8vvx-rff5-p5rq) — nested recipient stack exhaustion | 10.0.2 |
-| nodemailer 7.0.13 | High | [GHSA-v53p-9fqp-m79j](https://github.com/advisories/GHSA-v53p-9fqp-m79j) — parser fallback backtracking | 10.0.6 |
-| nodemailer 7.0.13 | High | [GHSA-r7g4-qg5f-qqm2](https://github.com/advisories/GHSA-r7g4-qg5f-qqm2) — OAuth token TLS validation | 8.0.8 |
-| nodemailer 7.0.13 | Moderate | [GHSA-39m8-27wv-hr27](https://github.com/advisories/GHSA-39m8-27wv-hr27) — DKIM header unfolding | 10.0.10 |
-| nodemailer 7.0.13 | Moderate | [GHSA-8c8m-p3m8-cjg8](https://github.com/advisories/GHSA-8c8m-p3m8-cjg8) — nested comment parsing | 10.1.4 |
-| nodemailer 7.0.13 | Moderate | [GHSA-m943-m63m-w62w](https://github.com/advisories/GHSA-m943-m63m-w62w) — address-group parsing | 10.1.4 |
-| nodemailer 7.0.13 | Moderate | [GHSA-85x2-q946-cp5h](https://github.com/advisories/GHSA-85x2-q946-cp5h) — quoted address parsing | 10.1.4 |
-| nodemailer 7.0.13 | Moderate | [GHSA-4ffr-jq9g-5ffx](https://github.com/advisories/GHSA-4ffr-jq9g-5ffx) — SMTP AUTH parser backtracking | 10.0.13 |
-| nodemailer 7.0.13 | Moderate | [GHSA-g73g-hqqh-jr95](https://github.com/advisories/GHSA-g73g-hqqh-jr95) — angle-address comment parsing | 10.0.13 |
-| nodemailer 7.0.13 | Moderate | [GHSA-4g23-2xm8-66gc](https://github.com/advisories/GHSA-4g23-2xm8-66gc) — SMTP reply parsing | 10.0.10 |
-| minimatch 11.0.9, Nest CLI | Low | [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) — shared matcher cache weighting | 11.0.10 |
+| Package                    | Severity | Advisory                                                                                                                | Minimum patch |
+| -------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------- |
+| nodemailer 7.0.13          | Low      | [GHSA-c7w3-x93f-qmm8](https://github.com/advisories/GHSA-c7w3-x93f-qmm8) — envelope size command injection              | 8.0.4         |
+| nodemailer 7.0.13          | Moderate | [GHSA-vvjj-xcjg-gr5g](https://github.com/advisories/GHSA-vvjj-xcjg-gr5g) — transport-name command injection             | 8.0.5         |
+| nodemailer 7.0.13          | Moderate | [GHSA-268h-hp4c-crq3](https://github.com/advisories/GHSA-268h-hp4c-crq3) — List header comment injection                | 8.0.9         |
+| nodemailer 7.0.13          | Moderate | [GHSA-wqvq-jvpq-h66f](https://github.com/advisories/GHSA-wqvq-jvpq-h66f) — JSON transport access restriction bypass     | 8.0.9         |
+| nodemailer 7.0.13          | High     | [GHSA-p6gq-j5cr-w38f](https://github.com/advisories/GHSA-p6gq-j5cr-w38f) — raw-message access restriction bypass        | 9.0.1         |
+| nodemailer 7.0.13          | Moderate | [GHSA-8m3c-c648-2xjj](https://github.com/advisories/GHSA-8m3c-c648-2xjj) — legacy content-resolution restriction bypass | 9.1.1         |
+| nodemailer 7.0.13          | Moderate | [GHSA-wmmp-3585-3rmp](https://github.com/advisories/GHSA-wmmp-3585-3rmp) — IDN domain validation                        | 9.1.0         |
+| nodemailer 7.0.13          | High     | [GHSA-2x7j-588g-ccc2](https://github.com/advisories/GHSA-2x7j-588g-ccc2) — quadratic address parsing                    | 9.1.0         |
+| nodemailer 7.0.13          | Moderate | [GHSA-cc9r-2j5m-2m83](https://github.com/advisories/GHSA-cc9r-2j5m-2m83) — comment/domain validation                    | 9.1.0         |
+| nodemailer 7.0.13          | Moderate | [GHSA-6vj9-mwq6-2f5v](https://github.com/advisories/GHSA-6vj9-mwq6-2f5v) — cross-transport DNS/TLS cache                | 10.0.2        |
+| nodemailer 7.0.13          | Moderate | [GHSA-8vvx-rff5-p5rq](https://github.com/advisories/GHSA-8vvx-rff5-p5rq) — nested recipient stack exhaustion            | 10.0.2        |
+| nodemailer 7.0.13          | High     | [GHSA-v53p-9fqp-m79j](https://github.com/advisories/GHSA-v53p-9fqp-m79j) — parser fallback backtracking                 | 10.0.6        |
+| nodemailer 7.0.13          | High     | [GHSA-r7g4-qg5f-qqm2](https://github.com/advisories/GHSA-r7g4-qg5f-qqm2) — OAuth token TLS validation                   | 8.0.8         |
+| nodemailer 7.0.13          | Moderate | [GHSA-39m8-27wv-hr27](https://github.com/advisories/GHSA-39m8-27wv-hr27) — DKIM header unfolding                        | 10.0.10       |
+| nodemailer 7.0.13          | Moderate | [GHSA-8c8m-p3m8-cjg8](https://github.com/advisories/GHSA-8c8m-p3m8-cjg8) — nested comment parsing                       | 10.1.4        |
+| nodemailer 7.0.13          | Moderate | [GHSA-m943-m63m-w62w](https://github.com/advisories/GHSA-m943-m63m-w62w) — address-group parsing                        | 10.1.4        |
+| nodemailer 7.0.13          | Moderate | [GHSA-85x2-q946-cp5h](https://github.com/advisories/GHSA-85x2-q946-cp5h) — quoted address parsing                       | 10.1.4        |
+| nodemailer 7.0.13          | Moderate | [GHSA-4ffr-jq9g-5ffx](https://github.com/advisories/GHSA-4ffr-jq9g-5ffx) — SMTP AUTH parser backtracking                | 10.0.13       |
+| nodemailer 7.0.13          | Moderate | [GHSA-g73g-hqqh-jr95](https://github.com/advisories/GHSA-g73g-hqqh-jr95) — angle-address comment parsing                | 10.0.13       |
+| nodemailer 7.0.13          | Moderate | [GHSA-4g23-2xm8-66gc](https://github.com/advisories/GHSA-4g23-2xm8-66gc) — SMTP reply parsing                           | 10.0.10       |
+| minimatch 11.0.9, Nest CLI | Low      | [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) — shared matcher cache weighting               | 11.0.10       |
 
 ## 13. Release decision
 

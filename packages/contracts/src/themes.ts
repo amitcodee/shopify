@@ -2203,7 +2203,7 @@ export const EXCLUDED_TEMPLATES: readonly string[] = [
 /** An industry's styles in catalog order: its featured designs, then every other active style. */
 function catalogStyles(industry: ThemeIndustryId): ThemeStyleId[] {
   const featured = FEATURED[industry];
-  const others = THEME_STYLES.map((s) => s.id as ThemeStyleId).filter(
+  const others = THEME_STYLES.map((s) => s.id).filter(
     (id) => !featured.includes(id) && !RETIRED_STYLES.includes(id),
   );
   return [...featured, ...others].filter((id) => !EXCLUDED_TEMPLATES.includes(`${industry}-${id}`));

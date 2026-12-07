@@ -3,7 +3,7 @@
 Claude Code's auto-memory for this project. `CLAUDE.md` imports `MEMORY.md`, so any machine
 that clones the repo sees it.
 
-To make Claude also *write* new memories here on a new machine (Windows), link Claude's
+To make Claude also _write_ new memories here on a new machine (Windows), link Claude's
 default memory folder to this one once. Open `~/.claude/projects/` after starting Claude in
 the repo once, find the folder named after the repo path (e.g. `C--Users-you-shopify`), then:
 
