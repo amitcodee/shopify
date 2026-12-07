@@ -12,6 +12,8 @@ export const STORE_GATEWAY_IDS = [
   'stripe',
   'cashfree',
   'paypal',
+  'easebuzz',
+  'ccavenue',
 ] as const;
 export const storeGatewayIdSchema = z.enum(STORE_GATEWAY_IDS);
 export type StoreGatewayId = z.infer<typeof storeGatewayIdSchema>;
@@ -34,6 +36,8 @@ export interface StoreGatewayInfo {
   id: StoreGatewayId;
   label: string;
   description: string;
+  /** Where it sells: grouped on the payments page. */
+  region: 'india' | 'global';
   /** What shoppers can pay with on this gateway's page. */
   methods: readonly string[];
   /** Store currencies it can charge; null = any the merchant's account supports. */
@@ -56,6 +60,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'razorpay',
     label: 'Razorpay',
     description: 'India: all major cards, UPI, netbanking and wallets on a hosted payment page.',
+    region: 'india',
     methods: ['Visa', 'Mastercard', 'RuPay', 'Amex', 'UPI', 'Netbanking', 'Wallets'],
     currencies: null,
     fields: [
@@ -79,6 +84,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'phonepe',
     label: 'PhonePe',
     description: 'India: UPI, cards and netbanking on the PhonePe payment page.',
+    region: 'india',
     methods: ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Netbanking'],
     currencies: ['INR'],
     fields: [
@@ -105,6 +111,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'paytm',
     label: 'Paytm',
     description: 'India: UPI, Paytm wallet, cards and netbanking on the Paytm payment page.',
+    region: 'india',
     methods: ['UPI', 'Paytm wallet', 'Visa', 'Mastercard', 'RuPay', 'Netbanking'],
     currencies: ['INR'],
     fields: [
@@ -135,6 +142,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'payu',
     label: 'PayU',
     description: 'India (PayU India): cards, UPI, netbanking, wallets and EMI on a hosted page.',
+    region: 'india',
     methods: ['Visa', 'Mastercard', 'RuPay', 'Amex', 'UPI', 'Netbanking', 'EMI'],
     currencies: ['INR'],
     fields: [
@@ -152,6 +160,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'stripe',
     label: 'Stripe',
     description: 'Worldwide: cards and wallets on Stripe Checkout, paid into your Stripe account.',
+    region: 'global',
     methods: ['Visa', 'Mastercard', 'Amex', 'Discover', 'Apple Pay', 'Google Pay'],
     currencies: null,
     fields: [
@@ -174,6 +183,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'cashfree',
     label: 'Cashfree',
     description: 'India: cards, UPI, netbanking and wallets through Cashfree payment links.',
+    region: 'india',
     methods: ['Visa', 'Mastercard', 'RuPay', 'UPI', 'Netbanking', 'Wallets'],
     currencies: ['INR'],
     fields: [
@@ -191,6 +201,7 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     id: 'paypal',
     label: 'PayPal',
     description: 'International: PayPal balance and cards, for stores selling abroad.',
+    region: 'global',
     methods: ['PayPal', 'Visa', 'Mastercard', 'Amex'],
     currencies: [
       'USD',
@@ -217,6 +228,48 @@ export const STORE_GATEWAYS: readonly StoreGatewayInfo[] = [
     modeFromKey: null,
     requiresPhone: false,
     keysUrl: 'https://developer.paypal.com/dashboard/applications',
+    webhookSteps: null,
+  },
+  {
+    id: 'easebuzz',
+    label: 'Easebuzz',
+    description: 'India: UPI, cards, netbanking, wallets and EMI on the Easebuzz payment page.',
+    region: 'india',
+    methods: ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Amex', 'Netbanking', 'Wallets', 'EMI'],
+    currencies: ['INR'],
+    fields: [
+      { key: 'merchantKey', label: 'Merchant key', secret: false },
+      { key: 'salt', label: 'Salt', secret: true },
+    ],
+    hintField: 'merchantKey',
+    modeFromKey: null,
+    requiresPhone: true,
+    keysUrl: 'https://dashboard.easebuzz.in/',
+    webhookSteps:
+      'Optional but recommended: in Easebuzz, open Settings → Webhooks and add the URL below for transaction events. It confirms payments even if the shopper closes the page early.',
+  },
+  {
+    id: 'ccavenue',
+    label: 'CCAvenue',
+    description:
+      'India: 200+ payment options including cards, UPI, netbanking, wallets and EMI on CCAvenue.',
+    region: 'india',
+    methods: ['Visa', 'Mastercard', 'RuPay', 'Amex', 'UPI', 'Netbanking', 'Wallets', 'EMI'],
+    currencies: ['INR'],
+    fields: [
+      { key: 'merchantId', label: 'Merchant ID', secret: false },
+      { key: 'accessCode', label: 'Access code', secret: false },
+      {
+        key: 'workingKey',
+        label: 'Working key',
+        secret: true,
+        hint: 'In Settings → API Keys. 32 characters.',
+      },
+    ],
+    hintField: 'merchantId',
+    modeFromKey: null,
+    requiresPhone: false,
+    keysUrl: 'https://dashboard.ccavenue.com/',
     webhookSteps: null,
   },
 ];

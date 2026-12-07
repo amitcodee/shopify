@@ -388,6 +388,7 @@ describe('Theme editor AI without an API key', () => {
     const theme = (await ctx.http().get(`${admin}/theme`).set(m.auth).expect(200)).body;
     expect((await ctx.http().get(`${admin}/theme/ai`).set(m.auth).expect(200)).body).toEqual({
       enabled: false,
+      ownModel: false,
     });
     await ctx
       .http()

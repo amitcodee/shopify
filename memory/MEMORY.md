@@ -1,3 +1,3 @@
-- [Shopify clone progress](shopify-clone-progress.md) — 2026-12-07: 530 templates (15 free), commerce blocks, section styles (uncommitted); product videos/collections; security fixes pending
+- [Shopify clone progress](shopify-clone-progress.md) — 2026-12-07: BYO AI apps (AI design + AI insights, 11 providers) uncommitted; 530 templates pushed (2175422); product videos/collections; security fixes pending; payments logos + Easebuzz/CCAvenue
 - [Dev environment gotchas](shopify-dev-environment.md) — DB start, migrations, RLS backfills, ports (admin 3101), CRLF, one next dev per app, memory pressure
 - [User preferences](shopify-user-preferences.md) — Hinglish short asks, autonomy, premium quality, honest content, stock photos approved

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type AiConnection,
   formatMoney,
   parseMoney,
   STORE_APP_CATALOG,
@@ -11,8 +12,11 @@ import { type ReactNode, useId, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, buttonClass, inputClass } from '@/components/ui';
 import { saveAppsAction } from '../settings/theme/editor/actions';
+import { AiConnectionCard } from './ai-connection';
 
 const ICONS: Record<StoreAppId, IconName> = {
+  aiDesign: 'sparkles',
+  aiInsights: 'chart',
   freeShippingBar: 'truck',
   productBadges: 'sparkles',
   whatsapp: 'inbox',
@@ -22,6 +26,8 @@ const ICONS: Record<StoreAppId, IconName> = {
 };
 
 const TINTS: Record<StoreAppId, string> = {
+  aiDesign: 'bg-violet-50 text-violet-700 ring-violet-600/15',
+  aiInsights: 'bg-indigo-50 text-indigo-700 ring-indigo-600/15',
   freeShippingBar: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   productBadges: 'bg-violet-50 text-violet-700 ring-violet-600/15',
   whatsapp: 'bg-green-50 text-green-700 ring-green-600/15',
@@ -36,12 +42,18 @@ export function AppsManager({
   initial,
   currency,
   canEdit,
+  aiConnection,
+  canConnectAi,
 }: {
   storeId: string;
   initial: StoreApps;
   currency: string;
   canEdit: boolean;
+  aiConnection: AiConnection | null;
+  /** Staff who may manage the store's AI key (settings:write). */
+  canConnectAi: boolean;
 }) {
+  const [connection, setConnection] = useState(aiConnection);
   const [apps, setApps] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [open, setOpen] = useState<StoreAppId | null>(null);
@@ -71,6 +83,24 @@ export function AppsManager({
   return (
     <div className="space-y-5">
       {message ? <Alert tone={message.tone}>{message.text}</Alert> : null}
+      <AiConnectionCard
+        storeId={storeId}
+        initial={aiConnection}
+        canEdit={canConnectAi}
+        onChange={(next) => {
+          setConnection(next);
+          if (!next) {
+            // Disconnecting turns the AI apps off on the server too.
+            const off = {
+              ...saved,
+              aiDesign: { ...saved.aiDesign, enabled: false },
+              aiInsights: { ...saved.aiInsights, enabled: false },
+            };
+            setSaved(off);
+            setApps(off);
+          }
+        }}
+      />
       <p className="text-sm text-slate-600">
         {installed} of {STORE_APP_CATALOG.length} apps on
       </p>
@@ -78,9 +108,11 @@ export function AppsManager({
         {STORE_APP_CATALOG.map((app) => {
           const on = saved[app.id].enabled;
           const editing = open === app.id;
+          const needsModel = app.category === 'AI' && !connection && !on;
           return (
             <li
               key={app.id}
+              id={app.id}
               className="flex flex-col rounded-xl border border-slate-200/90 bg-white p-5 shadow-card"
             >
               <div className="flex items-start gap-4">
@@ -103,7 +135,8 @@ export function AppsManager({
                   <>
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy || needsModel}
+                      title={needsModel ? 'Connect your AI model above first' : undefined}
                       onClick={() => {
                         const next = {
                           ...saved,
@@ -115,6 +148,26 @@ export function AppsManager({
                     >
                       {on ? 'Turn off' : 'Turn on'}
                     </button>
+                    {needsModel ? (
+                      <span className="text-xs text-slate-500">
+                        Connect your AI model above first.
+                      </span>
+                    ) : null}
+                    {on && app.id === 'aiInsights' ? (
+                      <a href={`/s/${storeId}/ai`} className={buttonClass('ghost', 'sm')}>
+                        <Icon name="chart" className="-ml-0.5 h-4 w-4" />
+                        Open AI insights
+                      </a>
+                    ) : null}
+                    {on && app.id === 'aiDesign' ? (
+                      <a
+                        href={`/s/${storeId}/settings/theme/editor`}
+                        className={buttonClass('ghost', 'sm')}
+                      >
+                        <Icon name="sparkles" className="-ml-0.5 h-4 w-4" />
+                        Open theme editor
+                      </a>
+                    ) : null}
                     {hasSettings(app.id) ? (
                       <button
                         type="button"
@@ -168,7 +221,7 @@ export function AppsManager({
 }
 
 function hasSettings(id: StoreAppId): boolean {
-  return id !== 'shareButtons';
+  return id !== 'shareButtons' && id !== 'aiDesign';
 }
 
 function Field({
@@ -340,6 +393,25 @@ function AppSettings({
           </span>
         </label>
       </>
+    );
+  }
+  if (id === 'aiInsights') {
+    return (
+      <label className="flex items-start gap-3 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          className="mt-0.5 h-4 w-4 rounded border-slate-300"
+          checked={apps.aiInsights.productTools}
+          onChange={(e) => update('aiInsights', { productTools: e.target.checked })}
+        />
+        <span>
+          <span className="font-medium text-slate-900">AI tools in the product editor</span>
+          <span className="mt-0.5 block text-xs text-slate-500">
+            Write descriptions, fix grammar, write SEO text and tags, and fill a product from a link
+            (with its photos).
+          </span>
+        </span>
+      </label>
     );
   }
   if (id === 'cookieNotice') {

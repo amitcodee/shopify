@@ -23,6 +23,6 @@ import { ProductsService } from './products.service.js';
     ProductCsvService,
     RemoteImageFetcher,
   ],
-  exports: [ProductsService, InventoryService, CollectionsService],
+  exports: [ProductsService, InventoryService, CollectionsService, RemoteImageFetcher],
 })
 export class CatalogModule {}

@@ -182,6 +182,7 @@ model Store {
   webhooks       WebhookSubscription[]
   subscription   Subscription?
   storeGateways  StoreGateway[]
+  aiConnection   StoreAiConnection?
   paymentAccount PaymentAccount?
 
   platformAccess PlatformStoreAccess[]
@@ -1123,6 +1124,24 @@ model StoreGateway {
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@unique([storeId, provider])
+}
+
+/// The store's own AI model (bring your own key) for the AI design and AI insights apps.
+model StoreAiConnection {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  storeId    String   @unique @db.Uuid
+  /// See @repo/contracts AI_PROVIDER_IDS.
+  provider   String
+  model      String
+  /// The API key, AES-256-GCM encrypted with APP_ENCRYPTION_KEY. Never returned or logged.
+  apiKeyEnc  String
+  /// Last characters of the key, for display.
+  keyHint    String
+  verifiedAt DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 }
 
 model PaymentAccount {

@@ -84,6 +84,8 @@ const GATEWAY_NAMES: Record<string, string> = {
   paytm: 'Paytm',
   stripe: 'Stripe',
   paypal: 'PayPal',
+  easebuzz: 'Easebuzz',
+  ccavenue: 'CCAvenue',
 };
 
 /** "own_razorpay_test" -> "Online (Razorpay, test mode)". */

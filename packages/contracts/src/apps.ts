@@ -52,6 +52,19 @@ export const storeAppsSchema = z.strictObject({
       requestAfterDays: z.number().int().min(0).max(60).default(7),
     })
     .default({ enabled: false, autoPublish: false, requestAfterDays: 7 }),
+  /** Theme design from a prompt (with reference images or a link), on the store's own model. */
+  aiDesign: z.strictObject({ enabled: z.boolean().default(false) }).default({ enabled: false }),
+  /**
+   * Chat about the store's products and sales, plus writing tools in the product editor
+   * (descriptions, grammar, SEO, tags, import from a link), on the store's own model.
+   */
+  aiInsights: z
+    .strictObject({
+      enabled: z.boolean().default(false),
+      /** Show the AI tools in the product editor. */
+      productTools: z.boolean().default(true),
+    })
+    .default({ enabled: false, productTools: true }),
   cookieNotice: z
     .strictObject({
       enabled: z.boolean().default(false),
@@ -79,8 +92,24 @@ export const STORE_APP_CATALOG: {
   name: string;
   tagline: string;
   description: string;
-  category: 'Conversion' | 'Customer support' | 'Social' | 'Compliance';
+  category: 'AI' | 'Conversion' | 'Customer support' | 'Social' | 'Compliance';
 }[] = [
+  {
+    id: 'aiDesign',
+    name: 'AI design',
+    tagline: 'Describe a look and get a theme design',
+    description:
+      'Describe the store you want, add a reference photo or a link to a site you like, and the AI picks the template, colors, fonts, layout and sections. Runs on your own AI model (ChatGPT, Claude, Gemini, Groq and more). You review every change before publishing.',
+    category: 'AI',
+  },
+  {
+    id: 'aiInsights',
+    name: 'AI insights',
+    tagline: 'Ask about your sales and products, and write listings faster',
+    description:
+      'Chat with an assistant that knows your products, stock and sales. In the product editor it writes descriptions, fixes grammar, writes SEO text and tags, and fills a product from a link (with its photos). Runs on your own AI model.',
+    category: 'AI',
+  },
   {
     id: 'productReviews',
     name: 'Product reviews',

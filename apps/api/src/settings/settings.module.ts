@@ -3,6 +3,7 @@ import { ENV, type Env } from '../config/env.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { StorefrontModule } from '../storefront/storefront.module.js';
 import { CommerceSettingsController, CommerceSettingsService } from './commerce-settings.js';
+import { AiModule } from '../ai/ai.module.js';
 import { AnthropicThemeAiClient, THEME_AI_CLIENT } from './theme-ai.js';
 import { StoreThemesController, StoreThemesService } from './store-themes.js';
 import { ThemeEditorController, ThemeEditorService } from './theme-editor.js';
@@ -15,7 +16,7 @@ import {
 } from './domains.js';
 
 @Module({
-  imports: [StorefrontModule, PaymentsModule],
+  imports: [StorefrontModule, PaymentsModule, AiModule],
   controllers: [
     DomainsController,
     CommerceSettingsController,

@@ -31,6 +31,7 @@ import { useCountryOptions, useHydrated } from '@/lib/countries';
 import type { FormState } from '@/lib/form';
 import { toast } from '@/lib/toast';
 import type { ActionResult, VariantPick } from './actions';
+import { AiProductAssistant } from './ai-assistant';
 import { imageSrc } from './images';
 import {
   BundleContentsCard,
@@ -55,6 +56,7 @@ import {
   type MediaUploaders,
   StagedMediaCard,
   type StagedItem,
+  remoteStagedItems,
   uploadStagedMedia,
 } from './staged-media';
 
@@ -176,6 +178,7 @@ export function ProductEditor({
   collections = [],
   productsPath,
   uploaders,
+  ai,
 }: {
   product: Product | null;
   currency: string;
@@ -198,6 +201,12 @@ export function ProductEditor({
   productsPath?: string;
   /** New products only: media chosen before saving is uploaded with these right after. */
   uploaders?: MediaUploaders;
+  /** AI writing tools (AI insights app on the store's own model); absent when off. */
+  ai?: {
+    storeId: string;
+    /** Existing products: imports a photo from the web into the media now. */
+    importImage?: (url: string, alt: string) => Promise<ActionResult>;
+  };
 }) {
   const router = useRouter();
   const [state, formAction, saving] = useActionState(action, undefined);
@@ -570,6 +579,63 @@ export function ProductEditor({
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
+          {ai && canWrite ? (
+            <AiProductAssistant
+              storeId={ai.storeId}
+              currency={currency}
+              fields={{ title, description, productType, vendor, tags, seoTitle, seoDescription }}
+              onApply={(field, value) => {
+                const set = {
+                  title: setTitle,
+                  description: setDescription,
+                  productType: setProductType,
+                  vendor: setVendor,
+                  seoTitle: setSeoTitle,
+                  seoDescription: setSeoDescription,
+                }[field];
+                set(value);
+              }}
+              onApplyTags={(next) => setTags([...new Set(next)].slice(0, 50))}
+              onApplyPrice={
+                parsedOptions.length === 0
+                  ? (minor) =>
+                      setVariants((prev) => {
+                        const key = [].join(SEP);
+                        return {
+                          ...prev,
+                          [key]: {
+                            ...(prev[key] ?? emptyVariant()),
+                            price: minorToDecimalString(minor, currency),
+                          },
+                        };
+                      })
+                  : undefined
+              }
+              onAddImages={async (images) => {
+                if (product && ai.importImage) {
+                  const failures: string[] = [];
+                  for (const image of images) {
+                    const result = await ai.importImage(image.url, title.trim());
+                    if (!result.ok) failures.push(result.error);
+                  }
+                  router.refresh();
+                  if (failures.length === images.length) return failures[0] ?? null;
+                  if (failures.length) {
+                    toast(
+                      `${images.length - failures.length} photos added; ${failures.length} could not be imported.`,
+                    );
+                  } else toast(`${images.length} photos added to media.`);
+                  return null;
+                }
+                if (!product && uploaders) {
+                  setStaged((current) => [...current, ...remoteStagedItems(images)].slice(0, 50));
+                  toast('Photos added. They are imported when you save the product.');
+                  return null;
+                }
+                return 'Photos cannot be added here.';
+              }}
+            />
+          ) : null}
           <fieldset disabled={!canWrite} className="space-y-6 [&_.space-y-1]:space-y-1.5">
             <Card title="Details">
               <div className="space-y-4">

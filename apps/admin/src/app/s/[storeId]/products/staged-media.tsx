@@ -26,12 +26,22 @@ export type StagedItem =
       alt: string;
       preview: string | null;
     }
-  | { id: string; kind: 'link'; url: string; alt: string; preview: string | null };
+  | { id: string; kind: 'link'; url: string; alt: string; preview: string | null }
+  /** A photo on the web (e.g. found by the AI assistant), imported after the product is saved. */
+  | { id: string; kind: 'remote'; url: string; preview: string | null };
 
 export interface MediaUploaders {
   upload: (productId: string, formData: FormData) => Promise<ActionResult>;
   uploadVideo: (productId: string, formData: FormData) => Promise<ActionResult>;
   addExternalVideo: (productId: string, url: string, alt: string) => Promise<ActionResult>;
+  importImage?: (productId: string, url: string, alt: string) => Promise<ActionResult>;
+}
+
+/** Staged items for photos found on the web (shown with their preview, imported on save). */
+export function remoteStagedItems(
+  images: { url: string; thumbnail: string | null }[],
+): StagedItem[] {
+  return images.map((i) => ({ id: nextId(), kind: 'remote', url: i.url, preview: i.thumbnail }));
 }
 
 let seq = 0;
@@ -78,6 +88,11 @@ export async function uploadStagedMedia(
       if (item.alt) formData.set('alt', item.alt);
       const result = await uploaders.uploadVideo(productId, formData);
       if (!result.ok) errors.push(`${item.file.name}: ${result.error}`);
+    } else if (item.kind === 'remote') {
+      const result = uploaders.importImage
+        ? await uploaders.importImage(productId, item.url, '')
+        : { ok: false as const, error: 'Image import is not available.' };
+      if (!result.ok) errors.push(`${item.url}: ${result.error}`);
     } else {
       const result = await uploaders.addExternalVideo(productId, item.url, item.alt);
       if (!result.ok) errors.push(`${item.url}: ${result.error}`);
@@ -113,7 +128,8 @@ export function StagedMediaCard({
   useEffect(
     () => () => {
       for (const item of latest.current) {
-        if (item.kind !== 'link' && item.preview) URL.revokeObjectURL(item.preview);
+        if (item.kind !== 'link' && item.kind !== 'remote' && item.preview)
+          URL.revokeObjectURL(item.preview);
       }
     },
     [],
@@ -146,7 +162,8 @@ export function StagedMediaCard({
   function remove(id: string) {
     onChange((prev) => {
       const item = prev.find((i) => i.id === id);
-      if (item && item.kind !== 'link' && item.preview) URL.revokeObjectURL(item.preview);
+      if (item && item.kind !== 'link' && item.kind !== 'remote' && item.preview)
+        URL.revokeObjectURL(item.preview);
       return prev.filter((i) => i.id !== id);
     });
   }
@@ -238,7 +255,8 @@ export function StagedMediaCard({
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-5">
             {items.map((item, index) => {
               const featured = index === 0;
-              const name = item.kind === 'link' ? item.url : item.file.name;
+              const name =
+                item.kind === 'link' || item.kind === 'remote' ? item.url : item.file.name;
               return (
                 <li
                   key={item.id}
@@ -253,10 +271,10 @@ export function StagedMediaCard({
                     />
                   ) : (
                     <span className="flex aspect-square h-full w-full items-center justify-center bg-slate-800 text-white">
-                      <Icon name="video" className="h-6 w-6" />
+                      <Icon name={item.kind === 'remote' ? 'image' : 'video'} className="h-6 w-6" />
                     </span>
                   )}
-                  {item.kind !== 'image' ? (
+                  {item.kind === 'video' || item.kind === 'link' ? (
                     <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/70 text-white ring-1 ring-white/40">
                         <Icon name="play" className="ml-0.5 h-4 w-4" strokeWidth={2} />
@@ -271,7 +289,11 @@ export function StagedMediaCard({
                     ) : null}
                     {item.kind !== 'image' ? (
                       <span className="rounded-md bg-indigo-600/90 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                        {item.kind === 'link' ? 'Embed' : 'Video'}
+                        {item.kind === 'link'
+                          ? 'Embed'
+                          : item.kind === 'remote'
+                            ? 'From link'
+                            : 'Video'}
                       </span>
                     ) : null}
                   </span>

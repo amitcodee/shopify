@@ -61,10 +61,20 @@ export const THEME_DRAFT_PARAM = 'theme_draft';
 /** Request header the storefront forwards the preview token to the API in. */
 export const THEME_DRAFT_HEADER = 'x-theme-draft';
 
-/** "Ask AI" in the theme editor: a request in plain words, applied to the current draft. */
+/**
+ * "Ask AI" in the theme editor: a request in plain words, applied to the current draft. Sent as
+ * JSON, or as multipart (`payload` JSON + up to 3 reference `images`).
+ */
 export const themeAiInputSchema = z.strictObject({
-  prompt: z.string().trim().min(3).max(500),
+  prompt: z.string().trim().min(3).max(2000),
   theme: themeInputSchema,
+  /** A site to take inspiration from (its colors, fonts and feel are read). */
+  url: z
+    .string()
+    .trim()
+    .max(2000)
+    .refine((v) => v === '' || /^https?:\/\/[^\s]+$/i.test(v), 'Paste a full http(s):// link')
+    .default(''),
 });
 export type ThemeAiInput = z.input<typeof themeAiInputSchema>;
 

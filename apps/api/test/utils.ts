@@ -29,7 +29,10 @@ export interface TestContext {
 export async function createTestApp(
   options: {
     gateways?: (env: Env) => Gateways;
-    overrides?: { provide: symbol | string; useValue: unknown }[];
+    overrides?: {
+      provide: symbol | string | (abstract new (...args: never[]) => unknown);
+      useValue: unknown;
+    }[];
   } = {},
 ): Promise<TestContext> {
   const env = loadEnv({ ...process.env, CORS_ORIGINS: 'http://localhost:3100' });

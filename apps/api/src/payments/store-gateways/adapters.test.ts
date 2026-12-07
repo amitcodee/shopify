@@ -4,6 +4,10 @@ import { InvalidWebhookError } from '../payment-provider.js';
 import {
   type AdapterContext,
   CashfreeAdapter,
+  CcavenueAdapter,
+  ccavenueDecrypt,
+  ccavenueEncrypt,
+  EasebuzzAdapter,
   decimalAmount,
   GatewayKeysRejectedError,
   minorAmount,
@@ -503,5 +507,164 @@ describe('refund status lookups', () => {
       orderId: 'ORDER1',
       refId: id,
     });
+  });
+});
+
+describe('Easebuzz', () => {
+  const signed = (status: string, overrides: Record<string, string> = {}) => {
+    const fields: Record<string, string> = {
+      key: 'KEY',
+      status,
+      txnid: 'txn1',
+      amount: '100.00',
+      productinfo: 'Store order',
+      firstname: 'Asha',
+      email: 'a@example.com',
+      udf1: 'order-1',
+      easepayid: 'E99',
+      ...overrides,
+    };
+    const udfs = [...Array<string>(9).fill(''), 'order-1'];
+    fields.hash = sha512(
+      ['SALT', fields.status, ...udfs, 'a@example.com', 'Asha', 'Store order', fields.amount]
+        .concat(['txn1', 'KEY'])
+        .join('|'),
+    );
+    return Buffer.from(new URLSearchParams(fields).toString());
+  };
+  const adapter = new EasebuzzAdapter(context({ merchantKey: 'KEY', salt: 'SALT' }));
+
+  it('asks for a payment page with the documented hash and sends the shopper to it', async () => {
+    const bodies: string[] = [];
+    const urls: string[] = [];
+    const live = new EasebuzzAdapter(
+      context({ merchantKey: 'KEY', salt: 'SALT' }, (url, init) => {
+        urls.push(url);
+        bodies.push(init.body as string);
+        return Promise.resolve(json({ status: 1, data: 'ACCESS123' }));
+      }),
+    );
+    const created = await live.createPayment({
+      storeId: 'store',
+      orderId: 'order-1',
+      orderNumber: 7,
+      amount: 10000,
+      currency: 'INR',
+      email: 'a@example.com',
+      phone: '+91 98765 43210',
+      customerName: 'Asha Rao',
+      successUrl: 'https://shop.example/done',
+      cancelUrl: 'https://shop.example/cart',
+      idempotencyKey: 'pay-1',
+      destination: null,
+    });
+    expect(urls[0]).toBe('https://testpay.easebuzz.in/payment/initiateLink');
+    expect(created.checkoutUrl).toBe('https://testpay.easebuzz.in/pay/ACCESS123');
+    const sent = new URLSearchParams(bodies[0]);
+    expect(sent.get('phone')).toBe('9876543210');
+    expect(sent.get('hash')).toBe(
+      sha512(
+        ['KEY', created.providerRef, '100.00', 'Store order', 'Asha', 'a@example.com', 'order-1']
+          .concat(Array<string>(9).fill(''), 'SALT')
+          .join('|'),
+      ),
+    );
+  });
+
+  it('accepts a correctly signed success and refuses tampering', () => {
+    expect(adapter.parseWebhook(signed('success'))).toMatchObject({
+      kind: 'payment_succeeded',
+      providerRef: 'txn1',
+      providerPaymentId: 'E99',
+      amount: 10000,
+    });
+    expect(adapter.parseWebhook(signed('userCancelled')).kind).toBe('payment_failed');
+    const tampered = Buffer.from(signed('success').toString().replace('100.00', '1.00'));
+    expect(() => adapter.parseWebhook(tampered)).toThrow(InvalidWebhookError);
+  });
+
+  it('reports refused keys when checking them', async () => {
+    const bad = new EasebuzzAdapter(
+      context({ merchantKey: 'KEY', salt: 'SALT' }, () =>
+        Promise.resolve(json({ status: 0, error_desc: 'Invalid merchant key' })),
+      ),
+    );
+    await expect(bad.verify()).rejects.toThrow(GatewayKeysRejectedError);
+  });
+});
+
+describe('CCAvenue', () => {
+  const workingKey = '0123456789ABCDEF0123456789ABCDEF';
+  const credentials = { merchantId: '12345', accessCode: 'AVAB12CD34EF56GH', workingKey };
+
+  it('encrypts like the CCAvenue kit and decrypts back', () => {
+    const hex = ccavenueEncrypt('order_id=1&amount=1.00', workingKey);
+    expect(hex).toMatch(/^[0-9a-f]+$/);
+    expect(ccavenueDecrypt(hex, workingKey)).toBe('order_id=1&amount=1.00');
+  });
+
+  it('builds an encrypted form for the test host', () => {
+    const form = new CcavenueAdapter(context(credentials)).payForm({
+      reference: 'ref1',
+      amount: 10000,
+      currency: 'INR',
+      orderId: 'order-1',
+      orderNumber: 7,
+      email: 'a@example.com',
+      name: 'Asha Rao',
+      phone: '9876543210',
+    });
+    expect(form.action).toBe(
+      'https://test.ccavenue.com/transaction/transaction.do?command=initiateTransaction',
+    );
+    expect(form.fields.access_code).toBe('AVAB12CD34EF56GH');
+    const plain = new URLSearchParams(ccavenueDecrypt(form.fields.encRequest ?? '', workingKey));
+    expect(plain.get('order_id')).toBe('ref1');
+    expect(plain.get('amount')).toBe('100.00');
+    expect(plain.get('redirect_url')).toBe('https://api.example/return');
+  });
+
+  it('reads the encrypted return and refuses one made with another key', async () => {
+    const adapter = new CcavenueAdapter(context(credentials));
+    const response = (key: string, status: string) =>
+      Buffer.from(
+        `encResp=${ccavenueEncrypt(
+          `order_id=ref1&tracking_id=T9&order_status=${status}&amount=100.00&currency=INR`,
+          key,
+        )}`,
+      );
+    await expect(
+      adapter.completeReturn({ query: {}, rawBody: response(workingKey, 'Success') }),
+    ).resolves.toMatchObject({
+      kind: 'payment_succeeded',
+      providerRef: 'ref1',
+      providerPaymentId: 'T9',
+      amount: 10000,
+    });
+    await expect(
+      adapter.completeReturn({ query: {}, rawBody: response(workingKey, 'Aborted') }),
+    ).resolves.toMatchObject({ kind: 'payment_failed' });
+    await expect(
+      adapter.completeReturn({
+        query: {},
+        rawBody: response('FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF', 'Success'),
+      }),
+    ).rejects.toThrow(InvalidWebhookError);
+  });
+
+  it('checks key formats, refuses rejected keys and lets an unlisted server IP pass', async () => {
+    await expect(
+      new CcavenueAdapter(context({ ...credentials, workingKey: 'short' })).verify(),
+    ).rejects.toThrow(GatewayKeysRejectedError);
+    const answer = (text: string) =>
+      new CcavenueAdapter(context(credentials, () => Promise.resolve(new Response(text))));
+    await expect(answer('status=1&enc_response=Invalid Access Code').verify()).rejects.toThrow(
+      GatewayKeysRejectedError,
+    );
+    await expect(
+      answer('status=1&enc_response=Request IP not whitelisted').verify(),
+    ).resolves.toBeUndefined();
+    const ok = ccavenueEncrypt(JSON.stringify({ error_desc: 'No record found' }), workingKey);
+    await expect(answer(`status=0&enc_response=${ok}`).verify()).resolves.toBeUndefined();
   });
 });

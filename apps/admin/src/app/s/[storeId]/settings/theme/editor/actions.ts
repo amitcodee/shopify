@@ -56,27 +56,31 @@ export async function previewTokenAction(storeId: string) {
 
 export async function askAiAction(
   storeId: string,
-  prompt: string,
-  theme: Theme,
+  formData: FormData,
 ): Promise<EditorResult<ThemeAiResult>> {
+  const body = new FormData();
+  body.set('payload', String(formData.get('payload') ?? '{}'));
+  for (const file of formData.getAll('images')) {
+    if (file instanceof File && file.size > 0) body.append('images', file, file.name);
+  }
   try {
-    const data = await api<ThemeAiResult>(`${base(storeId)}/theme/ai`, {
-      method: 'POST',
-      body: { prompt, theme },
-    });
+    const data = await api<ThemeAiResult>(`${base(storeId)}/theme/ai`, { method: 'POST', body });
     return { ok: true, data };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     if (error.status === 503) {
-      return { ok: false, error: 'The AI design assistant is not set up on this platform yet.' };
+      return {
+        ok: false,
+        error: 'Turn on the AI design app in Apps and connect your AI model to use Ask AI.',
+      };
     }
-    if (error.status === 429) {
+    if (error.status === 429 && !/rate limiting this key/.test(error.message)) {
       return { ok: false, error: 'That was a lot of requests. Wait a minute and try again.' };
     }
-    if (error.status >= 500) {
-      return { ok: false, error: 'The AI assistant could not respond. Please try again.' };
-    }
-    return { ok: false, error: error.message };
+    return {
+      ok: false,
+      error: error.message || 'The AI assistant could not respond. Please try again.',
+    };
   }
 }
 

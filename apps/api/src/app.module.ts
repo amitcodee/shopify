@@ -5,6 +5,7 @@ import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { PurchasingModule } from './purchasing/purchasing.module.js';
+import { AiModule } from './ai/ai.module.js';
 import { CommerceModule } from './commerce/commerce.module.js';
 import { CacheModule, REDIS } from './cache/cache.module.js';
 import { PostgresThrottlerStorage } from './common/postgres-throttler.storage.js';
@@ -71,6 +72,7 @@ export class AppModule {
         StorefrontModule,
         CommerceModule,
         SettingsModule,
+        AiModule,
         OnlineStoreModule,
         GiftCardsModule,
         DeveloperModule,

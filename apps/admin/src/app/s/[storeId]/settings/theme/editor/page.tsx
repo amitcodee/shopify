@@ -27,7 +27,7 @@ export default async function ThemeEditorPage({
     api<Theme>(`${base}/theme`),
     api<{ draft: ThemeDraft | null }>(`${base}/theme/draft`),
     api<StoreApps>(`${base}/apps`),
-    api<{ enabled: boolean }>(`${base}/theme/ai`),
+    api<{ enabled: boolean; ownModel: boolean }>(`${base}/theme/ai`),
     canEdit
       ? api<ThemePreviewToken>(`${base}/theme/preview-token`, { method: 'POST' })
       : Promise.resolve({ token: '', expiresAt: '' }),
@@ -43,6 +43,7 @@ export default async function ThemeEditorPage({
       previewToken={token.token}
       apps={parseStoreApps(apps)}
       aiEnabled={ai.enabled}
+      aiOwnModel={ai.ownModel}
       canEdit={canEdit}
       exitHref={`/s/${storeId}/settings/theme`}
     />

@@ -2,6 +2,7 @@ import type { Collection, Product, Supplier } from '@repo/contracts';
 import { notFound } from 'next/navigation';
 import { ActionForm, SubmitButton } from '@/components/form';
 import { Badge, Card, formatDateTime, PageHeader } from '@/components/ui';
+import type { AiStatus } from '@repo/contracts';
 import { api, ApiError } from '@/lib/api';
 import { getStore } from '@/lib/session';
 import { storefrontUrlFor } from '@/lib/storefront';
@@ -46,12 +47,13 @@ export default async function ProductPage({
     throw error;
   }
   const canWrite = store.permissions.includes('products:write');
-  const [facets, suppliers, collections] = await Promise.all([
+  const [facets, suppliers, collections, aiStatus] = await Promise.all([
     api<{ vendors: string[]; productTypes: string[]; tags: string[] }>(
       `/admin/stores/${storeId}/products/facets`,
     ).catch(() => ({ vendors: [], productTypes: [], tags: [] })),
     api<Supplier[]>(`/admin/stores/${storeId}/suppliers`).catch(() => [] as Supplier[]),
     api<Collection[]>(`/admin/stores/${storeId}/collections`).catch(() => [] as Collection[]),
+    api<AiStatus>(`/admin/stores/${storeId}/ai`).catch(() => null),
   ]);
   const liveUrl = `${storefrontUrlFor(store.subdomain)}/products/${product.handle}`;
 
@@ -98,6 +100,11 @@ export default async function ProductPage({
         suggestions={facets}
         collections={collections.map((c) => ({ id: c.id, title: c.title, ruleTag: c.ruleTag }))}
         productsPath={`/s/${storeId}/products`}
+        ai={
+          aiStatus?.productTools
+            ? { storeId, importImage: importImageAction.bind(null, storeId, productId) }
+            : undefined
+        }
         setVariantImage={setVariantImageAction.bind(null, storeId, productId)}
         media={
           <MediaManager

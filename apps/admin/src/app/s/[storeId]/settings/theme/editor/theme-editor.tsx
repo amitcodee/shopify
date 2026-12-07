@@ -66,6 +66,7 @@ export function ThemeEditor({
   previewToken,
   apps: initialApps,
   aiEnabled,
+  aiOwnModel = false,
   canEdit,
   exitHref,
 }: {
@@ -79,6 +80,8 @@ export function ThemeEditor({
   previewToken: string;
   apps: StoreApps;
   aiEnabled: boolean;
+  /** Runs on the store's own model (AI design app): reference images and links allowed. */
+  aiOwnModel?: boolean;
   canEdit: boolean;
   exitHref: string;
 }) {
@@ -592,8 +595,12 @@ export function ThemeEditor({
           </div>
           {canEdit && aiEnabled ? (
             <AiBar
-              onAsk={async (prompt) => {
-                const result = await askAiAction(storeId, prompt, theme);
+              rich={aiOwnModel}
+              onAsk={async (prompt, images, url) => {
+                const form = new FormData();
+                form.set('payload', JSON.stringify({ prompt, theme, url }));
+                for (const image of images) form.append('images', image);
+                const result = await askAiAction(storeId, form);
                 if (!result.ok) return result.error;
                 if (result.data.changed.length === 0) {
                   setNotice({ text: result.data.summary || 'Nothing needed changing.' });
@@ -605,6 +612,14 @@ export function ThemeEditor({
                 return null;
               }}
             />
+          ) : canEdit ? (
+            <a
+              href={`/s/${storeId}/apps#aiDesign`}
+              className="absolute bottom-6 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-slate-700 shadow-[0_12px_40px_-12px_rgb(15_23_42/0.45)] ring-1 ring-slate-900/10 backdrop-blur hover:text-indigo-700"
+            >
+              <Icon name="sparkles" className="h-4 w-4 text-indigo-600" />
+              Design with AI: turn on AI design in Apps
+            </a>
           ) : null}
           {notice ? (
             <div
@@ -1194,33 +1209,71 @@ function isHomeSection(id: SectionId): id is HomeSection {
 }
 
 /**
- * "Ask AI": a prompt bar floating over the preview, like an assistant in the canvas. Only
- * rendered when the platform has the assistant configured, so it never covers the preview idly.
+ * "Ask AI": a prompt bar floating over the preview, like an assistant in the canvas. With the
+ * store's own model (`rich`) it also takes reference photos and a link to a site to match.
  */
-function AiBar({ onAsk }: { onAsk: (prompt: string) => Promise<string | null> }) {
+function AiBar({
+  rich,
+  onAsk,
+}: {
+  rich: boolean;
+  onAsk: (prompt: string, images: File[], url: string) => Promise<string | null>;
+}) {
   const [prompt, setPrompt] = useState('');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
+  const [url, setUrl] = useState('');
+  const [showLink, setShowLink] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => images.forEach((i) => URL.revokeObjectURL(i.preview)), [images]);
 
   const submit = async (text: string) => {
     const value = text.trim();
     if (value.length < 3 || busy) return;
+    if (url.trim() && !/^https?:\/\/\S+$/i.test(url.trim())) {
+      setError('Paste a full link starting with https://');
+      return;
+    }
     setBusy(true);
     setError(null);
-    const failure = await onAsk(value);
+    const failure = await onAsk(
+      value,
+      images.map((i) => i.file),
+      url.trim(),
+    );
     setBusy(false);
     if (failure) setError(failure);
     else {
       setPrompt('');
       setOpen(false);
+      setImages([]);
+      setUrl('');
+      setShowLink(false);
     }
+  };
+
+  const addFiles = (files: FileList | null) => {
+    const picked = [...(files ?? [])].filter((f) => /^image\/(png|jpe?g|webp)$/.test(f.type));
+    const tooBig = picked.find((f) => f.size > 5 * 1024 * 1024);
+    if (tooBig) {
+      setError(`${tooBig.name} is larger than 5 MB.`);
+      return;
+    }
+    setImages((current) =>
+      [...current, ...picked.map((file) => ({ file, preview: URL.createObjectURL(file) }))].slice(
+        0,
+        3,
+      ),
+    );
   };
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center px-6">
-      <div className="pointer-events-auto w-full max-w-xl">
-        {open ? (
+      <div className="pointer-events-auto w-full max-w-2xl">
+        {open && !images.length && !showLink ? (
           <div className="mb-2 flex flex-wrap gap-1.5">
             {AI_IDEAS.map((idea) => (
               <button
@@ -1240,29 +1293,106 @@ function AiBar({ onAsk }: { onAsk: (prompt: string) => Promise<string | null> })
             e.preventDefault();
             void submit(prompt);
           }}
-          className="flex items-center gap-2 rounded-2xl bg-white/85 p-1.5 pl-3 shadow-[0_12px_40px_-12px_rgb(15_23_42/0.45)] ring-1 ring-slate-900/10 backdrop-blur-xl"
+          className="rounded-2xl bg-white/90 p-1.5 shadow-[0_12px_40px_-12px_rgb(15_23_42/0.45)] ring-1 ring-slate-900/10 backdrop-blur-xl"
         >
-          <Icon name="sparkles" className="h-5 w-5 text-indigo-600" />
-          <label htmlFor="ai-prompt" className="sr-only">
-            Ask AI to change your theme
-          </label>
-          <input
-            id="ai-prompt"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onFocus={() => setOpen(true)}
-            maxLength={500}
-            disabled={busy}
-            placeholder="Ask AI to change your theme… e.g. “make it dark and elegant”"
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
-          />
-          <button
-            type="submit"
-            disabled={busy || prompt.trim().length < 3}
-            className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-40"
-          >
-            {busy ? 'Designing…' : 'Ask AI'}
-          </button>
+          {images.length || showLink ? (
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/70 px-2 pt-1 pb-2">
+              {images.map((image, i) => (
+                <span key={image.preview} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
+                  <img
+                    src={image.preview}
+                    alt={`Reference ${i + 1}`}
+                    className="h-12 w-12 rounded-lg object-cover ring-1 ring-slate-900/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setImages((c) => c.filter((_, j) => j !== i))}
+                    aria-label={`Remove reference image ${i + 1}`}
+                    className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-slate-900 text-white"
+                  >
+                    <Icon name="close" className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+              {showLink ? (
+                <input
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  type="url"
+                  inputMode="url"
+                  aria-label="Link to a site to take inspiration from"
+                  placeholder="https://a-site-you-like.com"
+                  className="h-9 min-w-48 flex-1 rounded-lg bg-slate-100 px-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              ) : null}
+            </div>
+          ) : null}
+          <div className="flex items-center gap-1.5 pl-2">
+            <Icon name="sparkles" className="h-5 w-5 shrink-0 text-indigo-600" />
+            <label htmlFor="ai-prompt" className="sr-only">
+              Ask AI to design your theme
+            </label>
+            <input
+              id="ai-prompt"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onFocus={() => setOpen(true)}
+              maxLength={2000}
+              disabled={busy}
+              placeholder={
+                rich
+                  ? 'Describe your store… e.g. “festive saree shop, maroon and gold, elegant”'
+                  : 'Ask AI to change your theme… e.g. “make it dark and elegant”'
+              }
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
+            />
+            {rich ? (
+              <>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  multiple
+                  hidden
+                  onChange={(e) => {
+                    addFiles(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  disabled={busy || images.length >= 3}
+                  title="Add a reference photo (up to 3)"
+                  aria-label="Add a reference photo"
+                  className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40"
+                >
+                  <Icon name="image" className="h-[18px] w-[18px]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLink((v) => !v)}
+                  disabled={busy}
+                  title="Add a link to a site you like"
+                  aria-label="Add a link"
+                  aria-pressed={showLink}
+                  className={`grid h-9 w-9 place-items-center rounded-xl hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40 ${
+                    showLink ? 'bg-slate-100 text-indigo-700' : 'text-slate-500'
+                  }`}
+                >
+                  <Icon name="link" className="h-[18px] w-[18px]" />
+                </button>
+              </>
+            ) : null}
+            <button
+              type="submit"
+              disabled={busy || prompt.trim().length < 3}
+              className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-40"
+            >
+              {busy ? 'Designing…' : 'Ask AI'}
+            </button>
+          </div>
         </form>
         {error ? (
           <p

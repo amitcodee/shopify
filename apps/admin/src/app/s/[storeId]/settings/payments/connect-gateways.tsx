@@ -1,5 +1,6 @@
 import { type GatewayInfo, PAYOUT_COUNTRIES, RAZORPAY_BUSINESS_TYPES } from '@repo/contracts';
 import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
+import { GatewayLogo } from '@/components/payment-logos';
 import { connectPaymentsAction } from './actions';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -30,12 +31,20 @@ export function ConnectGateways({
           <section
             key={gateway.provider}
             aria-labelledby={`gateway-${gateway.provider}`}
-            className="rounded-lg border border-slate-200 p-4"
+            className="rounded-2xl border border-slate-200 bg-white p-5"
           >
-            <h3 id={`gateway-${gateway.provider}`} className="font-semibold text-slate-900">
-              {gateway.label}
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">{DESCRIPTIONS[gateway.provider]}</p>
+            <div className="flex items-center gap-3">
+              <GatewayLogo id={gateway.provider} label={gateway.label} />
+              <h3
+                id={`gateway-${gateway.provider}`}
+                className="text-base font-semibold text-slate-900"
+              >
+                {gateway.label}
+              </h3>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              {DESCRIPTIONS[gateway.provider]}
+            </p>
             {!supported ? (
               <p className="mt-3 text-sm text-amber-800">
                 Available for stores selling in {gateway.currencies?.join(', ')}. This store sells

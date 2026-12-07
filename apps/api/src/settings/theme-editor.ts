@@ -14,6 +14,7 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
   UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -21,6 +22,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
+  findThemeTemplate,
   parseStoreApps,
   parseTheme,
   type StoreApps,
@@ -32,6 +34,7 @@ import {
   themeInputSchema,
   type ThemePreviewToken,
   themeSettingsSchema,
+  THEME_TEMPLATES,
 } from '@repo/contracts';
 import { Prisma } from '@repo/db';
 import { z } from 'zod';
@@ -50,6 +53,11 @@ import { MediaUrls } from '../storage/storage.module.js';
 import { OBJECT_STORAGE, type ObjectStorage } from '../storage/storage.js';
 import { draftThemeId } from './store-themes.js';
 import { THEME_AI_CLIENT, type ThemeAiClient } from './theme-ai.js';
+import { designWithAi } from '../ai/ai-design.js';
+import type { AiImage } from '../ai/ai-client.js';
+import { AI_UPLOAD } from '../ai/ai.controller.js';
+import { aiPayload, AiService, callAi, promptImages } from '../ai/ai.service.js';
+import { PAGE_READER, type PageReader } from '../ai/web-page.js';
 
 export const PREVIEW_PURPOSE = 'theme-preview';
 const PREVIEW_TTL_MS = 2 * 60 * 60 * 1000;
@@ -66,6 +74,9 @@ export class ThemeEditorService {
     private readonly resolver: StoreResolver,
     @Inject(ENV) private readonly env: Env,
     @Inject(THEME_AI_CLIENT) private readonly ai: ThemeAiClient | null,
+    private readonly storeAi: AiService,
+    private readonly templates: TemplatePurchasesService,
+    @Inject(PAGE_READER) private readonly pages: PageReader,
   ) {}
 
   async getDraft(storeId: string): Promise<ThemeDraft | null> {
@@ -195,6 +206,17 @@ export class ThemeEditorService {
     meta: RequestMeta,
   ): Promise<StoreApps> {
     await this.tenantDb.run(storeId, async (tx) => {
+      if (apps.aiDesign.enabled || apps.aiInsights.enabled) {
+        const connection = await tx.storeAiConnection.findUnique({
+          where: { storeId },
+          select: { id: true },
+        });
+        if (!connection) {
+          throw new BadRequestException(
+            'Connect your AI model first (choose a provider, paste its API key and pick a model).',
+          );
+        }
+      }
       await tx.store.update({
         where: { id: storeId },
         data: { apps: apps },
@@ -214,25 +236,67 @@ export class ThemeEditorService {
   }
 
   // AI design assistant
-  aiEnabled(): boolean {
-    return this.ai !== null;
+  /**
+   * Which model "Ask AI" uses: the store's own (AI design app on with a connected model),
+   * otherwise the platform's, if the platform has one.
+   */
+  async aiStatus(storeId: string): Promise<{ enabled: boolean; ownModel: boolean }> {
+    const status = await this.storeAi.status(storeId);
+    return { enabled: status.design || this.ai !== null, ownModel: status.design };
   }
 
-  async askAi(storeId: string, prompt: string, theme: Theme): Promise<ThemeAiResult> {
-    if (!this.ai) {
-      throw new ServiceUnavailableException(
-        'The AI design assistant is not set up on this platform yet.',
-      );
-    }
+  /** Template ids the store may apply: free ones and every owned (or included) style. */
+  private async usableTemplates(storeId: string, current: string) {
+    const owned = new Set(
+      (await this.templates.list(storeId)).filter((t) => t.owned).map((t) => t.styleId as string),
+    );
+    const industry = findThemeTemplate(current)?.industry;
+    return THEME_TEMPLATES.filter((t) => t.premium === null || owned.has(t.style)).sort(
+      (a, b) => Number(b.industry === industry) - Number(a.industry === industry),
+    );
+  }
+
+  async askAi(
+    storeId: string,
+    input: { prompt: string; theme: Theme; url: string },
+    images: AiImage[] = [],
+  ): Promise<ThemeAiResult> {
+    const status = await this.storeAi.status(storeId);
     const { name } = await this.tenantDb.run(storeId, (tx) =>
       tx.store.findUniqueOrThrow({ where: { id: storeId }, select: { name: true } }),
     );
-    const output = await this.ai.suggest(prompt, theme, name);
+    if (status.design) {
+      const client = await this.storeAi.clientFor(storeId, 'aiDesign');
+      const page = input.url ? await callAi(() => this.pages.read(input.url)) : null;
+      const templates = await this.usableTemplates(storeId, input.theme.settings.template);
+      return callAi(() =>
+        designWithAi(client, {
+          storeName: name,
+          theme: input.theme,
+          prompt: input.prompt,
+          images,
+          page,
+          templates,
+        }),
+      );
+    }
+    if (!this.ai) {
+      throw new ServiceUnavailableException(
+        'Turn on the AI design app in Apps and connect your AI model to use Ask AI.',
+      );
+    }
+    if (images.length || input.url) {
+      throw new BadRequestException(
+        'Reference images and links need the AI design app with your own AI model (Apps → AI design).',
+      );
+    }
+    const output = await this.ai.suggest(input.prompt, input.theme, name);
     if (!output) {
       throw new UnprocessableEntityException(
         'The assistant could not help with that request. Try describing the look you want.',
       );
     }
+    const theme = input.theme;
     // Apply each suggested value only if it passes the same validation as a manual edit.
     let settings = theme.settings;
     const changed: string[] = [];
@@ -332,23 +396,28 @@ export class ThemeEditorController {
     return this.editor.previewToken(store.id);
   }
 
-  /** Whether "Ask AI" is available (the platform has an Anthropic API key). */
+  /** Whether "Ask AI" is available, and whether it runs on the store's own model. */
   @Get('theme/ai')
   @RequirePermission('settings:read')
-  aiStatus(): { enabled: boolean } {
-    return { enabled: this.editor.aiEnabled() };
+  aiStatus(@CurrentStore() store: StoreContext): Promise<{ enabled: boolean; ownModel: boolean }> {
+    return this.editor.aiStatus(store.id);
   }
 
+  /** JSON, or multipart with a `payload` JSON field and up to 3 reference `images`. */
   @Post('theme/ai')
   @RequirePermission('themes:write')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiConsumes('application/json', 'multipart/form-data')
   @ApiZodBody(themeAiInputSchema)
-  askAi(
+  @UseInterceptors(AI_UPLOAD)
+  async askAi(
     @CurrentStore() store: StoreContext,
-    @Body(new ZodPipe(themeAiInputSchema)) body: AiBody,
+    @Body() body: unknown,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
   ): Promise<ThemeAiResult> {
-    return this.editor.askAi(store.id, body.prompt, body.theme);
+    const input: AiBody = aiPayload(themeAiInputSchema, body);
+    return this.editor.askAi(store.id, input, await promptImages(files));
   }
 
   @Get('apps')

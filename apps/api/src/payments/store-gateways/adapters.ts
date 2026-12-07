@@ -1115,6 +1115,413 @@ export class PaytmAdapter implements StoreGatewayAdapter {
   }
 }
 
+// ── Easebuzz: server-created access key, SHA-512 hashes like PayU ────────────────
+
+const EASEBUZZ_PRODUCT_INFO = 'Store order';
+const EASEBUZZ_UDFS = 10;
+
+export class EasebuzzAdapter implements StoreGatewayAdapter {
+  readonly name: string;
+  private readonly key: string;
+  private readonly salt: string;
+
+  constructor(private readonly ctx: AdapterContext) {
+    this.name = ctx.name;
+    this.key = ctx.credentials.merchantKey ?? '';
+    this.salt = ctx.credentials.salt ?? '';
+  }
+
+  private get payHost(): string {
+    return this.ctx.mode === 'test' ? 'https://testpay.easebuzz.in' : 'https://pay.easebuzz.in';
+  }
+
+  private get dashboardHost(): string {
+    return this.ctx.mode === 'test'
+      ? 'https://testdashboard.easebuzz.in'
+      : 'https://dashboard.easebuzz.in';
+  }
+
+  private sha512(parts: string[]): string {
+    return createHash('sha512').update(parts.join('|')).digest('hex');
+  }
+
+  /** Asks Easebuzz for a payment page key: key|txnid|amount|productinfo|firstname|email|udf1..10|salt. */
+  private async initiate(fields: {
+    txnid: string;
+    amount: string;
+    firstname: string;
+    email: string;
+    phone: string;
+    udf1: string;
+  }): Promise<{ status: number; data?: string; error_desc?: string }> {
+    const udfs = [fields.udf1, ...Array<string>(EASEBUZZ_UDFS - 1).fill('')];
+    const hash = this.sha512([
+      this.key,
+      fields.txnid,
+      fields.amount,
+      EASEBUZZ_PRODUCT_INFO,
+      fields.firstname,
+      fields.email,
+      ...udfs,
+      this.salt,
+    ]);
+    const response = await request(this.ctx, `${this.payHost}/payment/initiateLink`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+      },
+      body: new URLSearchParams({
+        key: this.key,
+        txnid: fields.txnid,
+        amount: fields.amount,
+        productinfo: EASEBUZZ_PRODUCT_INFO,
+        firstname: fields.firstname,
+        email: fields.email,
+        phone: fields.phone,
+        udf1: fields.udf1,
+        surl: this.ctx.urls.returnUrl,
+        furl: this.ctx.urls.returnUrl,
+        hash,
+      }).toString(),
+    });
+    if (!response.ok) throw new Error(`Easebuzz answered ${response.status}`);
+    return (await response.json()) as { status: number; data?: string; error_desc?: string };
+  }
+
+  async verify(): Promise<void> {
+    // A page key for ₹1 that nobody opens: it expires unused. Bad keys are refused outright.
+    const result = await this.initiate({
+      txnid: `check${randomBytes(6).toString('hex')}`,
+      amount: '1.00',
+      firstname: 'Check',
+      email: 'check@example.com',
+      phone: '9999999999',
+      udf1: '',
+    });
+    if (Number(result.status) !== 1) {
+      const reason = String(result.error_desc ?? result.data ?? '').trim();
+      throw new GatewayKeysRejectedError(
+        `Easebuzz did not accept this merchant key and salt${reason ? `: ${reason}` : '.'}`,
+      );
+    }
+  }
+
+  async createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+    // Each attempt needs its own txnid; Easebuzz allows letters and digits.
+    const reference = randomBytes(12).toString('hex');
+    const result = await this.initiate({
+      txnid: reference,
+      amount: decimalAmount(input.amount, input.currency),
+      firstname: (input.customerName ?? '').split(/\s+/)[0] || 'Customer',
+      email: input.email,
+      phone: (input.phone ?? '').replace(/\D/g, '').slice(-10),
+      udf1: input.orderId,
+    });
+    if (Number(result.status) !== 1 || !result.data) {
+      throw new Error(`Easebuzz refused the payment: ${result.error_desc ?? result.data ?? ''}`);
+    }
+    return {
+      providerRef: reference,
+      checkoutUrl: `${this.payHost}/pay/${encodeURIComponent(result.data)}`,
+      returnUrl: input.successUrl,
+    };
+  }
+
+  /** The return post and the webhook carry the same fields, signed in reverse with the salt. */
+  private outcome(rawBody: Buffer | undefined): WebhookOutcome {
+    if (!rawBody) throw new InvalidWebhookError('Missing Easebuzz fields');
+    const text = rawBody.toString('utf8');
+    const parsed: Record<string, unknown> = text.trimStart().startsWith('{')
+      ? (JSON.parse(text) as Record<string, unknown>)
+      : Object.fromEntries(new URLSearchParams(text));
+    const get = (name: string) => {
+      const value = parsed[name];
+      return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+    };
+    const udfs = Array.from({ length: EASEBUZZ_UDFS }, (_, i) => get(`udf${EASEBUZZ_UDFS - i}`));
+    const expected = this.sha512([
+      this.salt,
+      get('status'),
+      ...udfs,
+      get('email'),
+      get('firstname'),
+      get('productinfo'),
+      get('amount'),
+      get('txnid'),
+      this.key,
+    ]);
+    if (get('key') !== this.key || !safeEqual(expected, get('hash').toLowerCase())) {
+      throw new InvalidWebhookError('Invalid Easebuzz hash');
+    }
+    const status = get('status').toLowerCase();
+    const type = `easebuzz.${status}`;
+    const eventId = `${get('easepayid') || get('txnid')}:${status}`;
+    if (status === 'success') {
+      return {
+        kind: 'payment_succeeded',
+        eventId,
+        type,
+        providerRef: get('txnid'),
+        providerPaymentId: get('easepayid') || null,
+        amount: minorAmount(get('amount'), 'INR'),
+        currency: 'INR',
+      };
+    }
+    if (['failure', 'usercancelled', 'dropped', 'bounced'].includes(status)) {
+      return { kind: 'payment_failed', eventId, type, providerRef: get('txnid') };
+    }
+    return { kind: 'ignored', eventId, type };
+  }
+
+  parseWebhook(rawBody: Buffer): WebhookOutcome {
+    return this.outcome(rawBody);
+  }
+
+  completeReturn(input: GatewayReturn): Promise<WebhookOutcome> {
+    return Promise.resolve(this.outcome(input.rawBody));
+  }
+
+  /** Refund API v2: key|merchant_refund_id|easebuzz_id|refund_amount|salt. */
+  async refund(refund: RefundRequest): Promise<RefundResult> {
+    if (!refund.providerPaymentId) throw new Error('Missing Easebuzz payment id for refund');
+    const refundId = ownRefundId(refund.idempotencyKey, 30);
+    const amount = decimalAmount(refund.amount, refund.currency);
+    const response = await request(this.ctx, `${this.dashboardHost}/transaction/v2/refund`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        key: this.key,
+        merchant_refund_id: refundId,
+        easebuzz_id: refund.providerPaymentId,
+        refund_amount: amount,
+        hash: this.sha512([this.key, refundId, refund.providerPaymentId, amount, this.salt]),
+      }),
+    });
+    if (!response.ok) throw new Error(`Easebuzz refund answered ${response.status}`);
+    const body = (await response.json()) as {
+      status?: boolean | number;
+      refund_id?: string;
+      reason?: string;
+    };
+    if (body.status !== true && Number(body.status) !== 1) {
+      throw new Error(`Easebuzz refused the refund: ${body.reason ?? ''}`);
+    }
+    return { providerRef: body.refund_id ?? refundId, status: 'PENDING' };
+  }
+
+  /** Refund status v1 lists the payment's refunds; ours is named by merchant_refund_id. */
+  async refundStatus(refund: RefundLookup): Promise<RefundState> {
+    if (!refund.providerPaymentId) return 'PENDING';
+    const response = await request(this.ctx, `${this.dashboardHost}/refund/v1/retrieve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        key: this.key,
+        easebuzz_id: refund.providerPaymentId,
+        hash: this.sha512([this.key, refund.providerPaymentId, this.salt]),
+      }),
+    });
+    if (!response.ok) throw new Error(`Easebuzz answered ${response.status}`);
+    const body = (await response.json()) as {
+      refunds?: { refund_id?: string; merchant_refund_id?: string; refund_status?: string }[];
+    };
+    const ours = ownRefundId(refund.idempotencyKey, 30);
+    const found = body.refunds?.find(
+      (r) => r.refund_id === refund.refundRef || r.merchant_refund_id === ours,
+    );
+    const status = (found?.refund_status ?? '').toLowerCase();
+    if (status === 'refunded' || status === 'success') return 'SUCCEEDED';
+    if (status.includes('fail') || status.includes('reject') || status.includes('cancel')) {
+      return 'FAILED';
+    }
+    return 'PENDING';
+  }
+}
+
+// ── CCAvenue: AES-encrypted browser form; the encrypted return is the proof ──────
+
+const CCAVENUE_IV = Buffer.from([...Array(16).keys()]);
+
+/** CCAvenue's kit: AES-128-CBC, key = MD5(working key), IV 0x00..0x0f, hex text. */
+export function ccavenueEncrypt(plain: string, workingKey: string): string {
+  const key = createHash('md5').update(workingKey).digest();
+  const cipher = createCipheriv('aes-128-cbc', key, CCAVENUE_IV);
+  return Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]).toString('hex');
+}
+
+export function ccavenueDecrypt(hex: string, workingKey: string): string {
+  const key = createHash('md5').update(workingKey).digest();
+  const decipher = createDecipheriv('aes-128-cbc', key, CCAVENUE_IV);
+  return Buffer.concat([decipher.update(Buffer.from(hex, 'hex')), decipher.final()]).toString(
+    'utf8',
+  );
+}
+
+/** CCAvenue's API answered with status 1; the message is its plain-text reason. */
+class CcavenueApiError extends Error {}
+
+export class CcavenueAdapter implements StoreGatewayAdapter {
+  readonly name: string;
+  private readonly merchantId: string;
+  private readonly accessCode: string;
+  private readonly workingKey: string;
+
+  constructor(private readonly ctx: AdapterContext) {
+    this.name = ctx.name;
+    this.merchantId = ctx.credentials.merchantId ?? '';
+    this.accessCode = ctx.credentials.accessCode ?? '';
+    this.workingKey = ctx.credentials.workingKey ?? '';
+  }
+
+  private get payHost(): string {
+    return this.ctx.mode === 'test' ? 'https://test.ccavenue.com' : 'https://secure.ccavenue.com';
+  }
+
+  private get apiHost(): string {
+    return this.ctx.mode === 'test' ? 'https://apitest.ccavenue.com' : 'https://api.ccavenue.com';
+  }
+
+  /** The order status / refund API. Its answer is "status=0&enc_response=…" on success. */
+  private async api<T>(command: string, payload: Record<string, string>): Promise<T> {
+    const response = await request(this.ctx, `${this.apiHost}/apis/servlet/DoWebTrans`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        enc_request: ccavenueEncrypt(JSON.stringify(payload), this.workingKey),
+        access_code: this.accessCode,
+        command,
+        request_type: 'JSON',
+        response_type: 'JSON',
+        version: '1.2',
+      }).toString(),
+    });
+    if (!response.ok) throw new Error(`CCAvenue answered ${response.status}`);
+    const answer = new URLSearchParams(await response.text());
+    const body = answer.get('enc_response') ?? '';
+    if (answer.get('status') !== '0') throw new CcavenueApiError(body.trim());
+    try {
+      return JSON.parse(ccavenueDecrypt(body.trim(), this.workingKey)) as T;
+    } catch {
+      throw new CcavenueApiError('its answer did not decrypt with this working key');
+    }
+  }
+
+  async verify(): Promise<void> {
+    if (!/^[0-9A-Fa-f]{32}$/.test(this.workingKey)) {
+      throw new GatewayKeysRejectedError(
+        'A CCAvenue working key is 32 letters and digits (0-9, A-F).',
+      );
+    }
+    if (!/^\d+$/.test(this.merchantId)) {
+      throw new GatewayKeysRejectedError('A CCAvenue merchant ID is digits only.');
+    }
+    try {
+      // Looking up an order that cannot exist: CCAvenue refuses wrong access codes and keys.
+      await this.api('orderStatusTracker', { order_no: `check${randomBytes(6).toString('hex')}` });
+    } catch (error) {
+      if (!(error instanceof CcavenueApiError)) throw error;
+      // The API only answers whitelisted server IPs; payments work without it, so let that pass.
+      if (/\bip\b/i.test(error.message)) return;
+      throw new GatewayKeysRejectedError(
+        `CCAvenue did not accept these keys${error.message ? `: ${error.message}` : '.'}`,
+      );
+    }
+  }
+
+  createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+    // order_id: up to 30 letters and digits, new for each attempt.
+    const reference = randomBytes(12).toString('hex');
+    return Promise.resolve({
+      providerRef: reference,
+      checkoutUrl: this.ctx.urls.payUrl(reference),
+      returnUrl: input.successUrl,
+    });
+  }
+
+  payForm(input: PayFormInput): PayForm {
+    const plain = new URLSearchParams({
+      merchant_id: this.merchantId,
+      order_id: input.reference,
+      currency: input.currency,
+      amount: decimalAmount(input.amount, input.currency),
+      redirect_url: this.ctx.urls.returnUrl,
+      cancel_url: this.ctx.urls.returnUrl,
+      language: 'EN',
+      billing_name: input.name,
+      billing_email: input.email,
+      billing_tel: input.phone,
+      merchant_param1: input.orderId,
+    }).toString();
+    return {
+      action: `${this.payHost}/transaction/transaction.do?command=initiateTransaction`,
+      fields: {
+        encRequest: ccavenueEncrypt(plain, this.workingKey),
+        access_code: this.accessCode,
+      },
+    };
+  }
+
+  /** No webhook: CCAvenue posts the encrypted result with the shopper's return. */
+  parseWebhook(): WebhookOutcome {
+    throw new InvalidWebhookError('CCAvenue payments are confirmed when the shopper returns');
+  }
+
+  completeReturn(input: GatewayReturn): Promise<WebhookOutcome> {
+    const posted = new URLSearchParams(input.rawBody?.toString('utf8') ?? '');
+    const encrypted = posted.get('encResp') ?? input.query.encResp ?? '';
+    if (!/^[0-9a-fA-F]+$/.test(encrypted)) {
+      return Promise.reject(new InvalidWebhookError('Missing CCAvenue response'));
+    }
+    let plain: string;
+    try {
+      plain = ccavenueDecrypt(encrypted, this.workingKey);
+    } catch {
+      return Promise.reject(new InvalidWebhookError('CCAvenue response did not decrypt'));
+    }
+    const fields = new URLSearchParams(plain);
+    const get = (name: string) => fields.get(name) ?? '';
+    const reference = get('order_id');
+    if (!reference) return Promise.reject(new InvalidWebhookError('Invalid CCAvenue response'));
+    const status = get('order_status').toLowerCase();
+    const type = `ccavenue.${status || 'unknown'}`;
+    const eventId = `${get('tracking_id') || reference}:${status}`;
+    if (status === 'success') {
+      const currency = get('currency') || 'INR';
+      return Promise.resolve({
+        kind: 'payment_succeeded',
+        eventId,
+        type,
+        providerRef: reference,
+        providerPaymentId: get('tracking_id') || null,
+        amount: minorAmount(get('amount'), currency),
+        currency,
+      });
+    }
+    if (status === 'failure' || status === 'aborted' || status === 'invalid') {
+      return Promise.resolve({ kind: 'payment_failed', eventId, type, providerRef: reference });
+    }
+    return Promise.resolve({ kind: 'ignored', eventId, type });
+  }
+
+  async refund(refund: RefundRequest): Promise<RefundResult> {
+    if (!refund.providerPaymentId) throw new Error('Missing CCAvenue tracking id for refund');
+    const refundRef = ownRefundId(refund.idempotencyKey, 25);
+    const result = await this.api<{
+      Refund_Order_Result?: { refund_status?: number | string; reason?: string };
+    }>('refundOrder', {
+      reference_no: refund.providerPaymentId,
+      refund_amount: decimalAmount(refund.amount, refund.currency),
+      refund_ref_no: refundRef,
+    });
+    const outcome = result.Refund_Order_Result;
+    if (Number(outcome?.refund_status) !== 0) {
+      throw new Error(`CCAvenue refused the refund: ${outcome?.reason ?? ''}`);
+    }
+    return { providerRef: refundRef, status: 'SUCCEEDED' };
+  }
+}
+
 export function createAdapter(id: StoreGatewayId, ctx: AdapterContext): StoreGatewayAdapter {
   switch (id) {
     case 'razorpay':
@@ -1131,5 +1538,9 @@ export function createAdapter(id: StoreGatewayId, ctx: AdapterContext): StoreGat
       return new PhonepeAdapter(ctx);
     case 'paytm':
       return new PaytmAdapter(ctx);
+    case 'easebuzz':
+      return new EasebuzzAdapter(ctx);
+    case 'ccavenue':
+      return new CcavenueAdapter(ctx);
   }
 }

@@ -141,10 +141,41 @@ export interface FetchImageOptions {
  * image content type and stay under `maxBytes`. The bytes are still untrusted: callers decode
  * and re-encode them.
  */
-export async function fetchImage(
+export function fetchImage(
   url: string,
   options: FetchImageOptions,
 ): Promise<{ data: Buffer; contentType: string }> {
+  return fetchRemote(url, options, 'image/*', (type) =>
+    /^image\/[a-z0-9.+-]+$/i.test(type) && !/svg/i.test(type) ? null : 'The URL is not an image',
+  );
+}
+
+/**
+ * Downloads a web page (HTML or plain text) from a merchant-supplied URL with the same SSRF
+ * rules as `fetchImage`. The text is untrusted: callers treat it as data only.
+ */
+export async function fetchPage(
+  url: string,
+  options: FetchImageOptions,
+): Promise<{ html: string; finalUrl: string }> {
+  const result = await fetchRemote(
+    url,
+    options,
+    'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+    (type) =>
+      /^(text\/html|application\/xhtml\+xml|text\/plain)$/i.test(type)
+        ? null
+        : 'That link is not a web page',
+  );
+  return { html: result.data.toString('utf8'), finalUrl: result.finalUrl };
+}
+
+async function fetchRemote(
+  url: string,
+  options: FetchImageOptions,
+  accept: string,
+  checkType: (contentType: string) => string | null,
+): Promise<{ data: Buffer; contentType: string; finalUrl: string }> {
   const deadline = Date.now() + (options.timeoutMs ?? 15_000);
   let target = new URL(url);
   for (let hop = 0; ; hop++) {
@@ -156,13 +187,13 @@ export async function fetchImage(
     const blocked = blockedLiteral(target, options.allowPrivate ?? false);
     if (blocked) throw blocked;
 
-    const result = await getOnce(target, options, deadline);
+    const result = await getOnce(target, options, deadline, accept, checkType);
     if ('redirect' in result) {
       if (hop >= (options.maxRedirects ?? 3)) throw new RemoteFetchError('Too many redirects');
       target = new URL(result.redirect, target);
       continue;
     }
-    return result;
+    return { ...result, finalUrl: target.toString() };
   }
 }
 
@@ -170,6 +201,8 @@ function getOnce(
   target: URL,
   options: FetchImageOptions,
   deadline: number,
+  accept: string,
+  checkType: (contentType: string) => string | null,
 ): Promise<{ data: Buffer; contentType: string } | { redirect: string }> {
   const client = target.protocol === 'https:' ? https : http;
   const remaining = deadline - Date.now();
@@ -180,7 +213,7 @@ function getOnce(
       target,
       {
         method: 'GET',
-        headers: { accept: 'image/*', 'user-agent': 'ShopImageImporter/1.0' },
+        headers: { accept, 'user-agent': 'ShopImageImporter/1.0' },
         lookup: vettedLookup(options.allowPrivate ?? false),
         agent: false,
         timeout: remaining,
@@ -198,10 +231,9 @@ function getOnce(
         };
         if (status !== 200) return fail(`The server answered ${status}`);
         const contentType = (response.headers['content-type'] ?? '').split(';')[0]?.trim() ?? '';
-        if (!/^image\/[a-z0-9.+-]+$/i.test(contentType) || /svg/i.test(contentType)) {
-          return fail('The URL is not an image');
-        }
-        const tooLarge = `The image is larger than ${Math.floor(options.maxBytes / 1_048_576)} MB`;
+        const wrongType = checkType(contentType);
+        if (wrongType) return fail(wrongType);
+        const tooLarge = `The file is larger than ${Math.max(1, Math.floor(options.maxBytes / 1_048_576))} MB`;
         const declared = Number(response.headers['content-length'] ?? 0);
         if (declared > options.maxBytes) return fail(tooLarge);
 

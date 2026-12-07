@@ -65,6 +65,12 @@ export default async function StoreLayout({
       ],
     },
     {
+      label: 'AI insights',
+      icon: 'sparkles',
+      href: `${base}/ai`,
+      permission: 'analytics:read',
+    },
+    {
       label: 'Discounts',
       icon: 'discounts',
       href: `${base}/discounts`,

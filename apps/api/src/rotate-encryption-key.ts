@@ -21,7 +21,14 @@ async function main(): Promise<void> {
   const db = createPrismaClient(env.DATABASE_URL_PLATFORM);
   const reseal = (value: string) =>
     encryptSecret(env.APP_ENCRYPTION_KEY, decryptSecret(keys, value));
-  const counts = { gateways: 0, totp: 0, storefrontPasswords: 0, webhooks: 0, failed: 0 };
+  const counts = {
+    gateways: 0,
+    aiKeys: 0,
+    totp: 0,
+    storefrontPasswords: 0,
+    webhooks: 0,
+    failed: 0,
+  };
 
   try {
     for (const row of await db.storeGateway.findMany({
@@ -36,6 +43,20 @@ async function main(): Promise<void> {
       } catch {
         counts.failed++;
         console.error(`Could not re-encrypt store gateway ${row.id}`);
+      }
+    }
+    for (const row of await db.storeAiConnection.findMany({
+      select: { id: true, apiKeyEnc: true },
+    })) {
+      try {
+        await db.storeAiConnection.update({
+          where: { id: row.id },
+          data: { apiKeyEnc: reseal(row.apiKeyEnc) },
+        });
+        counts.aiKeys++;
+      } catch {
+        counts.failed++;
+        console.error(`Could not re-encrypt the AI key of connection ${row.id}`);
       }
     }
     for (const row of await db.user.findMany({
