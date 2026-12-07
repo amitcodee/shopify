@@ -13,6 +13,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, buttonClass, inputClass } from '@/components/ui';
 import { saveAppsAction } from '../settings/theme/editor/actions';
 import { AiConnectionCard } from './ai-connection';
+import { type AiAppId, AiSetupWizard } from './ai-setup-wizard';
 
 const ICONS: Record<StoreAppId, IconName> = {
   aiDesign: 'sparkles',
@@ -59,6 +60,8 @@ export function AppsManager({
   const [open, setOpen] = useState<StoreAppId | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  /** Open set-up wizard, and the AI app being turned on when it opened. */
+  const [wizard, setWizard] = useState<{ startWith: AiAppId | null } | null>(null);
 
   const save = async (next: StoreApps, text: string) => {
     setBusy(true);
@@ -85,22 +88,52 @@ export function AppsManager({
       {message ? <Alert tone={message.tone}>{message.text}</Alert> : null}
       <AiConnectionCard
         storeId={storeId}
-        initial={aiConnection}
+        connection={connection}
         canEdit={canConnectAi}
-        onChange={(next) => {
-          setConnection(next);
-          if (!next) {
-            // Disconnecting turns the AI apps off on the server too.
-            const off = {
-              ...saved,
-              aiDesign: { ...saved.aiDesign, enabled: false },
-              aiInsights: { ...saved.aiInsights, enabled: false },
-            };
-            setSaved(off);
-            setApps(off);
-          }
+        onSetup={() => setWizard({ startWith: null })}
+        onDisconnected={() => {
+          setConnection(null);
+          // Disconnecting turns the AI apps off on the server too.
+          const off = {
+            ...saved,
+            aiDesign: { ...saved.aiDesign, enabled: false },
+            aiInsights: { ...saved.aiInsights, enabled: false },
+          };
+          setSaved(off);
+          setApps(off);
+          setMessage({ tone: 'success', text: 'AI model disconnected. The AI apps are off.' });
         }}
       />
+      {wizard ? (
+        <AiSetupWizard
+          storeId={storeId}
+          connection={connection}
+          startWith={wizard.startWith}
+          onConnected={(next) => {
+            setConnection(next);
+            setMessage({ tone: 'success', text: `AI model connected: ${next.model}.` });
+          }}
+          onFinish={async (ids) => {
+            const next: StoreApps = {
+              ...saved,
+              aiDesign: {
+                ...saved.aiDesign,
+                enabled: saved.aiDesign.enabled || ids.includes('aiDesign'),
+              },
+              aiInsights: {
+                ...saved.aiInsights,
+                enabled: saved.aiInsights.enabled || ids.includes('aiInsights'),
+              },
+            };
+            const names = ids.map((id) => (id === 'aiDesign' ? 'AI design' : 'AI insights'));
+            return save(
+              next as StoreApps,
+              `${names.join(' and ')} ${ids.length > 1 ? 'are' : 'is'} on.`,
+            );
+          }}
+          onClose={() => setWizard(null)}
+        />
+      ) : null}
       <p className="text-sm text-slate-600">
         {installed} of {STORE_APP_CATALOG.length} apps on
       </p>
@@ -109,6 +142,8 @@ export function AppsManager({
           const on = saved[app.id].enabled;
           const editing = open === app.id;
           const needsModel = app.category === 'AI' && !connection && !on;
+          // Turning an AI app on before a model is connected starts the guided set-up instead.
+          const startsSetup = needsModel && canConnectAi;
           return (
             <li
               key={app.id}
@@ -135,9 +170,17 @@ export function AppsManager({
                   <>
                     <button
                       type="button"
-                      disabled={busy || needsModel}
-                      title={needsModel ? 'Connect your AI model above first' : undefined}
+                      disabled={busy || (needsModel && !startsSetup)}
+                      title={
+                        needsModel && !startsSetup
+                          ? 'Ask the store owner to connect an AI model'
+                          : undefined
+                      }
                       onClick={() => {
+                        if (startsSetup) {
+                          setWizard({ startWith: app.id as AiAppId });
+                          return;
+                        }
                         const next = {
                           ...saved,
                           [app.id]: { ...saved[app.id], enabled: !on },
@@ -146,11 +189,13 @@ export function AppsManager({
                       }}
                       className={buttonClass(on ? 'secondary' : 'primary', 'sm')}
                     >
-                      {on ? 'Turn off' : 'Turn on'}
+                      {on ? 'Turn off' : startsSetup ? 'Set up and turn on' : 'Turn on'}
                     </button>
                     {needsModel ? (
                       <span className="text-xs text-slate-500">
-                        Connect your AI model above first.
+                        {startsSetup
+                          ? 'Connects your AI model first, in 4 short steps.'
+                          : 'Needs an AI model; ask the store owner.'}
                       </span>
                     ) : null}
                     {on && app.id === 'aiInsights' ? (

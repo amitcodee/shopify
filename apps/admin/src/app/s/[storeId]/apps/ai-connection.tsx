@@ -1,94 +1,43 @@
 'use client';
 
-import { AI_PROVIDERS, type AiConnection, type AiProviderId, aiProvider } from '@repo/contracts';
-import { useId, useState } from 'react';
+import { type AiConnection, aiProvider } from '@repo/contracts';
+import { useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Alert, Badge, buttonClass, formatDateTime, inputClass } from '@/components/ui';
-import { aiModelsAction, connectAiAction, disconnectAiAction } from '../ai/actions';
+import { Alert, Badge, buttonClass, formatDateTime } from '@/components/ui';
+import { disconnectAiAction } from '../ai/actions';
 
 /**
- * The store's own AI model: pick a provider, paste its API key, load the models the key can use
- * and pick one. The key goes straight to the API (encrypted there) and is never shown again.
+ * The store's own AI model: what is connected, or a call to set it up. Set-up and changes run in
+ * the step-by-step AiSetupWizard.
  */
 export function AiConnectionCard({
   storeId,
-  initial,
+  connection,
   canEdit,
-  onChange,
+  onSetup,
+  onDisconnected,
 }: {
   storeId: string;
-  initial: AiConnection | null;
+  connection: AiConnection | null;
   canEdit: boolean;
-  onChange: (connection: AiConnection | null) => void;
+  onSetup: () => void;
+  onDisconnected: () => void;
 }) {
-  const [connection, setConnection] = useState(initial);
-  const [editing, setEditing] = useState(initial === null);
-  const [provider, setProvider] = useState<AiProviderId>(initial?.provider ?? 'openai');
-  const [apiKey, setApiKey] = useState('');
-  const [models, setModels] = useState<string[] | null>(null);
-  const [model, setModel] = useState(initial?.model ?? '');
-  const [busy, setBusy] = useState<'models' | 'save' | 'remove' | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
-  const keyId = useId();
-  const modelId = useId();
-  const listId = useId();
-  const info = aiProvider(provider)!;
-  // The saved key can be reused while the provider stays the same.
-  const keySaved = connection?.provider === provider;
-
-  const loadModels = async () => {
-    setBusy('models');
-    setError(null);
-    const result = await aiModelsAction(storeId, provider, apiKey);
-    setBusy(null);
-    if (!result.ok) {
-      setModels(null);
-      setError(result.error);
-      return;
-    }
-    setModels(result.data);
-    if (!result.data.includes(model)) setModel(result.data[0] ?? '');
-  };
-
-  const save = async () => {
-    setBusy('save');
-    setError(null);
-    const result = await connectAiAction(storeId, {
-      provider,
-      model: model.trim(),
-      apiKey: apiKey.trim() || undefined,
-    });
-    setBusy(null);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setConnection(result.data);
-    onChange(result.data);
-    setApiKey('');
-    setEditing(false);
-    setSaved(`${info.name} connected with ${result.data.model}.`);
-  };
+  const info = connection ? aiProvider(connection.provider) : null;
 
   const remove = async () => {
-    setBusy('remove');
+    setBusy(true);
     setError(null);
     const result = await disconnectAiAction(storeId);
-    setBusy(null);
+    setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
     }
-    setConnection(null);
-    onChange(null);
-    setEditing(true);
-    setModels(null);
-    setModel('');
-    setSaved('AI model disconnected. The AI apps are off.');
+    onDisconnected();
   };
-
-  const connectedInfo = connection ? aiProvider(connection.provider) : null;
 
   return (
     <section
@@ -115,12 +64,12 @@ export function AiConnectionCard({
             Groq and more. You pay the provider directly for what you use; your key is stored
             encrypted and never shown again.
           </p>
-          {connection && connectedInfo && !editing ? (
+          {connection && info ? (
             <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <div className="flex gap-1.5">
                 <dt className="text-slate-500">Provider</dt>
                 <dd className="font-medium text-slate-900">
-                  {connectedInfo.name} ({connectedInfo.company})
+                  {info.name} ({info.company})
                 </dd>
               </div>
               <div className="flex gap-1.5">
@@ -140,177 +89,56 @@ export function AiConnectionCard({
             </dl>
           ) : null}
         </div>
-        {connection && !editing && canEdit ? (
+        {connection && canEdit ? (
           <div className="flex gap-2">
-            <button
-              type="button"
-              className={buttonClass('secondary', 'sm')}
-              onClick={() => {
-                setEditing(true);
-                setSaved(null);
-                setProvider(connection.provider);
-                setModel(connection.model);
-              }}
-            >
+            <button type="button" className={buttonClass('secondary', 'sm')} onClick={onSetup}>
               Change
             </button>
             <button
               type="button"
-              disabled={busy !== null}
+              disabled={busy}
               className={buttonClass('ghost', 'sm')}
               onClick={() => void remove()}
             >
-              {busy === 'remove' ? 'Disconnecting…' : 'Disconnect'}
+              {busy ? 'Disconnecting…' : 'Disconnect'}
             </button>
           </div>
         ) : null}
       </div>
 
-      <div className="space-y-4 p-5 pt-4">
-        {saved ? <Alert tone="success">{saved}</Alert> : null}
-        {error ? <Alert tone="error">{error}</Alert> : null}
-        {editing && !canEdit ? (
-          <p className="text-sm text-slate-500">Ask the store owner to connect an AI model.</p>
-        ) : null}
-        {editing && canEdit ? (
-          <>
-            <fieldset>
-              <legend className="mb-2 text-sm font-medium text-slate-700">
-                1. Choose a provider
-              </legend>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                {AI_PROVIDERS.map((p) => {
-                  const active = p.id === provider;
-                  return (
-                    <label
-                      key={p.id}
-                      className={`flex cursor-pointer flex-col rounded-lg border p-3 text-sm transition ${
-                        active
-                          ? 'border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-500'
-                          : 'border-slate-200 hover:border-slate-300'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="ai-provider"
-                          className="h-3.5 w-3.5"
-                          checked={active}
-                          onChange={() => {
-                            setProvider(p.id);
-                            setModels(null);
-                            setModel(connection?.provider === p.id ? connection.model : '');
-                            setError(null);
-                          }}
-                        />
-                        <span className="font-semibold text-slate-900">{p.name}</span>
-                        <span className="text-xs text-slate-400">{p.company}</span>
-                      </span>
-                      <span className="mt-1 text-xs leading-5 text-slate-500">{p.note}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
+      {error ? (
+        <div className="px-5 pt-4">
+          <Alert tone="error">{error}</Alert>
+        </div>
+      ) : null}
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div>
-                <label htmlFor={keyId} className="mb-1 block text-sm font-medium text-slate-700">
-                  2. {info.name} API key
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id={keyId}
-                    type="password"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className={`${inputClass} w-full font-mono`}
-                    placeholder={
-                      keySaved
-                        ? `Saved key ${connection.keyHint} (paste to replace)`
-                        : info.keyPlaceholder
-                    }
-                    value={apiKey}
-                    onChange={(e) => {
-                      setApiKey(e.target.value);
-                      setModels(null);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    disabled={busy !== null || (!apiKey.trim() && !keySaved)}
-                    onClick={() => void loadModels()}
-                    className={`${buttonClass('secondary', 'md')} shrink-0`}
-                  >
-                    {busy === 'models' ? 'Checking…' : 'Check key'}
-                  </button>
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Create a key at{' '}
-                  <a
-                    href={info.keyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-indigo-700 underline-offset-2 hover:underline"
-                  >
-                    {new URL(info.keyUrl).hostname}
-                  </a>
-                  . Checking it loads the models it can use.
-                </p>
-              </div>
-              <div>
-                <label htmlFor={modelId} className="mb-1 block text-sm font-medium text-slate-700">
-                  3. Model{models ? ` (${models.length} available)` : ''}
-                </label>
-                <input
-                  id={modelId}
-                  list={listId}
-                  className={`${inputClass} w-full font-mono`}
-                  placeholder={info.suggestedModels[0]}
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  disabled={!models && !keySaved}
-                />
-                <datalist id={listId}>
-                  {(models ?? info.suggestedModels).map((m) => (
-                    <option key={m} value={m} />
-                  ))}
-                </datalist>
-                <p className="mt-1 text-xs text-slate-500">
-                  {models
-                    ? 'Type to search the list. Pick a model that reads images if you want to use photos.'
-                    : 'Check the key first to see its models.'}{' '}
-                  Suggested: {info.suggestedModels.slice(0, 3).join(', ')}.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={busy !== null || !model.trim() || (!apiKey.trim() && !keySaved)}
-                onClick={() => void save()}
-                className={buttonClass('primary', 'md')}
-              >
-                {busy === 'save' ? 'Connecting…' : connection ? 'Save changes' : 'Connect model'}
-              </button>
-              {connection ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(false);
-                    setError(null);
-                    setApiKey('');
-                  }}
-                  className={buttonClass('secondary', 'md')}
-                >
-                  Cancel
-                </button>
-              ) : null}
-            </div>
-          </>
-        ) : null}
-      </div>
+      {!connection ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <ol className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-slate-600">
+            {['Choose a provider', 'Paste your key', 'Pick a model', 'Turn on apps'].map(
+              (label, i, all) => (
+                <li key={label} className="flex items-center gap-2">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
+                    {i + 1}
+                  </span>
+                  {label}
+                  {i < all.length - 1 ? (
+                    <span aria-hidden className="hidden h-px w-5 bg-slate-200 sm:block" />
+                  ) : null}
+                </li>
+              ),
+            )}
+          </ol>
+          {canEdit ? (
+            <button type="button" onClick={onSetup} className={buttonClass('primary', 'md')}>
+              <Icon name="sparkles" className="-ml-0.5 h-4 w-4" />
+              Set up AI
+            </button>
+          ) : (
+            <p className="text-sm text-slate-500">Ask the store owner to connect an AI model.</p>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }
