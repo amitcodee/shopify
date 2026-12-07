@@ -79,6 +79,24 @@ function GalleryVideo({ image, title, index }: { image: Image; title: string; in
  */
 const MAIN_SIZES = '(min-width: 1312px) 600px, (min-width: 768px) 50vw, 100vw';
 
+/** Widest and tallest the main image box may be (width ÷ height): from 4:5 to 16:10. */
+const MIN_ASPECT = 4 / 5;
+const MAX_ASPECT = 16 / 10;
+
+/**
+ * The main box follows the product's own photos: the shape of the first photo, kept between
+ * 4:5 and 16:10, so a tall or wide upload neither towers over the page nor is cropped. Null
+ * when the sizes are unknown (the theme's image ratio is used then).
+ */
+function galleryAspect(images: Image[]): number | null {
+  const first = images.find((image) => !isVideo(image) && image.width && image.height);
+  if (!first?.width || !first.height) return null;
+  return Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, first.width / first.height));
+}
+
+/** Never taller than the screen (less the header), whatever the column width. */
+const MAX_BOX_HEIGHT = 'min(78vh, 46rem)';
+
 const srcSetOf = (image: Image) => srcSetFor(image.url, image.renditions, image.width);
 
 function scrollBehavior(): ScrollBehavior {
@@ -118,6 +136,7 @@ export function ProductGallery({
   // Read by the dialog's close handler without re-subscribing on every change.
   const zoomedRef = useRef(0);
   const count = images.length;
+  const aspect = galleryAspect(images);
 
   const show = useCallback((index: number) => {
     const el = track.current;
@@ -253,7 +272,10 @@ export function ProductGallery({
             <div
               key={image.id ?? image.url}
               data-slide={i}
-              className={`relative w-full shrink-0 snap-center ${ratio}`}
+              className={`relative w-full shrink-0 snap-center ${aspect ? '' : ratio}`}
+              style={
+                aspect ? { aspectRatio: String(aspect), maxHeight: MAX_BOX_HEIGHT } : undefined
+              }
             >
               {isVideo(image) ? (
                 <GalleryVideo image={image} title={title} index={i} />
@@ -275,7 +297,7 @@ export function ProductGallery({
                     loading={i === initialIndex ? 'eager' : 'lazy'}
                     fetchPriority={i === initialIndex ? 'high' : undefined}
                     decoding={i === initialIndex ? undefined : 'async'}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </button>
               )}

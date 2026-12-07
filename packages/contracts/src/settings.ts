@@ -74,6 +74,11 @@ export const HOME_SECTIONS = [
   'newsletter',
 ] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
+/** Built-in sections that take a design (the hero plus the sections after it). */
+export const STYLED_SECTIONS = ['hero', ...HOME_SECTIONS] as const;
+export type StyledSection = (typeof STYLED_SECTIONS)[number];
+/** Width of the page column: the template's own, or a fixed choice. */
+export const THEME_PAGE_WIDTHS = ['template', 'narrow', 'normal', 'wide', 'full'] as const;
 
 /** One slot on the homepage after the hero: a built-in section or a content block's id. */
 export type HomeSlot = HomeSection | BlockId;
@@ -156,8 +161,10 @@ export const themeSettingsSchema = z.strictObject({
   sectionOrder,
   /** Content blocks added in the editor; placed by their id in `sectionOrder`. */
   blocks: z.array(themeBlockSchema).max(MAX_BLOCKS).default([]),
-  /** Background, spacing and visibility of the built-in homepage sections. */
-  sectionStyles: z.partialRecord(z.enum(HOME_SECTIONS), sectionDesignSchema).default({}),
+  /** Background, spacing, border and visibility of the built-in homepage sections. */
+  sectionStyles: z.partialRecord(z.enum(STYLED_SECTIONS), sectionDesignSchema).default({}),
+  /** Width of every page's content column. */
+  pageWidth: z.enum(THEME_PAGE_WIDTHS).default('template'),
   /** The latest-products grid. */
   showFeatured: z.boolean().default(true),
   showTrustBar: z.boolean().default(true),

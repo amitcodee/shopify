@@ -1265,6 +1265,20 @@ html:has(body[data-motion='off']) {
 .section-bleed {
   margin-inline: calc(50% - 50vw);
 }
+/* Edge to edge with no side space: the section's own rounded panel goes square too. */
+.section-flat .store-section:first-child,
+.section-flat .store-section:first-child > div:first-child {
+  border-radius: 0;
+}
+.section-above-sm {
+  margin-top: calc(var(--store-section, 3rem) * 0.4);
+}
+.section-above-md {
+  margin-top: var(--store-section, 3rem);
+}
+.section-above-lg {
+  margin-top: calc(var(--store-section, 3rem) * 1.6);
+}
 .section-space-none:not(.section-band-wrap) .store-section,
 .section-band-wrap.section-space-none {
   margin-bottom: 0;

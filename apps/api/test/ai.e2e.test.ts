@@ -553,7 +553,7 @@ describe('AI apps on the store’s own model', () => {
     });
     expect(settings.logoUrl).toBe(theme.settings.logoUrl);
     expect(settings.sectionStyles.newsletter).toMatchObject({ background: 'brand', padding: 'lg' });
-    expect(settings.sectionStyles).not.toHaveProperty('hero');
+    expect(settings.sectionStyles.hero).toMatchObject({ background: 'dark' });
     const added = settings.blocks.filter((b) => !theme.settings.blocks.some((o) => o.id === b.id));
     expect(added.map((b) => b.type)).toEqual(['cta']);
     expect(added[0]!.id).toMatch(/^b-[a-z0-9]{8}$/);

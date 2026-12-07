@@ -206,7 +206,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <div data-section="hero">
+      <SectionFrame id="hero" design={settings.sectionStyles.hero} theme={settings}>
         <Hero
           style={style}
           shopName={shop.name}
@@ -225,7 +225,7 @@ export default async function HomePage() {
               imageSrcSet: f.imageSrcSet,
             }))}
         />
-      </div>
+      </SectionFrame>
       {homeSlots(settings).map((slot) =>
         slot.kind === 'block' ? (
           <SectionFrame key={slot.id} id={slot.id} design={slot.block.design} theme={settings}>

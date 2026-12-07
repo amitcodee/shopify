@@ -96,3 +96,14 @@ Two apps:
 Tests: `apps/api/test/ai.e2e.test.ts`, with fake `AI_TRANSPORT` and `PAGE_READER`; no real provider was called.
 
 `RemoteImageFetcher` is exported from CatalogModule. Providing it a second time breaks the product-media test spy.
+
+**2026-12-07 later (uncommitted at time of writing): section design for every section, the hero included.** `sectionDesignSchema` in `packages/contracts/src/blocks.ts` gained these fields:
+- width: narrow, contained or full
+- gutter (side space when full width)
+- spaceAbove
+- border, borderColor, borderWidth
+- radius
+- shadow
+- textColor `custom` with `textHex`
+
+`sectionStyles` now also takes `hero` (`STYLED_SECTIONS`). There is a global `pageWidth` setting, and the editor has "Use this style for every section". Storefront rendering is in `components/sections/section-frame.tsx`. Padding `md` means automatic: medium inside a band or border, none without, so older saved designs look unchanged.

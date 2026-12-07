@@ -5,8 +5,9 @@ import {
   type BlockId,
   type BlockType,
   findThemeTemplate,
-  HOME_SECTIONS,
-  type HomeSection,
+  STYLED_SECTIONS,
+  type SectionDesign,
+  type StyledSection,
   type HomeSlot,
   isBlockId,
   MAX_BLOCKS,
@@ -701,6 +702,7 @@ export function ThemeEditor({
               key={selectedBlock.id}
               block={selectedBlock}
               onChange={updateBlock}
+              onApplyAll={(design) => change(styleEverywhere(theme, design))}
               disabled={!canEdit}
               colors={{
                 brand: theme.settings.brandColor,
@@ -1178,7 +1180,7 @@ function SectionSettings({
           </Link>
         </p>
       ) : null}
-      {isHomeSection(id) ? (
+      {isStyledSection(id) ? (
         <div className="-mx-4 -mb-4">
           <DesignSettings
             design={theme.settings.sectionStyles?.[id]}
@@ -1188,6 +1190,7 @@ function SectionSettings({
               accent: theme.settings.accentColor,
               surface: theme.settings.surfaceColor,
             }}
+            onApplyAll={(design) => onChange(styleEverywhere(theme, design))}
             onChange={(design) =>
               onChange({
                 ...theme,
@@ -1204,8 +1207,20 @@ function SectionSettings({
   );
 }
 
-function isHomeSection(id: SectionId): id is HomeSection {
-  return (HOME_SECTIONS as readonly string[]).includes(id);
+function isStyledSection(id: SectionId): id is StyledSection {
+  return (STYLED_SECTIONS as readonly string[]).includes(id);
+}
+
+/** The theme with one style on every homepage section and content block. */
+function styleEverywhere(theme: Theme, design: SectionDesign): Theme {
+  return {
+    ...theme,
+    settings: {
+      ...theme.settings,
+      sectionStyles: Object.fromEntries(STYLED_SECTIONS.map((id) => [id, design])),
+      blocks: theme.settings.blocks.map((b) => ({ ...b, design })),
+    },
+  };
 }
 
 /**

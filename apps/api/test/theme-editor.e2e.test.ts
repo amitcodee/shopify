@@ -256,6 +256,19 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
       'faq',
     ]);
     expect(settings.sectionStyles.newsletter).toMatchObject({ background: 'brand', padding: 'xl' });
+    // The hero takes a design too: edge to edge with a border.
+    const heroStyle = { width: 'full', gutter: 'none', border: 'bottom', borderColor: '#e4e4e7' };
+    const withHero = await ctx
+      .http()
+      .put(`${admin}/theme/draft`)
+      .set(m.auth)
+      .send({
+        preset: 'minimal',
+        settings: { ...settings, sectionStyles: { hero: heroStyle }, pageWidth: 'wide' },
+      })
+      .expect(200);
+    expect(withHero.body.settings.sectionStyles.hero).toMatchObject(heroStyle);
+    expect(withHero.body.settings.pageWidth).toBe('wide');
     expect(settings).toMatchObject({
       heroImageUrl: 'https://cdn.example.com/hero.webp',
       heroLink: '/collections/summer',
@@ -272,7 +285,11 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
       { blocks: [{ ...blocks[8], limit: '50' }] },
       { blocks: [{ ...blocks[9], secondLink: 'javascript:alert(1)' }] },
       { blocks: [{ ...blocks[10], items: [{ url: 'https://evil.example/v.mp4' }] }] },
-      { sectionStyles: { hero: { background: 'brand' } } },
+      { sectionStyles: { footer: { background: 'brand' } } },
+      { sectionStyles: { hero: { borderColor: 'red;} body{display:none' } } },
+      { sectionStyles: { hero: { textColor: 'custom', textHex: 'url(x)' } } },
+      { sectionStyles: { hero: { width: 'huge' } } },
+      { pageWidth: '200vw' },
       { heroLink: '//evil.example' },
     ]) {
       await ctx

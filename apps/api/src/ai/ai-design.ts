@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import {
   applyThemeTemplate,
   findThemeTemplate,
-  HOME_SECTIONS,
+  STYLED_SECTIONS,
   type HomeSlot,
   THEME_PRESETS,
   sectionDesignSchema,
@@ -63,7 +63,8 @@ How the theme works:
 - preset (homepage hero layout): minimal, bold, classic, split, fullbleed, editorial, catalog, banner.
 - Homepage text: heroTitle (80 chars), heroSubtitle (200), heroCta (30), featuredTitle (40), announcement (120), trustItem1-3 (40 each), brandStoryTitle (80), brandStoryText (600), newsletterTitle (80), newsletterText (200).
 - sectionOrder: the homepage sections after the hero, in order: trustBar, collections, featuredProducts, carousels, brandStory, blogPosts, newsletter. show* flags (showTrustBar, showCollections, showFeatured, showCollectionCarousels, showBrandStory, showBlogPosts, showNewsletter) hide or show them.
-- sectionStyles: a band look per built-in section, e.g. {"newsletter": {"background": "brand", "padding": "lg"}}. background: none, surface, brand, accent, dark, light, custom (with "color": hex). padding: none, sm, md, lg, xl. width: contained or full.
+- pageWidth: template, narrow, normal, wide, full (the width of every page's content column).
+- sectionStyles: a look per built-in section ("hero" included), e.g. {"hero": {"width": "full", "gutter": "none"}, "newsletter": {"background": "brand", "padding": "lg"}}. background: none, surface, brand, accent, dark, light, custom (with "color": hex). textColor: auto, light, dark, custom (with "textHex"). padding: none, sm, md (auto), lg, xl. spaceAbove / spacing (space below): none, sm, md, lg. width: narrow, contained, full; gutter (side space when full): page, none, sm, md, lg. border: none, top, bottom, both, box; borderColor: hex or ""; borderWidth: "1", "2", "4". radius: auto, none, sm, md, lg, xl. shadow: none, sm, lg.
 - addBlocks: new homepage blocks, added after the built-in sections. Allowed types and their fields:
   heading {text, eyebrow, align: left|center}; text {text, align}; marquee {items: [{text}], speed: slow|normal|fast}; cta {eyebrow, title, text, buttonLabel, buttonLink, layout: boxed|split|centered|inline}; collection {title, layout: grid|carousel|spotlight|list, limit: "4"|"8"|"12"}; collectionList {title, layout: grid|overlay|slider|circles|mosaic}; productTabs {title, tabs: [{label}]}; reviews {title, layout: grid|slider}; steps {title, items: [{title, text}]}; faq {title, style: lines|boxed|columns, items: [{question, answer}]}; button {label, link, align}; spacer {size: sm|md|lg}.
   Every block may have "design" (same fields as sectionStyles). Links are store paths such as /collections/all or /pages/about.
@@ -182,7 +183,7 @@ export async function designWithAi(
     const styles = { ...settings.sectionStyles };
     let any = false;
     for (const [section, design] of Object.entries(raw.sectionStyles as Record<string, unknown>)) {
-      if (!(HOME_SECTIONS as readonly string[]).includes(section) || section === 'hero') continue;
+      if (!(STYLED_SECTIONS as readonly string[]).includes(section)) continue;
       const parsed = sectionDesignSchema.safeParse(design ?? {});
       if (!parsed.success) continue;
       (styles as Record<string, unknown>)[section] = parsed.data;

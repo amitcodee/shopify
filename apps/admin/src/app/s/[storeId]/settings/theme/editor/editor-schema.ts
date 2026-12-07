@@ -269,6 +269,18 @@ export const THEME_GROUPS: { title: string; fields: EditorField[] }[] = [
     title: 'Layout',
     fields: [
       { type: 'preset', label: 'Homepage layout' },
+      {
+        type: 'select',
+        key: 'pageWidth',
+        label: 'Page width',
+        options: [
+          { value: 'template', label: 'Template default' },
+          { value: 'narrow', label: 'Narrow (1024 px)' },
+          { value: 'normal', label: 'Normal (1312 px)' },
+          { value: 'wide', label: 'Wide (1536 px)' },
+          { value: 'full', label: 'Full screen' },
+        ],
+      },
       { type: 'select', key: 'density', label: 'Spacing', options: DENSITY_OPTIONS },
       { type: 'select', key: 'radius', label: 'Corner radius', options: RADIUS_OPTIONS },
       { type: 'select', key: 'motion', label: 'Animations', options: MOTION_OPTIONS },

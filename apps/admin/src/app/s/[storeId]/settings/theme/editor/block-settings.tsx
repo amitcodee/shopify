@@ -9,7 +9,7 @@ import {
   youtubeLink,
 } from '@repo/contracts';
 import { useParams } from 'next/navigation';
-import { type CSSProperties, useEffect, useId, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { listCollectionsAction } from './actions';
 import { BLOCK_DEFS, type BlockField, type ItemField } from './editor-schema';
@@ -28,11 +28,13 @@ export function BlockSettings({
   onChange,
   disabled,
   colors,
+  onApplyAll,
 }: {
   block: ThemeBlock;
   onChange: (next: ThemeBlock) => void;
   disabled: boolean;
   colors?: { brand: string; accent: string; surface: string };
+  onApplyAll?: (design: SectionDesign) => void;
 }) {
   const def = BLOCK_DEFS[block.type];
   const values = block as unknown as Record<string, unknown>;
@@ -56,6 +58,7 @@ export function BlockSettings({
         colors={colors}
         disabled={disabled}
         onChange={(design) => onChange({ ...block, design } as ThemeBlock)}
+        onApplyAll={onApplyAll}
       />
     </div>
   );
@@ -88,10 +91,13 @@ export function DesignSettings({
   onChange,
   disabled,
   colors,
+  onApplyAll,
 }: {
   design: SectionDesign | undefined;
   onChange: (next: SectionDesign) => void;
   disabled: boolean;
+  /** Copies this style to every section and block on the homepage. */
+  onApplyAll?: (design: SectionDesign) => void;
   /** Theme colors for the swatches. */
   colors?: { brand: string; accent: string; surface: string };
 }) {
@@ -101,6 +107,7 @@ export function DesignSettings({
   const set = <K extends keyof SectionDesign>(key: K, v: SectionDesign[K]) =>
     onChange({ ...design, [key]: v });
   const hasBand = design.background !== 'none' || Boolean(design.imageUrl);
+  const framed = design.border !== 'none' || design.shadow !== 'none';
   const colorId = useId();
   const overlayId = useId();
   const imageId = useId();
@@ -135,6 +142,7 @@ export function DesignSettings({
             } as CSSProperties
           }
         >
+          <GroupTitle first>Colors</GroupTitle>
           <div>
             <span className="mb-1.5 block text-xs font-medium text-slate-600">Background</span>
             <div role="radiogroup" aria-label="Background" className="grid grid-cols-4 gap-1.5">
@@ -205,46 +213,84 @@ export function DesignSettings({
               />
             </div>
           ) : null}
-          {hasBand ? (
-            <>
-              <Segmented
-                label="Text color"
-                value={design.textColor}
-                disabled={disabled}
-                onChange={(v) => set('textColor', v)}
-                options={[
-                  { value: 'auto', label: 'Auto' },
-                  { value: 'light', label: 'Light' },
-                  { value: 'dark', label: 'Dark' },
-                ]}
-              />
-              <Segmented
-                label="Space inside"
-                value={design.padding}
-                disabled={disabled}
-                onChange={(v) => set('padding', v)}
-                options={[
-                  { value: 'none', label: 'None' },
-                  { value: 'sm', label: 'S' },
-                  { value: 'md', label: 'M' },
-                  { value: 'lg', label: 'L' },
-                  { value: 'xl', label: 'XL' },
-                ]}
-              />
-              <Segmented
-                label="Width"
-                value={design.width}
-                disabled={disabled}
-                onChange={(v) => set('width', v)}
-                options={[
-                  { value: 'contained', label: 'In the page' },
-                  { value: 'full', label: 'Edge to edge' },
-                ]}
-              />
-            </>
+          <Segmented
+            label="Text color"
+            value={design.textColor}
+            disabled={disabled}
+            onChange={(v) => set('textColor', v)}
+            options={[
+              { value: 'auto', label: 'Auto' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'custom', label: 'Custom' },
+            ]}
+          />
+          {design.textColor === 'custom' ? (
+            <ColorRow
+              label="Text color"
+              value={design.textHex}
+              fallback="#18181b"
+              disabled={disabled}
+              onChange={(v) => set('textHex', v)}
+            />
+          ) : null}
+
+          <GroupTitle>Size &amp; spacing</GroupTitle>
+          <Segmented
+            label="Width"
+            value={design.width}
+            disabled={disabled}
+            onChange={(v) => set('width', v)}
+            options={[
+              { value: 'narrow', label: 'Narrow' },
+              { value: 'contained', label: 'Page' },
+              { value: 'full', label: 'Full screen' },
+            ]}
+          />
+          {design.width === 'full' ? (
+            <Segmented
+              label="Side space"
+              help="“Page” keeps the content in line with the rest of the page; “None” runs it to the screen edges."
+              value={design.gutter}
+              disabled={disabled}
+              onChange={(v) => set('gutter', v)}
+              options={[
+                { value: 'page', label: 'Page' },
+                { value: 'none', label: 'None' },
+                { value: 'sm', label: 'S' },
+                { value: 'md', label: 'M' },
+                { value: 'lg', label: 'L' },
+              ]}
+            />
           ) : null}
           <Segmented
-            label="Space below"
+            label="Padding (space inside)"
+            help={hasBand || framed ? undefined : 'Auto: none without a background or border.'}
+            value={design.padding}
+            disabled={disabled}
+            onChange={(v) => set('padding', v)}
+            options={[
+              { value: 'none', label: 'None' },
+              { value: 'sm', label: 'S' },
+              { value: 'md', label: 'Auto' },
+              { value: 'lg', label: 'L' },
+              { value: 'xl', label: 'XL' },
+            ]}
+          />
+          <Segmented
+            label="Margin above"
+            value={design.spaceAbove}
+            disabled={disabled}
+            onChange={(v) => set('spaceAbove', v)}
+            options={[
+              { value: 'none', label: 'None' },
+              { value: 'sm', label: 'Small' },
+              { value: 'md', label: 'Normal' },
+              { value: 'lg', label: 'Large' },
+            ]}
+          />
+          <Segmented
+            label="Margin below"
             value={design.spacing}
             disabled={disabled}
             onChange={(v) => set('spacing', v)}
@@ -255,6 +301,73 @@ export function DesignSettings({
               { value: 'lg', label: 'Large' },
             ]}
           />
+
+          <GroupTitle>Border &amp; corners</GroupTitle>
+          <Segmented
+            label="Border"
+            value={design.border}
+            disabled={disabled}
+            onChange={(v) => set('border', v)}
+            options={[
+              { value: 'none', label: 'None' },
+              { value: 'top', label: 'Top' },
+              { value: 'bottom', label: 'Bottom' },
+              { value: 'both', label: 'Both' },
+              { value: 'box', label: 'Box' },
+            ]}
+          />
+          {design.border !== 'none' ? (
+            <>
+              <Segmented
+                label="Border thickness"
+                value={design.borderWidth}
+                disabled={disabled}
+                onChange={(v) => set('borderWidth', v)}
+                options={[
+                  { value: '1', label: 'Thin' },
+                  { value: '2', label: 'Medium' },
+                  { value: '4', label: 'Thick' },
+                ]}
+              />
+              <ColorRow
+                label="Border color"
+                value={design.borderColor}
+                fallback="#d4d4d8"
+                emptyLabel="Soft line"
+                disabled={disabled}
+                onChange={(v) => set('borderColor', v)}
+              />
+            </>
+          ) : null}
+          {design.width !== 'full' ? (
+            <Segmented
+              label="Corners"
+              value={design.radius}
+              disabled={disabled}
+              onChange={(v) => set('radius', v)}
+              options={[
+                { value: 'auto', label: 'Theme' },
+                { value: 'none', label: 'Square' },
+                { value: 'sm', label: 'S' },
+                { value: 'md', label: 'M' },
+                { value: 'lg', label: 'L' },
+                { value: 'xl', label: 'XL' },
+              ]}
+            />
+          ) : null}
+          <Segmented
+            label="Shadow"
+            value={design.shadow}
+            disabled={disabled}
+            onChange={(v) => set('shadow', v)}
+            options={[
+              { value: 'none', label: 'None' },
+              { value: 'sm', label: 'Soft' },
+              { value: 'lg', label: 'Deep' },
+            ]}
+          />
+
+          <GroupTitle>Visibility</GroupTitle>
           <Segmented
             label="Show on"
             value={design.hideOn}
@@ -266,6 +379,17 @@ export function DesignSettings({
               { value: 'mobile', label: 'Computers only' },
             ]}
           />
+          {onApplyAll ? (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onApplyAll(design)}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-800"
+            >
+              <Icon name="layers" className="h-3.5 w-3.5" />
+              Use this style for every section
+            </button>
+          ) : null}
           {changed ? (
             <button
               type="button"
@@ -282,14 +406,71 @@ export function DesignSettings({
   );
 }
 
+function GroupTitle({ children, first }: { children: ReactNode; first?: boolean }) {
+  return (
+    <p
+      className={`text-[11px] font-semibold tracking-wider text-slate-400 uppercase ${
+        first ? '' : 'border-t border-slate-100 pt-4'
+      }`}
+    >
+      {children}
+    </p>
+  );
+}
+
+function ColorRow({
+  label,
+  value,
+  fallback,
+  emptyLabel = 'not set',
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  fallback: string;
+  emptyLabel?: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        id={id}
+        type="color"
+        value={value || fallback}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 w-12 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+      />
+      <label htmlFor={id} className="flex-1 text-xs text-slate-600">
+        {label} <span className="font-mono text-slate-500">{value || emptyLabel}</span>
+      </label>
+      {value ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onChange('')}
+          className="text-xs font-medium text-slate-500 hover:text-slate-800"
+        >
+          Clear
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function Segmented<V extends string>({
   label,
+  help,
   value,
   options,
   disabled,
   onChange,
 }: {
   label: string;
+  help?: string;
   value: V;
   options: { value: V; label: string }[];
   disabled: boolean;
@@ -317,6 +498,7 @@ function Segmented<V extends string>({
           </button>
         ))}
       </div>
+      {help ? <p className="mt-1 text-[11px] leading-4 text-slate-500">{help}</p> : null}
     </div>
   );
 }

@@ -37,6 +37,8 @@ function midpoint(a: string, b: string): string {
  * CSS custom properties for a store's theme. Inputs are schema-validated hex colors and enums,
  * so nothing merchant-supplied is interpolated into CSS as free text.
  */
+const PAGE_WIDTHS = { narrow: '64rem', normal: '82rem', wide: '96rem', full: '100%' } as const;
+
 export function themeStyle(theme: Theme): CSSProperties {
   const s = theme.settings;
   const dark = isDarkColor(s.backgroundColor);
@@ -61,6 +63,8 @@ export function themeStyle(theme: Theme): CSSProperties {
     '--store-font': FONT_STACKS[s.font],
     '--store-heading-font': FONT_STACKS[s.headingFont],
     '--store-button-radius': BUTTON_RADII[s.radius],
+    // A fixed page width overrides the one the template style sets.
+    ...(s.pageWidth === 'template' ? {} : { '--store-page-width': PAGE_WIDTHS[s.pageWidth] }),
   } as CSSProperties;
 }
 

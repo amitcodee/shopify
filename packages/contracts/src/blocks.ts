@@ -99,36 +99,58 @@ export const SECTION_PADDINGS = ['none', 'sm', 'md', 'lg', 'xl'] as const;
  * (with a darkening overlay), inner spacing, width, text color and on which screens it shows.
  * Every field defaults to "as before", so content saved before this existed looks the same.
  */
+const hexOrEmpty = z
+  .string()
+  .regex(/^(#[0-9a-fA-F]{6})?$/, 'Use a hex color like #1f2937')
+  .default('');
+const step = z.enum(['none', 'sm', 'md', 'lg']);
+
 export const sectionDesignSchema = z.strictObject({
   background: z.enum(SECTION_BACKGROUNDS).default('none'),
   /** Used when `background` is `custom`. */
-  color: z
-    .string()
-    .regex(/^(#[0-9a-fA-F]{6})?$/, 'Use a hex color like #1f2937')
-    .default(''),
+  color: hexOrEmpty,
   imageUrl: image,
   /** How much the background image is darkened, in percent. */
   overlay: z.number().int().min(0).max(90).default(40),
-  textColor: z.enum(['auto', 'light', 'dark']).default('auto'),
-  /** Space inside the band (only shown with a background color or image). */
+  textColor: z.enum(['auto', 'light', 'dark', 'custom']).default('auto'),
+  /** Used when `textColor` is `custom`. */
+  textHex: hexOrEmpty,
+  /** Space inside: `md` is automatic (medium inside a band or border, none without). */
   padding: z.enum(SECTION_PADDINGS).default('md'),
+  /** Space before the section. */
+  spaceAbove: step.default('none'),
   /** Space after the section. */
-  spacing: z.enum(['none', 'sm', 'md', 'lg']).default('md'),
-  width: z.enum(['contained', 'full']).default('contained'),
+  spacing: step.default('md'),
+  /** In the page column, a narrow reading column, or edge to edge across the screen. */
+  width: z.enum(['narrow', 'contained', 'full']).default('contained'),
+  /** Edge to edge: content lines up with the page (`page`) or reaches the screen sides. */
+  gutter: z.enum(['page', 'none', 'sm', 'md', 'lg']).default('page'),
+  border: z.enum(['none', 'top', 'bottom', 'both', 'box']).default('none'),
+  /** Empty: a soft line in the text color. */
+  borderColor: hexOrEmpty,
+  borderWidth: z.enum(['1', '2', '4']).default('1'),
+  /** `auto`: rounded like the theme inside the page, square edge to edge. */
+  radius: z.enum(['auto', 'none', 'sm', 'md', 'lg', 'xl']).default('auto'),
+  shadow: z.enum(['none', 'sm', 'lg']).default('none'),
   hideOn: z.enum(['none', 'mobile', 'desktop']).default('none'),
 });
 export type SectionDesign = z.output<typeof sectionDesignSchema>;
 export const DEFAULT_SECTION_DESIGN: SectionDesign = sectionDesignSchema.parse({});
 const design = sectionDesignSchema.prefault({});
 
-/** True when the design changes nothing (no band, normal spacing, shown everywhere). */
+/** True when the design changes nothing (the content renders exactly as without it). */
 export function isPlainDesign(d: SectionDesign): boolean {
   return (
     d.background === 'none' &&
     !d.imageUrl &&
+    d.textColor === 'auto' &&
+    d.padding === 'md' &&
+    d.spaceAbove === 'none' &&
     d.spacing === 'md' &&
-    d.hideOn === 'none' &&
-    d.textColor === 'auto'
+    d.width === 'contained' &&
+    d.border === 'none' &&
+    d.shadow === 'none' &&
+    d.hideOn === 'none'
   );
 }
 
