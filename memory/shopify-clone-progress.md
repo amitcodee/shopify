@@ -107,3 +107,5 @@ Tests: `apps/api/test/ai.e2e.test.ts`, with fake `AI_TRANSPORT` and `PAGE_READER
 - textColor `custom` with `textHex`
 
 `sectionStyles` now also takes `hero` (`STYLED_SECTIONS`). There is a global `pageWidth` setting, and the editor has "Use this style for every section". Storefront rendering is in `components/sections/section-frame.tsx`. Padding `md` means automatic: medium inside a band or border, none without, so older saved designs look unchanged.
+
+**2026-12-07 later:** settings redesign (icon nav, identity card, store profile rows) was pushed by the user as 6961cfa "updatye"; deploy at 15:48 IST shipped 0bfb23e, so 6961cfa needs another Coolify redeploy. Production runs on makeeshop.in (not sslip.io). Razorpay: billing + payments webhooks point at api.makeeshop.in with secrets set (connect webhook not made: Route not enabled). A new live API key was generated with an IP whitelist (the server's own IP); a real payment has not been tested yet. If live payments fail with auth errors, suspect the whitelist first.
