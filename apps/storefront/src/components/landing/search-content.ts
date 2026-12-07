@@ -52,9 +52,9 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
     label: 'Switch to Make E Shop',
   },
   '/blog': {
-    title: 'Ecommerce Guides, SEO and Store Growth',
+    title: 'Ecommerce Guides for India: Start, Sell and Grow',
     description:
-      'Practical ecommerce guides for Indian businesses: launch an online store, accept payments, improve product pages, build search visibility and create better shopping experiences.',
+      'Learn to build with Make E Shop: online store setup, selling clothes, product photos, inventory, payments and SEO guides for Indian businesses.',
     label: 'Blog',
     type: 'CollectionPage',
   },

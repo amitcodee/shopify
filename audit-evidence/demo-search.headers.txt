@@ -1,0 +1,16 @@
+HTTP/1.1 200 OK
+Alt-Svc: h3=":443"; ma=2592000
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-NjlmYThhMGQtMzljNi00MDdhLWJjOWItZjM2Y2EyMTdlYzA3' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://api:4000 https://api.makeeshop.in; font-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors 'none'; form-action 'self' https://admin.makeeshop.in; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+Content-Type: text/html; charset=utf-8
+Cross-Origin-Opener-Policy: same-origin
+Date: Sun, 06 Dec 2026 07:21:18 GMT
+Link: </_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2>; rel=preload; as="font"; crossorigin=""; nonce="NjlmYThhMGQtMzljNi00MDdhLWJjOWItZjM2Y2EyMTdlYzA3"; type="font/woff2", </_next/static/media/6e74329d8d4ed694.p.2i3d1uc6bl0bg.woff2>; rel=preload; as="font"; crossorigin=""; nonce="NjlmYThhMGQtMzljNi00MDdhLWJjOWItZjM2Y2EyMTdlYzA3"; type="font/woff2", </_next/static/chunks/07hle3qj86tl9.css>; rel=preload; as="style"; nonce="NjlmYThhMGQtMzljNi00MDdhLWJjOWItZjM2Y2EyMTdlYzA3", </_next/static/chunks/2tafxypww0pvn.css>; rel=preload; as="style"; nonce="NjlmYThhMGQtMzljNi00MDdhLWJjOWItZjM2Y2EyMTdlYzA3"
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Transfer-Encoding: chunked
+

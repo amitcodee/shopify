@@ -1,10 +1,11 @@
-import { inlineToText, type StorefrontBlogPost } from '@repo/contracts';
+import { BRAND, inlineToText, type StorefrontBlogPost } from '@repo/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleBody, tableOfContents } from '@/components/blog/article';
 import { MarketingBlogArticle } from '@/components/landing/marketing-blog';
 import { findMarketingArticle } from '@/components/landing/blog-data';
+import { PHOTOS } from '@/components/landing/photos';
 import { PostCard } from '@/components/blog/post-card';
 import { PlainText } from '@/components/content';
 import { isNotFound, requestHost, sf } from '@/lib/api';
@@ -40,8 +41,11 @@ export async function generateMetadata({
     const path = `/blog/${article.slug}`;
     const url = `${siteUrl()}${path}`;
     const base = marketingMetadata(path);
+    const photo = PHOTOS[article.photo];
+    const image = { url: `${siteUrl()}/media/marketing/${article.photo}.webp`, width: photo.w, height: photo.h, alt: photo.alt };
     return {
       ...base,
+      authors: [{ name: BRAND.name, url: `${siteUrl()}/about` }],
       alternates: {
         ...base.alternates,
         types: { 'text/markdown': `${url}/index.md` },
@@ -51,7 +55,10 @@ export async function generateMetadata({
         type: 'article',
         publishedTime: article.publishedAt,
         modifiedTime: article.updatedAt,
+        authors: [`${siteUrl()}/about`],
+        images: [image],
       },
+      twitter: { ...base.twitter, card: 'summary_large_image', images: [image] },
     };
   }
   const post = await getPost(handle);

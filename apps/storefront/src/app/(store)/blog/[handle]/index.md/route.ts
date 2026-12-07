@@ -1,4 +1,4 @@
-import { blogBlocksToMarkdown, type StorefrontBlogPost } from '@repo/contracts';
+import { BRAND, blogBlocksToMarkdown, type StorefrontBlogPost } from '@repo/contracts';
 import { articleReadingMinutes, articleWordCount, findMarketingArticle } from '@/components/landing/blog-data';
 import { isNotFound, requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
@@ -24,6 +24,10 @@ export async function GET(
     const lines = [
       `# ${article.title}`,
       `> ${article.summary}`,
+      `By [${BRAND.name}](${origin}/about)`,
+      ...(article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10)
+        ? [`Updated ${article.updatedAt.slice(0, 10)}`]
+        : []),
       `*Published ${article.publishedAt.slice(0, 10)} · ${articleReadingMinutes(article)} min read · ${articleWordCount(article)} words*`,
       `Source: ${url}`,
       `![${article.title}](${origin}/media/marketing/${article.photo}.webp)`,

@@ -1,0 +1,35 @@
+User-Agent: *
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /orders/
+Disallow: /invoices/
+Disallow: /search
+Disallow: /api/
+
+User-Agent: GPTBot
+User-Agent: OAI-SearchBot
+User-Agent: ChatGPT-User
+User-Agent: ClaudeBot
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+User-Agent: Bingbot
+User-Agent: DuckAssistBot
+User-Agent: Meta-ExternalAgent
+User-Agent: cohere-ai
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /orders/
+Disallow: /invoices/
+Disallow: /search
+Disallow: /api/
+
+Host: https://makeeshop.in
+Sitemap: https://makeeshop.in/sitemap.xml

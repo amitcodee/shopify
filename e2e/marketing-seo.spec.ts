@@ -1,5 +1,83 @@
 import { expect, test } from '@playwright/test';
 
+const sellingGuideSlugs = [
+  'what-is-make-e-shop',
+  'sell-clothes-online-india',
+  'domain-vs-hosting-online-store',
+  'product-photography-phone',
+  'inventory-management-small-online-store',
+];
+
+test('selling guides are discoverable, readable without JavaScript and consistent across formats', async ({ browser, baseURL, request }) => {
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  const sitemapXml = await sitemap.text();
+  const feed = await request.get('/blog/feed.xml');
+  expect(feed.status()).toBe(200);
+  const feedXml = await feed.text();
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const internalLinks = new Set<string>();
+  const titles = new Set<string>();
+  try {
+    await page.goto('/blog');
+    for (const slug of sellingGuideSlugs) {
+      await expect(page.locator(`h2 a[href="/blog/${slug}"]`)).toBeVisible();
+    }
+    for (const slug of sellingGuideSlugs) {
+      const path = `/blog/${slug}`;
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const title = await page.locator('h1').innerText();
+      expect(titles.has(title)).toBe(false);
+      titles.add(title);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+      expect(new URL(canonical!).pathname).toBe(path);
+      await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+      const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+      expect(new URL(image!).pathname).toMatch(/^\/media\/marketing\/.+\.webp$/);
+      const imageResponse = await request.get(new URL(image!).pathname);
+      expect(imageResponse.status()).toBe(200);
+      const graph = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.flatMap((node) => {
+        const data = JSON.parse(node.textContent ?? '{}');
+        return data['@graph'] ?? [data];
+      }));
+      const article = graph.find((item) => item['@type'] === 'BlogPosting');
+      expect(article.headline).toBe(title);
+      expect(article.image).toContain(image);
+      await expect(page.locator('a[rel="author"]')).toHaveText(article.author.name);
+      await expect(page.locator('a[rel="author"]')).toHaveAttribute('href', new URL(article.author.url).pathname);
+      await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', article.datePublished);
+      await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute('content', article.dateModified);
+      expect(sitemapXml).toContain(`<loc>${canonical}</loc>\n<lastmod>${article.dateModified}</lastmod>`);
+      expect(feedXml).toContain(`<link>${canonical}</link>`);
+      const markdown = await request.get(`${path}/index.md`);
+      expect(markdown.status()).toBe(200);
+      expect(markdown.headers().link).toBe(`<${canonical}>; rel="canonical"`);
+      expect(await markdown.text()).toContain(`# ${title}`);
+      expect(await markdown.text()).toContain('By [Make E Shop]');
+      const faq = graph.find((item) => item['@type'] === 'FAQPage');
+      for (const [index, question] of faq.mainEntity.entries()) {
+        const item = page.locator('#faq details').nth(index);
+        await expect(item.locator('summary')).toContainText(question.name);
+        await item.locator('summary').click();
+        await expect(item.locator('p')).toBeVisible();
+        await expect(item.locator('p')).toHaveText(question.acceptedAnswer.text);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      for (const href of await page.locator('article a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) internalLinks.add(href);
+    }
+    for (const path of internalLinks) {
+      expect((await request.get(path)).status(), `Broken guide link: ${path}`).toBe(200);
+    }
+    expect((await request.get('/blog/not-a-real-selling-guide')).status()).toBe(404);
+    expect((await request.get('/blog/not-a-real-selling-guide/index.md')).status()).toBe(404);
+  } finally {
+    await context.close();
+  }
+});
+
 // Can run with the full E2E stack or the isolated marketing config (no database needed).
 test.use({ baseURL: process.env.MARKETING_TEST_URL ?? 'http://localhost:3210' });
 

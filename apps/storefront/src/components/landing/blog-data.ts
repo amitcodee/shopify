@@ -1,4 +1,5 @@
 import type { PhotoName } from './photos';
+import { SELLING_GUIDES } from './blog-selling-guides';
 
 export interface ArticleSection {
   id: string;
@@ -30,6 +31,7 @@ export interface MarketingArticle {
 const RELEASE_DATE = '2026-12-05T09:00:00+05:30';
 
 export const MARKETING_ARTICLES: MarketingArticle[] = [
+  ...SELLING_GUIDES,
   {
     slug: 'start-online-store-india',
     title: 'How to Start an Online Store in India: A Practical Launch Plan',
@@ -87,7 +89,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
       { q: 'Do I need coding skills to launch with Make E Shop?', a: 'You can choose a template and change store settings without writing code. You still need product information, images, payment setup and a plan for fulfilling orders.' },
       { q: 'Should I launch every product at once?', a: 'Start with the products you can describe, stock and deliver reliably. Add more once the first collection and order workflow have been checked.' },
     ],
-    related: ['online-store-cost-india', 'accept-upi-payments-website', 'product-page-seo-checklist'],
+    related: ['what-is-make-e-shop', 'online-store-cost-india', 'domain-vs-hosting-online-store'],
     cta: { label: 'Choose your store template', href: '/templates' },
   },
   {
@@ -334,7 +336,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
       { q: 'Should every product description contain “buy online in India”?', a: 'No. Write for the item and the customer’s decision. Include location or delivery information where it is useful and accurate, rather than repeating the same phrase across the catalog.' },
       { q: 'Does product structured data guarantee higher rankings?', a: 'No. It helps communicate product information and can support eligibility for certain search appearances. Search engines decide whether to show those appearances.' },
     ],
-    related: ['start-online-store-india', 'shopify-product-csv-migration', 'cod-orders-rto-checklist'],
+    related: ['product-photography-phone', 'sell-clothes-online-india', 'shopify-product-csv-migration'],
     cta: { label: 'Improve your product catalog', href: '/guides/add-products' },
   },
   {

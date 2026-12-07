@@ -22,10 +22,11 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...LEGAL_DOCS.map((d) => `/legal/${d.slug}`),
   ];
-  // Static marketing content has no reliable per-page modification date. Do not invent one
-  // from the request time: that tells crawlers unchanged pages have just been edited.
+  // Only editorial articles have reliable content dates; never use request-time lastmod.
+  const articleDates = new Map(MARKETING_ARTICLES.map((article) => [`/blog/${article.slug}`, article.updatedAt]));
   return paths.map((path) => ({
     url: `${origin}${path}`,
+    ...(articleDates.has(path) ? { lastModified: articleDates.get(path) } : {}),
     changeFrequency: path === '/' || path === '/pricing' ? 'weekly' : 'monthly',
     priority:
       path === '/'

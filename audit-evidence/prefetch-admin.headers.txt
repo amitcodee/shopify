@@ -1,0 +1,10 @@
+HTTP/1.1 307 Temporary Redirect
+Alt-Svc: h3=":443"; ma=2592000
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/html; charset=utf-8
+Date: Sun, 06 Dec 2026 07:12:43 GMT
+Link: </_next/static/chunks/0miuaiwkkp6j9.css>; rel=preload; as="style"
+Location: /login?expired=1
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Transfer-Encoding: chunked
+

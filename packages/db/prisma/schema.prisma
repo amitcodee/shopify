@@ -476,16 +476,18 @@ model ProductMetafield {
 }
 
 model Collection {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  storeId     String   @db.Uuid
-  title       String
-  handle      String
-  description String   @default("")
+  id              String   @id @default(uuid(7)) @db.Uuid
+  storeId         String   @db.Uuid
+  title           String
+  handle          String
+  description     String   @default("")
   /// When set, the collection automatically contains ACTIVE products with this tag.
-  ruleTag     String?
-  published   Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  ruleTag         String?
+  published       Boolean  @default(true)
+  isDefault       Boolean  @default(false)
+  imageStorageKey String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   store    Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
   products CollectionProduct[]

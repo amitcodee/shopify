@@ -20,6 +20,28 @@ Do not create near-identical city or keyword pages without genuinely distinct pr
 
 ## Implementation
 
+### Editorial expansion: 6 December 2026
+
+Five original articles extend the existing launch, payment and SEO library. The [Shopify India guides hub](https://www.shopify.com/in/blog/topics/guides) informed the educational format; its article copy was not reused. Topics were chosen from gaps in this site's library and the product's supported workflows, not measured keyword volume or a ranking forecast.
+
+| Search intent / example queries | New article | Next useful destination |
+| --- | --- | --- |
+| What is Make E Shop, how MakeeShop works | `/blog/what-is-make-e-shop` | `/guides/create-your-store`, `/features`, `/pricing` |
+| How to sell clothes online in India, clothing store size variants | `/blog/sell-clothes-online-india` | `/guides/add-products`, `/templates` |
+| Domain vs hosting for an online store, connect a store domain | `/blog/domain-vs-hosting-online-store` | `/guides/connect-a-domain` |
+| Product photography with a phone, product photos at home | `/blog/product-photography-phone` | `/guides/add-products` |
+| Inventory management for a small online store, SKU stock checklist | `/blog/inventory-management-small-online-store` | `/features/inventory` |
+
+The homepage remains the primary destination for the brand and broad ecommerce-builder intent; `/pricing` owns plan searches. The new brand article explains the product through a practical example. Brand variants refer to the same entity; do not create duplicate pages for each spelling. Add queries naturally where they answer the reader's question, not as repetitive lists or hidden text.
+
+Content lives in `blog-selling-guides.ts` and joins the shared article registry, so the blog index, sitemap, RSS, Markdown copies and `/llms.txt` discover the same articles. Existing launch and product-page guides link into the new cluster. Article social previews use the actual hero images. Visible organizational bylines and BlogPosting authors agree, and the sitemap uses editorial article dates. Keep release dates aligned with actual publication if deployment is delayed; change modification dates only for meaningful content edits, not each build.
+
+After deployment, inspect all five canonical URLs and the sitemap in the owner's Search Console account. Save a baseline, then review query/page impressions, clicks and relevant conversions after 28 days and again after 8–12 weeks. These are review intervals, not promised ranking timelines. Separate brand variants from nonbranded queries and investigate pages that receive impressions without useful visits. Improve actual coverage and buying guidance before producing more overlapping articles. Search Console submission and live deployment are separate from this source change.
+
+Editorial references: [Google's people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) and [Article structured data guidance](https://developers.google.com/search/docs/appearance/structured-data/article). Structured data helps describe the content; it does not guarantee rankings or enhanced search appearances. The articles' examples are illustrative, not claims of customer results, native channel synchronization or unsupported integrations.
+
+### Shared search behavior
+
 - `search-content.ts` owns marketing page titles, descriptions, labels and the India FAQ answers.
 - `marketingMetadata()` emits each page's canonical, title, description, Open Graph, Twitter and locale data. Query strings do not become alternate canonical pages.
 - The root homepage route returns successfully when the root layout renders the marketing homepage. Unknown feature routes retain not-found handling and noindex metadata.

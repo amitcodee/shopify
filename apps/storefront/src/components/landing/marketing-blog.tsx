@@ -40,6 +40,8 @@ export function MarketingBlogIndex() {
       headline: article.title,
       url: `${origin}/blog/${article.slug}`,
       datePublished: article.publishedAt,
+      dateModified: article.updatedAt,
+      author: { '@type': 'Organization', '@id': `${origin}/#organization`, name: BRAND.name, url: `${origin}/about` },
       image: `${origin}/media/marketing/${article.photo}.webp`,
       description: article.description,
     })),
@@ -62,11 +64,17 @@ export function MarketingBlogIndex() {
           </p>
         </header>
 
+        <nav aria-label="Choose a starting point" className="mt-8 flex flex-wrap gap-3 text-sm font-medium text-mk-accent">
+          <a href="/blog/what-is-make-e-shop" className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface">New to Make E Shop?</a>
+          <a href="/blog/start-online-store-india" className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface">Plan your store launch</a>
+          <a href="/blog/ecommerce-seo-checklist-india" className="rounded-full border border-mk-line px-4 py-2 hover:bg-mk-surface">Improve search visibility</a>
+        </nav>
+
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETING_ARTICLES.map((article) => (
             <li key={article.slug}>
               <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-mk-line bg-mk-bg transition hover:-translate-y-1 hover:shadow-[0_20px_50px_-25px_rgb(0_0_0/0.25)]">
-                <a href={`/blog/${article.slug}`} className="block overflow-hidden">
+                <a href={`/blog/${article.slug}`} aria-hidden="true" tabIndex={-1} className="block overflow-hidden">
                   <div className="aspect-[16/10] overflow-hidden bg-mk-subtle">
                     <Photo
                       name={article.photo}
@@ -119,7 +127,9 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
       inLanguage: 'en-IN',
       articleSection: article.category,
       abstract: article.summary,
+      author: { '@type': 'Organization', '@id': `${origin}/#organization`, name: BRAND.name, url: `${origin}/about` },
       publisher: { '@type': 'Organization', name: BRAND.name, url: origin },
+      isPartOf: { '@type': 'Blog', '@id': `${origin}/blog#blog` },
     },
     ...(article.faqs.length
       ? [
@@ -147,7 +157,7 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
           <span aria-hidden="true"> / </span>
           <a href="/blog" className="hover:text-mk-fg hover:underline">Journal</a>
           <span aria-hidden="true"> / </span>
-          <span aria-current="page">{article.category}</span>
+          <span aria-current="page">{article.title}</span>
         </nav>
 
         <header className="mx-auto mt-8 max-w-4xl text-center">
@@ -159,10 +169,15 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-mk-muted">{article.summary}</p>
           <p className="mt-6 text-sm text-mk-dim">
+            By <a href="/about" rel="author" className="underline underline-offset-4 hover:text-mk-fg">{BRAND.name}</a>
+            <span aria-hidden="true"> · </span>
             <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
             <span aria-hidden="true"> · </span>
             {articleReadingMinutes(article)} min read
           </p>
+          {article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10) ? (
+            <p className="mt-2 text-sm text-mk-dim">Updated <time dateTime={article.updatedAt}>{dateLabel(article.updatedAt)}</time></p>
+          ) : null}
         </header>
 
         <div className="mx-auto mt-10 aspect-[16/8] max-w-5xl overflow-hidden rounded-2xl bg-mk-subtle sm:mt-14">
