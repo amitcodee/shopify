@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
@@ -22,6 +22,7 @@ import type { AppRequest, AuthUser, RequestMeta } from '../common/request.js';
 import { CurrentUser, ReqMeta } from '../common/request.js';
 import type { z } from 'zod';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
+import { ENV, type Env, requirePlatform2fa } from '../config/env.js';
 import { Public } from './auth.guard.js';
 import { PlatformSettingsService } from '../platform/platform-settings.service.js';
 import { AuthService } from './auth.service.js';
@@ -32,6 +33,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly platformSettings: PlatformSettingsService,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   @Public()
@@ -180,7 +182,8 @@ export class AuthController {
   @ApiBearerAuth()
   @Get('me')
   me(@CurrentUser() user: AuthUser): CurrentUserDto {
-    return user;
+    const staff = user.platformRole === 'SUPER_ADMIN' || user.platformRole === 'SUPPORT';
+    return { ...user, platformTwoFactorRequired: staff && requirePlatform2fa(this.env) };
   }
 
   /** Platform notice and support contact shown in the merchant admin. */

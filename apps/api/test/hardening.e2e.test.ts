@@ -146,6 +146,9 @@ describe('Phase 8 hardening', () => {
         data: { platformRole: 'SUPER_ADMIN' },
       });
       const auth = { Authorization: `Bearer ${adminSession.token}` };
+      // The admin reads this to show "turn on 2FA" instead of a broken console.
+      const me = await ctx.http().get('/api/v1/auth/me').set(auth).expect(200);
+      expect(me.body).toMatchObject({ platformTwoFactorRequired: true, twoFactorEnabled: false });
       const denied = await ctx.http().get('/api/v1/platform/overview').set(auth).expect(403);
       expect(denied.body.detail).toMatch(/two-factor/);
 

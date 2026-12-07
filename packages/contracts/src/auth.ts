@@ -28,6 +28,8 @@ export const currentUserSchema = z.object({
   name: z.string(),
   platformRole: platformRoleSchema,
   twoFactorEnabled: z.boolean(),
+  /** Platform staff must turn on 2FA before the platform console works (GET /auth/me only). */
+  platformTwoFactorRequired: z.boolean().optional(),
   /** False until the sign-up email link is opened; creating a store requires it. */
   emailVerified: z.boolean(),
 });
