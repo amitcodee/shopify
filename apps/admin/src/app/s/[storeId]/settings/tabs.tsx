@@ -2,6 +2,7 @@
 
 import type { Permission } from '@repo/contracts';
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/icons';
 import { usePathname } from 'next/navigation';
 
 interface Tab {
@@ -10,14 +11,22 @@ interface Tab {
   /** Shown under the label on wide screens; hidden from the link's accessible name. */
   description: string;
   group: string;
+  icon: IconName;
   permission?: Permission;
 }
 
 const TABS: Tab[] = [
-  { label: 'General', path: '', description: 'Name, contact, currency', group: 'Store' },
+  {
+    label: 'General',
+    path: '',
+    icon: 'store',
+    description: 'Name, contact, currency',
+    group: 'Store',
+  },
   {
     label: 'Domains',
     path: '/domains',
+    icon: 'globe',
     description: 'Your web address',
     group: 'Store',
     permission: 'settings:read',
@@ -25,6 +34,7 @@ const TABS: Tab[] = [
   {
     label: 'Locations',
     path: '/locations',
+    icon: 'mapPin',
     description: 'Where you keep stock',
     group: 'Store',
     permission: 'settings:read',
@@ -32,6 +42,7 @@ const TABS: Tab[] = [
   {
     label: 'Staff',
     path: '/staff',
+    icon: 'users',
     description: 'Team access and roles',
     group: 'Store',
     permission: 'settings:read',
@@ -39,6 +50,7 @@ const TABS: Tab[] = [
   {
     label: 'Theme',
     path: '/theme',
+    icon: 'palette',
     description: 'Templates and design',
     group: 'Storefront',
     permission: 'settings:read',
@@ -46,6 +58,7 @@ const TABS: Tab[] = [
   {
     label: 'Currencies',
     path: '/currencies',
+    icon: 'coins',
     description: 'Prices shoppers see',
     group: 'Storefront',
     permission: 'settings:read',
@@ -53,6 +66,7 @@ const TABS: Tab[] = [
   {
     label: 'Payments',
     path: '/payments',
+    icon: 'card',
     description: 'Providers and payouts',
     group: 'Checkout',
     permission: 'settings:read',
@@ -60,6 +74,7 @@ const TABS: Tab[] = [
   {
     label: 'Shipping',
     path: '/shipping',
+    icon: 'truck',
     description: 'Zones and rates',
     group: 'Checkout',
     permission: 'settings:read',
@@ -67,6 +82,7 @@ const TABS: Tab[] = [
   {
     label: 'Taxes',
     path: '/taxes',
+    icon: 'percent',
     description: 'Rates by country',
     group: 'Checkout',
     permission: 'settings:read',
@@ -74,6 +90,7 @@ const TABS: Tab[] = [
   {
     label: 'Plan & billing',
     path: '/billing',
+    icon: 'receipt',
     description: 'Subscription and invoices',
     group: 'Account',
     permission: 'settings:read',
@@ -81,6 +98,7 @@ const TABS: Tab[] = [
   {
     label: 'Developer',
     path: '/developer',
+    icon: 'code',
     description: 'API tokens and webhooks',
     group: 'Account',
     permission: 'settings:write',
@@ -88,6 +106,7 @@ const TABS: Tab[] = [
   {
     label: 'Audit log',
     path: '/audit-log',
+    icon: 'activity',
     description: 'Who changed what',
     group: 'Account',
     permission: 'settings:read',
@@ -119,31 +138,32 @@ export function SettingsTabs({
     <nav aria-label="Settings" className="min-w-0">
       {/* Phones and tablets: one scrollable row. */}
       <div className="scrollbar-none -mx-4 overflow-x-auto px-4 lg:hidden">
-        <div className="flex min-w-max gap-1 border-b border-slate-200 pb-px">
+        <div className="flex min-w-max gap-1.5 pb-1">
           {tabs.map((tab) => (
             <Link
               key={tab.path}
               href={tab.href}
               aria-current={tab.active ? 'page' : undefined}
-              className={`-mb-px border-b-2 px-2.5 pt-1 pb-2.5 text-sm font-medium whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap ring-1 transition-colors ${
                 tab.active
-                  ? 'border-indigo-600 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'bg-slate-900 text-white ring-slate-900'
+                  : 'bg-white text-slate-600 ring-slate-200 hover:text-slate-900'
               }`}
             >
+              <Icon name={tab.icon} className="h-3.5 w-3.5" />
               {tab.label}
             </Link>
           ))}
         </div>
       </div>
-      {/* Desktop: grouped column. */}
-      <div className="hidden space-y-5 lg:block">
-        {groups.map((group) => (
-          <div key={group}>
-            <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+      {/* Desktop: grouped column in a panel. */}
+      <div className="hidden rounded-2xl border border-slate-200/90 bg-white p-2 shadow-card lg:block">
+        {groups.map((group, gi) => (
+          <div key={group} className={gi ? 'mt-2 border-t border-slate-100 pt-2' : ''}>
+            <p className="px-2.5 pt-1.5 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-slate-400 uppercase">
               {group}
             </p>
-            <div className="space-y-px">
+            <div className="space-y-0.5">
               {tabs
                 .filter((tab) => tab.group === group)
                 .map((tab) => (
@@ -151,19 +171,37 @@ export function SettingsTabs({
                     key={tab.path}
                     href={tab.href}
                     aria-current={tab.active ? 'page' : undefined}
-                    className={`block rounded-lg px-3 py-1.5 transition-colors ${
-                      tab.active
-                        ? 'bg-white shadow-xs ring-1 ring-slate-900/[0.07]'
-                        : 'hover:bg-slate-900/[0.04]'
+                    className={`group/tab flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors ${
+                      tab.active ? 'bg-slate-900/[0.05]' : 'hover:bg-slate-900/[0.035]'
                     }`}
                   >
                     <span
-                      className={`block text-sm font-medium ${tab.active ? 'text-slate-900' : 'text-slate-700'}`}
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
+                        tab.active
+                          ? 'bg-slate-900 text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-500 group-hover/tab:text-slate-800'
+                      }`}
                     >
-                      {tab.label}
+                      <Icon
+                        name={tab.icon}
+                        className="h-4 w-4"
+                        strokeWidth={tab.active ? 2 : 1.75}
+                      />
                     </span>
-                    <span aria-hidden className="block text-xs text-slate-500">
-                      {tab.description}
+                    <span className="min-w-0">
+                      <span
+                        className={`block truncate text-[13px] leading-5 font-medium ${
+                          tab.active ? 'text-slate-900' : 'text-slate-700'
+                        }`}
+                      >
+                        {tab.label}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="block truncate text-[11.5px] leading-4 text-slate-500"
+                      >
+                        {tab.description}
+                      </span>
                     </span>
                   </Link>
                 ))}
