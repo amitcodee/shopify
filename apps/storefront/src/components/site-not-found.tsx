@@ -60,7 +60,13 @@ function StorefrontNotFound({ shop }: { shop: Shop }) {
       aria-labelledby="store-not-found-title"
       className="mx-auto flex max-w-5xl flex-col items-center px-4 py-14 text-center sm:py-24"
     >
-      <p className="t-display text-[6rem] leading-none text-zinc-200 sm:text-[9rem]">404</p>
+      <p
+        aria-hidden="true"
+        data-decorative=""
+        className="t-display text-[6rem] leading-none text-zinc-200 sm:text-[9rem]"
+      >
+        404
+      </p>
       <p className="eyebrow mt-4 text-zinc-500">PAGE NOT FOUND</p>
       <h1 id="store-not-found-title" className="page-title t-title mt-3">
         We couldn’t find that page.

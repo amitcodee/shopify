@@ -24,7 +24,7 @@ Paused on 2026-12-07; resumed 2026-12-08 at the owner's request (pending tests, 
 | 3 Playwright                                           | done    | re-baselined (QA-03): main 35/35, marketing 10/10; FE-01/FE-02 withdrawn, FE-03 fixed                    |
 | 4-6 Security / tenant isolation                        | done    | no cross-tenant leak found; see `docs/audit/13-initial-findings.md`                                      |
 | 7 API, 8 DB, 10 performance, load                      | partial | 7 and 8 reviewed: `16-api-findings.md`, `17-database-findings.md`; 10/load pending                       |
-| 9 Frontend / a11y / Lighthouse                         | pending | admin dev server crashes (Jest worker); needs a restart by the owner                                     |
+| 9 Frontend / a11y / Lighthouse                         | partial | axe-core: 27 pages, 0 violations after A11Y-01..03 (`18-scans-and-accessibility.md`); Lighthouse pending |
 | 11 Payments (sandbox)                                  | partial | SEC-02/04/05 fixed with tests; SEC-03 blocked on a pricing decision                                      |
 | 12 AI                                                  | done    | `15-ai-reliability-observability.md` (AI-01..04)                                                         |
 | 13 Infra                                               | done    | INFRA-001..012 recorded; repo-side fixes applied                                                         |
@@ -40,7 +40,7 @@ lint, typecheck and format all exit 0. Before any Playwright run, rebuild what c
 (`pnpm --filter @repo/api build`, `next build` in apps/admin or apps/storefront): it serves the
 built output. Never run the API suite and Playwright at the same time (shared test DB).
 
-Still open: OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03/04/06 (Low), phase 9/10 (Lighthouse, performance, load).
+Still open: Lighthouse/performance and k6 load test (phase 10), OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03/04/06 (Low), phase 9/10 (Lighthouse, performance, load).
 
 ## Decisions needed from the owner
 
@@ -100,3 +100,10 @@ Still open: OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03
 | 2026-12-08 playwright full (after API-08)   | 0    | 35/35                                                   |
 | 2026-12-08 DB-07 paging test before fix     | fail | 201 of 300 customers seen (99 repeated/missing)         |
 | 2026-12-08 DB-05 unindexed FK query         | —    | 11 before; 0 after the two migrations; no drift         |
+| 2026-12-08 gitleaks git (182 commits)       | 1    | 10 test fixtures; after .gitleaksignore: exit 0         |
+| 2026-12-08 osv-scanner pnpm-lock (949 pkgs) | 0    | 0 vulnerabilities                                       |
+| 2026-12-08 trivy fs vuln+misconfig          | 0    | 0 vulns; 2 reviewed postgres Dockerfile flags           |
+| 2026-12-08 semgrep (4 rulesets, 788 files)  | 0    | 2 findings: GCM tag length (fixed), 1 false positive    |
+| 2026-12-08 crypto test before SAST-01 fix   | fail | 4-byte GCM tag accepted                                 |
+| 2026-12-08 axe main (19 pages) before fixes | 1    | search aria-controls (critical), theme/404 contrast     |
+| 2026-12-08 axe main + marketing after fixes | 0    | 0 violations; marketing suite 11/11                     |

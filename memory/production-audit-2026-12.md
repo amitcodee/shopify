@@ -57,3 +57,8 @@ order+payment+key, admin form sends one per render). DB-07 fixed (id tiebreak on
 DB-05 fixed (11 FK indexes; Order one CONCURRENTLY). Open: OBS-01/03, API-07, DB-03/04/06, phases
 9/10; owner decisions SEC-03, AUTHZ-02, SEC-01
 re-verification, AI daily limit per plan.
+Scans 2026-12-08 (tools installed: gitleaks, osv-scanner, trivy, k6 via winget; semgrep via pip;
+@axe-core/playwright dev dep): no real secrets (fixtures in .gitleaksignore), 0 dependency vulns,
+Trivy only reviewed postgres Dockerfile flags (.trivyignore). Semgrep found GCM tag length not
+pinned (fixed, SAST-01). axe: e2e/accessibility.spec.ts + marketing scan, 0 violations after
+fixing search aria-controls, 404 title, contrast. Report: docs/audit/18-scans-and-accessibility.md.

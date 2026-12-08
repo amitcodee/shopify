@@ -60,7 +60,8 @@ export function SearchBox({ className }: { className: string }) {
         placeholder="Search"
         autoComplete="off"
         aria-autocomplete="list"
-        aria-controls={listId}
+        // Only while the suggestions list exists: a dangling id reference is invalid ARIA.
+        aria-controls={showing ? listId : undefined}
         aria-activedescendant={showing && active >= 0 ? `${listId}-${active}` : undefined}
         value={query}
         onChange={(e) => {

@@ -3472,6 +3472,8 @@ export function TemplateThumb({
   return (
     <div
       aria-hidden="true"
+      // A scaled-down picture of a store: decorative (WCAG 1.4.3 exempts it), skipped by a11y scans.
+      data-decorative=""
       className={`overflow-hidden select-none ${className}`}
       style={{
         background: s.backgroundColor,
