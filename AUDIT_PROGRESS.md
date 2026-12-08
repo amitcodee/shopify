@@ -40,7 +40,7 @@ lint, typecheck and format all exit 0. Before any Playwright run, rebuild what c
 (`pnpm --filter @repo/api build`, `next build` in apps/admin or apps/storefront): it serves the
 built output. Never run the API suite and Playwright at the same time (shared test DB).
 
-Still open: OBS-01/03 infra parts (metrics, uptime/backup/cert alerts: need owner's monitoring service), PERF-01 (GTM vs landing LCP, owner), DB-06 platform-table grants (accepted risk, needs a per-table role map), API-07 admin list pagination (accepted for now). Owner decisions: SEC-03, AUTHZ-02, SEC-01 re-verify, AI daily limit per plan. Staging/production phases need approval.
+Released 2026-12-08 (PR #1 merged, deployed, 25/25 live checks). Still open for the owner: SENTRY_DSN in Coolify, uptime monitor on /api/v1/health/ready, APP_VERSION in Coolify, PERF-01 (GTM vs landing LCP), DB-06 platform-table grants (accepted risk). Decisions: SEC-03, AUTHZ-02, SEC-01 re-verify, AI daily limit per plan.
 
 ## Decisions needed from the owner
 
@@ -53,73 +53,76 @@ Still open: OBS-01/03 infra parts (metrics, uptime/backup/cert alerts: need owne
 
 ## Command log (this round)
 
-| Command                                            | Exit | Result                                                        |
-| -------------------------------------------------- | ---- | ------------------------------------------------------------- |
-| `pnpm audit` (before)                              | 1    | 21 advisories: 2 low, 15 moderate, 4 high                     |
-| `pnpm audit` (after DEP-01)                        | 0    | No known vulnerabilities found                                |
-| `pnpm format:check` (before)                       | 2    | 74 files, one unparseable UTF-16 JSON                         |
-| `pnpm format:check` (after)                        | 0    |                                                               |
-| `turbo run lint` (before)                          | 1    | 3 errors in packages/contracts; others never ran              |
-| eslint per package (after)                         | 0    | 1 api error then fixed with --fix; 1 storefront warning       |
-| `tsc --noEmit` api / admin / storefront            | 0    |                                                               |
-| vitest SEC-04 test before fix                      | fail | 2 `paid` events for one order                                 |
-| vitest checkout + gift-cards + settings            | 0    | 28/28                                                         |
-| vitest checkout + product-reviews + returns        | 0    | 21/21                                                         |
-| vitest packages/contracts                          | 0    | all pass (incl. new blog.test.ts)                             |
-| 2026-12-08 vitest checkout + payments              | 0    | 23/23 after webhook-receipts refactor                         |
-| 2026-12-08 eslint contracts vitest.config          | 0    | file is in the eslint ignore list; 0 errors                   |
-| 2026-12-08 vitest full API suite                   | 1    | 333/334; safe-http stale expectation (QA-02), fixed 7/7       |
-| 2026-12-08 API-01 test before fix                  | fail | provider asked for 1500 on a 1000 card payment                |
-| 2026-12-08 gift-cards+payments+razorpay+co         | 0    | 32/32 after API-01 fix                                        |
-| 2026-12-08 API-02 test before fix                  | fail | `hash` called 2 times for fake tokens                         |
-| 2026-12-08 checkout suite                          | 0    | 16/16 after API-02 fix                                        |
-| 2026-12-08 playwright (main config)                | 1    | 9/45; password locator + stale marketing tests (QA-03)        |
-| 2026-12-08 API-03 test, limit disabled             | fail | 11th sign-in got 200 instead of 429                           |
-| 2026-12-08 vitest full API suite (round 2)         | 0    | 337/337                                                       |
-| 2026-12-08 playwright re-run                       | —    | stopped by the system (low memory); not completed             |
-| 2026-12-08 AI-01 test, cap disabled                | fail | call 31 got 200 instead of 429                                |
-| 2026-12-08 theme-editor + ai suites                | 0    | 12/12 after AI-01 fix                                         |
-| 2026-12-08 restore drill (local scratch DB)        | 0    | owners shop_owner, RLS/policies/grants kept, migrate ok       |
-| 2026-12-08 playwright subset (4 specs)             | 1    | 5/7 after test updates; FE-01 later withdrawn (locator)       |
-| 2026-12-08 storefront 404 probe (before)           | —    | 200 for missing product/collection/page/post (FE-03)          |
-| 2026-12-08 storefront 404 probe (after)            | —    | 404 for those, 200 for valid pages                            |
-| 2026-12-08 playwright (main config, full)          | 0    | 35/35 after QA-03 re-baseline and FE-03 fix                   |
-| 2026-12-08 playwright (marketing config)           | 0    | 10/10                                                         |
-| 2026-12-08 vitest full API suite (final)           | 0    | 338/338 (55 files)                                            |
-| 2026-12-08 turbo lint + typecheck                  | 0    | 15/15 tasks; 1 old storefront warning (unused disable)        |
-| 2026-12-08 prettier --check .                      | 0    |                                                               |
-| 2026-12-08 turbo test (non-API packages)           | 0    | contracts 11 files pass                                       |
-| 2026-12-08 API-06 segments test before fix         | fail | per-segment count called 4 times                              |
-| 2026-12-08 API-06 collections test (before)        | fail | per-collection productIds called 3 times                      |
-| 2026-12-08 DB-02 migrate deploy + diff             | 0    | index applied; schema vs DB: empty migration (no drift)       |
-| 2026-12-08 FE-02 probes (admin, marketing)         | —    | admin: no GA, no CSP errors; marketing: GA 204, no CSP        |
-| 2026-12-08 vitest full API suite (part 2)          | 0    | 338/338                                                       |
-| 2026-12-08 playwright 5 related specs              | 0    | 7/7                                                           |
-| 2026-12-08 API-08 test before fix                  | fail | idempotency key rejected (400): no retry protection           |
-| 2026-12-08 vitest full API suite (API-08)          | 0    | 339/339                                                       |
-| 2026-12-08 playwright full (after API-08)          | 0    | 35/35                                                         |
-| 2026-12-08 DB-07 paging test before fix            | fail | 201 of 300 customers seen (99 repeated/missing)               |
-| 2026-12-08 DB-05 unindexed FK query                | —    | 11 before; 0 after the two migrations; no drift               |
-| 2026-12-08 gitleaks git (182 commits)              | 1    | 10 test fixtures; after .gitleaksignore: exit 0               |
-| 2026-12-08 osv-scanner pnpm-lock (949 pkgs)        | 0    | 0 vulnerabilities                                             |
-| 2026-12-08 trivy fs vuln+misconfig                 | 0    | 0 vulns; 2 reviewed postgres Dockerfile flags                 |
-| 2026-12-08 semgrep (4 rulesets, 788 files)         | 0    | 2 findings: GCM tag length (fixed), 1 false positive          |
-| 2026-12-08 crypto test before SAST-01 fix          | fail | 4-byte GCM tag accepted                                       |
-| 2026-12-08 axe main (19 pages) before fixes        | 1    | search aria-controls (critical), theme/404 contrast           |
-| 2026-12-08 axe main + marketing after fixes        | 0    | 0 violations; marketing suite 11/11                           |
-| 2026-12-08 lighthouse 7 pages + k6                 | 0    | perf 76–96; k6 1,168 req, 0 failed, p95 < 90 ms               |
-| 2026-12-08 ZAP quick scan admin/landing/api        | 0    | no High; nosniff on static files fixed (ZAP-01)               |
-| 2026-12-08 FINAL vitest full API suite             | 0    | 343/343 (57 files)                                            |
-| 2026-12-08 FINAL playwright main                   | 0    | 37/37 (incl. accessibility scan)                              |
-| 2026-12-08 FINAL playwright marketing              | 0    | 11/11 (incl. accessibility scan)                              |
-| 2026-12-08 FINAL turbo lint + typecheck            | 0    | 15/15; prettier --check 0                                     |
-| 2026-12-08 API-07/DB-10 tests before fixes         | fail | export had accessTokenHash; 251 collections; lock taken early |
-| 2026-12-08 FINAL-2 vitest full API suite           | 0    | 346/346 (58 files)                                            |
-| 2026-12-08 FINAL-2 playwright main                 | 0    | 38/38                                                         |
-| 2026-12-08 FINAL-2 playwright marketing            | 0    | 11/11                                                         |
-| 2026-12-08 FINAL-2 lint + typecheck + format       | 0    | 15/15; prettier clean                                         |
-| 2026-12-08 FINAL-3 vitest / playwright / marketing | 0    | 352/352 (60 files) / 38/38 / 11/11                            |
-| 2026-12-08 FINAL-3 lint + typecheck + format       | 0    | 15/15; prettier clean                                         |
-| 2026-12-08 FINAL-4 vitest                          | 0    | 355/355 (61 files)                                            |
-| 2026-12-08 FINAL-4 playwright main                 | 1    | 37/38; account.spec timed out once, passed 2/2 re-runs        |
-| 2026-12-08 FINAL-4 marketing / lint+types / format | 0    | 11/11; 15/15 after one lint fix; prettier clean               |
+| Command                                              | Exit | Result                                                         |
+| ---------------------------------------------------- | ---- | -------------------------------------------------------------- |
+| `pnpm audit` (before)                                | 1    | 21 advisories: 2 low, 15 moderate, 4 high                      |
+| `pnpm audit` (after DEP-01)                          | 0    | No known vulnerabilities found                                 |
+| `pnpm format:check` (before)                         | 2    | 74 files, one unparseable UTF-16 JSON                          |
+| `pnpm format:check` (after)                          | 0    |                                                                |
+| `turbo run lint` (before)                            | 1    | 3 errors in packages/contracts; others never ran               |
+| eslint per package (after)                           | 0    | 1 api error then fixed with --fix; 1 storefront warning        |
+| `tsc --noEmit` api / admin / storefront              | 0    |                                                                |
+| vitest SEC-04 test before fix                        | fail | 2 `paid` events for one order                                  |
+| vitest checkout + gift-cards + settings              | 0    | 28/28                                                          |
+| vitest checkout + product-reviews + returns          | 0    | 21/21                                                          |
+| vitest packages/contracts                            | 0    | all pass (incl. new blog.test.ts)                              |
+| 2026-12-08 vitest checkout + payments                | 0    | 23/23 after webhook-receipts refactor                          |
+| 2026-12-08 eslint contracts vitest.config            | 0    | file is in the eslint ignore list; 0 errors                    |
+| 2026-12-08 vitest full API suite                     | 1    | 333/334; safe-http stale expectation (QA-02), fixed 7/7        |
+| 2026-12-08 API-01 test before fix                    | fail | provider asked for 1500 on a 1000 card payment                 |
+| 2026-12-08 gift-cards+payments+razorpay+co           | 0    | 32/32 after API-01 fix                                         |
+| 2026-12-08 API-02 test before fix                    | fail | `hash` called 2 times for fake tokens                          |
+| 2026-12-08 checkout suite                            | 0    | 16/16 after API-02 fix                                         |
+| 2026-12-08 playwright (main config)                  | 1    | 9/45; password locator + stale marketing tests (QA-03)         |
+| 2026-12-08 API-03 test, limit disabled               | fail | 11th sign-in got 200 instead of 429                            |
+| 2026-12-08 vitest full API suite (round 2)           | 0    | 337/337                                                        |
+| 2026-12-08 playwright re-run                         | —    | stopped by the system (low memory); not completed              |
+| 2026-12-08 AI-01 test, cap disabled                  | fail | call 31 got 200 instead of 429                                 |
+| 2026-12-08 theme-editor + ai suites                  | 0    | 12/12 after AI-01 fix                                          |
+| 2026-12-08 restore drill (local scratch DB)          | 0    | owners shop_owner, RLS/policies/grants kept, migrate ok        |
+| 2026-12-08 playwright subset (4 specs)               | 1    | 5/7 after test updates; FE-01 later withdrawn (locator)        |
+| 2026-12-08 storefront 404 probe (before)             | —    | 200 for missing product/collection/page/post (FE-03)           |
+| 2026-12-08 storefront 404 probe (after)              | —    | 404 for those, 200 for valid pages                             |
+| 2026-12-08 playwright (main config, full)            | 0    | 35/35 after QA-03 re-baseline and FE-03 fix                    |
+| 2026-12-08 playwright (marketing config)             | 0    | 10/10                                                          |
+| 2026-12-08 vitest full API suite (final)             | 0    | 338/338 (55 files)                                             |
+| 2026-12-08 turbo lint + typecheck                    | 0    | 15/15 tasks; 1 old storefront warning (unused disable)         |
+| 2026-12-08 prettier --check .                        | 0    |                                                                |
+| 2026-12-08 turbo test (non-API packages)             | 0    | contracts 11 files pass                                        |
+| 2026-12-08 API-06 segments test before fix           | fail | per-segment count called 4 times                               |
+| 2026-12-08 API-06 collections test (before)          | fail | per-collection productIds called 3 times                       |
+| 2026-12-08 DB-02 migrate deploy + diff               | 0    | index applied; schema vs DB: empty migration (no drift)        |
+| 2026-12-08 FE-02 probes (admin, marketing)           | —    | admin: no GA, no CSP errors; marketing: GA 204, no CSP         |
+| 2026-12-08 vitest full API suite (part 2)            | 0    | 338/338                                                        |
+| 2026-12-08 playwright 5 related specs                | 0    | 7/7                                                            |
+| 2026-12-08 API-08 test before fix                    | fail | idempotency key rejected (400): no retry protection            |
+| 2026-12-08 vitest full API suite (API-08)            | 0    | 339/339                                                        |
+| 2026-12-08 playwright full (after API-08)            | 0    | 35/35                                                          |
+| 2026-12-08 DB-07 paging test before fix              | fail | 201 of 300 customers seen (99 repeated/missing)                |
+| 2026-12-08 DB-05 unindexed FK query                  | —    | 11 before; 0 after the two migrations; no drift                |
+| 2026-12-08 gitleaks git (182 commits)                | 1    | 10 test fixtures; after .gitleaksignore: exit 0                |
+| 2026-12-08 osv-scanner pnpm-lock (949 pkgs)          | 0    | 0 vulnerabilities                                              |
+| 2026-12-08 trivy fs vuln+misconfig                   | 0    | 0 vulns; 2 reviewed postgres Dockerfile flags                  |
+| 2026-12-08 semgrep (4 rulesets, 788 files)           | 0    | 2 findings: GCM tag length (fixed), 1 false positive           |
+| 2026-12-08 crypto test before SAST-01 fix            | fail | 4-byte GCM tag accepted                                        |
+| 2026-12-08 axe main (19 pages) before fixes          | 1    | search aria-controls (critical), theme/404 contrast            |
+| 2026-12-08 axe main + marketing after fixes          | 0    | 0 violations; marketing suite 11/11                            |
+| 2026-12-08 lighthouse 7 pages + k6                   | 0    | perf 76–96; k6 1,168 req, 0 failed, p95 < 90 ms                |
+| 2026-12-08 ZAP quick scan admin/landing/api          | 0    | no High; nosniff on static files fixed (ZAP-01)                |
+| 2026-12-08 FINAL vitest full API suite               | 0    | 343/343 (57 files)                                             |
+| 2026-12-08 FINAL playwright main                     | 0    | 37/37 (incl. accessibility scan)                               |
+| 2026-12-08 FINAL playwright marketing                | 0    | 11/11 (incl. accessibility scan)                               |
+| 2026-12-08 FINAL turbo lint + typecheck              | 0    | 15/15; prettier --check 0                                      |
+| 2026-12-08 API-07/DB-10 tests before fixes           | fail | export had accessTokenHash; 251 collections; lock taken early  |
+| 2026-12-08 FINAL-2 vitest full API suite             | 0    | 346/346 (58 files)                                             |
+| 2026-12-08 FINAL-2 playwright main                   | 0    | 38/38                                                          |
+| 2026-12-08 FINAL-2 playwright marketing              | 0    | 11/11                                                          |
+| 2026-12-08 FINAL-2 lint + typecheck + format         | 0    | 15/15; prettier clean                                          |
+| 2026-12-08 FINAL-3 vitest / playwright / marketing   | 0    | 352/352 (60 files) / 38/38 / 11/11                             |
+| 2026-12-08 FINAL-3 lint + typecheck + format         | 0    | 15/15; prettier clean                                          |
+| 2026-12-08 FINAL-4 vitest                            | 0    | 355/355 (61 files)                                             |
+| 2026-12-08 FINAL-4 playwright main                   | 1    | 37/38; account.spec timed out once, passed 2/2 re-runs         |
+| 2026-12-08 FINAL-4 marketing / lint+types / format   | 0    | 11/11; 15/15 after one lint fix; prettier clean                |
+| 2026-12-08 GitHub CI on PR #1 (after merging master) | 0    | check + images green (fixed format, REDIS_PASSWORD, store 404) |
+| 2026-12-08 PR #1 merged → Coolify deploy edd14d6     | 0    | Success; migrate ran before api                                |
+| 2026-12-08 live read-only checks (25)                | 0    | 25/25: health, ready, headers, nosniff, 404s, admin, store     |

@@ -75,3 +75,6 @@ startup warning, hourly failed-outbox-alert job, maskEmail. PR #1 open (audit/20
 DB-03 measured fine (10k products: price sort 11 ms), DB-04 fixed (60 s cache for ranges > 30 days),
 DB-06 platform grants accepted risk. Measure scripts seed into the test DB via the migrate URL and
 must set app.store_id first (forced RLS); Order needs shippingAddress/paymentProvider.
+RELEASED 2026-12-08: PR #1 merged to master (edd14d6), Coolify deploy Success, 25/25 read-only live
+checks. All branches are merged into master; work directly on master from now on (push to master
+deploys via Coolify). Owner still to do: SENTRY_DSN, uptime monitor, APP_VERSION, 4 decisions.
