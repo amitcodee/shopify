@@ -564,27 +564,49 @@ export class BillingService implements OnApplicationBootstrap {
     const plan = targetPlan ?? sub.plan;
 
     const authorised = ['authenticated', 'active', 'pending', 'halted'].includes(remote.status);
-    // A new mandate replaced an older live one (plan change): stop billing the old one.
+    // A plan change is paid for at renewal: during a paid period the new mandate starts at the
+    // period end, and the plan switches only once that first charge succeeds. Until then the
+    // store keeps its current plan and the change waits as `pendingPlanId` (audit SEC-03).
+    // During a trial nothing has been paid, so the change applies as soon as it is authorised.
+    const switchesPlan = plan.id !== sub.planId;
+    const startsLater =
+      remote.status === 'authenticated' &&
+      sub.status !== 'TRIALING' &&
+      remote.start_at !== null &&
+      remote.start_at * 1000 - now.getTime() > MIN_FUTURE_START_MS;
+    const unpaid = remote.status === 'pending' || remote.status === 'halted';
+    if (authorised && !isCurrent && unpaid && switchesPlan) {
+      return; // The replacement's first charge failed: keep the plan and mandate already paid for.
+    }
     if (authorised && !isCurrent && sub.provider === 'razorpay' && sub.providerRef) {
+      // A new mandate replaced an older live one (plan change): stop billing the old one, at
+      // once if the new one already charged, else after the period the merchant paid for.
       if (sub.providerPhase !== 'pending_auth') {
-        await this.razorpay?.cancelSubscription(sub.providerRef, false).catch((error: unknown) => {
-          this.logger.warn(
-            `Could not cancel replaced subscription ${sub.providerRef}: ${String(error)}`,
-          );
-        });
+        await this.razorpay
+          ?.cancelSubscription(sub.providerRef, startsLater)
+          .catch((error: unknown) => {
+            this.logger.warn(
+              `Could not cancel replaced subscription ${sub.providerRef}: ${String(error)}`,
+            );
+          });
       }
     } else if (!isCurrent) {
       return; // A stale or abandoned subscription: nothing to apply.
     }
+    const deferSwitch = switchesPlan && (startsLater || unpaid);
 
     const data: Prisma.SubscriptionUncheckedUpdateInput = { lastSyncedAt: now };
     if (authorised) {
       data.provider = 'razorpay';
       data.providerRef = remote.id;
       data.providerPhase = notes.phase ?? 'regular';
-      data.planId = plan.id;
-      data.billingInterval = notes.interval ?? 'month';
-      data.pendingPlanId = null;
+      if (deferSwitch) {
+        data.pendingPlanId = plan.id;
+      } else {
+        data.planId = plan.id;
+        data.billingInterval = notes.interval ?? 'month';
+        data.pendingPlanId = null;
+      }
       if (notes.phase === 'intro' || remote.offer_id) data.introUsed = true;
     }
     const periodStart = fromUnix(remote.current_start);

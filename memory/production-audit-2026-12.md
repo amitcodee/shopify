@@ -78,3 +78,5 @@ must set app.store_id first (forced RLS); Order needs shippingAddress/paymentPro
 RELEASED 2026-12-08: PR #1 merged to master (edd14d6), Coolify deploy Success, 25/25 read-only live
 checks. All branches are merged into master; work directly on master from now on (push to master
 deploys via Coolify). Owner still to do: SENTRY_DSN, uptime monitor, APP_VERSION, 4 decisions.
+Owner delegated the 4 decisions to Claude (2026-12-08): SEC-03 fixed (plan change at renewal once
+paid), AUTHZ-02 accepted, SEC-01 no forced re-verify, AI 30/day all plans. See AUDIT_PROGRESS.md.

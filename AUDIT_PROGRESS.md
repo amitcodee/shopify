@@ -40,16 +40,20 @@ lint, typecheck and format all exit 0. Before any Playwright run, rebuild what c
 (`pnpm --filter @repo/api build`, `next build` in apps/admin or apps/storefront): it serves the
 built output. Never run the API suite and Playwright at the same time (shared test DB).
 
-Released 2026-12-08 (PR #1 merged, deployed, 25/25 live checks). Still open for the owner: SENTRY_DSN in Coolify, uptime monitor on /api/v1/health/ready, APP_VERSION in Coolify, PERF-01 (GTM vs landing LCP), DB-06 platform-table grants (accepted risk). Decisions: SEC-03, AUTHZ-02, SEC-01 re-verify, AI daily limit per plan.
+Released 2026-12-08 (PR #1 merged, deployed, 25/25 live checks). Still open for the owner: SENTRY_DSN in Coolify, uptime monitor on /api/v1/health/ready, APP_VERSION in Coolify, PERF-01 (GTM vs landing LCP), DB-06 platform-table grants (accepted risk). Decisions: made (see below).
 
-## Decisions needed from the owner
+## Decisions (owner delegated them to Claude, 2026-12-08)
 
-- SEC-03: should a plan upgrade during a paid month take effect now (free until renewal) or at
-  renewal? And may a pending/halted replacement mandate switch the plan?
-- AUTHZ-02: should staff with only `orders:read` see buyer email/address (fulfilment needs the
-  address), or should those fields need `customers:read`?
-- SEC-01 residual: customers who registered before the fix are unverified; force re-verification?
-- AI-01: is 30 Ask-AI requests per store per day right, and should it differ by plan?
+- SEC-03 → plan changes in a paid period take effect at renewal, once the new mandate's first
+  charge succeeds; the old mandate is cancelled at cycle end; a failed first charge changes
+  nothing. During a trial the change applies at once. Billing page shows the pending change.
+  Fixed with `test/billing-plan-change.e2e.test.ts` (failed before).
+- AUTHZ-02 → accepted: `orders:read` keeps buyer name, email and address (fulfilment needs them;
+  Shopify's model). Webhook topics keep the stricter `customers:read`. Redacting would touch list,
+  detail, export, timeline text and invoices for little gain.
+- SEC-01 residual → no forced re-verification: new sign-ups are protected; pre-fix accounts can't
+  be told apart without data we don't have, and a blanket password reset hurts real shoppers.
+- AI-01 → 30 Ask-AI requests per store per day on every plan; revisit per plan with usage data.
 
 ## Command log (this round)
 

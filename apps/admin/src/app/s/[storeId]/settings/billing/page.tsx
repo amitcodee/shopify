@@ -87,6 +87,10 @@ function statusText(billing: BillingOverview): string {
       if (billing.action === 'authorize') {
         return `Your introductory months end on ${formatDateTime(billing.currentPeriodEnd)}. Authorise the regular payment of ${money(plan.priceMonthly, plan.currency)}/month to keep your store online.`;
       }
+      if (billing.pendingPlan && !billing.cancelAtPeriodEnd) {
+        // A plan change starts with the next billing period, once it is paid for.
+        return `You are on ${plan.name} until ${formatDateTime(billing.currentPeriodEnd)}. Then your plan changes to ${billing.pendingPlan.name}, starting with its first payment.`;
+      }
       return billing.cancelAtPeriodEnd
         ? `Your subscription ends on ${formatDateTime(billing.currentPeriodEnd)}. Subscribe again to keep the store online after that.`
         : billing.interval === 'year' && plan.priceYearly !== null
