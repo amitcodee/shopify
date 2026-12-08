@@ -81,7 +81,7 @@ export class StoreResolver {
   constructor(
     @Inject(APP_DB) private readonly db: PrismaClient,
     @Inject(ENV) env: Env,
-    @Optional() private readonly bus: CacheBus | null = null,
+    @Optional() @Inject(CacheBus) private readonly bus: CacheBus | null = null,
   ) {
     this.root = normalizeHost(env.STOREFRONT_ROOT_DOMAIN);
     bus?.on(STORE_ROUTING, () => this.cache.clear());

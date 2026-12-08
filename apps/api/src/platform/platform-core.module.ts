@@ -6,6 +6,8 @@ import {
   MockBillingProvider,
   StripeBillingProvider,
 } from './billing-provider.js';
+import { OutboxService } from '../outbox/outbox.service.js';
+import { BillingEmails } from './billing-emails.js';
 import { BillingService } from './billing.service.js';
 import { PlatformSettingsService } from './platform-settings.service.js';
 import { PlanLimits, PlansService } from './plans.service.js';
@@ -19,6 +21,8 @@ import { TemplatePurchasesService } from './template-purchases.js';
     PlansService,
     PlanLimits,
     BillingService,
+    BillingEmails,
+    OutboxService,
     PlatformSettingsService,
     TemplatePurchasesService,
     {

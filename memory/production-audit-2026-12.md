@@ -1,12 +1,12 @@
 ---
 name: production-audit-2026-12
-description: State of the 2026-12-07/08 production audit (master prompt in test.md): what is fixed, what is pending, decisions owed
+description: State of the 2026-12-07/08 production audit (master prompt was test.md, removed 2026-12-09): what is fixed, what is pending, decisions owed
 metadata:
   type: project
 ---
 
 On 2026-12-07 the user pasted a "master prompt" for an enterprise SaaS audit (local copy: untracked
-`test.md`). Work was paused at the user's request and pushed to origin/master the same day.
+`test.md`, removed 2026-12-09). Work was paused at the user's request and pushed to origin/master the same day.
 
 **Resume from `AUDIT_PROGRESS.md`** (repo root): phase table, pending test list, command log.
 Findings: `docs/audit/13-initial-findings.md`. Fix details: `docs/audit/14-remediation-log.md`.
@@ -90,3 +90,5 @@ plan is visible to merchants: switch off "Available to merchants" after the char
 2026-12-08 18:20 UTC: first LIVE Razorpay charge succeeded (Rs 10, store "test", Test plan, invoice
 paid, plan Active). Platform store page can now end a trial ("End trial: merchant pays now",
 faee8a9). Test plan hidden from merchants (2026-12-08). Test store auto-pay cancelled (ends 2027-01-07, no further charge).
+2026-12-09: removed one-off files (test.md, pendingtask.md, PROJECT_PROGRESS.md, template-preview.html,
+audit-evidence/); they remain in git history. Findings and fixes live in docs/audit/.

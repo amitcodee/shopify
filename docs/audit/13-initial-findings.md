@@ -63,7 +63,7 @@ No cross-tenant data leak was found (store A reading or changing store B's data)
 | INFRA-009 | Medium | Prod compose mounted Postgres 18 data at the old path                                                             | Fixed (matches the Coolify file)                                                                                       |
 | INFRA-010 | Low    | Base images pinned by tag, not digest; migrate image runs as root                                                 | Open                                                                                                                   |
 | INFRA-011 | Low    | Redis password passed on the command line                                                                         | Open                                                                                                                   |
-| INFRA-012 | Low    | Live-site captures and internal notes (with the server IP) are committed                                          | Partly fixed: IP removed from docs/deployment.md and the script; `pendingtask.md` is owner-maintained                  |
+| INFRA-012 | Low    | Live-site captures and internal notes (with the server IP) are committed                                          | Fixed: captures (`audit-evidence/`) and `pendingtask.md` removed from the tree (still in history)                      |
 
 ### Carried over from the 6 December audit, not code-fixed here
 

@@ -17,7 +17,7 @@ export class HealthController {
   constructor(
     @Inject(ENV) private readonly env: Env,
     @Inject(APP_DB) private readonly db: PrismaClient,
-    @Optional() private readonly cache: CacheBus | null = null,
+    @Optional() @Inject(CacheBus) private readonly cache: CacheBus | null = null,
   ) {}
 
   /** Liveness: the process is up. */

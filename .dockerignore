@@ -17,6 +17,5 @@ deploy/env
 .coolify-token
 **/*.pem
 **/*.key
-audit-evidence
 memory
 reports

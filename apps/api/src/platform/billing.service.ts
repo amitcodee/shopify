@@ -26,6 +26,7 @@ import type { AuthUser, RequestMeta, StoreContext } from '../common/request.js';
 import { ENV, type Env } from '../config/env.js';
 import { PLATFORM_DB, TenantDb } from '../database/database.module.js';
 import { RazorpayError } from '../payments/razorpay/razorpay-client.js';
+import { BillingEmails } from './billing-emails.js';
 import { BILLING_PROVIDER, type BillingProvider } from './billing-provider.js';
 import { addDays, billingState, PlanLimits, PlansService, toPlanDto } from './plans.service.js';
 import {
@@ -49,6 +50,10 @@ const MIN_FUTURE_START_MS = 10 * 60_000;
 
 type SubscriptionWithPlan = Subscription & { plan: Plan };
 
+/** Monthly price of a mandate's phase (the intro mandate bills the intro price). */
+const remotePrice = (plan: Plan, phase: string | undefined): number =>
+  phase === 'intro' && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly;
+
 const fromUnix = (seconds: number | null | undefined): Date | null =>
   seconds ? new Date(seconds * 1000) : null;
 
@@ -66,7 +71,8 @@ export class BillingService implements OnApplicationBootstrap {
     @Inject(ENV) private readonly env: Env,
     private readonly templates: TemplatePurchasesService,
     @Optional() @Inject(RAZORPAY_BILLING) private readonly razorpay: RazorpayBilling | null = null,
-    @Optional() private readonly cache: CacheBus | null = null,
+    @Optional() @Inject(CacheBus) private readonly cache: CacheBus | null = null,
+    @Optional() @Inject(BillingEmails) private readonly emails: BillingEmails | null = null,
   ) {}
 
   /**
@@ -681,6 +687,36 @@ export class BillingService implements OnApplicationBootstrap {
     await this.platformDb.subscription.update({ where: { id: sub.id }, data });
     await this.recordRazorpayInvoices(sub.id, sub.storeId, plan, remote.id);
     await this.refreshLock(sub.storeId);
+
+    // Tell the owner about each change once: these fire on the transition, not on every sync.
+    const newlyAuthorised = !isCurrent || sub.providerPhase === 'pending_auth';
+    if (remote.status === 'authenticated' && newlyAuthorised && remote.start_at) {
+      await this.emails?.send(sub.storeId, {
+        kind: 'subscribed',
+        planName: plan.name,
+        amount:
+          notes.interval === 'year' && plan.priceYearly !== null
+            ? plan.priceYearly
+            : remotePrice(plan, notes.phase),
+        currency: plan.currency,
+        firstChargeAt: fromUnix(remote.start_at)!,
+      });
+    }
+    if (status === 'PAST_DUE' && sub.status !== 'PAST_DUE') {
+      await this.emails?.send(sub.storeId, {
+        kind: 'payment_failed',
+        planName: plan.name,
+        onlineUntil: data.graceEndsAt as Date,
+      });
+    }
+    // A cancellation the merchant asked for was emailed then; this one came from Razorpay.
+    if (status === 'CANCELLED' && sub.status !== 'CANCELLED' && !sub.cancelAtPeriodEnd) {
+      await this.emails?.send(sub.storeId, {
+        kind: 'cancelled',
+        planName: plan.name,
+        onlineUntil: sub.currentPeriodEnd > now ? sub.currentPeriodEnd : null,
+      });
+    }
   }
 
   private async continueAfterIntro(storeId: string, plan: Plan, periodEnd: Date | null) {
@@ -704,6 +740,26 @@ export class BillingService implements OnApplicationBootstrap {
     );
   }
 
+  private async sendReceipt(row: {
+    storeId: string;
+    planName: string;
+    amount: number;
+    currency: string;
+    periodStart: Date;
+    periodEnd: Date;
+    providerRef: string | null;
+  }): Promise<void> {
+    await this.emails?.send(row.storeId, {
+      kind: 'payment_received',
+      planName: row.planName,
+      amount: row.amount,
+      currency: row.currency,
+      periodStart: row.periodStart,
+      periodEnd: row.periodEnd,
+      reference: row.providerRef,
+    });
+  }
+
   /** Copies Razorpay's paid invoices for a subscription into our invoice history (idempotent). */
   private async recordRazorpayInvoices(
     subscriptionId: string,
@@ -715,21 +771,23 @@ export class BillingService implements OnApplicationBootstrap {
     const invoices = await this.razorpay.listInvoices(razorpaySubscriptionId).catch(() => []);
     for (const invoice of invoices) {
       if (invoice.status !== 'paid' || invoice.amount_paid <= 0) continue;
-      await this.platformDb.platformInvoice.upsert({
-        where: { providerRef: invoice.id },
-        update: {},
-        create: {
-          storeId,
-          subscriptionId,
-          planName: plan.name,
-          amount: invoice.amount_paid,
-          currency: invoice.currency.toUpperCase(),
-          status: 'PAID',
-          periodStart: fromUnix(invoice.billing_start) ?? fromUnix(invoice.paid_at) ?? new Date(),
-          periodEnd: fromUnix(invoice.billing_end) ?? addDays(new Date(), this.plans.periodDays()),
-          providerRef: invoice.id,
-        },
+      const row = {
+        storeId,
+        subscriptionId,
+        planName: plan.name,
+        amount: invoice.amount_paid,
+        currency: invoice.currency.toUpperCase(),
+        status: 'PAID' as const,
+        periodStart: fromUnix(invoice.billing_start) ?? fromUnix(invoice.paid_at) ?? new Date(),
+        periodEnd: fromUnix(invoice.billing_end) ?? addDays(new Date(), this.plans.periodDays()),
+        providerRef: invoice.id,
+      };
+      // skipDuplicates makes concurrent syncs (webhook + callback) record and email it once.
+      const { count } = await this.platformDb.platformInvoice.createMany({
+        data: [row],
+        skipDuplicates: true,
       });
+      if (count === 1) await this.sendReceipt(row);
     }
   }
 
@@ -775,6 +833,12 @@ export class BillingService implements OnApplicationBootstrap {
         meta,
       }),
     );
+    await this.emails?.send(store.id, {
+      kind: 'cancelled',
+      planName: sub.plan.name,
+      // A trial ends as planned; a paid period runs out.
+      onlineUntil: sub.status === 'TRIALING' ? sub.trialEndsAt : sub.currentPeriodEnd,
+    });
     return this.overview(store.id);
   }
 
@@ -967,19 +1031,19 @@ export class BillingService implements OnApplicationBootstrap {
         include: { plan: true },
       });
       if (subscription) {
-        await this.platformDb.platformInvoice.create({
-          data: {
-            storeId: subscription.storeId,
-            subscriptionId: subscription.id,
-            planName: subscription.plan.name,
-            amount: outcome.amount,
-            currency: outcome.currency,
-            status: 'PAID',
-            periodStart: subscription.currentPeriodStart,
-            periodEnd: subscription.currentPeriodEnd,
-            providerRef: outcome.eventId,
-          },
-        });
+        const row = {
+          storeId: subscription.storeId,
+          subscriptionId: subscription.id,
+          planName: subscription.plan.name,
+          amount: outcome.amount,
+          currency: outcome.currency,
+          status: 'PAID' as const,
+          periodStart: subscription.currentPeriodStart,
+          periodEnd: subscription.currentPeriodEnd,
+          providerRef: outcome.eventId,
+        };
+        await this.platformDb.platformInvoice.create({ data: row });
+        await this.sendReceipt(row);
         // A successful retry clears dunning.
         await this.platformDb.subscription.update({
           where: { id: subscription.id },
@@ -1001,6 +1065,17 @@ export class BillingService implements OnApplicationBootstrap {
           },
         });
         this.logger.warn(`Subscription payment failed for store ${subscription.storeId}`);
+        if (subscription.status !== 'PAST_DUE') {
+          const plan = await this.platformDb.plan.findUnique({
+            where: { id: subscription.planId },
+          });
+          await this.emails?.send(subscription.storeId, {
+            kind: 'payment_failed',
+            planName: plan?.name ?? 'MakeeShop',
+            onlineUntil:
+              subscription.graceEndsAt ?? addDays(new Date(), this.env.BILLING_GRACE_DAYS),
+          });
+        }
       }
     } else if (outcome.kind === 'cancelled') {
       const subscription = await this.platformDb.subscription.findFirst({
