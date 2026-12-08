@@ -84,3 +84,6 @@ paid), AUTHZ-02 accepted, SEC-01 no forced re-verify, AI 30/day all plans. See A
 3997f9c+638afce deployed, 25/25 live checks. APP_VERSION still 0.0.0-dev: Coolify did not pass
 SOURCE_COMMIT into compose interpolation; set APP_VERSION by hand in Coolify if wanted.
 UptimeRobot (free, 5 min, email alerts) watches api health, landing and admin login (2026-12-08).
+2026-12-08: live Razorpay mandate works (store "test" on a Rs 10 "Test" plan, first charge at
+trial end 2026-12-12). Fixed e4f4687: stale providerRef from the old key broke checkout. The Test
+plan is visible to merchants: switch off "Available to merchants" after the charge is confirmed.
