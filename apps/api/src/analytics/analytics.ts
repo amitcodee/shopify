@@ -18,12 +18,36 @@ function knownTimeZone(zone: string): string {
   }
 }
 
+/** Ranges longer than this are cached briefly: they scan every order line in the period. */
+export const LIVE_RANGE_DAYS = 30;
+export const SUMMARY_CACHE_MS = 60_000;
+const SUMMARY_CACHE_MAX = 500;
+
 @Injectable()
 export class AnalyticsService {
+  /** Long-range summaries per store and range (audit DB-04); the default 30 days stays live. */
+  private readonly cache = new Map<string, { at: number; value: Promise<Analytics> }>();
+
   constructor(private readonly tenantDb: TenantDb) {}
 
   /** Sales metrics from paid orders, by payment date in days of the store's own time zone. */
-  async summary(store: StoreContext, days: number): Promise<Analytics> {
+  summary(store: StoreContext, days: number): Promise<Analytics> {
+    if (days <= LIVE_RANGE_DAYS) return this.compute(store, days);
+    const key = `${store.id}:${store.currency}:${days}`;
+    const now = Date.now();
+    const hit = this.cache.get(key);
+    if (hit && now - hit.at < SUMMARY_CACHE_MS) return hit.value;
+    if (this.cache.size >= SUMMARY_CACHE_MAX) {
+      for (const [k, v] of this.cache) if (now - v.at >= SUMMARY_CACHE_MS) this.cache.delete(k);
+      if (this.cache.size >= SUMMARY_CACHE_MAX) this.cache.clear();
+    }
+    const value = this.compute(store, days);
+    this.cache.set(key, { at: now, value });
+    value.catch(() => this.cache.delete(key));
+    return value;
+  }
+
+  private async compute(store: StoreContext, days: number): Promise<Analytics> {
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
     return this.tenantDb.run(store.id, async (tx) => {
       const { timezone } = await tx.store.findUniqueOrThrow({

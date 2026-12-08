@@ -40,7 +40,7 @@ lint, typecheck and format all exit 0. Before any Playwright run, rebuild what c
 (`pnpm --filter @repo/api build`, `next build` in apps/admin or apps/storefront): it serves the
 built output. Never run the API suite and Playwright at the same time (shared test DB).
 
-Still open: OBS-01/03 infra parts (metrics, uptime/backup/cert alerts: need owner's monitoring service), PERF-01 (GTM vs landing LCP, owner), DB-03/04 (catalogue price sort, dashboard rollup: Low, need design), DB-06 platform-table grants (needs a per-table role map), API-07 admin list pagination (accepted for now). Owner decisions: SEC-03, AUTHZ-02, SEC-01 re-verify, AI daily limit per plan. Staging/production phases need approval.
+Still open: OBS-01/03 infra parts (metrics, uptime/backup/cert alerts: need owner's monitoring service), PERF-01 (GTM vs landing LCP, owner), DB-06 platform-table grants (accepted risk, needs a per-table role map), API-07 admin list pagination (accepted for now). Owner decisions: SEC-03, AUTHZ-02, SEC-01 re-verify, AI daily limit per plan. Staging/production phases need approval.
 
 ## Decisions needed from the owner
 
@@ -120,3 +120,6 @@ Still open: OBS-01/03 infra parts (metrics, uptime/backup/cert alerts: need owne
 | 2026-12-08 FINAL-2 lint + typecheck + format       | 0    | 15/15; prettier clean                                         |
 | 2026-12-08 FINAL-3 vitest / playwright / marketing | 0    | 352/352 (60 files) / 38/38 / 11/11                            |
 | 2026-12-08 FINAL-3 lint + typecheck + format       | 0    | 15/15; prettier clean                                         |
+| 2026-12-08 FINAL-4 vitest                          | 0    | 355/355 (61 files)                                            |
+| 2026-12-08 FINAL-4 playwright main                 | 1    | 37/38; account.spec timed out once, passed 2/2 re-runs        |
+| 2026-12-08 FINAL-4 marketing / lint+types / format | 0    | 11/11; 15/15 after one lint fix; prettier clean               |

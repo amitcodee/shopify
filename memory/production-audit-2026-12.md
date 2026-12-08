@@ -72,3 +72,6 @@ use FOR NO KEY UPDATE or the FK check blocks first), ZAP-02 (email in URL fragme
 (_prisma_migrations revoked). Left: DB-03/04, platform-table grants, OBS, PERF-01.
 OBS repo side done 2026-12-08: access-log middleware (ACCESS_LOG, route pattern only), Sentry
 startup warning, hourly failed-outbox-alert job, maskEmail. PR #1 open (audit/2026-12-08 → master).
+DB-03 measured fine (10k products: price sort 11 ms), DB-04 fixed (60 s cache for ranges > 30 days),
+DB-06 platform grants accepted risk. Measure scripts seed into the test DB via the migrate URL and
+must set app.store_id first (forced RLS); Order needs shippingAddress/paymentProvider.
