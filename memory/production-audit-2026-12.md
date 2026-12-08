@@ -83,3 +83,4 @@ paid), AUTHZ-02 accepted, SEC-01 no forced re-verify, AI 30/day all plans. See A
 2026-12-08: SENTRY_DSN set in Coolify (Sentry org techcadd, API only; frontends have no SDK);
 3997f9c+638afce deployed, 25/25 live checks. APP_VERSION still 0.0.0-dev: Coolify did not pass
 SOURCE_COMMIT into compose interpolation; set APP_VERSION by hand in Coolify if wanted.
+UptimeRobot (free, 5 min, email alerts) watches api health, landing and admin login (2026-12-08).
