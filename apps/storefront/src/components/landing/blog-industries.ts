@@ -6,12 +6,14 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
   {
     slug: 'sell-beauty-cosmetics-online-india',
     title: 'How to Sell Beauty and Cosmetics Online in India',
-    description: 'Start a beauty or cosmetics online store in India. Covers licensing, product photography, trust signals and marketing strategies for beauty brands.',
+    description:
+      'Start a beauty or cosmetics online store in India. Covers licensing, product photography, trust signals and marketing strategies for beauty brands.',
     category: 'Industry guides',
     photo: 'boutique-interior',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Beauty and personal care is one of the fastest-growing ecommerce categories in India. This guide covers regulations, store setup and marketing for beauty brands selling online.',
+    summary:
+      'Beauty and personal care is one of the fastest-growing ecommerce categories in India. This guide covers regulations, store setup and marketing for beauty brands selling online.',
     takeaways: [
       'Cosmetics sold in India must comply with BIS standards and drug/cosmetic licensing requirements.',
       'Detailed ingredient lists and shade-accurate photography are non-negotiable for beauty ecommerce.',
@@ -30,7 +32,7 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         id: 'product-photography',
         title: 'Photography that sells beauty products',
         paragraphs: [
-          'Beauty products need shade-accurate photography  --  a lipstick that looks coral on screen but arrives orange causes returns and negative reviews. Use consistent lighting (natural daylight or a 5000K light box) and calibrate your camera\'s white balance. Show swatches on different skin tones when possible.',
+          "Beauty products need shade-accurate photography  --  a lipstick that looks coral on screen but arrives orange causes returns and negative reviews. Use consistent lighting (natural daylight or a 5000K light box) and calibrate your camera's white balance. Show swatches on different skin tones when possible.",
           'Include close-up texture shots, packaging from multiple angles and lifestyle photos showing the product in use. For skincare, show the product texture on skin. For makeup, show before-and-after application results. Video tutorials demonstrating application technique increase add-to-cart rates by 20-40% for beauty products.',
         ],
       },
@@ -52,22 +54,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Do I need a license to sell cosmetics online in India?', a: 'If you manufacture cosmetics, yes  --  you need a manufacturing license under the Drugs and Cosmetics Act. If you resell branded products from licensed manufacturers, you do not need a separate cosmetics license, but you need standard business registrations (GST, etc.).' },
-      { q: 'How do I handle shade matching for online beauty sales?', a: 'Use shade-accurate photography with consistent lighting, show swatches on multiple skin tones, provide shade comparison guides and offer a shade-matching quiz. Accept exchanges for shade mismatches  --  it builds trust and reduces hesitation for first-time buyers.' },
-      { q: 'What are the fastest-growing beauty categories online in India?', a: 'Skincare leads growth, followed by hair care, men\'s grooming and clean/natural beauty. K-beauty and J-beauty inspired products are also growing rapidly. Niche segments like vegan beauty and Ayurvedic cosmetics have loyal, growing audiences.' },
+      {
+        q: 'Do I need a license to sell cosmetics online in India?',
+        a: 'If you manufacture cosmetics, yes  --  you need a manufacturing license under the Drugs and Cosmetics Act. If you resell branded products from licensed manufacturers, you do not need a separate cosmetics license, but you need standard business registrations (GST, etc.).',
+      },
+      {
+        q: 'How do I handle shade matching for online beauty sales?',
+        a: 'Use shade-accurate photography with consistent lighting, show swatches on multiple skin tones, provide shade comparison guides and offer a shade-matching quiz. Accept exchanges for shade mismatches  --  it builds trust and reduces hesitation for first-time buyers.',
+      },
+      {
+        q: 'What are the fastest-growing beauty categories online in India?',
+        a: "Skincare leads growth, followed by hair care, men's grooming and clean/natural beauty. K-beauty and J-beauty inspired products are also growing rapidly. Niche segments like vegan beauty and Ayurvedic cosmetics have loyal, growing audiences.",
+      },
     ],
-    related: ['sell-homemade-products-online-india', 'product-photography-phone', 'instagram-selling-guide-online-store'],
+    related: [
+      'sell-homemade-products-online-india',
+      'product-photography-phone',
+      'instagram-selling-guide-online-store',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-electronics-online-india',
     title: 'How to Sell Electronics and Gadgets Online in India',
-    description: 'Start selling electronics, phone accessories and gadgets online in India. Covers BIS certification, warranty policies, pricing and competition strategies.',
+    description:
+      'Start selling electronics, phone accessories and gadgets online in India. Covers BIS certification, warranty policies, pricing and competition strategies.',
     category: 'Industry guides',
     photo: 'laptop-shop-counter',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Electronics ecommerce in India is competitive but profitable with the right strategy. This guide covers compliance, product sourcing, pricing and customer service for electronics sellers.',
+    summary:
+      'Electronics ecommerce in India is competitive but profitable with the right strategy. This guide covers compliance, product sourcing, pricing and customer service for electronics sellers.',
     takeaways: [
       'BIS certification is mandatory for many electronic products sold in India  --  verify compliance before listing.',
       'Detailed specifications and comparison content drive electronics purchase decisions.',
@@ -102,28 +119,43 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         id: 'pricing-competition',
         title: 'Competing on price and value',
         paragraphs: [
-          'You cannot match Amazon\'s or Flipkart\'s pricing on mainstream electronics. Instead, focus on niches: specialized accessories, emerging brands not widely available on marketplaces, bundles and combo offers, or premium products where buying experience matters.',
+          "You cannot match Amazon's or Flipkart's pricing on mainstream electronics. Instead, focus on niches: specialized accessories, emerging brands not widely available on marketplaces, bundles and combo offers, or premium products where buying experience matters.",
           'Create value through expertise: buying guides, tech support, installation help and curated recommendations. A store that helps a customer choose the right laptop for their needs and provides setup support justifies a premium over a marketplace listing. Build a community around your niche through tech content and reviews.',
         ],
       },
     ],
     faqs: [
-      { q: 'Is BIS certification required for selling electronics online?', a: 'Yes, for many categories including chargers, power banks, LED products, cables and appliances. Check the BIS mandatory certification list for your specific product category. Selling non-certified electronics is illegal and can result in penalties.' },
-      { q: 'How do I compete with Amazon and Flipkart for electronics?', a: 'Focus on niches they underserve: specialized accessories, emerging brands, expert curation, bundles and superior customer service. You cannot win on price for mainstream products, but you can win on expertise, trust and after-sales support.' },
-      { q: 'What warranty should I offer on electronics?', a: 'At minimum, honor the manufacturer\'s warranty and clearly explain the claim process. Add a 7-day DOA replacement policy for defective items. Extended warranty or protection plans can be offered as upsells for higher-value products.' },
+      {
+        q: 'Is BIS certification required for selling electronics online?',
+        a: 'Yes, for many categories including chargers, power banks, LED products, cables and appliances. Check the BIS mandatory certification list for your specific product category. Selling non-certified electronics is illegal and can result in penalties.',
+      },
+      {
+        q: 'How do I compete with Amazon and Flipkart for electronics?',
+        a: 'Focus on niches they underserve: specialized accessories, emerging brands, expert curation, bundles and superior customer service. You cannot win on price for mainstream products, but you can win on expertise, trust and after-sales support.',
+      },
+      {
+        q: 'What warranty should I offer on electronics?',
+        a: "At minimum, honor the manufacturer's warranty and clearly explain the claim process. Add a 7-day DOA replacement policy for defective items. Extended warranty or protection plans can be offered as upsells for higher-value products.",
+      },
     ],
-    related: ['start-online-store-india', 'ecommerce-business-plan-india', 'product-page-seo-checklist'],
+    related: [
+      'start-online-store-india',
+      'ecommerce-business-plan-india',
+      'product-page-seo-checklist',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-home-decor-online-india',
     title: 'How to Sell Home Decor and Furnishings Online in India',
-    description: 'Start an online home decor store in India. Covers product photography, shipping fragile items, seasonal trends and building a lifestyle brand.',
+    description:
+      'Start an online home decor store in India. Covers product photography, shipping fragile items, seasonal trends and building a lifestyle brand.',
     category: 'Industry guides',
     photo: 'boutique-interior',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Home decor is a high-margin ecommerce category driven by visual appeal and lifestyle aspiration. This guide covers sourcing, presentation and marketing for Indian home decor sellers.',
+    summary:
+      'Home decor is a high-margin ecommerce category driven by visual appeal and lifestyle aspiration. This guide covers sourcing, presentation and marketing for Indian home decor sellers.',
     takeaways: [
       'Lifestyle photography in room settings sells home decor better than product-only shots.',
       'Fragile item packaging and shipping are critical  --  damage rates above 5% kill profitability.',
@@ -134,7 +166,7 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         id: 'sourcing',
         title: 'Sourcing home decor products in India',
         paragraphs: [
-          'India\'s artisan clusters offer unique sourcing opportunities: blue pottery from Jaipur, brass work from Moradabad, wood crafts from Saharanpur, terracotta from Bankura, cane and bamboo from the Northeast. Direct sourcing from artisans offers 50-70% margins and authentic storytelling for your brand.',
+          "India's artisan clusters offer unique sourcing opportunities: blue pottery from Jaipur, brass work from Moradabad, wood crafts from Saharanpur, terracotta from Bankura, cane and bamboo from the Northeast. Direct sourcing from artisans offers 50-70% margins and authentic storytelling for your brand.",
           'For modern and contemporary decor, Rajkot (metal), Firozabad (glass) and Panipat (textiles and rugs) are major manufacturing hubs. Alibaba and direct imports from China work for products like planters, frames and minimalist decor items. Always order samples and verify quality before committing to bulk orders.',
         ],
       },
@@ -164,22 +196,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'What home decor products sell best online in India?', a: 'Wall art, cushion covers, planters, candles, decorative storage and table decor are consistent bestsellers. Festival-specific items like Diwali diyas and Christmas decor see seasonal spikes. Handmade and artisan products command premium prices.' },
-      { q: 'How do I reduce damage during shipping for fragile items?', a: 'Use double-boxing with inner padding, bubble wrap and foam corners. Mark packages as fragile. Expect 3-5% damage rate for glass and ceramics  --  factor this into pricing. Consider shipping insurance for items above Rs 2000.' },
-      { q: 'Is home decor profitable to sell online?', a: 'Yes, margins are typically 40-65% for home decor, higher than many ecommerce categories. The challenge is packaging, shipping costs for heavy items and return handling for fragile products. Control these costs and home decor is very profitable.' },
+      {
+        q: 'What home decor products sell best online in India?',
+        a: 'Wall art, cushion covers, planters, candles, decorative storage and table decor are consistent bestsellers. Festival-specific items like Diwali diyas and Christmas decor see seasonal spikes. Handmade and artisan products command premium prices.',
+      },
+      {
+        q: 'How do I reduce damage during shipping for fragile items?',
+        a: 'Use double-boxing with inner padding, bubble wrap and foam corners. Mark packages as fragile. Expect 3-5% damage rate for glass and ceramics  --  factor this into pricing. Consider shipping insurance for items above Rs 2000.',
+      },
+      {
+        q: 'Is home decor profitable to sell online?',
+        a: 'Yes, margins are typically 40-65% for home decor, higher than many ecommerce categories. The challenge is packaging, shipping costs for heavy items and return handling for fragile products. Control these costs and home decor is very profitable.',
+      },
     ],
-    related: ['sell-handicrafts-online-india', 'product-photography-phone', 'ecommerce-packaging-guide-india'],
+    related: [
+      'sell-handicrafts-online-india',
+      'product-photography-phone',
+      'ecommerce-packaging-guide-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-books-stationery-online-india',
     title: 'How to Sell Books and Stationery Online in India',
-    description: 'Start an online bookstore or stationery shop in India. Covers sourcing, niche selection, ISBN requirements and marketing strategies.',
+    description:
+      'Start an online bookstore or stationery shop in India. Covers sourcing, niche selection, ISBN requirements and marketing strategies.',
     category: 'Industry guides',
     photo: 'laptop-shop-counter',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Books and stationery offer low entry barriers and loyal customer bases. This guide covers niche selection, sourcing, pricing and marketing for Indian online book and stationery sellers.',
+    summary:
+      'Books and stationery offer low entry barriers and loyal customer bases. This guide covers niche selection, sourcing, pricing and marketing for Indian online book and stationery sellers.',
     takeaways: [
       'Niche curation beats broad inventory  --  a curated store for a specific audience outperforms a generic bookstore.',
       'Books have fixed MRP in India  --  compete on curation, bundling and customer experience.',
@@ -190,7 +237,7 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         id: 'niche-selection',
         title: 'Choosing a profitable niche',
         paragraphs: [
-          'Generic online bookstores cannot compete with Amazon or Flipkart on price or selection. Instead, curate for a specific audience: children\'s books by age group, regional language literature, competitive exam prep, art and design books, rare and collectible editions, or self-published Indian authors.',
+          "Generic online bookstores cannot compete with Amazon or Flipkart on price or selection. Instead, curate for a specific audience: children's books by age group, regional language literature, competitive exam prep, art and design books, rare and collectible editions, or self-published Indian authors.",
           'Stationery niches with strong demand: journaling and planning supplies, calligraphy sets, eco-friendly stationery, premium imported brands not widely available in India, and customized notebooks and planners. These niches command premium prices and attract loyal, repeat customers.',
         ],
       },
@@ -207,7 +254,7 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         title: 'Building a curation-driven brand',
         paragraphs: [
           'Your value is not the product  --  it is your selection. Write genuine reviews and reading recommendations. Create themed collections: "Books for New Entrepreneurs," "Rainy Day Reads," "Journaling Starter Kit." Let your personality and expertise show through your curation.',
-          'Book subscription boxes (monthly curated selection delivered) create recurring revenue and excitement. A children\'s book subscription that sends age-appropriate books monthly has strong retention. Stationery subscription boxes work similarly  --  surprise and delight with curated supplies each month.',
+          "Book subscription boxes (monthly curated selection delivered) create recurring revenue and excitement. A children's book subscription that sends age-appropriate books monthly has strong retention. Stationery subscription boxes work similarly  --  surprise and delight with curated supplies each month.",
         ],
       },
       {
@@ -220,22 +267,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'How do I get books at wholesale prices in India?', a: 'Contact publishers directly for trade accounts  --  they offer 30-50% discount off MRP. Distributors offer smaller discounts but stock multiple publishers. For self-published books, buy directly from authors. Most publishers have an online retailer application process on their website.' },
-      { q: 'Can I sell books below MRP in India?', a: 'Books in India have a fixed MRP but retailers commonly offer 10-25% discounts. There is no legal restriction on selling below MRP. Your margin comes from the publisher discount minus the discount you offer to customers.' },
-      { q: 'Is a book subscription box profitable?', a: 'Yes, with proper curation and pricing. A monthly box with 1-2 books and a bookmark/accessory priced at Rs 500-800 (books sourced at 40-50% discount) can yield 30-40% margins. The recurring revenue model reduces customer acquisition costs over time.' },
+      {
+        q: 'How do I get books at wholesale prices in India?',
+        a: 'Contact publishers directly for trade accounts  --  they offer 30-50% discount off MRP. Distributors offer smaller discounts but stock multiple publishers. For self-published books, buy directly from authors. Most publishers have an online retailer application process on their website.',
+      },
+      {
+        q: 'Can I sell books below MRP in India?',
+        a: 'Books in India have a fixed MRP but retailers commonly offer 10-25% discounts. There is no legal restriction on selling below MRP. Your margin comes from the publisher discount minus the discount you offer to customers.',
+      },
+      {
+        q: 'Is a book subscription box profitable?',
+        a: 'Yes, with proper curation and pricing. A monthly box with 1-2 books and a bookmark/accessory priced at Rs 500-800 (books sourced at 40-50% discount) can yield 30-40% margins. The recurring revenue model reduces customer acquisition costs over time.',
+      },
     ],
-    related: ['start-online-store-india', 'ecommerce-branding-guide-india', 'content-marketing-online-store'],
+    related: [
+      'start-online-store-india',
+      'ecommerce-branding-guide-india',
+      'content-marketing-online-store',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-fitness-supplements-online-india',
     title: 'How to Sell Fitness Supplements Online in India',
-    description: 'Start selling protein, vitamins and fitness supplements online in India. Covers FSSAI requirements, authenticity concerns and marketing to fitness audiences.',
+    description:
+      'Start selling protein, vitamins and fitness supplements online in India. Covers FSSAI requirements, authenticity concerns and marketing to fitness audiences.',
     category: 'Industry guides',
     photo: 'coffee-roaster',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Fitness supplements are a high-growth category in India but heavily regulated and trust-dependent. This guide covers licensing, authenticity, marketing and operations for supplement sellers.',
+    summary:
+      'Fitness supplements are a high-growth category in India but heavily regulated and trust-dependent. This guide covers licensing, authenticity, marketing and operations for supplement sellers.',
     takeaways: [
       'FSSAI license is mandatory for selling food supplements in India  --  basic registration for turnover under Rs 12 lakh.',
       'Authenticity verification and transparent sourcing are essential to compete against widespread counterfeit products.',
@@ -254,7 +316,7 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         id: 'authenticity-trust',
         title: 'Solving the authenticity problem',
         paragraphs: [
-          'Counterfeit supplements are a massive problem in India  --  customers are rightfully suspicious of products bought online. Source directly from brands or authorized distributors. Display authorization certificates on your store. Offer batch verification where customers can check authenticity on the manufacturer\'s website.',
+          "Counterfeit supplements are a massive problem in India  --  customers are rightfully suspicious of products bought online. Source directly from brands or authorized distributors. Display authorization certificates on your store. Offer batch verification where customers can check authenticity on the manufacturer's website.",
           'Show your FSSAI license, business registration and physical address prominently. Detailed unboxing videos showing sealed packaging and verification codes build trust. Consider adding hologram stickers or QR verification for products you private-label. Customer reviews mentioning product authenticity are your most powerful trust signal.',
         ],
       },
@@ -276,22 +338,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Do I need FSSAI license to sell supplements online?', a: 'Yes. Basic FSSAI registration is needed for turnover under Rs 12 lakh, state license for Rs 12 lakh to Rs 20 crore. If you manufacture or import supplements, additional licenses apply. Display your FSSAI number on your store and all product listings.' },
-      { q: 'How do I ensure supplement authenticity for my store?', a: 'Source only from brands directly or authorized distributors. Get written authorization, display certificates on your store, show batch verification processes and encourage customers to verify on manufacturer websites. Avoid grey market or unauthorized sources.' },
-      { q: 'Can I create my own supplement brand in India?', a: 'Yes, through contract manufacturing with an FSSAI-licensed facility. You need your own FSSAI license, proper labeling compliance and quality testing. Initial investment for a private-label supplement brand starts at Rs 2-5 lakh for a small product range.' },
+      {
+        q: 'Do I need FSSAI license to sell supplements online?',
+        a: 'Yes. Basic FSSAI registration is needed for turnover under Rs 12 lakh, state license for Rs 12 lakh to Rs 20 crore. If you manufacture or import supplements, additional licenses apply. Display your FSSAI number on your store and all product listings.',
+      },
+      {
+        q: 'How do I ensure supplement authenticity for my store?',
+        a: 'Source only from brands directly or authorized distributors. Get written authorization, display certificates on your store, show batch verification processes and encourage customers to verify on manufacturer websites. Avoid grey market or unauthorized sources.',
+      },
+      {
+        q: 'Can I create my own supplement brand in India?',
+        a: 'Yes, through contract manufacturing with an FSSAI-licensed facility. You need your own FSSAI license, proper labeling compliance and quality testing. Initial investment for a private-label supplement brand starts at Rs 2-5 lakh for a small product range.',
+      },
     ],
-    related: ['sell-food-online-india-fssai', 'ecommerce-business-plan-india', 'instagram-selling-guide-online-store'],
+    related: [
+      'sell-food-online-india-fssai',
+      'ecommerce-business-plan-india',
+      'instagram-selling-guide-online-store',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-handicrafts-online-india',
     title: 'How to Sell Indian Handicrafts and Artisan Products Online',
-    description: 'Build an online store for Indian handicrafts. Covers artisan sourcing, GI tags, storytelling, pricing handmade products and reaching global buyers.',
+    description:
+      'Build an online store for Indian handicrafts. Covers artisan sourcing, GI tags, storytelling, pricing handmade products and reaching global buyers.',
     category: 'Industry guides',
     photo: 'market-stall',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Indian handicrafts have global appeal and strong domestic demand. This guide covers sourcing from artisans, telling the craft story, pricing handmade products and marketing to conscious consumers.',
+    summary:
+      'Indian handicrafts have global appeal and strong domestic demand. This guide covers sourcing from artisans, telling the craft story, pricing handmade products and marketing to conscious consumers.',
     takeaways: [
       'The story behind each craft  --  the artisan, the tradition, the technique  --  is your biggest selling point.',
       'Price handmade products based on the value they provide, not the hours of labor. Fair pricing supports artisan livelihoods.',
@@ -332,22 +409,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'How do I find artisan suppliers for handicrafts?', a: 'Visit craft clusters directly, work through artisan cooperatives and NGOs, attend craft fairs and exhibitions like Surajkund Mela and Dastkar, or contact the Development Commissioner for Handicrafts. Building direct relationships through visits yields the best quality and pricing.' },
-      { q: 'What is a GI tag and why does it matter?', a: 'A Geographical Indication (GI) tag certifies that a product originates from a specific region and has qualities linked to that origin  --  like Pochampally Ikat or Banarasi Silk. GI tags add authenticity, legal protection against imitation and marketing value to your products.' },
-      { q: 'Can I sell Indian handicrafts internationally?', a: 'Yes. Indian handicrafts have strong international demand, especially in the US, UK, Europe and Australia. Use your own store with international shipping plus Etsy for marketplace visibility. Ensure export packaging standards and check import regulations for the destination country.' },
+      {
+        q: 'How do I find artisan suppliers for handicrafts?',
+        a: 'Visit craft clusters directly, work through artisan cooperatives and NGOs, attend craft fairs and exhibitions like Surajkund Mela and Dastkar, or contact the Development Commissioner for Handicrafts. Building direct relationships through visits yields the best quality and pricing.',
+      },
+      {
+        q: 'What is a GI tag and why does it matter?',
+        a: 'A Geographical Indication (GI) tag certifies that a product originates from a specific region and has qualities linked to that origin  --  like Pochampally Ikat or Banarasi Silk. GI tags add authenticity, legal protection against imitation and marketing value to your products.',
+      },
+      {
+        q: 'Can I sell Indian handicrafts internationally?',
+        a: 'Yes. Indian handicrafts have strong international demand, especially in the US, UK, Europe and Australia. Use your own store with international shipping plus Etsy for marketplace visibility. Ensure export packaging standards and check import regulations for the destination country.',
+      },
     ],
-    related: ['sell-homemade-products-online-india', 'sell-home-decor-online-india', 'product-photography-phone'],
+    related: [
+      'sell-homemade-products-online-india',
+      'sell-home-decor-online-india',
+      'product-photography-phone',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-pet-products-online-india',
     title: 'How to Sell Pet Products Online in India',
-    description: 'Start an online pet store in India. Covers product categories, pet food regulations, subscription models and marketing to pet parents.',
+    description:
+      'Start an online pet store in India. Covers product categories, pet food regulations, subscription models and marketing to pet parents.',
     category: 'Industry guides',
     photo: 'packing-orders',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'India\'s pet industry is growing at 20%+ annually. This guide covers product selection, regulations, subscription strategies and marketing for online pet stores.',
+    summary:
+      "India's pet industry is growing at 20%+ annually. This guide covers product selection, regulations, subscription strategies and marketing for online pet stores.",
     takeaways: [
       'Pet food and treats require FSSAI compliance for animal feed products.',
       'Subscription and auto-replenishment models work well for consumable pet products.',
@@ -388,22 +480,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Do I need a license to sell pet food online in India?', a: 'Yes. Pet food requires FSSAI compliance and must meet BIS standards. If you resell branded products, ensure the brands are FSSAI-registered. If you manufacture or import pet food, you need separate licensing.' },
-      { q: 'Is selling pet products profitable in India?', a: 'Yes. The Indian pet industry is growing 20%+ annually. Pet food margins are 15-25% for branded products; accessories and treats offer 40-60% margins. The subscription model provides predictable recurring revenue.' },
-      { q: 'How do I compete with Amazon for pet products?', a: 'Focus on expertise, curation and community. Offer breed-specific product bundles, nutrition advice, subscription convenience and responsive customer service. Build a community of pet parents who trust your recommendations over marketplace algorithm suggestions.' },
+      {
+        q: 'Do I need a license to sell pet food online in India?',
+        a: 'Yes. Pet food requires FSSAI compliance and must meet BIS standards. If you resell branded products, ensure the brands are FSSAI-registered. If you manufacture or import pet food, you need separate licensing.',
+      },
+      {
+        q: 'Is selling pet products profitable in India?',
+        a: 'Yes. The Indian pet industry is growing 20%+ annually. Pet food margins are 15-25% for branded products; accessories and treats offer 40-60% margins. The subscription model provides predictable recurring revenue.',
+      },
+      {
+        q: 'How do I compete with Amazon for pet products?',
+        a: 'Focus on expertise, curation and community. Offer breed-specific product bundles, nutrition advice, subscription convenience and responsive customer service. Build a community of pet parents who trust your recommendations over marketplace algorithm suggestions.',
+      },
     ],
-    related: ['start-online-store-india', 'ecommerce-business-plan-india', 'email-marketing-ecommerce-india'],
+    related: [
+      'start-online-store-india',
+      'ecommerce-business-plan-india',
+      'email-marketing-ecommerce-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-organic-products-online-india',
     title: 'How to Sell Organic and Natural Products Online in India',
-    description: 'Start selling organic food, skincare and natural products online in India. Covers certifications, labeling, trust-building and marketing to health-conscious consumers.',
+    description:
+      'Start selling organic food, skincare and natural products online in India. Covers certifications, labeling, trust-building and marketing to health-conscious consumers.',
     category: 'Industry guides',
     photo: 'coffee-roaster',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'India\'s organic market is growing 25%+ annually. This guide covers certifications, sourcing, pricing and marketing for online organic and natural product stores.',
+    summary:
+      "India's organic market is growing 25%+ annually. This guide covers certifications, sourcing, pricing and marketing for online organic and natural product stores.",
     takeaways: [
       'India Organic (NPOP) certification is essential for selling products as "organic"  --  unverified claims are illegal.',
       'Transparent sourcing stories and certification documentation build the trust premium organic products require.',
@@ -444,22 +551,37 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Do I need certification to sell organic products online in India?', a: 'Yes. Products labeled "organic" must carry NPOP or PGS-India certification. FSSAI requires organic food products to be certified. Selling uncertified products as organic is illegal and can result in penalties.' },
-      { q: 'Is selling organic products profitable?', a: 'Organic products command 20-50% price premium over conventional alternatives. Margins of 35-55% are common for direct-to-consumer organic brands. The challenge is sourcing consistently certified products at wholesale prices.' },
-      { q: 'Where do I source certified organic products in India?', a: 'APEDA maintains a directory of NPOP-certified farms and processors. Contact farmer producer organizations (FPOs) in organic farming states like Sikkim, Uttarakhand and Kerala. Attend organic trade fairs like BioFach India.' },
+      {
+        q: 'Do I need certification to sell organic products online in India?',
+        a: 'Yes. Products labeled "organic" must carry NPOP or PGS-India certification. FSSAI requires organic food products to be certified. Selling uncertified products as organic is illegal and can result in penalties.',
+      },
+      {
+        q: 'Is selling organic products profitable?',
+        a: 'Organic products command 20-50% price premium over conventional alternatives. Margins of 35-55% are common for direct-to-consumer organic brands. The challenge is sourcing consistently certified products at wholesale prices.',
+      },
+      {
+        q: 'Where do I source certified organic products in India?',
+        a: 'APEDA maintains a directory of NPOP-certified farms and processors. Contact farmer producer organizations (FPOs) in organic farming states like Sikkim, Uttarakhand and Kerala. Attend organic trade fairs like BioFach India.',
+      },
     ],
-    related: ['sell-food-online-india-fssai', 'sell-homemade-products-online-india', 'ecommerce-business-plan-india'],
+    related: [
+      'sell-food-online-india-fssai',
+      'sell-homemade-products-online-india',
+      'ecommerce-business-plan-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-custom-gifts-online-india',
     title: 'How to Sell Customized and Personalized Gifts Online in India',
-    description: 'Start a custom gifts online store in India. Covers personalization workflow, pricing, handling production time and marketing for gifting occasions.',
+    description:
+      'Start a custom gifts online store in India. Covers personalization workflow, pricing, handling production time and marketing for gifting occasions.',
     category: 'Industry guides',
     photo: 'product-photography',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Personalized gifts have high emotional value and strong margins. This guide covers setting up a custom gifts store, managing production workflows and marketing for gifting occasions in India.',
+    summary:
+      'Personalized gifts have high emotional value and strong margins. This guide covers setting up a custom gifts store, managing production workflows and marketing for gifting occasions in India.',
     takeaways: [
       'Clearly communicate production time and delivery estimates  --  custom products take longer and cannot be rush-shipped easily.',
       'Offer a mockup or preview before production to prevent disputes and returns.',
@@ -494,28 +616,43 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
         id: 'occasion-marketing',
         title: 'Marketing around gifting occasions',
         paragraphs: [
-          'Create a gifting calendar and plan campaigns around key dates: Valentine\'s Day, Mother\'s Day, Father\'s Day, Raksha Bandhan, Teacher\'s Day, Diwali, Christmas, New Year, birthdays and anniversaries. Start marketing 2-3 weeks before each occasion. Run "last date to order" campaigns for guaranteed delivery.',
+          "Create a gifting calendar and plan campaigns around key dates: Valentine's Day, Mother's Day, Father's Day, Raksha Bandhan, Teacher's Day, Diwali, Christmas, New Year, birthdays and anniversaries. Start marketing 2-3 weeks before each occasion. Run \"last date to order\" campaigns for guaranteed delivery.",
           'Google Ads for gifting keywords ("personalized birthday gifts India," "custom Diwali gifts") perform very well around occasions. Instagram and Pinterest showcase your products visually. Create gift guides by occasion and budget range: "10 Anniversary Gifts Under Rs 1000" drives search traffic and helps undecided buyers.',
         ],
       },
     ],
     faqs: [
-      { q: 'How do I handle returns for personalized products?', a: 'Personalized products are typically non-returnable since they are made to order. State this clearly in your return policy and on product pages. However, replace products that have errors in personalization (wrong name, wrong photo) or defects at your cost  --  these are production mistakes, not customer changes.' },
-      { q: 'What is the best customization method for starting out?', a: 'Sublimation printing is the easiest to start with  --  it works for mugs, cushions, t-shirts, phone cases and many substrates. UV printing and laser engraving are good for hard surfaces. Start with one method and 5-10 product types, then expand based on demand.' },
-      { q: 'How do I show customers what their personalized product will look like?', a: 'Use a mockup generator that overlays the customer\'s text or image on a product photo. Many online tools and plugins create real-time previews. If automated previews are not feasible, manually create a mockup and share it via WhatsApp for approval before production.' },
+      {
+        q: 'How do I handle returns for personalized products?',
+        a: 'Personalized products are typically non-returnable since they are made to order. State this clearly in your return policy and on product pages. However, replace products that have errors in personalization (wrong name, wrong photo) or defects at your cost  --  these are production mistakes, not customer changes.',
+      },
+      {
+        q: 'What is the best customization method for starting out?',
+        a: 'Sublimation printing is the easiest to start with  --  it works for mugs, cushions, t-shirts, phone cases and many substrates. UV printing and laser engraving are good for hard surfaces. Start with one method and 5-10 product types, then expand based on demand.',
+      },
+      {
+        q: 'How do I show customers what their personalized product will look like?',
+        a: "Use a mockup generator that overlays the customer's text or image on a product photo. Many online tools and plugins create real-time previews. If automated previews are not feasible, manually create a mockup and share it via WhatsApp for approval before production.",
+      },
     ],
-    related: ['sell-homemade-products-online-india', 'product-photography-phone', 'festive-season-ecommerce-india'],
+    related: [
+      'sell-homemade-products-online-india',
+      'product-photography-phone',
+      'festive-season-ecommerce-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'sell-tea-coffee-online-india',
     title: 'How to Sell Tea and Coffee Online in India: A DTC Guide',
-    description: 'Build a direct-to-consumer tea or coffee brand in India. Covers sourcing, FSSAI, packaging, freshness, subscriptions and building a tasting community.',
+    description:
+      'Build a direct-to-consumer tea or coffee brand in India. Covers sourcing, FSSAI, packaging, freshness, subscriptions and building a tasting community.',
     category: 'Industry guides',
     photo: 'coffee-roaster',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'India is the world\'s largest tea consumer and specialty coffee is booming. This guide covers sourcing, compliance, freshness management and marketing for DTC tea and coffee brands.',
+    summary:
+      "India is the world's largest tea consumer and specialty coffee is booming. This guide covers sourcing, compliance, freshness management and marketing for DTC tea and coffee brands.",
     takeaways: [
       'FSSAI license is mandatory for selling tea and coffee. Source directly from estates for quality control and margins.',
       'Freshness is the number one differentiator for DTC tea and coffee  --  roast dates and flush information build trust.',
@@ -556,11 +693,24 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Do I need FSSAI to sell tea online?', a: 'Yes. FSSAI registration is mandatory for selling packaged tea and coffee in India. Basic registration covers turnover under Rs 12 lakh; state license for Rs 12 lakh to Rs 20 crore. Ensure labeling includes all mandatory information.' },
-      { q: 'How do I keep coffee fresh for shipping?', a: 'Roast in small batches based on demand, use one-way valve bags, print roast date clearly and ship quickly. Offer a "roasted after you order" model where possible. Coffee should reach the customer within 1-2 weeks of roasting for optimal freshness.' },
-      { q: 'Is a DTC tea brand profitable in India?', a: 'Yes. Direct-to-consumer margins are 50-70% for specialty tea and 40-60% for specialty coffee. The key is sourcing directly from estates, controlling quality and building a brand that justifies premium pricing over supermarket alternatives.' },
+      {
+        q: 'Do I need FSSAI to sell tea online?',
+        a: 'Yes. FSSAI registration is mandatory for selling packaged tea and coffee in India. Basic registration covers turnover under Rs 12 lakh; state license for Rs 12 lakh to Rs 20 crore. Ensure labeling includes all mandatory information.',
+      },
+      {
+        q: 'How do I keep coffee fresh for shipping?',
+        a: 'Roast in small batches based on demand, use one-way valve bags, print roast date clearly and ship quickly. Offer a "roasted after you order" model where possible. Coffee should reach the customer within 1-2 weeks of roasting for optimal freshness.',
+      },
+      {
+        q: 'Is a DTC tea brand profitable in India?',
+        a: 'Yes. Direct-to-consumer margins are 50-70% for specialty tea and 40-60% for specialty coffee. The key is sourcing directly from estates, controlling quality and building a brand that justifies premium pricing over supermarket alternatives.',
+      },
     ],
-    related: ['sell-food-online-india-fssai', 'sell-organic-products-online-india', 'ecommerce-business-plan-india'],
+    related: [
+      'sell-food-online-india-fssai',
+      'sell-organic-products-online-india',
+      'ecommerce-business-plan-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 ];

@@ -155,7 +155,7 @@ export class CheckoutRecoveryService {
       const [rows, total] = await Promise.all([
         tx.order.findMany({
           where,
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
           include: { lines: { select: { quantity: true } } },

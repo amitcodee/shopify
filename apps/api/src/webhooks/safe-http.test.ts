@@ -150,7 +150,7 @@ describe('fetchImage', () => {
 
   it('downloads images and follows a few redirects', async () => {
     const result = await fetchImage(`${url}/hop/1`, local);
-    expect(result).toEqual({ data: image, contentType: 'image/png' });
+    expect(result).toEqual({ data: image, contentType: 'image/png', finalUrl: `${url}/image.png` });
     await expect(fetchImage(`${url}/hop/5`, local)).rejects.toThrow(/Too many redirects/);
   });
 

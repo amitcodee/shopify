@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // The proxy adds the security headers to pages but skips static files (scripts, styles,
+        // fonts, public files): stop browsers guessing their type there too (ZAP 10021).
+        source: '/:path*',
+        headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }],
+      },
+      {
         source: '/media/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },

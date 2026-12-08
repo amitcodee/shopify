@@ -17,10 +17,12 @@ import {
   UploadedFiles,
   UseGuards,
   UseInterceptors,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { InjectThrottlerStorage, Throttle, type ThrottlerStorage } from '@nestjs/throttler';
 import {
   findThemeTemplate,
   parseStoreApps,
@@ -61,6 +63,7 @@ import { PAGE_READER, type PageReader } from '../ai/web-page.js';
 
 export const PREVIEW_PURPOSE = 'theme-preview';
 const PREVIEW_TTL_MS = 2 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The theme editor's backend: an unpublished draft per store, signed tokens that let the
@@ -77,6 +80,7 @@ export class ThemeEditorService {
     private readonly storeAi: AiService,
     private readonly templates: TemplatePurchasesService,
     @Inject(PAGE_READER) private readonly pages: PageReader,
+    @InjectThrottlerStorage() private readonly throttle: ThrottlerStorage,
   ) {}
 
   async getDraft(storeId: string): Promise<ThemeDraft | null> {
@@ -288,6 +292,23 @@ export class ThemeEditorService {
     if (images.length || input.url) {
       throw new BadRequestException(
         'Reference images and links need the AI design app with your own AI model (Apps → AI design).',
+      );
+    }
+    // The platform pays for these calls: cap them per store per day (AI-01). A store's own
+    // model (AI design app) is billed to the store and not capped here.
+    const day = await this.throttle.increment(
+      storeId,
+      DAY_MS,
+      this.env.THEME_AI_DAILY_LIMIT,
+      DAY_MS,
+      'theme-ai-daily',
+    );
+    if (day.isBlocked) {
+      throw new HttpException(
+        {
+          detail: `Ask AI is limited to ${this.env.THEME_AI_DAILY_LIMIT} requests a day per store. Try again tomorrow, or connect your own AI model in Apps → AI design.`,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
       );
     }
     const output = await this.ai.suggest(input.prompt, input.theme, name);

@@ -1,0 +1,6 @@
+# Reviewed 2026-12-08 (audit), deploy/postgres.Dockerfile:
+# DS-0002: the official postgres image starts as root on purpose to fix data-volume ownership,
+#          then drops to the postgres user (gosu) before running the server.
+DS-0002
+# DS-0026: the compose files define the healthcheck (pg_isready) for this service.
+DS-0026

@@ -48,7 +48,16 @@ export class CustomerPrivacyService {
         where: { id: customerId, storeId: store.id },
         include: {
           orders: withOrders
-            ? { include: { lines: true, fulfillments: true, refunds: true } }
+            ? {
+                // Credentials and internal keys are not personal data: the order-status link
+                // token hash and the checkout/refund idempotency keys stay out (audit API-07).
+                omit: { accessTokenHash: true, checkoutKey: true },
+                include: {
+                  lines: true,
+                  fulfillments: true,
+                  refunds: { omit: { idempotencyKey: true } },
+                },
+              }
             : { select: { id: true }, take: 0 },
           reviews: {
             select: {

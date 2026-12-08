@@ -21,33 +21,39 @@ test('merchant upgrades their plan; platform admin suspends and reactivates the 
   execFileSync(process.execPath, ['scripts/make-platform-admin.js', email], { cwd: 'packages/db' });
   await adminPage.goto(`${ADMIN_URL}/platform`);
   await expect(adminPage.getByRole('heading', { name: 'Platform overview' })).toBeVisible();
-  await expect(adminPage.getByText('₹799.00')).toBeVisible(); // MRR includes the subscribed store
+  // MRR includes the subscribed store (₹799 a month); other specs may have subscribed stores
+  // in the same test database too, so check it is at least that.
+  const mrrText = await adminPage
+    .locator('p')
+    .filter({ hasText: /^₹[\d,]+\.\d{2}$/ })
+    .first()
+    .textContent();
+  expect(Number((mrrText ?? '').replace(/[₹,]/g, ''))).toBeGreaterThanOrEqual(799);
 
-  await adminPage.getByRole('link', { name: 'Stores' }).click();
-  const row = adminPage.getByRole('row', { name: /Plan Store/ });
+  await adminPage.getByRole('link', { name: 'Store management', exact: true }).first().click();
+  // Stores are cards in a list; each action opens a small popover.
+  const row = adminPage
+    .getByRole('listitem')
+    .filter({ has: adminPage.getByRole('link', { name: 'Plan Store', exact: true }) });
   await expect(row).toContainText('Standard');
-  await row.getByText('Suspend…').click();
+  await row.locator('summary[title="Suspend store"]').click();
   await row.getByLabel('Reason').fill('Policy review');
   await row.getByRole('button', { name: 'Suspend store' }).click();
-  await expect(adminPage.getByRole('row', { name: /Plan Store/ })).toContainText('Policy review');
+  await expect(row).toContainText('Policy review');
 
   const shopper = await browser.newPage();
   await shopper.goto(storefrontUrl(subdomain));
-  await expect(shopper.getByRole('heading', { name: 'Store not found' })).toBeVisible();
+  await expect(shopper.getByRole('heading', { name: /couldn.t find this store/ })).toBeVisible();
 
   await merchant.goto(`${ADMIN_URL}/s/${storeId}`);
   await expect(merchant.getByText(/This store is suspended by the platform/)).toBeVisible();
   await expect(merchant.getByText(/Contact support@example.com/)).toBeVisible();
 
   await adminPage.reload();
-  await adminPage
-    .getByRole('row', { name: /Plan Store/ })
-    .getByRole('button', { name: 'Reactivate' })
-    .click();
-  // The suspension reason disappears once reactivated (the row also shows payments status).
-  await expect(adminPage.getByRole('row', { name: /Plan Store/ })).not.toContainText(
-    'Policy review',
-  );
+  await row.locator('summary[title="Reactivate store"]').click();
+  await row.getByRole('button', { name: 'Reactivate' }).click();
+  // The suspension reason disappears once reactivated.
+  await expect(row).not.toContainText('Policy review');
   await shopper.reload();
   await expect(shopper.getByRole('link', { name: 'Plan Store' })).toBeVisible();
 

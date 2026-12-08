@@ -14,7 +14,7 @@ test('merchant imports products from CSV and exports the catalog', async ({ page
   await createStore(page, 'CSV Co', { payments: false });
 
   await page.getByRole('link', { name: 'Products', exact: true }).first().click();
-  await page.getByRole('link', { name: 'Import' }).click();
+  await page.getByRole('link', { name: 'Import', exact: true }).click();
   await page.getByLabel('CSV file').setInputFiles({
     name: 'products.csv',
     mimeType: 'text/csv',

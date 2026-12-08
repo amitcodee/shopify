@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { parseCsv } from '@repo/contracts';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SegmentsService } from '../src/customers/segments.js';
 import {
   createTestApp,
   merchantWithStore,
@@ -115,6 +116,30 @@ describe('Customer segments', () => {
       .expect(400);
     const listed = await ctx.http().get(`${admin}/segments`).set(m.auth).expect(200);
     expect(listed.body).toEqual([expect.objectContaining({ name: 'VIP', customerCount: 1 })]);
+
+    // API-06: the list counts every segment in one query, not one aggregate per segment.
+    for (const [name, conditions] of [
+      ['Lapsed', [{ field: 'lastOrderDaysAgo', op: 'gte', value: 90 }]],
+      ['Everyone', []],
+      ['Never paid', [{ field: 'ordersCount', op: 'eq', value: 0 }]],
+    ] as const) {
+      await ctx.http().post(`${admin}/segments`).set(m.auth).send({ name, conditions }).expect(201);
+    }
+    const perSegment = vi.spyOn(
+      SegmentsService.prototype as unknown as { count: () => Promise<number> },
+      'count',
+    );
+    const all = await ctx.http().get(`${admin}/segments`).set(m.auth).expect(200);
+    expect(perSegment).not.toHaveBeenCalled();
+    perSegment.mockRestore();
+    expect(
+      (all.body as { name: string; customerCount: number }[]).map((x) => [x.name, x.customerCount]),
+    ).toEqual([
+      ['Everyone', 3],
+      ['Lapsed', 1],
+      ['Never paid', 1],
+      ['VIP', 1],
+    ]);
 
     const other = await merchantWithStore(ctx);
     await ctx

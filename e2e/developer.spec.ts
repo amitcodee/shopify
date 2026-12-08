@@ -1,12 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp } from './helpers';
+import { ADMIN_URL, createStore, signUp } from './helpers';
 
 test('merchant creates an API token and a webhook, each secret shown once', async ({ page }) => {
   await signUp(page);
-  await createStore(page, 'Dev Co', { payments: false });
+  const { storeId } = await createStore(page, 'Dev Co', { payments: false });
 
-  await page.getByRole('link', { name: 'Settings' }).first().click();
-  await page.getByRole('link', { name: 'Developer' }).click();
+  // Developer tools come with the Pro plan (the Standard trial has none).
+  await page.goto(`${ADMIN_URL}/s/${storeId}/settings/billing`);
+  await page.getByRole('button', { name: 'Switch to Pro' }).click();
+  await expect(page.getByRole('heading', { name: 'Pro plan' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Settings', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Developer', exact: true }).first().click();
 
   await page.getByLabel('Token name').fill('ERP sync');
   await page.getByLabel('products:read').check();

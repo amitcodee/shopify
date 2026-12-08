@@ -1,5 +1,6 @@
 import sharp from 'sharp';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CollectionsService } from '../src/catalog/collections.service.js';
 import { createTestApp, merchantWithStore, resetDatabase, type TestContext } from './utils.js';
 
 const tshirt = {
@@ -379,6 +380,50 @@ describe('Catalog', () => {
 
       const detail = await ctx.http().get(`${products}/${tee.body.id}`).set(auth).expect(200);
       expect(detail.body.collectionIds).toEqual([manual.body.id]);
+
+      // API-06: the list resolves every rule collection in one query, with the same rules
+      // (ACTIVE products carrying the tag, newest first).
+      await ctx
+        .http()
+        .post(products)
+        .set(auth)
+        .send({ title: 'Draft Visor', tags: ['summer'], variants: [{ price: 1 }] })
+        .expect(201);
+      const boots = await ctx
+        .http()
+        .post(products)
+        .set(auth)
+        .send({ title: 'Boots', status: 'ACTIVE', tags: ['winter'], variants: [{ price: 1 }] })
+        .expect(201);
+      await ctx
+        .http()
+        .post(collections)
+        .set(auth)
+        .send({ title: 'Winter', ruleTag: 'winter' })
+        .expect(201);
+      await ctx
+        .http()
+        .post(collections)
+        .set(auth)
+        .send({ title: 'Autumn', ruleTag: 'autumn' })
+        .expect(201);
+      const perCollection = vi.spyOn(CollectionsService, 'productIds');
+      const listed = await ctx.http().get(collections).set(auth).expect(200);
+      expect(perCollection).not.toHaveBeenCalled();
+      perCollection.mockRestore();
+      const byTitle = Object.fromEntries(
+        (listed.body as { title: string; productIds: string[] }[]).map((c) => [
+          c.title,
+          c.productIds,
+        ]),
+      );
+      expect(byTitle).toEqual({
+        Autumn: [],
+        'Staff Picks': [hat.body.id, tee.body.id],
+        Summer: auto.body.productIds,
+        Winter: [boots.body.id],
+      });
+      expect(auto.body.productIds).toHaveLength(2);
 
       await ctx.http().delete(`${collections}/${manual.body.id}`).set(auth).expect(204);
     });

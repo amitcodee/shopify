@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp, storefrontUrl } from './helpers';
+import { createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 test('merchant orders low stock from a supplier and receives it', async ({ page }) => {
   await signUp(page);
   await createStore(page, 'Supply Co', { payments: false });
 
-  await page.getByRole('link', { name: 'Purchase orders' }).first().click();
-  await page.getByRole('link', { name: 'Suppliers' }).click();
+  // Purchase orders sit under Products in the sidebar.
+  await page.getByRole('link', { name: 'Products', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Purchase orders', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Suppliers', exact: true }).first().click();
   await page.getByRole('link', { name: 'Add supplier' }).first().click();
   await page.getByLabel('Company name').fill('Clay Works');
   await page.getByLabel('Email').fill('orders@clay.example');
@@ -14,8 +16,7 @@ test('merchant orders low stock from a supplier and receives it', async ({ page 
   await page.getByRole('button', { name: 'Add supplier' }).click();
   await expect(page.getByText('Supplier added.')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Products', exact: true }).first().click();
-  await page.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(page);
   await page.getByLabel('Title', { exact: true }).fill('Mug');
   await page.getByLabel('Price for Default', { exact: true }).fill('12');
   await page.getByLabel('Starting stock for Default').fill('2');
@@ -57,8 +58,7 @@ test('merchant sells a personalised bundle and the shopper sees what is inside',
     ['Cup', '10'],
     ['Saucer', '3'],
   ] as const) {
-    await page.getByRole('link', { name: 'Products', exact: true }).first().click();
-    await page.getByRole('link', { name: 'Add product' }).first().click();
+    await openNewProduct(page);
     await page.getByLabel('Title', { exact: true }).fill(title);
     await page.getByLabel('Price for Default', { exact: true }).fill('8');
     await page.getByLabel('Starting stock for Default').fill(stock);
@@ -66,8 +66,7 @@ test('merchant sells a personalised bundle and the shopper sees what is inside',
     await expect(page.getByText('Product created.')).toBeVisible();
   }
 
-  await page.getByRole('link', { name: 'Products', exact: true }).first().click();
-  await page.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(page);
   await page.getByLabel('Title', { exact: true }).fill('Tea set');
   await page.getByLabel('Status').selectOption('ACTIVE');
   await page.getByLabel('Sell as a bundle').check();

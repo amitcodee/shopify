@@ -15,6 +15,8 @@ secret="ci$(openssl rand -hex 24)"
 for example in env/*.env.example; do
   sed -E "s/CHANGE_ME[A-Za-z0-9_]*/${secret}/g" "$example" > "${example%.example}"
 done
+# The compose file reads the Redis password from the shell; api.env's REDIS_URL got the same secret.
+export REDIS_PASSWORD="${secret}"
 
 cleanup() {
   status=$?

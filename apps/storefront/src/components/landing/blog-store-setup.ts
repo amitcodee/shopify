@@ -6,12 +6,14 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
   {
     slug: 'how-to-write-product-descriptions',
     title: 'How to Write Product Descriptions That Sell: A Guide for Indian Online Stores',
-    description: 'Write product descriptions that inform, persuade and convert. Practical frameworks and examples for Indian ecommerce store owners.',
+    description:
+      'Write product descriptions that inform, persuade and convert. Practical frameworks and examples for Indian ecommerce store owners.',
     category: 'Store setup',
     photo: 'laptop-shop-counter',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Your product description is often the final persuasion point before a purchase. This guide covers frameworks, SEO best practices and examples for writing descriptions that convert Indian shoppers.',
+    summary:
+      'Your product description is often the final persuasion point before a purchase. This guide covers frameworks, SEO best practices and examples for writing descriptions that convert Indian shoppers.',
     takeaways: [
       'Lead with benefits, follow with features. Tell customers how the product improves their life before listing specs.',
       'Write for scanners: short paragraphs, bullet points, bold key details.',
@@ -53,22 +55,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'How long should a product description be?', a: 'A 2-3 sentence opening paragraph plus 5-8 bullet points covering key features is the minimum. Detailed products (electronics, supplements) need more. The right length is whatever answers all likely customer questions. Under 50 words is too thin; over 500 words may need better structure.' },
-      { q: 'Should I write product descriptions in Hindi?', a: 'If your primary audience reads Hindi, write in Hindi or bilingual (Hindi + English). If your audience is pan-India professional/urban, English works. Test with your audience  --  check if Hindi descriptions get better engagement and conversion on key products.' },
-      { q: 'How do I write descriptions for products I resell?', a: 'Never copy the manufacturer\'s description verbatim. Rewrite in your own voice, add your perspective on who the product is best for, include details about your shipping and return policy, and address questions your customers commonly ask about that product.' },
+      {
+        q: 'How long should a product description be?',
+        a: 'A 2-3 sentence opening paragraph plus 5-8 bullet points covering key features is the minimum. Detailed products (electronics, supplements) need more. The right length is whatever answers all likely customer questions. Under 50 words is too thin; over 500 words may need better structure.',
+      },
+      {
+        q: 'Should I write product descriptions in Hindi?',
+        a: 'If your primary audience reads Hindi, write in Hindi or bilingual (Hindi + English). If your audience is pan-India professional/urban, English works. Test with your audience  --  check if Hindi descriptions get better engagement and conversion on key products.',
+      },
+      {
+        q: 'How do I write descriptions for products I resell?',
+        a: "Never copy the manufacturer's description verbatim. Rewrite in your own voice, add your perspective on who the product is best for, include details about your shipping and return policy, and address questions your customers commonly ask about that product.",
+      },
     ],
-    related: ['product-page-seo-checklist', 'ecommerce-seo-checklist-india', 'ecommerce-copywriting-guide'],
+    related: [
+      'product-page-seo-checklist',
+      'ecommerce-seo-checklist-india',
+      'ecommerce-copywriting-guide',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'ecommerce-website-design-tips',
     title: 'Online Store Design Tips: Make Your Indian Ecommerce Store Look Professional',
-    description: 'Design a professional online store that builds trust and converts Indian shoppers. Covers layout, colors, typography and mobile optimization.',
+    description:
+      'Design a professional online store that builds trust and converts Indian shoppers. Covers layout, colors, typography and mobile optimization.',
     category: 'Store setup',
     photo: 'boutique-interior',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Professional store design builds trust and improves conversion rates. This guide covers practical design decisions for Indian ecommerce stores without requiring design expertise.',
+    summary:
+      'Professional store design builds trust and improves conversion rates. This guide covers practical design decisions for Indian ecommerce stores without requiring design expertise.',
     takeaways: [
       'Consistency in colors, fonts and spacing makes any store look professional  --  you do not need a designer.',
       'Product images are the most important design element. Invest in photography before anything else.',
@@ -79,7 +96,7 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
         id: 'first-impressions',
         title: 'What makes a store look professional',
         paragraphs: [
-          'Visitors judge your store\'s credibility within 3-5 seconds. The factors they assess subconsciously: image quality, visual consistency, layout clarity and loading speed. A store with professional product photos, consistent colors and clean layout feels trustworthy even if the brand is unknown.',
+          "Visitors judge your store's credibility within 3-5 seconds. The factors they assess subconsciously: image quality, visual consistency, layout clarity and loading speed. A store with professional product photos, consistent colors and clean layout feels trustworthy even if the brand is unknown.",
           'The most common design mistakes: too many fonts, inconsistent image sizes in grids, cluttered homepage with too many sections, low-quality or mismatched product photos, and text that is too small to read on mobile. Fix these basics before adding any design embellishments.',
         ],
       },
@@ -109,22 +126,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Do I need a designer for my online store?', a: 'No. A well-chosen template with consistent colors, good product photos and clean layout looks professional without custom design. Focus your budget on product photography instead  --  it has a bigger impact on conversions than custom design work.' },
-      { q: 'What is the most important design element for ecommerce?', a: 'Product photography. Professional, consistent product images do more for your store\'s credibility and conversion rate than any other design element. Everything else  --  colors, fonts, layout  --  supports the product presentation.' },
-      { q: 'How do I make my store load faster?', a: 'Compress images (each product image under 200KB), remove unused apps and scripts, use a performance-optimized template, and minimize the number of elements on your homepage. Use a hosted platform that handles server-side performance optimization.' },
+      {
+        q: 'Do I need a designer for my online store?',
+        a: 'No. A well-chosen template with consistent colors, good product photos and clean layout looks professional without custom design. Focus your budget on product photography instead  --  it has a bigger impact on conversions than custom design work.',
+      },
+      {
+        q: 'What is the most important design element for ecommerce?',
+        a: "Product photography. Professional, consistent product images do more for your store's credibility and conversion rate than any other design element. Everything else  --  colors, fonts, layout  --  supports the product presentation.",
+      },
+      {
+        q: 'How do I make my store load faster?',
+        a: 'Compress images (each product image under 200KB), remove unused apps and scripts, use a performance-optimized template, and minimize the number of elements on your homepage. Use a hosted platform that handles server-side performance optimization.',
+      },
     ],
-    related: ['mobile-optimization-online-store', 'product-photography-phone', 'store-navigation-ux-ecommerce'],
+    related: [
+      'mobile-optimization-online-store',
+      'product-photography-phone',
+      'store-navigation-ux-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'mobile-optimization-online-store',
     title: 'Mobile Optimization for Indian Online Stores: Speed, UX and Conversion',
-    description: 'Optimize your Indian online store for mobile shoppers. Covers page speed, mobile UX, checkout flow and testing on real devices.',
+    description:
+      'Optimize your Indian online store for mobile shoppers. Covers page speed, mobile UX, checkout flow and testing on real devices.',
     category: 'Store setup',
     photo: 'phone-shopping',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Over 70% of Indian ecommerce happens on mobile. This guide covers performance optimization, mobile UX best practices and checkout flow improvements for mobile shoppers.',
+    summary:
+      'Over 70% of Indian ecommerce happens on mobile. This guide covers performance optimization, mobile UX best practices and checkout flow improvements for mobile shoppers.',
     takeaways: [
       'Target under 3 seconds load time on 4G  --  every extra second costs you 10-20% of visitors.',
       'Design for thumb reach: primary actions should be in the bottom half of the screen.',
@@ -165,22 +197,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'What is a good mobile page speed for Indian stores?', a: 'Under 3 seconds for initial page load on 4G. Google PageSpeed Insights score of 70+ on mobile is good, 90+ is excellent. Focus on Largest Contentful Paint (LCP) under 2.5 seconds and First Input Delay (FID) under 100ms.' },
-      { q: 'How much mobile traffic do Indian stores get?', a: '70-85% of traffic is typically mobile for Indian ecommerce stores. This number is higher for stores targeting younger audiences and lower for B2B or premium segments. Always optimize for mobile first.' },
-      { q: 'Does mobile speed affect Google rankings?', a: 'Yes. Google uses Core Web Vitals (page speed metrics) as a ranking factor. Faster mobile pages rank higher in search results, especially for mobile searches. This directly affects how many people find your store through Google.' },
+      {
+        q: 'What is a good mobile page speed for Indian stores?',
+        a: 'Under 3 seconds for initial page load on 4G. Google PageSpeed Insights score of 70+ on mobile is good, 90+ is excellent. Focus on Largest Contentful Paint (LCP) under 2.5 seconds and First Input Delay (FID) under 100ms.',
+      },
+      {
+        q: 'How much mobile traffic do Indian stores get?',
+        a: '70-85% of traffic is typically mobile for Indian ecommerce stores. This number is higher for stores targeting younger audiences and lower for B2B or premium segments. Always optimize for mobile first.',
+      },
+      {
+        q: 'Does mobile speed affect Google rankings?',
+        a: 'Yes. Google uses Core Web Vitals (page speed metrics) as a ranking factor. Faster mobile pages rank higher in search results, especially for mobile searches. This directly affects how many people find your store through Google.',
+      },
     ],
-    related: ['ecommerce-website-design-tips', 'checkout-optimization-india', 'website-speed-optimization-ecommerce'],
+    related: [
+      'ecommerce-website-design-tips',
+      'checkout-optimization-india',
+      'website-speed-optimization-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'ecommerce-branding-guide-india',
     title: 'Building Your Ecommerce Brand in India: A Practical Guide',
-    description: 'Build a memorable ecommerce brand that stands out in the Indian market. Covers brand identity, positioning, voice and visual consistency.',
+    description:
+      'Build a memorable ecommerce brand that stands out in the Indian market. Covers brand identity, positioning, voice and visual consistency.',
     category: 'Store setup',
     photo: 'boutique-interior',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'A strong brand converts browsers into buyers and buyers into advocates. This guide covers building a distinctive ecommerce brand identity for the Indian market.',
+    summary:
+      'A strong brand converts browsers into buyers and buyers into advocates. This guide covers building a distinctive ecommerce brand identity for the Indian market.',
     takeaways: [
       'Your brand is not your logo  --  it is the consistent experience across every touchpoint.',
       'Position your brand clearly: who you serve, what you stand for and why you are different.',
@@ -221,22 +268,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'How much should I spend on branding for a new store?', a: 'Rs 5,000-25,000 covers the essentials: a logo (Canva or freelancer), basic brand guidelines and consistent packaging design. Expensive branding agencies are unnecessary at the start. Invest more as your business grows and your brand identity becomes clearer through customer feedback.' },
-      { q: 'Do I need a brand name before starting my store?', a: 'Yes, but do not overthink it. Choose a name that is easy to spell, pronounce and remember, is available as a domain name, and does not conflict with existing trademarks. You can refine branding over time, but changing the name later is disruptive.' },
-      { q: 'How long does it take to build brand recognition?', a: 'Expect 6-12 months of consistent presence before customers start recognizing your brand. Brand building is cumulative  --  every touchpoint contributes. Focus on serving your niche well and being consistent rather than trying to reach everyone quickly.' },
+      {
+        q: 'How much should I spend on branding for a new store?',
+        a: 'Rs 5,000-25,000 covers the essentials: a logo (Canva or freelancer), basic brand guidelines and consistent packaging design. Expensive branding agencies are unnecessary at the start. Invest more as your business grows and your brand identity becomes clearer through customer feedback.',
+      },
+      {
+        q: 'Do I need a brand name before starting my store?',
+        a: 'Yes, but do not overthink it. Choose a name that is easy to spell, pronounce and remember, is available as a domain name, and does not conflict with existing trademarks. You can refine branding over time, but changing the name later is disruptive.',
+      },
+      {
+        q: 'How long does it take to build brand recognition?',
+        a: 'Expect 6-12 months of consistent presence before customers start recognizing your brand. Brand building is cumulative  --  every touchpoint contributes. Focus on serving your niche well and being consistent rather than trying to reach everyone quickly.',
+      },
     ],
-    related: ['ecommerce-website-design-tips', 'd2c-brand-building-india', 'ecommerce-copywriting-guide'],
+    related: [
+      'ecommerce-website-design-tips',
+      'd2c-brand-building-india',
+      'ecommerce-copywriting-guide',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'store-navigation-ux-ecommerce',
     title: 'Store Navigation and UX Best Practices for Online Stores',
-    description: 'Design intuitive store navigation that helps customers find products fast. Covers menu structure, search, filters and category organization.',
+    description:
+      'Design intuitive store navigation that helps customers find products fast. Covers menu structure, search, filters and category organization.',
     category: 'Store setup',
     photo: 'phone-shopping',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'If customers cannot find products, they cannot buy them. This guide covers navigation design, search optimization and category structure for ecommerce stores.',
+    summary:
+      'If customers cannot find products, they cannot buy them. This guide covers navigation design, search optimization and category structure for ecommerce stores.',
     takeaways: [
       'Keep main navigation to 5-7 items maximum. Use dropdown menus for subcategories.',
       'Site search users convert 2-3x higher than browsers  --  make search prominent and functional.',
@@ -277,22 +339,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'How many items should be in the main navigation menu?', a: '5-7 items in the top-level menu. Use dropdowns for subcategories. Too many items overwhelm visitors; too few hide important categories. Test by asking someone unfamiliar with your store to find a product using the navigation.' },
-      { q: 'Should I add a search bar to my store?', a: 'Absolutely. Search users convert 2-3x higher than browse-only visitors because they have specific purchase intent. Make the search bar prominent in the header and ensure it handles common misspellings and product attributes.' },
-      { q: 'How should I organize product categories?', a: 'Organize based on how customers shop, not internal inventory structure. Group by use case (workwear, casual, festive), audience (women, men, kids) or product type. Test your structure by asking potential customers how they would look for specific products.' },
+      {
+        q: 'How many items should be in the main navigation menu?',
+        a: '5-7 items in the top-level menu. Use dropdowns for subcategories. Too many items overwhelm visitors; too few hide important categories. Test by asking someone unfamiliar with your store to find a product using the navigation.',
+      },
+      {
+        q: 'Should I add a search bar to my store?',
+        a: 'Absolutely. Search users convert 2-3x higher than browse-only visitors because they have specific purchase intent. Make the search bar prominent in the header and ensure it handles common misspellings and product attributes.',
+      },
+      {
+        q: 'How should I organize product categories?',
+        a: 'Organize based on how customers shop, not internal inventory structure. Group by use case (workwear, casual, festive), audience (women, men, kids) or product type. Test your structure by asking potential customers how they would look for specific products.',
+      },
     ],
-    related: ['ecommerce-website-design-tips', 'mobile-optimization-online-store', 'collection-page-optimization-ecommerce'],
+    related: [
+      'ecommerce-website-design-tips',
+      'mobile-optimization-online-store',
+      'collection-page-optimization-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'collection-page-optimization-ecommerce',
     title: 'Optimizing Collection Pages for Ecommerce: Layout, Filters and SEO',
-    description: 'Make your collection (category) pages convert better with optimized layout, smart filtering, compelling copy and proper SEO.',
+    description:
+      'Make your collection (category) pages convert better with optimized layout, smart filtering, compelling copy and proper SEO.',
     category: 'Store setup',
     photo: 'boutique-interior',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Collection pages are where browsing turns into buying. This guide covers layout optimization, effective filtering, SEO best practices and conversion tips for ecommerce category pages.',
+    summary:
+      'Collection pages are where browsing turns into buying. This guide covers layout optimization, effective filtering, SEO best practices and conversion tips for ecommerce category pages.',
     takeaways: [
       'Collection pages often get more search traffic than individual product pages  --  optimize them for SEO.',
       'Show 12-24 products per page with quick-view or quick-add functionality.',
@@ -333,22 +410,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'How many products should a collection page show?', a: '12-24 products before requiring pagination or "Load More." This balances content richness with page load speed. For large collections (100+ products), filters and sorting become essential so customers can narrow down their options.' },
-      { q: 'Should I write descriptions for every collection?', a: 'Yes. A unique 2-3 sentence description per collection improves SEO significantly. It helps Google understand the page and ranks you for category-level searches. It also helps customers understand what they will find in the collection.' },
-      { q: 'How important are product filters for conversions?', a: 'Very important for collections with more than 12 products. Filters reduce browsing time and help customers find what they want. Stores with effective filtering see 20-30% higher conversion rates on collection pages versus those without.' },
+      {
+        q: 'How many products should a collection page show?',
+        a: '12-24 products before requiring pagination or "Load More." This balances content richness with page load speed. For large collections (100+ products), filters and sorting become essential so customers can narrow down their options.',
+      },
+      {
+        q: 'Should I write descriptions for every collection?',
+        a: 'Yes. A unique 2-3 sentence description per collection improves SEO significantly. It helps Google understand the page and ranks you for category-level searches. It also helps customers understand what they will find in the collection.',
+      },
+      {
+        q: 'How important are product filters for conversions?',
+        a: 'Very important for collections with more than 12 products. Filters reduce browsing time and help customers find what they want. Stores with effective filtering see 20-30% higher conversion rates on collection pages versus those without.',
+      },
     ],
-    related: ['store-navigation-ux-ecommerce', 'product-page-seo-checklist', 'ecommerce-website-design-tips'],
+    related: [
+      'store-navigation-ux-ecommerce',
+      'product-page-seo-checklist',
+      'ecommerce-website-design-tips',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'checkout-optimization-india',
     title: 'Reducing Checkout Abandonment for Indian Online Stores',
-    description: 'Fix the leaks in your checkout funnel. Practical optimization tips to reduce abandonment and increase completed orders on Indian ecommerce stores.',
+    description:
+      'Fix the leaks in your checkout funnel. Practical optimization tips to reduce abandonment and increase completed orders on Indian ecommerce stores.',
     category: 'Store setup',
     photo: 'card-payment',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Indian ecommerce stores see 70-80% checkout abandonment. This guide identifies the top abandonment causes and provides actionable fixes to increase your checkout completion rate.',
+    summary:
+      'Indian ecommerce stores see 70-80% checkout abandonment. This guide identifies the top abandonment causes and provides actionable fixes to increase your checkout completion rate.',
     takeaways: [
       'Unexpected costs (shipping, taxes) are the top reason for checkout abandonment in India.',
       'Guest checkout and UPI payment reduce friction for first-time buyers.',
@@ -389,22 +481,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'What is a good checkout completion rate?', a: '25-35% is average for Indian ecommerce. Well-optimized stores achieve 35-45%. If your rate is below 20%, major friction points exist. Focus on the top abandonment reasons: unexpected costs, mandatory registration and missing payment methods.' },
-      { q: 'Should I offer cash on delivery?', a: 'COD increases conversion by 20-30% but also increases RTO rates (15-25%). Offer COD selectively: verified pin codes, orders below a certain value, or for returning customers only. Charge a small COD fee (Rs 30-50) to discourage casual orders.' },
-      { q: 'How do I reduce payment failures at checkout?', a: 'Offer multiple payment options (UPI, cards, net banking, wallets, COD). If one method fails, the customer should easily switch to another. Use a reliable payment gateway with high uptime. Show clear error messages that help customers resolve the issue.' },
+      {
+        q: 'What is a good checkout completion rate?',
+        a: '25-35% is average for Indian ecommerce. Well-optimized stores achieve 35-45%. If your rate is below 20%, major friction points exist. Focus on the top abandonment reasons: unexpected costs, mandatory registration and missing payment methods.',
+      },
+      {
+        q: 'Should I offer cash on delivery?',
+        a: 'COD increases conversion by 20-30% but also increases RTO rates (15-25%). Offer COD selectively: verified pin codes, orders below a certain value, or for returning customers only. Charge a small COD fee (Rs 30-50) to discourage casual orders.',
+      },
+      {
+        q: 'How do I reduce payment failures at checkout?',
+        a: 'Offer multiple payment options (UPI, cards, net banking, wallets, COD). If one method fails, the customer should easily switch to another. Use a reliable payment gateway with high uptime. Show clear error messages that help customers resolve the issue.',
+      },
     ],
-    related: ['accept-upi-payments-website', 'mobile-optimization-online-store', 'cod-orders-rto-checklist'],
+    related: [
+      'accept-upi-payments-website',
+      'mobile-optimization-online-store',
+      'cod-orders-rto-checklist',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'trust-signals-ecommerce-india',
     title: 'Building Trust on Your Indian Online Store: Signals That Convert Skeptical Shoppers',
-    description: 'Add trust signals that convince first-time visitors to buy from your Indian online store. Covers reviews, security badges, policies and social proof.',
+    description:
+      'Add trust signals that convince first-time visitors to buy from your Indian online store. Covers reviews, security badges, policies and social proof.',
     category: 'Store setup',
     photo: 'checkout-counter',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'Indian shoppers are skeptical of unknown online stores. This guide covers the trust signals that convert hesitant first-time visitors into confident buyers.',
+    summary:
+      'Indian shoppers are skeptical of unknown online stores. This guide covers the trust signals that convert hesitant first-time visitors into confident buyers.',
     takeaways: [
       'Customer reviews with photos are the most powerful trust signal for Indian ecommerce.',
       'Display your GST number, business address and contact details prominently  --  legitimacy builds trust.',
@@ -445,22 +552,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'What are the most important trust signals for Indian ecommerce?', a: 'Customer reviews with photos, visible GST number and business address, clear return policy on product pages, secure checkout indicators and responsive customer service (WhatsApp). These cover the main concerns: product quality, business legitimacy, return safety, payment security and support access.' },
-      { q: 'How do I get my first reviews without any sales?', a: 'Start by sending products to 10-15 people (friends, family, early supporters) in exchange for honest reviews. Be transparent about these being early reviews. As real orders come in, build an automated review request flow.' },
-      { q: 'Does displaying the GST number really help conversions?', a: 'Yes. Indian shoppers associate GST registration with legitimate businesses. It signals that you are a real, tax-compliant company. Display it in the footer alongside your business name and address.' },
+      {
+        q: 'What are the most important trust signals for Indian ecommerce?',
+        a: 'Customer reviews with photos, visible GST number and business address, clear return policy on product pages, secure checkout indicators and responsive customer service (WhatsApp). These cover the main concerns: product quality, business legitimacy, return safety, payment security and support access.',
+      },
+      {
+        q: 'How do I get my first reviews without any sales?',
+        a: 'Start by sending products to 10-15 people (friends, family, early supporters) in exchange for honest reviews. Be transparent about these being early reviews. As real orders come in, build an automated review request flow.',
+      },
+      {
+        q: 'Does displaying the GST number really help conversions?',
+        a: 'Yes. Indian shoppers associate GST registration with legitimate businesses. It signals that you are a real, tax-compliant company. Display it in the footer alongside your business name and address.',
+      },
     ],
-    related: ['ecommerce-website-design-tips', 'checkout-optimization-india', 'about-page-contact-page-ecommerce'],
+    related: [
+      'ecommerce-website-design-tips',
+      'checkout-optimization-india',
+      'about-page-contact-page-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'ecommerce-copywriting-guide',
     title: 'Ecommerce Copywriting Guide: Words That Sell for Indian Online Stores',
-    description: 'Write compelling copy for your Indian online store: headlines, CTAs, emails, ad copy and microcopy that drives action.',
+    description:
+      'Write compelling copy for your Indian online store: headlines, CTAs, emails, ad copy and microcopy that drives action.',
     category: 'Store setup',
     photo: 'laptop-shop-counter',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'The right words at the right moment turn browsers into buyers. This guide covers copywriting for every part of your Indian online store, from headlines to checkout microcopy.',
+    summary:
+      'The right words at the right moment turn browsers into buyers. This guide covers copywriting for every part of your Indian online store, from headlines to checkout microcopy.',
     takeaways: [
       'Write for the customer, not about yourself. "Get soft skin" beats "We use premium ingredients."',
       'Every piece of copy should have one clear action. Tell the reader exactly what to do next.',
@@ -501,22 +623,37 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
-      { q: 'Should I write store copy in English or Hindi?', a: 'Match your audience. Urban pan-India audiences respond well to English. Regional audiences prefer Hindi or local languages. Some brands use Hinglish (casual mix) effectively for a relatable, friendly tone. Test both and measure engagement.' },
-      { q: 'How important are product descriptions for SEO?', a: 'Very important. Product descriptions are the primary text Google uses to understand and rank your product pages. Unique, keyword-rich descriptions help your products appear in relevant searches. Never use manufacturer descriptions verbatim  --  write unique copy.' },
-      { q: 'What is the ideal length for email marketing copy?', a: 'For promotional emails: 50-100 words with one clear CTA. For newsletters: 150-300 words with 2-3 sections. For abandoned cart emails: 30-50 words reminding them what they left. Mobile readers skim, so shorter is better with a clear action.' },
+      {
+        q: 'Should I write store copy in English or Hindi?',
+        a: 'Match your audience. Urban pan-India audiences respond well to English. Regional audiences prefer Hindi or local languages. Some brands use Hinglish (casual mix) effectively for a relatable, friendly tone. Test both and measure engagement.',
+      },
+      {
+        q: 'How important are product descriptions for SEO?',
+        a: 'Very important. Product descriptions are the primary text Google uses to understand and rank your product pages. Unique, keyword-rich descriptions help your products appear in relevant searches. Never use manufacturer descriptions verbatim  --  write unique copy.',
+      },
+      {
+        q: 'What is the ideal length for email marketing copy?',
+        a: 'For promotional emails: 50-100 words with one clear CTA. For newsletters: 150-300 words with 2-3 sections. For abandoned cart emails: 30-50 words reminding them what they left. Mobile readers skim, so shorter is better with a clear action.',
+      },
     ],
-    related: ['how-to-write-product-descriptions', 'email-marketing-ecommerce-india', 'ecommerce-branding-guide-india'],
+    related: [
+      'how-to-write-product-descriptions',
+      'email-marketing-ecommerce-india',
+      'ecommerce-branding-guide-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'about-page-contact-page-ecommerce',
     title: 'Creating Effective About and Contact Pages for Your Online Store',
-    description: 'Build about and contact pages that build trust and answer customer questions. Practical guide with examples for Indian ecommerce stores.',
+    description:
+      'Build about and contact pages that build trust and answer customer questions. Practical guide with examples for Indian ecommerce stores.',
     category: 'Store setup',
     photo: 'team-planning',
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
-    summary: 'About and contact pages are among the most visited pages on ecommerce stores. This guide covers what to include and how to structure these trust-building pages.',
+    summary:
+      'About and contact pages are among the most visited pages on ecommerce stores. This guide covers what to include and how to structure these trust-building pages.',
     takeaways: [
       'Your About page is a trust page. Tell your story, show your team and explain why you exist.',
       'The Contact page should offer multiple ways to reach you  --  WhatsApp, email, phone and a form.',
@@ -551,17 +688,30 @@ export const STORE_SETUP_ARTICLES: MarketingArticle[] = [
         id: 'seo-benefit',
         title: 'SEO value of About and Contact pages',
         paragraphs: [
-          'Google\'s E-E-A-T guidelines (Experience, Expertise, Authoritativeness, Trustworthiness) consider About pages when evaluating site quality. A detailed About page with real people, real credentials and a real address signals trustworthiness to both Google and visitors.',
+          "Google's E-E-A-T guidelines (Experience, Expertise, Authoritativeness, Trustworthiness) consider About pages when evaluating site quality. A detailed About page with real people, real credentials and a real address signals trustworthiness to both Google and visitors.",
           'Include your brand name, location and industry naturally in the About page text. For local SEO, mention the city and state where your business operates. The Contact page address helps Google associate your business with a physical location, improving local search visibility.',
         ],
       },
     ],
     faqs: [
-      { q: 'Is an About page important for an online store?', a: 'Yes. The About page is typically the 2nd or 3rd most visited page on ecommerce stores. It is where skeptical visitors go to evaluate whether your business is legitimate and trustworthy. A missing or thin About page costs you conversions.' },
-      { q: 'What contact methods should an Indian store offer?', a: 'At minimum: WhatsApp (most preferred), email and a contact form. Phone support is a plus. Display business hours and expected response times for each channel. Physical address and GST number are legally required and build trust.' },
-      { q: 'Should I show my face on the About page?', a: 'Yes, if you are comfortable. A founder photo or team photo adds a human element that builds trust. Even a simple professional headshot is better than a faceless brand. If privacy is a concern, a team photo where individuals are less identifiable works too.' },
+      {
+        q: 'Is an About page important for an online store?',
+        a: 'Yes. The About page is typically the 2nd or 3rd most visited page on ecommerce stores. It is where skeptical visitors go to evaluate whether your business is legitimate and trustworthy. A missing or thin About page costs you conversions.',
+      },
+      {
+        q: 'What contact methods should an Indian store offer?',
+        a: 'At minimum: WhatsApp (most preferred), email and a contact form. Phone support is a plus. Display business hours and expected response times for each channel. Physical address and GST number are legally required and build trust.',
+      },
+      {
+        q: 'Should I show my face on the About page?',
+        a: 'Yes, if you are comfortable. A founder photo or team photo adds a human element that builds trust. Even a simple professional headshot is better than a faceless brand. If privacy is a concern, a team photo where individuals are less identifiable works too.',
+      },
     ],
-    related: ['trust-signals-ecommerce-india', 'ecommerce-branding-guide-india', 'ecommerce-website-design-tips'],
+    related: [
+      'trust-signals-ecommerce-india',
+      'ecommerce-branding-guide-india',
+      'ecommerce-website-design-tips',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 ];

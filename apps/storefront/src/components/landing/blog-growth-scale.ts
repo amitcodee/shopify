@@ -105,7 +105,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
       'Most ecommerce store owners in India look at revenue and orders and stop there. The store owners who grow consistently are those who understand where their customers come from, why they leave without buying and what brings them back. Analytics is not about collecting data; it is about making better decisions faster.',
     takeaways: [
       'Focus on conversion rate, repeat purchase rate and contribution margin before anything else.',
-      'Set up Google Analytics 4 and your store\'s built-in dashboard from day one.',
+      "Set up Google Analytics 4 and your store's built-in dashboard from day one.",
       'Review your analytics weekly, not daily, to spot trends rather than reacting to noise.',
     ],
     sections: [
@@ -133,7 +133,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
         title: '3. Tools and setup for Indian ecommerce analytics',
         paragraphs: [
           'Google Analytics 4 (GA4) is free and powerful. Install it on day one and configure ecommerce tracking so purchases are attributed to the correct source. Many Indian store owners skip this setup and later have no data to inform decisions. The setup takes about an hour and pays dividends for years.',
-          'Your store\'s built-in analytics dashboard covers order-level data that Google Analytics cannot see, such as product performance, discount code usage and customer lifetime value. Use both in parallel. Store analytics tells you what happened; GA4 tells you where customers came from and what they did before buying.',
+          "Your store's built-in analytics dashboard covers order-level data that Google Analytics cannot see, such as product performance, discount code usage and customer lifetime value. Use both in parallel. Store analytics tells you what happened; GA4 tells you where customers came from and what they did before buying.",
           'Meta Business Manager and Google Ads both have conversion tracking that must be configured correctly. If your pixels are not firing accurately, your ad platform will optimize for the wrong signals and your ROAS calculations will be wrong. Verify your pixel events using the Meta Pixel Helper and Google Tag Assistant before spending significant budget.',
         ],
       },
@@ -277,7 +277,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
       },
       {
         id: 'whatsapp-recovery',
-        title: '2. WhatsApp cart recovery: India\'s most effective channel',
+        title: "2. WhatsApp cart recovery: India's most effective channel",
         paragraphs: [
           'WhatsApp Business API allows you to send structured recovery messages to customers who have shared their phone number. Open rates on WhatsApp messages in India exceed ninety percent, compared to twenty to thirty percent for email. For ecommerce, this makes WhatsApp recovery far more effective per send than any other channel.',
           'Your first WhatsApp recovery message should go out within one hour of abandonment and should be purely helpful, not pushy. Remind the customer what they left behind, confirm it is still in stock and offer to answer any questions. Include a direct link back to their cart. Keep the message short and conversational in tone.',
@@ -290,7 +290,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           'Email recovery works best for customers who have previously purchased from you and whose email is confirmed. Cold recovery emails from new visitors have low open rates in India but are still worth sending as a secondary channel. Use a subject line that is specific, such as the product name, rather than generic phrases like "You left something behind".',
           'A three-email sequence works well: the first sent within one hour (helpful reminder), the second at twenty-four hours (social proof and urgency if stock is limited) and the third at seventy-two hours (optional small incentive). Stop after three emails; more than that damages your sender reputation and annoys customers.',
-          'Personalization dramatically improves email recovery rates. Use the customer\'s first name, show the exact product image and price they left behind and include their estimated delivery date to their pin code if you can calculate it. Generic recovery emails feel like spam; personalized ones feel like customer service.',
+          "Personalization dramatically improves email recovery rates. Use the customer's first name, show the exact product image and price they left behind and include their estimated delivery date to their pin code if you can calculate it. Generic recovery emails feel like spam; personalized ones feel like customer service.",
         ],
       },
       {
@@ -319,7 +319,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Is it legal to send WhatsApp recovery messages in India?',
-        a: 'You can send recovery messages to customers who have shared their phone number and opted into communications. Using the official WhatsApp Business API through approved partners keeps you within WhatsApp\'s terms of service. Sending unsolicited bulk messages through unofficial methods risks your account being banned.',
+        a: "You can send recovery messages to customers who have shared their phone number and opted into communications. Using the official WhatsApp Business API through approved partners keeps you within WhatsApp's terms of service. Sending unsolicited bulk messages through unofficial methods risks your account being banned.",
       },
       {
         q: 'Should I always offer a discount for cart recovery?',
@@ -424,7 +424,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Hiring too early wastes cash. Hiring too late means the founder spends all their time on operations instead of growth. For Indian ecommerce businesses, the right first hires depend on where the founder\'s time is least well spent. Usually that is customer support and order fulfillment, leaving the founder free to focus on buying, marketing and product.',
+      "Hiring too early wastes cash. Hiring too late means the founder spends all their time on operations instead of growth. For Indian ecommerce businesses, the right first hires depend on where the founder's time is least well spent. Usually that is customer support and order fulfillment, leaving the founder free to focus on buying, marketing and product.",
     takeaways: [
       'Your first hire should take over the tasks that consume your time but do not require your judgment.',
       'Write down every task you do before hiring so you can build a clear job description.',
@@ -504,7 +504,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
     takeaways: [
       'Start with one additional channel and do it well before adding more.',
       'Keep pricing consistent across channels to avoid customer trust issues.',
-      'Use your own store\'s data to decide which channels are worth the operational overhead.',
+      "Use your own store's data to decide which channels are worth the operational overhead.",
     ],
     sections: [
       {
@@ -521,7 +521,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
         title: '2. Marketplace pros, cons and what to expect',
         paragraphs: [
           'The main advantage of marketplaces is built-in trust. Indian shoppers who are hesitant to buy from an unknown website will buy without hesitation from Amazon or Flipkart. If you are selling a product category where brand trust is not established, marketplaces lower the barrier to that first transaction. Some brands use marketplace sales to gather reviews, then point those customers to their own store.',
-          'The main disadvantages are fees, competition and lack of customer data. You do not get the customer\'s email address or phone number from most marketplace orders. You cannot control the unboxing experience. You are competing on price with dozens of other sellers. Marketplaces are good for revenue but bad for building the customer relationships that drive long-term brand value.',
+          "The main disadvantages are fees, competition and lack of customer data. You do not get the customer's email address or phone number from most marketplace orders. You cannot control the unboxing experience. You are competing on price with dozens of other sellers. Marketplaces are good for revenue but bad for building the customer relationships that drive long-term brand value.",
           'Fulfillment by Amazon (FBA) and Flipkart Advantage require you to send inventory to their warehouses. This locks up capital in stock you cannot easily move and means you are paying storage fees on slow-moving items. Many Indian sellers find that seller-fulfilled marketplace orders (where you ship from your own location) offer better economics until you have strong sales velocity on specific SKUs.',
         ],
       },
@@ -605,7 +605,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
         id: 'vernacular-commerce',
         title: '3. Vernacular and regional language commerce',
         paragraphs: [
-          'More than half of India\'s internet users prefer content in their regional language. As smartphone penetration deepens in non-metro markets, the proportion of vernacular-first shoppers will only grow. Brands that offer Hindi, Tamil, Telugu, Kannada, Bengali or Marathi product descriptions and customer support will convert and retain these shoppers far better than English-only brands.',
+          "More than half of India's internet users prefer content in their regional language. As smartphone penetration deepens in non-metro markets, the proportion of vernacular-first shoppers will only grow. Brands that offer Hindi, Tamil, Telugu, Kannada, Bengali or Marathi product descriptions and customer support will convert and retain these shoppers far better than English-only brands.",
           'AI-powered translation tools have dramatically reduced the cost of creating multilingual content. What previously required specialized teams can now be achieved with AI-assisted translation and regional reviewers. The investment in vernacular content is modest relative to the audience it unlocks.',
           'Customer support in regional languages is equally important. A shopper who contacted support in Hindi and received a reply in English will feel their query was not genuinely heard. Train your support team for the languages most relevant to your customer geography and use regional language WhatsApp templates where possible.',
         ],
@@ -663,7 +663,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
     summary:
       'Indian D2C brands that succeed long-term are those that stand for something specific, communicate it consistently and build communities around shared values. The technical infrastructure of an online store is table stakes; what separates successful brands is clarity of purpose and the courage to serve a specific audience better than anyone else.',
     takeaways: [
-      'Define your brand\'s point of view before designing anything.',
+      "Define your brand's point of view before designing anything.",
       'Your brand story is your most durable competitive advantage in a price-competitive market.',
       'Build community around your category, not just your products.',
     ],
@@ -746,7 +746,7 @@ export const GROWTH_SCALE_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Most Indian ecommerce businesses fail not because of bad products but because of avoidable operational and strategic mistakes. The pattern is consistent: scaling marketing before fixing fulfillment, ignoring unit economics until the problem is severe and copying tactics without understanding whether they apply to their specific category and customer. Learning from others\' mistakes is the fastest education available.',
+      "Most Indian ecommerce businesses fail not because of bad products but because of avoidable operational and strategic mistakes. The pattern is consistent: scaling marketing before fixing fulfillment, ignoring unit economics until the problem is severe and copying tactics without understanding whether they apply to their specific category and customer. Learning from others' mistakes is the fastest education available.",
     takeaways: [
       'Fix your unit economics before scaling ad spend; more volume amplifies losses.',
       'Do not neglect post-purchase communication; it is your cheapest retention tool.',

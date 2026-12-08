@@ -493,7 +493,7 @@ export class PlatformAdminService {
           subscription: { include: { plan: true } },
           paymentAccount: { select: { status: true } },
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
       }),
@@ -1113,7 +1113,7 @@ export class PlatformAdminService {
       this.db.user.findMany({
         where,
         include: { _count: { select: { memberships: true } } },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -1166,7 +1166,7 @@ export class PlatformAdminService {
   async auditLog(page: number, pageSize: number): Promise<Paginated<PlatformAuditEntry>> {
     const [rows, total] = await Promise.all([
       this.db.platformAuditLog.findMany({
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),

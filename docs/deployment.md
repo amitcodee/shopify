@@ -204,10 +204,23 @@ statements slower than 1 s and lock waits; tuning flags are in the `postgres` se
 **Backups:** the `backup` service runs `pg_dump --format=custom` at start and then every 24 hours
 into the `backups` volume, keeping `BACKUP_KEEP_DAYS` (14) days; its health check fails when the
 newest dump is over 26 hours old. Copy the volume off the server (object storage) as well: a
-backup on the same disk does not survive losing the disk. Restore:
+backup on the same disk does not survive losing the disk.
+
+**Restore** into a fresh database owned by `shop_owner`, then swap it in. Restoring over the live
+database as `postgres` with `--clean --no-owner` leaves every table owned by `postgres`, and the
+next `prisma migrate deploy` (run as `shop_owner`) then fails with "must be owner of table".
 
 ```sh
-docker compose exec -T postgres pg_restore -U postgres -d shop --clean --if-exists --no-owner < shop-<time>.dump
+docker compose stop api worker                       # nothing may write during the restore
+docker compose exec -T postgres psql -U postgres -c 'CREATE DATABASE shop_restore OWNER shop_owner;'
+docker compose exec -T postgres pg_restore -U postgres --role=shop_owner --no-owner   --exit-on-error -d shop_restore < shop-<time>.dump
+# Check: every table owned by shop_owner, row counts look right.
+docker compose exec -T postgres psql -U postgres -d shop_restore -Atc   "SELECT DISTINCT tableowner FROM pg_tables WHERE schemaname = 'public';"
+docker compose exec -T postgres psql -U postgres -c 'ALTER DATABASE shop RENAME TO shop_old;'
+docker compose exec -T postgres psql -U postgres -c 'ALTER DATABASE shop_restore RENAME TO shop;'
+docker compose start api worker
 ```
 
-Rehearse a restore into a scratch database before relying on it.
+Drop `shop_old` only once the restored site is confirmed. Data written after the dump is lost
+(RPO up to 24 hours with the daily backup). Drilled locally on 2026-12-08 (restore, owners,
+RLS, grants, `migrate deploy`); rehearse the full swap on a scratch server too (audit REL-01).

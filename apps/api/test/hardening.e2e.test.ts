@@ -295,6 +295,11 @@ describe('Phase 8 hardening', () => {
       });
       expect(exported.body.customer.orders).toHaveLength(1);
       expect(JSON.stringify(exported.body)).not.toContain('passwordHash');
+      // Internal keys are not personal data (audit API-07).
+      for (const key of ['accessTokenHash', 'checkoutKey', 'idempotencyKey']) {
+        expect(JSON.stringify(exported.body)).not.toContain(key);
+      }
+      expect(exported.body.customer.orders[0]).toHaveProperty('lines');
 
       // Staff who may edit customers but not read orders get the profile without the orders.
       const staff = await merchantWithStore(ctx);
@@ -370,6 +375,19 @@ describe('Phase 8 hardening', () => {
       const result = await ctx.app.get(MaintenanceService).cleanup();
       expect(result.sessions).toBeGreaterThanOrEqual(1);
       expect(await ctx.platform.session.count({ where: { userId: session.user.id } })).toBe(0);
+    });
+
+    // OBS-03: messages that give up after all retries raise an alert, once per new failure.
+    it('alerts when outbox messages fail after all retries', async () => {
+      const maintenance = ctx.app.get(MaintenanceService);
+      await ctx.owner.outboxMessage.deleteMany({ where: { status: 'FAILED' } });
+      expect(await maintenance.checkFailedOutbox()).toBe(0);
+      await ctx.owner.outboxMessage.create({
+        data: { type: 'email.test', payload: {}, status: 'FAILED', lastError: 'smtp down' },
+      });
+      await expect(maintenance.checkFailedOutbox()).rejects.toThrow(/1 outbox message\(s\) failed/);
+      // The same failure is not reported again.
+      expect(await maintenance.checkFailedOutbox()).toBe(1);
     });
   });
 });

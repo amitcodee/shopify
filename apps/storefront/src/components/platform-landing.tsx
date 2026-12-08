@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the root layout picks the marketing page from the request path, so links between marketing pages must be full page loads, not client navigations. */
+import { BRAND } from '@repo/contracts';
 import type { ReactNode } from 'react';
 import { breadcrumbs, jsonLd, marketingWebPage, siteGraph, softwareApplication } from '@/lib/seo';
 import { marketingPageInfo } from './landing/search-content';
@@ -67,6 +68,8 @@ export function PlatformNotFound() {
       aria-labelledby="platform-not-found-title"
       className="relative isolate overflow-hidden bg-mk-subtle px-5 py-20 sm:px-8 sm:py-28 lg:py-36"
     >
+      {/* Unknown paths get no title from the layout's metadata; React hoists this into <head>. */}
+      <title>{`Page not found | ${BRAND.name}`}</title>
       <div
         aria-hidden="true"
         className="absolute -top-32 -right-24 -z-10 size-[28rem] rounded-full bg-mk-accent/10 blur-3xl"

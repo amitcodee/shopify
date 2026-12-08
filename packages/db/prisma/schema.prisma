@@ -792,6 +792,7 @@ model DraftOrder {
   @@unique([storeId, number])
   @@index([storeId, status, createdAt])
   @@index([orderId])
+  @@index([customerId])
 }
 
 model Order {
@@ -869,7 +870,10 @@ model Order {
   @@index([status, expiresAt])
   @@index([storeId, customerId])
   @@index([storeId, paidAt])
+  /// Checkout's unpaid-orders-per-email cap counts by exact email (audit DB-02).
+  @@index([storeId, email])
   @@index([status, recoveryStatus, createdAt])
+  @@index([giftCardId])
 }
 
 enum RecoveryStatus {
@@ -1007,6 +1011,7 @@ model GiftCard {
   @@unique([storeId, id])
   @@unique([storeId, codeHash])
   @@index([storeId, createdAt])
+  @@index([customerId])
 }
 
 /// Append-only balance history of a gift card.
@@ -1098,6 +1103,7 @@ model Dispute {
   @@unique([provider, providerDisputeId])
   @@index([storeId, status])
   @@index([orderId])
+  @@index([paymentId])
 }
 
 enum PaymentAccountStatus {
@@ -1180,23 +1186,28 @@ enum RefundStatus {
 }
 
 model Refund {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  storeId     String       @db.Uuid
-  orderId     String       @db.Uuid
-  paymentId   String       @db.Uuid
-  amount      Int
-  reason      String?
-  status      RefundStatus @default(PENDING)
-  providerRef String?
-  actorUserId String?      @db.Uuid
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id             String       @id @default(uuid(7)) @db.Uuid
+  storeId        String       @db.Uuid
+  orderId        String       @db.Uuid
+  paymentId      String       @db.Uuid
+  amount         Int
+  reason         String?
+  status         RefundStatus @default(PENDING)
+  providerRef    String?
+  actorUserId    String?      @db.Uuid
+  /// The admin's idempotency key: one refund per key and payment (audit API-08). Cleared on
+  /// rows that FAILED so the same key can try again.
+  idempotencyKey String?      @db.Uuid
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   order   Order   @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
   payment Payment @relation(fields: [storeId, paymentId], references: [storeId, id], onDelete: Cascade)
 
+  @@unique([orderId, paymentId, idempotencyKey])
   @@index([orderId])
   @@index([storeId, createdAt])
+  @@index([paymentId])
 }
 
 model Fulfillment {
@@ -1443,6 +1454,8 @@ model Subscription {
   store    Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
   plan     Plan              @relation(fields: [planId], references: [id])
   invoices PlatformInvoice[]
+
+  @@index([planId])
 }
 
 enum InvoiceStatus {
@@ -1468,6 +1481,7 @@ model PlatformInvoice {
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
 
   @@index([storeId, createdAt])
+  @@index([subscriptionId])
 }
 
 /// A premium template style bought by a store (one-time). Kept after the store is erased (tax
@@ -1546,6 +1560,7 @@ model ApiToken {
   createdBy User  @relation(fields: [createdById], references: [id])
 
   @@index([storeId, createdAt])
+  @@index([createdById])
 }
 
 /// Outbound webhook: POSTs signed JSON to a merchant URL when a topic's event happens.
@@ -1762,6 +1777,7 @@ model PurchaseOrder {
   @@unique([storeId, number])
   @@index([storeId, status, createdAt])
   @@index([storeId, supplierId])
+  @@index([locationId])
 }
 
 model PurchaseOrderLine {
@@ -1947,6 +1963,7 @@ model SupportTicket {
   @@index([storeId, lastMessageAt])
   @@index([status, lastMessageAt])
   @@index([assignedToId, status])
+  @@index([openedById])
 }
 
 model SupportTicketMessage {
@@ -1965,6 +1982,7 @@ model SupportTicketMessage {
   attachments SupportTicketAttachment[]
 
   @@index([ticketId, createdAt])
+  @@index([authorId])
 }
 
 /// A file on a ticket message, stored privately under `stores/<storeId>/support/` and served

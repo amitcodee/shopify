@@ -42,7 +42,7 @@ export class AuditService {
       Promise.all([
         tx.auditLog.findMany({
           where: { storeId },
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
         }),

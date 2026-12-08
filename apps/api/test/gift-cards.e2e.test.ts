@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMAIL_SENDER, type MemoryEmailSender } from '../src/email/email.js';
 import { OrderLifecycle } from '../src/orders/order-lifecycle.service.js';
 import { OutboxProcessor } from '../src/outbox/outbox.service.js';
+import { PAYMENT_PROVIDERS, type PaymentProvider } from '../src/payments/payment-provider.js';
 import {
   createTestApp,
   merchantWithStore,
@@ -136,13 +137,21 @@ describe('Gift cards', () => {
       .expect(200);
     expect(paid.body).toMatchObject({ financialStatus: 'PAID', giftCardAmount: 2000 });
 
-    // Refunds go back to the card payment first, then to the gift card.
+    // Refunds go back to the card payment first, then to the gift card: the provider is
+    // asked only for the card's share, never for the whole refund.
+    const mock = (ctx.app as INestApplication)
+      .get<Map<string, PaymentProvider>>(PAYMENT_PROVIDERS)
+      .get(card!.provider)!;
+    const providerRefund = vi.spyOn(mock, 'refund');
     await ctx
       .http()
       .post(`${s.admin}/orders/${order.id}/refunds`)
       .set(s.merchant.auth)
       .send({ amount: 1500 })
       .expect(201);
+    expect(providerRefund).toHaveBeenCalledOnce();
+    expect(providerRefund.mock.calls[0]![0]).toMatchObject({ amount: 1000 });
+    providerRefund.mockRestore();
     const detail = await balance(s, issued.body.id);
     expect(detail.balance).toBe(500);
     expect(

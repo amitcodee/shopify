@@ -108,6 +108,8 @@ const envSchema = z
     ANTHROPIC_API_KEY: z.string().min(10).optional(),
     /** Claude model for the AI design assistant. */
     THEME_AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
+    /** Ask AI calls a store may make per day on the platform's key (its own model is not capped). */
+    THEME_AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(10_000).default(30),
     /** Shared HMAC secret proving storefront requests come from our storefront server. */
     STOREFRONT_SHARED_SECRET: z.string().min(32),
     /** Root domain whose subdomains are stores (port ignored), e.g. "localhost" or "myshops.example". */
@@ -200,6 +202,8 @@ const envSchema = z
       .pipe(z.array(z.string().min(32))),
     /** Let webhooks reach private/loopback addresses (default: only outside production). */
     WEBHOOK_ALLOW_PRIVATE_URLS: z.enum(['true', 'false']).optional(),
+    /** One JSON access-log line per request (default: on, except under test). */
+    ACCESS_LOG: z.enum(['true', 'false']).optional(),
     /** Require platform admins to use two-factor authentication (default: on in production). */
     REQUIRE_PLATFORM_2FA: z.enum(['true', 'false']).optional(),
     /** Serve the OpenAPI reference at /api/docs (default: on; "false" hides it). */
@@ -372,6 +376,10 @@ export function allowPrivateWebhooks(env: Env): boolean {
   return env.WEBHOOK_ALLOW_PRIVATE_URLS
     ? env.WEBHOOK_ALLOW_PRIVATE_URLS === 'true'
     : env.NODE_ENV !== 'production';
+}
+
+export function accessLogEnabled(env: Env): boolean {
+  return env.ACCESS_LOG ? env.ACCESS_LOG === 'true' : env.NODE_ENV !== 'test';
 }
 
 export function requirePlatform2fa(env: Env): boolean {

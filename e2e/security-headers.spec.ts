@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { ADMIN_URL, createStore, signUp, storefrontUrl } from './helpers';
+import { ADMIN_URL, createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 function watchCsp(page: Page): string[] {
   const violations: string[] = [];
@@ -29,8 +29,7 @@ test('admin and storefront send a nonce-based CSP and security headers without b
   // Exercise interactive pages (client components, server actions) under the policy.
   await signUp(admin);
   const { subdomain } = await createStore(admin, 'CSP Co');
-  await admin.getByRole('link', { name: 'Products', exact: true }).click();
-  await admin.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(admin);
   await admin.getByLabel('Title', { exact: true }).fill('Lamp');
   await admin.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
   await admin.getByLabel('Price for Default', { exact: true }).fill('10');
@@ -48,4 +47,32 @@ test('admin and storefront send a nonce-based CSP and security headers without b
 
   expect(adminViolations).toEqual([]);
   expect(shopperViolations).toEqual([]);
+});
+
+test('static files are served with nosniff (ZAP 10021)', async ({ request }) => {
+  for (const origin of [ADMIN_URL, 'http://localhost:3210']) {
+    const html = await (
+      await request.get(`${origin}/${origin === ADMIN_URL ? 'login' : ''}`)
+    ).text();
+    const asset = /\/_next\/static\/[^"']+\.(?:js|css)/.exec(html)?.[0];
+    expect(asset, `a static asset on ${origin}`).toBeTruthy();
+    const res = await request.get(`${origin}${asset}`);
+    expect(res.ok()).toBe(true);
+    expect(res.headers()['x-content-type-options']).toBe('nosniff');
+  }
+});
+
+test('the landing email box hands the email over without sending it to a server (ZAP-02)', async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on('request', (r) => requested.push(r.url()));
+  await page.goto('http://localhost:3210/features/online-store');
+  await page.getByPlaceholder('Enter your email').first().fill('zap02@example.com');
+  await page.getByRole('button', { name: 'Start free trial' }).first().click();
+  await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/signup`));
+  await expect(page.getByLabel('Email')).toHaveValue('zap02@example.com');
+  await expect(page).not.toHaveURL(/zap02/);
+  // Fragments never reach the network, so no request carried the address.
+  expect(requested.filter((u) => u.includes('zap02'))).toEqual([]);
 });

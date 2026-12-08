@@ -57,7 +57,7 @@
   --color-mk-dim: #5f6c79;
   --color-mk-accent: #086b20;
   --color-mk-accent-soft: rgb(10 188 38 / 0.1);
-  --color-mk-leaf: #0f8a4f;
+  --color-mk-leaf: #0e8049; /* 4.6:1 on the light panels, 5:1 on white (WCAG AA) */
 }
 
 [data-mode='dark'],

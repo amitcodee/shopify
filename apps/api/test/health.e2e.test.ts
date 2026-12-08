@@ -34,6 +34,22 @@ describe('API over HTTP', () => {
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
   });
 
+  it('answers an oversized or badly encoded body with 4xx, not 500 (API-05)', async () => {
+    const big = await ctx
+      .http()
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ email: 'a@example.com', password: 'x'.repeat(200_000) }))
+      .expect(413);
+    expect(big.headers['content-type']).toMatch(/application\/problem\+json/);
+    await ctx
+      .http()
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json; charset=koi8-r')
+      .send('{}')
+      .expect(415);
+  });
+
   it('returns problem+json for unknown routes', async () => {
     const res = await ctx.http().get('/api/v1/does-not-exist').expect(404);
     expect(res.headers['content-type']).toMatch(/application\/problem\+json/);

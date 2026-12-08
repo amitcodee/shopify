@@ -13,13 +13,26 @@ import { jsonLd, siteUrl } from '@/lib/seo';
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
 
-function ArticleLink({ href, children }: { href: string; children: ReactNode }) {
+function ArticleLink({
+  href,
+  children,
+  onDark = false,
+}: {
+  href: string;
+  children: ReactNode;
+  /** On the inverted (bg-mk-fg) panel, where the accent green lacks contrast. */
+  onDark?: boolean;
+}) {
   const external = href.startsWith('https://') || href.startsWith('http://');
   return (
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-      className="font-medium text-mk-accent underline decoration-mk-accent/40 underline-offset-4 hover:decoration-mk-accent"
+      className={
+        onDark
+          ? 'font-medium text-mk-bg underline decoration-mk-bg/50 underline-offset-4 hover:decoration-mk-bg'
+          : 'font-medium text-mk-accent underline decoration-mk-accent/40 underline-offset-4 hover:decoration-mk-accent'
+      }
     >
       {children}
     </a>
@@ -355,7 +368,9 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                 businesses. Review the product details and current plans to see whether it fits your
                 workflow.
               </p>
-              <ArticleLink href={article.cta.href}>{article.cta.label}</ArticleLink>
+              <ArticleLink href={article.cta.href} onDark>
+                {article.cta.label}
+              </ArticleLink>
             </div>
           </div>
 

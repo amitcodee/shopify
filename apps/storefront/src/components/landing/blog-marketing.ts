@@ -82,7 +82,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Use UTM parameters on all social links and track store sessions, add-to-cart events and orders from each platform. Your store analytics will show revenue attributed to social traffic. Focus on cost per acquisition, not engagement metrics.',
       },
     ],
-    related: ['instagram-selling-guide-online-store', 'whatsapp-business-ecommerce-india', 'first-100-customers-online-store'],
+    related: [
+      'instagram-selling-guide-online-store',
+      'whatsapp-business-ecommerce-india',
+      'first-100-customers-online-store',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -108,7 +112,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         paragraphs: [
           'Your email list is built from real customers and genuinely interested visitors. The checkout is your best list-building moment  --  most customers opt in when buying. Add a newsletter signup to your store footer and use a timed pop-up offering a small discount (5-10% off first order) for new visitors.',
           'Never buy email lists. Purchased lists have low engagement, high bounce rates and can get your sending domain blacklisted. Even 500 real subscribers who bought from you will outperform 50,000 purchased contacts. Focus on quality over quantity.',
-          'Collect at least the customer\'s name and email. Segment by purchase history from day one  --  someone who bought kurtas should get different recommendations than someone who bought phone cases.',
+          "Collect at least the customer's name and email. Segment by purchase history from day one  --  someone who bought kurtas should get different recommendations than someone who bought phone cases.",
         ],
       },
       {
@@ -151,12 +155,16 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Choose based on your list size and budget. Free tiers from popular email platforms work for under 500 subscribers. As you grow, look for tools with ecommerce integrations, automation builders and Indian payment for billing.',
       },
     ],
-    related: ['first-100-customers-online-store', 'customer-retention-ecommerce-india', 'abandoned-cart-recovery-guide'],
+    related: [
+      'first-100-customers-online-store',
+      'customer-retention-ecommerce-india',
+      'abandoned-cart-recovery-guide',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
     slug: 'google-ads-ecommerce-india',
-    title: 'Google Ads for Indian Ecommerce: A Beginner\'s Guide to Profitable Campaigns',
+    title: "Google Ads for Indian Ecommerce: A Beginner's Guide to Profitable Campaigns",
     description:
       'Learn how to set up and run Google Ads for your Indian online store, from Shopping ads to Search campaigns, with realistic budgets.',
     category: 'Marketing',
@@ -183,7 +191,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         id: 'setting-up',
         title: 'Setting up your first campaign',
         paragraphs: [
-          'Create a Google Merchant Center account and submit your product feed. Your store\'s product data  --  titles, descriptions, prices, images and availability  --  must be accurate. Google rejects feeds with mismatched prices, out-of-stock items listed as available, or low-quality images.',
+          "Create a Google Merchant Center account and submit your product feed. Your store's product data  --  titles, descriptions, prices, images and availability  --  must be accurate. Google rejects feeds with mismatched prices, out-of-stock items listed as available, or low-quality images.",
           'Link Merchant Center to Google Ads and create a Shopping campaign. Start with a manual CPC strategy so you control bids while learning. Set bids at Rs 5-15 per click depending on your product margins. A product selling for Rs 2000 with 40% margins can afford Rs 20-30 per click and still be profitable if 3-5% of clicks convert.',
           'Set your geographic targeting to India or specific states where you ship. Schedule ads during hours when your audience is most active  --  typically 10am to 10pm IST for most consumer products.',
         ],
@@ -201,7 +209,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         id: 'budget-scaling',
         title: 'Budget allocation and scaling',
         paragraphs: [
-          'Start with Rs 500-1000 per day across your Shopping campaigns. Run for 14 days before making major changes  --  Google\'s algorithm needs data to optimize. After the learning period, increase budget by 20% every week for campaigns meeting your ROAS target.',
+          "Start with Rs 500-1000 per day across your Shopping campaigns. Run for 14 days before making major changes  --  Google's algorithm needs data to optimize. After the learning period, increase budget by 20% every week for campaigns meeting your ROAS target.",
           'Allocate 60% of budget to Shopping ads, 25% to branded Search ads and 15% to retargeting. As your budget grows beyond Rs 30,000 per month, test Performance Max campaigns which combine Shopping, Search, Display and YouTube into one automated campaign.',
         ],
       },
@@ -220,7 +228,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Most stores need 2-4 weeks of data collection before optimization brings profitable results. The first two weeks are a learning investment. If campaigns are not profitable after 6-8 weeks of active optimization, review your product-market fit and landing page experience.',
       },
     ],
-    related: ['ecommerce-seo-checklist-india', 'facebook-instagram-ads-india', 'conversion-rate-optimization-ecommerce'],
+    related: [
+      'ecommerce-seo-checklist-india',
+      'facebook-instagram-ads-india',
+      'conversion-rate-optimization-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -233,7 +245,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Meta\'s ad platform reaches over 400 million Indians on Facebook and Instagram. This guide covers campaign setup, audience targeting and creative strategies for ecommerce stores.',
+      "Meta's ad platform reaches over 400 million Indians on Facebook and Instagram. This guide covers campaign setup, audience targeting and creative strategies for ecommerce stores.",
     takeaways: [
       'Start with retargeting ads to people who visited your store  --  these have the highest conversion rate.',
       'Use video creatives wherever possible  --  they cost less per result than static images on Meta.',
@@ -289,7 +301,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Common reasons: pixel not installed correctly, targeting too broad, sending traffic to the homepage instead of product pages, slow website loading speed, or the product page not matching the ad promise. Check each of these systematically before increasing budget.',
       },
     ],
-    related: ['instagram-selling-guide-online-store', 'social-media-marketing-ecommerce-india', 'google-ads-ecommerce-india'],
+    related: [
+      'instagram-selling-guide-online-store',
+      'social-media-marketing-ecommerce-india',
+      'google-ads-ecommerce-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -357,7 +373,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Write about topics your customers ask about before buying: buying guides, size guides, care instructions, comparisons, how-to articles and industry trends. Check your WhatsApp messages and customer service questions for content ideas.',
       },
     ],
-    related: ['ecommerce-seo-checklist-india', 'product-page-seo-checklist', 'seo-beginners-guide-ecommerce'],
+    related: [
+      'ecommerce-seo-checklist-india',
+      'product-page-seo-checklist',
+      'seo-beginners-guide-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -407,7 +427,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         title: 'Measuring influencer marketing results',
         paragraphs: [
           'Track three metrics for each influencer: orders generated (via unique code), revenue generated and cost per acquisition. Compare CPA from influencer marketing against your other channels. If an influencer drives orders at Rs 300 CPA while your Google Ads cost Rs 500 CPA, the influencer is a better investment.',
-          'Look beyond first-purchase data. Influencer-driven customers often have higher lifetime value because they already trust the brand through the creator\'s recommendation. Track 90-day repeat purchase rates from influencer-acquired customers versus other channels.',
+          "Look beyond first-purchase data. Influencer-driven customers often have higher lifetime value because they already trust the brand through the creator's recommendation. Track 90-day repeat purchase rates from influencer-acquired customers versus other channels.",
         ],
       },
     ],
@@ -425,7 +445,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Give each influencer a unique discount code and a UTM-tagged link to your store. Your store analytics will show sessions, add-to-carts and orders from each creator. The discount code also captures orders where the customer typed the URL directly.',
       },
     ],
-    related: ['instagram-selling-guide-online-store', 'social-media-marketing-ecommerce-india', 'first-100-customers-online-store'],
+    related: [
+      'instagram-selling-guide-online-store',
+      'social-media-marketing-ecommerce-india',
+      'first-100-customers-online-store',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -438,7 +462,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Search engine optimization brings free, high-intent traffic to your store. This beginner\'s guide covers the SEO fundamentals every Indian ecommerce store owner needs to know.',
+      "Search engine optimization brings free, high-intent traffic to your store. This beginner's guide covers the SEO fundamentals every Indian ecommerce store owner needs to know.",
     takeaways: [
       'Optimize product titles and descriptions for the words your customers actually search.',
       'Technical SEO basics  --  site speed, mobile-friendliness, structured data  --  are table stakes.',
@@ -477,7 +501,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         paragraphs: [
           'Your store must load fast on mobile. Indian shoppers use mobile data connections that are often slower than wifi  --  a page that takes more than 3 seconds to load loses 40% of visitors. Compress images, minimize code and use a platform that handles performance optimization.',
           'Submit your sitemap to Google Search Console. This tells Google about all your pages and helps them get indexed faster. Ensure your store has an SSL certificate (https)  --  Google treats this as a ranking factor and browsers warn visitors about non-secure sites.',
-          'Implement structured data (schema markup) for products. This tells Google your product\'s name, price, availability and ratings, enabling rich results in search. Rich results with star ratings and prices get significantly higher click-through rates.',
+          "Implement structured data (schema markup) for products. This tells Google your product's name, price, availability and ratings, enabling rich results in search. Rich results with star ratings and prices get significantly higher click-through rates.",
         ],
       },
     ],
@@ -495,7 +519,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Absolutely. SEO brings free traffic from people actively looking to buy. Even a small store ranking for specific long-tail keywords can get 50-200 targeted visitors per day. This organic traffic typically converts 2-3x better than social media traffic because searchers have buying intent.',
       },
     ],
-    related: ['ecommerce-seo-checklist-india', 'product-page-seo-checklist', 'structured-data-schema-ecommerce'],
+    related: [
+      'ecommerce-seo-checklist-india',
+      'product-page-seo-checklist',
+      'structured-data-schema-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -562,7 +590,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Use discounts strategically, not as the default retention tool. Over-discounting trains customers to wait for sales. Instead, focus on value-adds: free shipping, early access, exclusive products, loyalty points. Reserve discounts for win-back campaigns targeting lapsed customers.',
       },
     ],
-    related: ['first-100-customers-online-store', 'email-marketing-ecommerce-india', 'repeat-customers-ecommerce-strategy'],
+    related: [
+      'first-100-customers-online-store',
+      'email-marketing-ecommerce-india',
+      'repeat-customers-ecommerce-strategy',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -594,7 +626,7 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         id: 'preparation',
         title: 'Preparing your store two months ahead',
         paragraphs: [
-          'Stock planning is the most critical preparation task. Analyze last year\'s festive sales (or competitor activity if this is your first year). Order inventory 60-90 days before the season to account for supplier delays. For made-to-order products, extend your production timeline and reduce customization options during peak period.',
+          "Stock planning is the most critical preparation task. Analyze last year's festive sales (or competitor activity if this is your first year). Order inventory 60-90 days before the season to account for supplier delays. For made-to-order products, extend your production timeline and reduce customization options during peak period.",
           'Update your store design with festive themes  --  a Diwali banner, festive color scheme, gift-ready product photography. Create gift collections and curated bundles. Set up gift wrapping as an add-on option if applicable. Prepare your shipping and return policies for the higher volume.',
           'Test your store under load  --  if normal traffic is 100 visitors per day, festive season might bring 500-1000. Ensure your payment gateway is activated and working, your delivery partners are confirmed and your team knows the fulfillment workflow.',
         ],
@@ -630,7 +662,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'You cannot match marketplace discounts or delivery speed. Instead, compete on curation, personalization and brand experience. Offer exclusive products, gift-ready packaging, personal notes and styling advice. Your advantage is being a brand, not a marketplace listing.',
       },
     ],
-    related: ['social-media-marketing-ecommerce-india', 'inventory-management-small-online-store', 'ecommerce-shipping-strategy-india'],
+    related: [
+      'social-media-marketing-ecommerce-india',
+      'inventory-management-small-online-store',
+      'ecommerce-shipping-strategy-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -697,7 +733,11 @@ export const MARKETING_ARTICLES_BATCH: MarketingArticle[] = [
         a: 'Store credit is better because it guarantees the referrer makes another purchase. Discount codes can be shared publicly and lose the personal referral feel. A Rs 200 store credit creates a reason to come back; a Rs 200 coupon code might just get posted on a coupon website.',
       },
     ],
-    related: ['first-100-customers-online-store', 'customer-retention-ecommerce-india', 'whatsapp-business-ecommerce-india'],
+    related: [
+      'first-100-customers-online-store',
+      'customer-retention-ecommerce-india',
+      'whatsapp-business-ecommerce-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 ];

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const sellingGuideSlugs = [
@@ -323,7 +324,12 @@ test('sitemap, crawler rules and answer summary expose only current marketing ro
   expect(sitemap).toContain('/shopify-alternative-india');
   expect(sitemap).toContain('/features/gst-invoicing');
   expect(sitemap).not.toContain('/features/domains');
-  expect(sitemap).not.toContain('<lastmod>');
+  // Only editorial articles carry <lastmod> (their fixed release date); other pages have none.
+  for (const entry of sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? []) {
+    const lastmod = /<lastmod>(.*?)<\/lastmod>/.exec(entry)?.[1];
+    if (!lastmod) continue;
+    expect(entry).toMatch(/<loc>[^<]*\/blog\/[^<]+<\/loc>/);
+  }
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   expect(new Set(urls).size).toBe(urls.length);
   const robots = await (await request.get('/robots.txt')).text();
@@ -446,4 +452,37 @@ test('essential product and comparison content works without JavaScript', async 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: 'test-results/marketing-comparison-desktop.png', fullPage: true });
   await context.close();
+});
+
+test('marketing pages have no WCAG 2.2 AA violations', async ({ browser }) => {
+  // Reduced motion: scroll-reveal content is shown at once (and must be, for those visitors).
+  const page = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage();
+  const found: string[] = [];
+  for (const path of [
+    '/',
+    '/pricing',
+    '/features/gst-invoicing',
+    '/templates',
+    '/blog',
+    '/blog/answer-engine-optimization-ecommerce',
+    '/contact',
+    '/no-such-page',
+  ]) {
+    await page.goto(path);
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      // Pictures made of text (template thumbnails): decorative, exempt from WCAG 1.4.3.
+      .exclude('[data-decorative]')
+      .analyze();
+    for (const v of result.violations) {
+      const n = v.nodes[0];
+      const data = n?.any[0]?.data as
+        { fgColor?: string; bgColor?: string; contrastRatio?: number } | undefined;
+      const colors = data?.fgColor
+        ? ` ${data.fgColor} on ${data.bgColor} = ${data.contrastRatio}`
+        : '';
+      found.push(`${path} ${v.impact} ${v.id} ×${v.nodes.length}${colors}: ${n?.target.join(' ')}`);
+    }
+  }
+  expect(found).toEqual([]);
 });

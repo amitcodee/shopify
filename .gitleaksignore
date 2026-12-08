@@ -1,0 +1,12 @@
+# Gitleaks false positives, reviewed 2026-12-08 (audit): test-only keys in vitest/playwright
+# config and CI, and sample gateway credentials in adapter tests. None is a real secret.
+a09454c30afa8d492f4f3783f858018ea8f7e0b9:apps/api/src/payments/store-gateways/adapters.test.ts:generic-api-key:597
+a09454c30afa8d492f4f3783f858018ea8f7e0b9:apps/api/src/payments/store-gateways/adapters.test.ts:generic-api-key:598
+bcccc9a88c58b109f73a88455b17171e4d51505b:apps/api/src/payments/store-gateways/adapters.test.ts:generic-api-key:495
+fed83a773733f530cef9c200b4eb3b6783ac2dc2:apps/api/src/payments/store-gateways/adapters.test.ts:generic-api-key:292
+54f66c833eb4ce8a048110311835e4c72eb298d9:.github/workflows/ci.yml:generic-api-key:60
+54f66c833eb4ce8a048110311835e4c72eb298d9:apps/api/vitest.config.ts:generic-api-key:28
+54f66c833eb4ce8a048110311835e4c72eb298d9:playwright.config.ts:generic-api-key:18
+0801d2a11970316c91a90cc8898716cf4f86ad38:.github/workflows/ci.yml:generic-api-key:60
+0801d2a11970316c91a90cc8898716cf4f86ad38:apps/api/vitest.config.ts:generic-api-key:28
+0801d2a11970316c91a90cc8898716cf4f86ad38:playwright.config.ts:generic-api-key:18

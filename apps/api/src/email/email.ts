@@ -22,6 +22,12 @@ export const EMAIL_SENDER = Symbol('EMAIL_SENDER');
  * Development adapter: never sends real email. Writes each message as JSON into
  * `<STORAGE_DIR>/mailbox` and logs a one-line summary.
  */
+/** `priya@example.com` → `p***@example.com`. */
+export function maskEmail(address: string): string {
+  const at = address.lastIndexOf('@');
+  return at > 0 ? `${address[0]}***${address.slice(at)}` : '***';
+}
+
 export class DevMailboxSender implements EmailSender {
   private readonly logger = new Logger('DevMailbox');
 
@@ -37,7 +43,8 @@ export class DevMailboxSender implements EmailSender {
       `${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}.json`,
     );
     await writeFile(file, JSON.stringify({ from: this.from, ...message }, null, 2));
-    this.logger.log(`to=${message.to} subject="${message.subject}" saved=${file}`);
+    // Audit OBS-04: no full addresses in logs (the saved file has them for local testing).
+    this.logger.log(`to=${maskEmail(message.to)} subject="${message.subject}" saved=${file}`);
   }
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp, storefrontUrl } from './helpers';
+import { createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 test('merchant issues a gift card and a shopper pays a whole order with it', async ({
   browser,
@@ -7,8 +7,7 @@ test('merchant issues a gift card and a shopper pays a whole order with it', asy
   const merchant = await browser.newPage();
   await signUp(merchant);
   const { subdomain } = await createStore(merchant, 'Gift Co', { payments: false });
-  await merchant.getByRole('link', { name: 'Products', exact: true }).click();
-  await merchant.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(merchant);
   await merchant.getByLabel('Title', { exact: true }).fill('Candle');
   await merchant.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
   await merchant.getByLabel('Price for Default', { exact: true }).fill('12');

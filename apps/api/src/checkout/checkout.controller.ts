@@ -190,6 +190,7 @@ export class CheckoutController {
 
   @Post('customers/activate')
   @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiZodBody(customerTokenInputSchema)
   activate(
     @CurrentShop() shop: ShopContext,
@@ -200,6 +201,7 @@ export class CheckoutController {
 
   @Post('customers/reset')
   @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiZodBody(customerTokenInputSchema)
   reset(
     @CurrentShop() shop: ShopContext,

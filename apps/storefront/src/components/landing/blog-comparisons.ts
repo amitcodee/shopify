@@ -76,8 +76,8 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'customisation-and-flexibility',
         title: '5. Customisation and long-term flexibility',
         paragraphs: [
-          'WooCommerce\'s biggest genuine advantage is flexibility. You can install any plugin, modify any template, write custom code and integrate with almost any third-party system. For a business with unusual requirements  --  a complex B2B pricing model, a highly customised product configurator, or a need to deeply integrate with an ERP  --  WooCommerce with a good WordPress developer is a legitimate choice.',
-          'Make E Shop offers customisation within the platform\'s design and app ecosystem. For the majority of Indian SMBs selling physical or digital products to consumers, the platform\'s built-in tools cover everything needed. If you later need something the platform does not support, migration to a self-hosted setup is possible though it requires planning.',
+          "WooCommerce's biggest genuine advantage is flexibility. You can install any plugin, modify any template, write custom code and integrate with almost any third-party system. For a business with unusual requirements  --  a complex B2B pricing model, a highly customised product configurator, or a need to deeply integrate with an ERP  --  WooCommerce with a good WordPress developer is a legitimate choice.",
+          "Make E Shop offers customisation within the platform's design and app ecosystem. For the majority of Indian SMBs selling physical or digital products to consumers, the platform's built-in tools cover everything needed. If you later need something the platform does not support, migration to a self-hosted setup is possible though it requires planning.",
           'Consider your likely trajectory before choosing. If your business plan involves significant technical differentiation in the store itself, WooCommerce gives you more room. If your differentiation is in your products, pricing and customer service, a hosted platform lets you focus there instead of on infrastructure.',
         ],
       },
@@ -87,7 +87,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           'Choose WooCommerce if you already have a WordPress site, have a developer relationship you trust, need deep customisation that hosted platforms do not offer, or are building something that is more web application than standard store. Budget honestly for the total cost including developer time before deciding that "free" makes it cheaper.',
           'Choose Make E Shop if you want to launch quickly, keep your costs predictable, avoid server and plugin maintenance, and get Indian payment methods and shipping working without technical effort. The platform is built for the Indian market, which means features like COD pincode control, GST invoice generation and Indian courier integrations are first-class rather than afterthoughts bolted on with plugins.',
-          'If you are genuinely unsure, start with the Make E Shop free trial. You can build and test your store without committing. If you later decide you need WooCommerce\'s flexibility, your product data can be exported. Starting simple and moving to complexity is easier than the reverse.',
+          "If you are genuinely unsure, start with the Make E Shop free trial. You can build and test your store without committing. If you later decide you need WooCommerce's flexibility, your product data can be exported. Starting simple and moving to complexity is easier than the reverse.",
         ],
       },
     ],
@@ -109,7 +109,11 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         a: 'Yes. Product data, customer data and order history can be exported from WooCommerce in standard CSV formats that Make E Shop can import. The migration requires some work  --  especially for custom product attributes and historical order data  --  but it is straightforward for most standard stores.',
       },
     ],
-    related: ['start-online-store-india', 'online-store-cost-india', 'best-ecommerce-platform-india-2027'],
+    related: [
+      'start-online-store-india',
+      'online-store-cost-india',
+      'best-ecommerce-platform-india-2027',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 
@@ -143,7 +147,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'fee-comparison',
         title: '2. The real cost of selling on marketplaces',
         paragraphs: [
-          'The table below shows a typical cost breakdown for selling a product priced at INR 1,000 on Amazon India versus your own store. Marketplace figures use Amazon\'s fee structure for a common category (home and kitchen). Advertising spend is estimated as a percentage of sales  --  it varies hugely by category and seller, but zero-spend visibility on Amazon is increasingly unrealistic for new or small sellers.',
+          "The table below shows a typical cost breakdown for selling a product priced at INR 1,000 on Amazon India versus your own store. Marketplace figures use Amazon's fee structure for a common category (home and kitchen). Advertising spend is estimated as a percentage of sales  --  it varies hugely by category and seller, but zero-spend visibility on Amazon is increasingly unrealistic for new or small sellers.",
           'Own store costs assume a Make E Shop plan and standard Razorpay transaction fees. Traffic acquisition is shown as a range because it depends heavily on your marketing approach. Organic SEO and social media content cost time but not direct spend; paid advertising costs both. Many own-store sellers start with organic traffic and social media before investing in ads.',
           'The comparison is not simply "own store wins on margin." Marketplaces provide traffic you would otherwise have to earn or buy. The question is whether the fee and control trade-off makes sense for your business model and your products.',
         ],
@@ -152,8 +156,16 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
           columns: ['Cost Component', 'Amazon India', 'Make E Shop (own store)'],
           rows: [
             ['Referral / platform fee', '80  -  150 (8 - 15%)', '30  -  60 (plan cost per order)'],
-            ['Fulfillment fee (FBA/own)', '50  -  120 (FBA) / 40  -  80 (own courier)', '40  -  80 (own courier)'],
-            ['Advertising spend (est.)', '80  -  200 (8 - 20% common for new sellers)', '0  -  150 (varies by channel)'],
+            [
+              'Fulfillment fee (FBA/own)',
+              '50  -  120 (FBA) / 40  -  80 (own courier)',
+              '40  -  80 (own courier)',
+            ],
+            [
+              'Advertising spend (est.)',
+              '80  -  200 (8 - 20% common for new sellers)',
+              '0  -  150 (varies by channel)',
+            ],
             ['Payment gateway fee', 'Included in fees', '20  -  25 (2 - 2.5%)'],
             ['Estimated total cost', '210  -  470 (21 - 47%)', '90  -  315 (9 - 31%)'],
             ['Estimated net margin', '530  -  790', '685  -  910'],
@@ -164,7 +176,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'customer-ownership',
         title: '3. Customer ownership: the most important long-term difference',
         paragraphs: [
-          'When someone buys from your Amazon or Flipkart listing, they are Amazon\'s or Flipkart\'s customer. You cannot see their email address. You cannot send them a follow-up message about a new product. You cannot build a loyalty programme or offer them a discount for a repeat purchase. The platform owns the relationship and can change how that relationship works at any time.',
+          "When someone buys from your Amazon or Flipkart listing, they are Amazon's or Flipkart's customer. You cannot see their email address. You cannot send them a follow-up message about a new product. You cannot build a loyalty programme or offer them a discount for a repeat purchase. The platform owns the relationship and can change how that relationship works at any time.",
           'When someone buys from your own store, you have their contact information (with consent), their purchase history and the ability to reach them again. This compounds over time. A customer who buys three times is worth far more than three single-purchase customers. Email marketing to existing customers consistently outperforms paid acquisition in return on spend. That capability simply does not exist for marketplace sales.',
           'Brand recognition also differs. Shoppers who buy through Amazon often remember "I bought it on Amazon," not "I bought it from [your brand]." Building genuine brand loyalty and recognition requires a surface that is yours  --  your domain, your design, your communication style.',
         ],
@@ -173,7 +185,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'platform-risk',
         title: '4. Platform risk: what happens when the marketplace changes rules',
         paragraphs: [
-          'Marketplace selling carries concentration risk. If a significant share of your revenue comes from a single marketplace, you are exposed to that platform\'s policy decisions. Indian sellers have experienced sudden listing removals for documentation reasons, category restructuring that hurt visibility, commission increases with short notice, and increased competition from the marketplace\'s own products in popular categories.',
+          "Marketplace selling carries concentration risk. If a significant share of your revenue comes from a single marketplace, you are exposed to that platform's policy decisions. Indian sellers have experienced sudden listing removals for documentation reasons, category restructuring that hurt visibility, commission increases with short notice, and increased competition from the marketplace's own products in popular categories.",
           'Your own store is not risk-free  --  you need to maintain traffic and your platform subscription  --  but the nature of the risk is different. You are not at the mercy of a single decision by a platform you do not control. Diversification across your own store and multiple channels (including marketplaces) is more resilient than dependence on any single one.',
           'Think of marketplace presence as rented traffic and your own store as owned infrastructure. Both have value. The risk of having only rented traffic becomes clear when the landlord raises the rent.',
         ],
@@ -191,7 +203,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
     faqs: [
       {
         q: 'What are the actual commission rates on Amazon India?',
-        a: 'Amazon India\'s referral fees vary by category, typically ranging from 2% for specific electronics to 15 - 17% for clothing and accessories, with some categories higher. You also pay closing fees, weight handling fees for FBA, and storage fees if using FBA. The combined effective fee per order depends on your category, product size and fulfillment method. Check Amazon\'s current fee schedule for your specific category.',
+        a: "Amazon India's referral fees vary by category, typically ranging from 2% for specific electronics to 15 - 17% for clothing and accessories, with some categories higher. You also pay closing fees, weight handling fees for FBA, and storage fees if using FBA. The combined effective fee per order depends on your category, product size and fulfillment method. Check Amazon's current fee schedule for your specific category.",
       },
       {
         q: 'Can I run both a marketplace store and my own store at the same time?',
@@ -210,7 +222,11 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         a: 'Meesho, Glowroad and similar platforms serve a different model  --  primarily resellers distributing to tier-2 and tier-3 India through social networks. If your products suit that distribution model and price point, these platforms can add volume. The same customer ownership and margin considerations apply: treat them as additional channels, not a replacement for building your own brand presence.',
       },
     ],
-    related: ['start-online-store-india', 'ecommerce-business-plan-india', 'best-ecommerce-platform-india-2027'],
+    related: [
+      'start-online-store-india',
+      'ecommerce-business-plan-india',
+      'best-ecommerce-platform-india-2027',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 
@@ -236,7 +252,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: '1. What Dukaan is and who it is designed for',
         paragraphs: [
           'Dukaan launched in 2020 and grew quickly by making the initial store setup genuinely fast  --  the original promise was a store in 30 seconds. The platform is mobile-first, which suits sellers who primarily manage their business from a smartphone. The interface is clean and simple, with minimal configuration required to get a store listing products and accepting orders.',
-          'Dukaan\'s target seller is typically a small local business  --  a kirana-adjacent retailer, a home food business, a local service provider  --  who needs a digital storefront quickly and does not want to spend hours on setup. The platform has expanded its features since launch but the simplicity ethos remains central to the product.',
+          "Dukaan's target seller is typically a small local business  --  a kirana-adjacent retailer, a home food business, a local service provider  --  who needs a digital storefront quickly and does not want to spend hours on setup. The platform has expanded its features since launch but the simplicity ethos remains central to the product.",
           'Dukaan has faced questions about its long-term product direction and pricing changes in 2023-24, which concerned some existing sellers. It is worth reviewing current pricing and feature availability directly on the Dukaan website before making a decision, as platform offerings in this space evolve quickly.',
         ],
       },
@@ -262,10 +278,18 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
           rows: [
             ['Initial setup speed', 'Very fast (minutes)', 'Fast (under 1 hour for basic store)'],
             ['Mobile management app', 'Good  --  core selling features', 'Available'],
-            ['Storefront customisation', 'Limited  --  basic themes', 'Good  --  template customisation with sections'],
+            [
+              'Storefront customisation',
+              'Limited  --  basic themes',
+              'Good  --  template customisation with sections',
+            ],
             ['Product variants (size/colour)', 'Basic', 'Good  --  multiple variant types'],
             ['Collections / categories', 'Basic', 'Good  --  nested collections supported'],
-            ['Payment gateways (India)', 'Razorpay, Paytm, others', 'Razorpay, PayU, Cashfree, PhonePe, Paytm'],
+            [
+              'Payment gateways (India)',
+              'Razorpay, Paytm, others',
+              'Razorpay, PayU, Cashfree, PhonePe, Paytm',
+            ],
             ['COD support', 'Yes', 'Yes  --  with pincode-level control'],
             ['GST invoice generation', 'Available', 'Built in'],
             ['Shipping integrations', 'Available', 'Built in with major Indian couriers'],
@@ -281,7 +305,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'pricing-comparison',
         title: '4. Pricing comparison',
         paragraphs: [
-          'Both platforms operate on subscription models. Dukaan\'s pricing has changed several times since launch; check the current plans on their website. Make E Shop pricing is published at makeeshop.in/pricing. Neither platform charges a percentage of sales on top of the subscription (unlike marketplace selling), which means your margin improves as your volume grows.',
+          "Both platforms operate on subscription models. Dukaan's pricing has changed several times since launch; check the current plans on their website. Make E Shop pricing is published at makeeshop.in/pricing. Neither platform charges a percentage of sales on top of the subscription (unlike marketplace selling), which means your margin improves as your volume grows.",
           'When comparing monthly costs, factor in what is included at each tier. A lower monthly fee that excludes essential features like custom domain, shipping integrations or advanced product management may cost more in total once you add the missing capability through workarounds or add-ons.',
           'Free trials are available on both platforms. The best way to compare is to build a test version of your actual store on each  --  with your real products, your real categories and your real payment setup  --  and assess which feels better for your workflow and your customers.',
         ],
@@ -290,7 +314,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'which-to-choose',
         title: '5. Which platform should you choose?',
         paragraphs: [
-          'Choose Dukaan if speed of initial setup is your highest priority, you manage everything from your phone, your catalog is small and simple, and you do not need deep storefront customisation. If you are testing whether online selling works for your business before committing significant time, Dukaan\'s frictionless setup lets you find out quickly.',
+          "Choose Dukaan if speed of initial setup is your highest priority, you manage everything from your phone, your catalog is small and simple, and you do not need deep storefront customisation. If you are testing whether online selling works for your business before committing significant time, Dukaan's frictionless setup lets you find out quickly.",
           'Choose Make E Shop if you want a branded store that looks professionally designed, need variant and collection management for a larger catalog, want more control over your payment and shipping setup, or plan to invest in content marketing and SEO alongside your store. Make E Shop is built for sellers who see their online store as a core business asset rather than a quick experiment.',
           'If you are already on Dukaan and finding its feature set limiting as your business grows, Make E Shop is a natural next step. Product data migration is manageable with CSV exports. The storefront rebuild takes a few hours but the result is a more flexible long-term platform.',
         ],
@@ -314,7 +338,11 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         a: 'Both platforms support sharing store links via WhatsApp. Make E Shop allows you to share individual product links and collection links that work well in WhatsApp conversations. For deeper WhatsApp Commerce integration (WhatsApp Business API catalog), check the current integration status on each platform as these integrations evolve frequently.',
       },
     ],
-    related: ['start-online-store-india', 'online-store-cost-india', 'best-ecommerce-platform-india-2027'],
+    related: [
+      'start-online-store-india',
+      'online-store-cost-india',
+      'best-ecommerce-platform-india-2027',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 
@@ -354,14 +382,63 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         ],
         table: {
           caption: 'Ecommerce platform comparison for Indian sellers (2027)',
-          columns: ['Platform', 'India-first?', 'Setup complexity', 'UPI/COD support', 'Est. annual cost (INR)', 'Best for'],
+          columns: [
+            'Platform',
+            'India-first?',
+            'Setup complexity',
+            'UPI/COD support',
+            'Est. annual cost (INR)',
+            'Best for',
+          ],
           rows: [
-            ['Make E Shop', 'Yes', 'Low', 'Excellent  --  built in', '12,000  -  36,000', 'Indian SMBs wanting a complete hosted store'],
-            ['Dukaan', 'Yes', 'Very low', 'Good', '6,000  -  24,000', 'Very fast setup, mobile-managed, small catalogs'],
-            ['Shopify', 'No (global)', 'Medium', 'Good via plugins', '24,000  -  72,000+', 'Sellers needing global market presence'],
-            ['WooCommerce', 'No (global)', 'High', 'Good via plugins', '18,000  -  67,000+ (incl. dev)', 'Technical sellers needing deep customisation'],
-            ['Instamojo', 'Yes', 'Low', 'Good', '0  -  18,000 (+ per-txn fee)', 'Digital products, simple physical stores'],
-            ['Wix eCommerce', 'No (global)', 'Low', 'Limited India support', '18,000  -  48,000', 'Design-led stores; limited India-specific tools'],
+            [
+              'Make E Shop',
+              'Yes',
+              'Low',
+              'Excellent  --  built in',
+              '12,000  -  36,000',
+              'Indian SMBs wanting a complete hosted store',
+            ],
+            [
+              'Dukaan',
+              'Yes',
+              'Very low',
+              'Good',
+              '6,000  -  24,000',
+              'Very fast setup, mobile-managed, small catalogs',
+            ],
+            [
+              'Shopify',
+              'No (global)',
+              'Medium',
+              'Good via plugins',
+              '24,000  -  72,000+',
+              'Sellers needing global market presence',
+            ],
+            [
+              'WooCommerce',
+              'No (global)',
+              'High',
+              'Good via plugins',
+              '18,000  -  67,000+ (incl. dev)',
+              'Technical sellers needing deep customisation',
+            ],
+            [
+              'Instamojo',
+              'Yes',
+              'Low',
+              'Good',
+              '0  -  18,000 (+ per-txn fee)',
+              'Digital products, simple physical stores',
+            ],
+            [
+              'Wix eCommerce',
+              'No (global)',
+              'Low',
+              'Limited India support',
+              '18,000  -  48,000',
+              'Design-led stores; limited India-specific tools',
+            ],
           ],
         },
       },
@@ -369,9 +446,9 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'shopify-india-reality',
         title: '3. The honest truth about Shopify for Indian sellers',
         paragraphs: [
-          'Shopify is an excellent ecommerce platform and powers some of India\'s largest D2C brands. It has a mature app ecosystem, excellent documentation and global reach. For a seller who plans to sell internationally or needs a feature set that only Shopify\'s extensive app store provides, it is a legitimate choice.',
-          'For a small Indian seller focused on the domestic market, Shopify\'s costs are higher than India-built alternatives and its India-specific features are thinner. Indian payment gateways work through apps rather than native integrations. Shipping integrations with Indian courier aggregators are third-party apps. COD configuration, GST invoice formats and regional shipping rules require finding and paying for the right combination of apps. Customer support for India-specific questions goes through global channels.',
-          'Shopify\'s base pricing starts at USD 29/month (approximately INR 2,400/month at current rates), plus transaction fees if you do not use Shopify Payments  --  which is not available in India. You must use a third-party gateway (Razorpay, PayU etc.) and pay Shopify\'s external transaction fee on top of the gateway fee. These transaction fees are removed only on higher Shopify plans. Calculate the actual per-order cost before comparing to India-built platforms.',
+          "Shopify is an excellent ecommerce platform and powers some of India's largest D2C brands. It has a mature app ecosystem, excellent documentation and global reach. For a seller who plans to sell internationally or needs a feature set that only Shopify's extensive app store provides, it is a legitimate choice.",
+          "For a small Indian seller focused on the domestic market, Shopify's costs are higher than India-built alternatives and its India-specific features are thinner. Indian payment gateways work through apps rather than native integrations. Shipping integrations with Indian courier aggregators are third-party apps. COD configuration, GST invoice formats and regional shipping rules require finding and paying for the right combination of apps. Customer support for India-specific questions goes through global channels.",
+          "Shopify's base pricing starts at USD 29/month (approximately INR 2,400/month at current rates), plus transaction fees if you do not use Shopify Payments  --  which is not available in India. You must use a third-party gateway (Razorpay, PayU etc.) and pay Shopify's external transaction fee on top of the gateway fee. These transaction fees are removed only on higher Shopify plans. Calculate the actual per-order cost before comparing to India-built platforms.",
         ],
       },
       {
@@ -379,7 +456,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: '4. Where Instamojo fits',
         paragraphs: [
           'Instamojo is an Indian platform with strong roots in digital product sales  --  ebooks, courses, templates and event registrations. Its payment link model works well for sellers who do not need a full storefront and just want a simple way to collect payment for a few products. The platform has expanded to support physical product stores but remains most natural for simple digital and service businesses.',
-          'For a physical product store with more than 20 - 30 SKUs, collections, variant management and shipping integrations, Instamojo\'s store builder feels limited compared to Make E Shop or Dukaan. Its per-transaction fee model means costs scale with volume in a way that a flat subscription does not.',
+          "For a physical product store with more than 20 - 30 SKUs, collections, variant management and shipping integrations, Instamojo's store builder feels limited compared to Make E Shop or Dukaan. Its per-transaction fee model means costs scale with volume in a way that a flat subscription does not.",
           'Instamojo is worth considering if you are selling a small number of digital products or running workshops and events alongside a physical product range. For a primarily physical product business, a dedicated ecommerce platform will serve you better.',
         ],
       },
@@ -397,7 +474,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: '6. Our recommendation for most Indian sellers',
         paragraphs: [
           'For the majority of Indian sellers building an online store to sell physical products to Indian consumers in 2027, Make E Shop is our recommendation as the starting point. It is built specifically for the Indian market, includes UPI, COD and shipping integrations without plugin configuration, keeps total costs predictable on a subscription model, and provides a storefront quality appropriate for a professional brand.',
-          'If you need a store live today and have a very simple catalog, Dukaan\'s speed of setup is a genuine advantage for getting your first orders. If you plan to sell internationally from day one or need a specific feature only available in Shopify\'s app store, Shopify is worth the higher cost. If you have a WordPress site and a trusted developer, WooCommerce gives you maximum flexibility.',
+          "If you need a store live today and have a very simple catalog, Dukaan's speed of setup is a genuine advantage for getting your first orders. If you plan to sell internationally from day one or need a specific feature only available in Shopify's app store, Shopify is worth the higher cost. If you have a WordPress site and a trusted developer, WooCommerce gives you maximum flexibility.",
           'Whatever platform you choose, the most important thing is to start. A live store with real products and a working checkout, however imperfect, is worth more than a perfect plan that is not yet live. Use a free trial, build your actual store (not a demo with placeholder products), test the checkout on a real phone on a 4G connection, and make a decision based on your direct experience.',
         ],
       },
@@ -405,7 +482,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
     faqs: [
       {
         q: 'Is Shopify available in India?',
-        a: 'Yes, Shopify is available to Indian sellers and is used by many Indian D2C brands. However, Shopify Payments (Shopify\'s own payment processor) is not available in India. You must use a third-party gateway like Razorpay or PayU and pay Shopify\'s external transaction fee unless you are on a higher-tier Shopify plan. Factor this into your cost comparison.',
+        a: "Yes, Shopify is available to Indian sellers and is used by many Indian D2C brands. However, Shopify Payments (Shopify's own payment processor) is not available in India. You must use a third-party gateway like Razorpay or PayU and pay Shopify's external transaction fee unless you are on a higher-tier Shopify plan. Factor this into your cost comparison.",
       },
       {
         q: 'Which platform is best for selling handmade or craft products in India?',
@@ -424,7 +501,11 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         a: 'Yes. Many Indian sellers maintain a primary own store and also list on Amazon, Flipkart or Meesho. Keeping inventory in sync across platforms requires discipline  --  either manual updates or an inventory management tool that connects to multiple channels. For small catalogs, manual sync is manageable. As volume grows, an inventory tool saves significant time and prevents overselling.',
       },
     ],
-    related: ['start-online-store-india', 'online-store-cost-india', 'ecommerce-business-plan-india'],
+    related: [
+      'start-online-store-india',
+      'online-store-cost-india',
+      'ecommerce-business-plan-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -485,7 +566,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'ecosystem',
         title: 'App ecosystem and customisation',
         paragraphs: [
-          'Shopify\\\'s biggest advantage is its app store with over 8,000 apps covering every possible feature. If you need advanced loyalty programs, complex subscription billing, or multi-currency storefronts for international selling, Shopify\\\'s ecosystem is unmatched.',
+          "Shopify\\'s biggest advantage is its app store with over 8,000 apps covering every possible feature. If you need advanced loyalty programs, complex subscription billing, or multi-currency storefronts for international selling, Shopify\\'s ecosystem is unmatched.",
           'Make E Shop has a focused set of built-in features and a growing app ecosystem. For most Indian small businesses selling domestically, the built-in features cover 90% of needs without the app management overhead and monthly costs that accumulate on Shopify.',
         ],
       },
@@ -512,7 +593,11 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         a: 'Shopify does not include GST-compliant invoicing out of the box for Indian businesses. You need a third-party app like GST Invoice India or a manual invoicing process. Make E Shop includes GST invoicing as a built-in feature.',
       },
     ],
-    related: ['woocommerce-vs-makeeshop-india', 'best-ecommerce-platform-india-2027', 'online-store-cost-india'],
+    related: [
+      'woocommerce-vs-makeeshop-india',
+      'best-ecommerce-platform-india-2027',
+      'online-store-cost-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -528,8 +613,8 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
       'Etsy gives Indian artisans instant access to international buyers, but listing fees, transaction fees, currency conversion charges and limited branding control eat into margins. An own store costs more upfront in time and marketing but gives you full customer ownership, brand control and no per-transaction platform fees. Many successful Indian artisans use both: Etsy for discovery and an own store for repeat customers and higher margins.',
     takeaways: [
       'Etsy charges $0.20 per listing plus 6.5% transaction fee plus payment processing — total take can exceed 10-12% per sale.',
-      'An own store on Make E Shop has a flat monthly fee with no per-transaction platform charges beyond the payment gateway\\\'s standard rate.',
-      'Etsy owns the customer relationship — you cannot email past buyers directly or build a brand outside Etsy\\\'s marketplace.',
+      "An own store on Make E Shop has a flat monthly fee with no per-transaction platform charges beyond the payment gateway\\'s standard rate.",
+      "Etsy owns the customer relationship — you cannot email past buyers directly or build a brand outside Etsy\\'s marketplace.",
       'Your own store lets you build an email list, run retargeting ads, and create a branded experience that customers remember.',
       'The best strategy for most artisans is both: use Etsy for international discovery and your own store for direct-to-customer sales in India.',
     ],
@@ -557,14 +642,14 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: 'Brand building and customer ownership',
         paragraphs: [
           'On Etsy, your shop exists inside Etsy\\\'s marketplace. Buyers search Etsy, not your brand. Your competitors appear on your own product pages as "similar items." You cannot customise the checkout, add your brand story prominently, or control the post-purchase experience.',
-          'Your own store is your brand\\\'s home. You control every pixel, every message, and every touchpoint. You build an email list of customers you can reach directly. When a customer bookmarks your store, they come back to you — not to a marketplace where they might find a cheaper alternative.',
+          "Your own store is your brand\\'s home. You control every pixel, every message, and every touchpoint. You build an email list of customers you can reach directly. When a customer bookmarks your store, they come back to you — not to a marketplace where they might find a cheaper alternative.",
         ],
       },
       {
         id: 'traffic',
         title: 'Getting customers to find you',
         paragraphs: [
-          'Etsy\\\'s advantage is built-in traffic. Millions of buyers search Etsy for handmade and artisan products. If your product photography and descriptions are strong, Etsy\\\'s search algorithm will show your products to interested buyers without you spending on ads.',
+          "Etsy\\'s advantage is built-in traffic. Millions of buyers search Etsy for handmade and artisan products. If your product photography and descriptions are strong, Etsy\\'s search algorithm will show your products to interested buyers without you spending on ads.",
           'An own store starts with zero traffic. You need to invest in Instagram marketing, Google ads, content marketing, or word of mouth to bring buyers to your store. This takes time and money, but the customers you acquire are yours to retain and re-engage.',
           'Many artisans solve this by using Etsy as a discovery channel and including a card with every Etsy order that directs customers to their own store for a small discount on their next purchase. Over time, repeat customers shift to the own store where margins are higher.',
         ],
@@ -586,14 +671,18 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Is Etsy good for selling within India?',
-        a: 'Etsy\\\'s primary buyer base is in the US, UK, and Europe. For domestic Indian sales, Etsy is not ideal because Indian buyers rarely search Etsy for local products. An own store or Indian marketplaces work better for the domestic market.',
+        a: "Etsy\\'s primary buyer base is in the US, UK, and Europe. For domestic Indian sales, Etsy is not ideal because Indian buyers rarely search Etsy for local products. An own store or Indian marketplaces work better for the domestic market.",
       },
       {
         q: 'What about Amazon Handmade as an alternative to Etsy?',
-        a: 'Amazon Handmade waives the monthly seller fee but charges a 15% referral fee — higher than Etsy. It gives access to Amazon\\\'s massive buyer base but with even less branding control than Etsy. Consider it as a third channel alongside Etsy and your own store, not a replacement.',
+        a: "Amazon Handmade waives the monthly seller fee but charges a 15% referral fee — higher than Etsy. It gives access to Amazon\\'s massive buyer base but with even less branding control than Etsy. Consider it as a third channel alongside Etsy and your own store, not a replacement.",
       },
     ],
-    related: ['marketplace-vs-own-store-india', 'sell-handicrafts-online-india', 'start-online-store-india'],
+    related: [
+      'marketplace-vs-own-store-india',
+      'sell-handicrafts-online-india',
+      'start-online-store-india',
+    ],
     cta: { label: 'Build your artisan store', href: '/pricing' },
   },
 ];

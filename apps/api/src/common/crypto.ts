@@ -7,6 +7,9 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 
+/** GCM tag length in bytes. Fixed, so a shortened (easier to forge) tag is never accepted. */
+const TAG_BYTES = 16;
+
 /** Derives a 32-byte key from the configured secret (any length ≥ 32 characters). */
 function key(secret: string): Buffer {
   return createHash('sha256').update(secret).digest();
@@ -15,7 +18,7 @@ function key(secret: string): Buffer {
 /** AES-256-GCM encryption for secrets at rest (e.g. TOTP seeds). Output: iv.tag.ciphertext (base64url). */
 export function encryptSecret(secret: string, plaintext: string): string {
   const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key(secret), iv);
+  const cipher = createCipheriv('aes-256-gcm', key(secret), iv, { authTagLength: TAG_BYTES });
   const data = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   return [iv, cipher.getAuthTag(), data].map((b) => b.toString('base64url')).join('.');
 }
@@ -26,12 +29,15 @@ export function encryptSecret(secret: string, plaintext: string): string {
  */
 export function decryptSecret(secret: string | readonly string[], payload: string): string {
   const [iv, tag, data] = payload.split('.').map((p) => Buffer.from(p, 'base64url'));
-  if (!iv || !tag || !data) throw new Error('Malformed encrypted value');
+  if (!iv || !tag || !data || tag.length !== TAG_BYTES)
+    throw new Error('Malformed encrypted value');
   const keys = typeof secret === 'string' ? [secret] : secret;
   let lastError: unknown = new Error('No decryption key configured');
   for (const candidate of keys) {
     try {
-      const decipher = createDecipheriv('aes-256-gcm', key(candidate), iv);
+      const decipher = createDecipheriv('aes-256-gcm', key(candidate), iv, {
+        authTagLength: TAG_BYTES,
+      });
       decipher.setAuthTag(tag);
       return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
     } catch (error) {

@@ -6,7 +6,7 @@ test('merchant creates a draft order with a custom item and marks it as paid', a
   await createStore(page, 'Phone Orders Co', { payments: false });
 
   await page.getByRole('link', { name: 'Orders', exact: true }).first().click();
-  await page.getByRole('link', { name: 'Draft orders' }).click();
+  await page.getByRole('link', { name: 'Drafts', exact: true }).first().click();
   await page.getByRole('link', { name: 'Create order' }).click();
 
   await page.getByLabel('Item 1', { exact: true }).selectOption('custom');

@@ -1,6 +1,6 @@
 ---
 name: production-audit-2026-12
-description: State of the 2026-12-07 production audit (master prompt in test.md): what is fixed, what is pending, decisions owed
+description: State of the 2026-12-07/08 production audit (master prompt in test.md): what is fixed, what is pending, decisions owed
 metadata:
   type: project
 ---
@@ -31,3 +31,47 @@ address), whether pre-fix unverified customers must re-verify. Owner actions: co
 test key leaked in git history (ce65fe4) is rotated; put the Coolify panel behind TLS and rotate its token.
 
 Related: [[shopify-clone-progress]], [[shopify-dev-environment]], [[shopify-user-preferences]].
+
+**Round 2 (2026-12-08, uncommitted):** full API suite run (333/334, stale test fixed). Phases 7, 8,
+12, 14, 15 reviewed read-only: `docs/audit/15..17-*.md`. Fixed with failing-test-first: API-01
+(split card/gift-card refund sent full amount to provider), API-02 (shopper activate/reset hashed
+before token check; throttled), API-03 (shopper lockout 10/15 min per store+email), API-05
+(413/415 not 500), DB-01 (cleanup first run 5 min after boot). AI-04 timeout set. Full API suite
+337/337. Playwright suite was stale (password toggle locator, marketing tests); repaired, re-run
+not completed (memory). Open mediums: AI-01/API-04 (no AI quota), API-06 (segments N+1),
+DB-02 (Order email index), REL-01 (restore leaves wrong table owner), OBS-01/03 (no access logs,
+no alerting). Playwright still not run.
+Later 2026-12-08: AI-01 fixed (THEME_AI_DAILY_LIMIT, default 30/store/day), REL-01 restore docs
+rewritten + local drill passed. Playwright suite is badly out of date with the week's admin
+redesigns (onboarding wizard, dashboard, 2FA, audit log, templates): helper and 8 specs updated,
+more remain. Found FE-01: early click on "Add product" (before hydration) is lost permanently.
+End of 2026-12-08: all gates green (API 338/338, Playwright main 35/35, marketing 10/10, lint,
+typecheck, format). Playwright re-baselined to the new admin (QA-03). FE-01 withdrawn: it was a
+test locator hitting the "How it works" help link, not a bug. FE-03 fixed: `(store)/loading.tsx`
+caused soft 404s (200 + noindex) for missing products/collections/pages/posts; skeleton now only
+on search and cart. Committed on branch `audit/2026-12-08` and pushed; not merged, not deployed.
+Part 2 same day: API-06 fixed (segment counts in one FILTER query, rule collections in one
+LATERAL query), DB-02 fixed (Order storeId+email index, CONCURRENTLY, own migration), FE-02
+withdrawn (admin has no GA; not reproducible). API-08 fixed (refund idempotencyKey, unique per
+order+payment+key, admin form sends one per render). DB-07 fixed (id tiebreak on 12 paged lists),
+DB-05 fixed (11 FK indexes; Order one CONCURRENTLY). Open: OBS-01/03, API-07, DB-03/04/06, phases
+9/10; owner decisions SEC-03, AUTHZ-02, SEC-01
+re-verification, AI daily limit per plan.
+Scans 2026-12-08 (tools installed: gitleaks, osv-scanner, trivy, k6 via winget; semgrep via pip;
+@axe-core/playwright dev dep): no real secrets (fixtures in .gitleaksignore), 0 dependency vulns,
+Trivy only reviewed postgres Dockerfile flags (.trivyignore). Semgrep found GCM tag length not
+pinned (fixed, SAST-01). axe: e2e/accessibility.spec.ts + marketing scan, 0 violations after
+fixing search aria-controls, 404 title, contrast. Report: docs/audit/18-scans-and-accessibility.md.
+Phase 10 + ZAP 2026-12-08: playwright.perf.config.ts runs Lighthouse (pnpm dlx) + k6 + ZAP
+(needs ZAP_JAR, JAVA_HOME; OpenJDK 21 + ZAP installed via winget). k6 must hit 127.0.0.1 with a
+Host header (it does not resolve *.localhost). Results: perf 76-96, k6 0 errors p95<90ms, ZAP no
+High; fixed nosniff on static files. Open Low: PERF-01 (GTM vs LCP, owner), ZAP-02 (email in URL).
+2026-12-08 late: fixed API-07 (export omits internal keys; storefront collections take 250), DB-10
+(lockVariants in id order; test must lock via ctx.platform, owner sees 0 rows under forced RLS, and
+use FOR NO KEY UPDATE or the FK check blocks first), ZAP-02 (email in URL fragment), DB-06 part
+(_prisma_migrations revoked). Left: DB-03/04, platform-table grants, OBS, PERF-01.
+OBS repo side done 2026-12-08: access-log middleware (ACCESS_LOG, route pattern only), Sentry
+startup warning, hourly failed-outbox-alert job, maskEmail. PR #1 open (audit/2026-12-08 → master).
+DB-03 measured fine (10k products: price sort 11 ms), DB-04 fixed (60 s cache for ranges > 30 days),
+DB-06 platform grants accepted risk. Measure scripts seed into the test DB via the migrate URL and
+must set app.store_id first (forced RLS); Order needs shippingAddress/paymentProvider.

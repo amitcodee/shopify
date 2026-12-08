@@ -112,7 +112,7 @@ const MOCKS: Record<MockKind, () => ReactNode> = {
           {['Email', 'Address', 'City'].map((f) => (
             <div
               key={f}
-              className="rounded-lg px-3 py-2 text-xs text-slate-400 ring-1 ring-slate-200"
+              className="rounded-lg px-3 py-2 text-xs text-slate-500 ring-1 ring-slate-200"
             >
               {f}
             </div>
@@ -211,7 +211,7 @@ const MOCKS: Record<MockKind, () => ReactNode> = {
       <ol className="mt-4 space-y-2 border-l-2 border-azure-200 pl-4 text-xs text-slate-600">
         <li>Payment captured</li>
         <li>Confirmation email sent</li>
-        <li className="text-slate-400">Return requested · awaiting review</li>
+        <li className="text-slate-500">Return requested · awaiting review</li>
       </ol>
     </Frame>
   ),

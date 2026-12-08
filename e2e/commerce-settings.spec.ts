@@ -28,22 +28,28 @@ test('merchant configures theme, shipping, tax and a discount; checkout totals r
 
   // Shipping: US zone with a $5 rate.
   await merchant.goto(`${settings}/shipping`);
-  await merchant.getByLabel('Zone name').fill('United States');
-  await merchant.getByLabel('Countries').fill('US');
+  // Zones and rates are added in side sheets.
   await merchant.getByRole('button', { name: 'Create zone' }).click();
+  const zone = merchant.getByRole('dialog', { name: 'Create a shipping zone' });
+  await zone.getByLabel('Zone name').fill('United States');
+  await zone.getByLabel('Countries').fill('US');
+  await zone.getByRole('button', { name: 'Create zone' }).click();
   await expect(merchant.getByText('Zone created.')).toBeVisible();
-  await merchant.locator('summary', { hasText: 'Add rate' }).click();
-  await merchant.getByLabel('Name', { exact: true }).fill('Ground');
-  await merchant.getByLabel('Price (USD)').fill('5');
   await merchant.getByRole('button', { name: 'Add rate' }).click();
+  const rate = merchant.getByRole('dialog', { name: 'Add a rate to United States' });
+  await rate.getByLabel('Name', { exact: true }).fill('Ground');
+  await rate.getByLabel('Price (USD)').fill('5');
+  await rate.getByRole('button', { name: 'Add rate' }).click();
   await expect(merchant.getByText('Ground · $5.00')).toBeVisible();
 
   // Tax: 10% in the US.
   await merchant.goto(`${settings}/taxes`);
-  await merchant.getByLabel('Country').fill('US');
-  await merchant.getByLabel('Name').fill('Sales tax');
-  await merchant.getByLabel('Rate %').fill('10');
-  await merchant.getByRole('button', { name: 'Save rate' }).click();
+  await merchant.getByRole('button', { name: 'Add rate' }).click();
+  const tax = merchant.getByRole('dialog', { name: 'Add or update a tax rate' });
+  await tax.getByLabel('Country').fill('US');
+  await tax.getByLabel('Name').fill('Sales tax');
+  await tax.getByLabel('Rate %').fill('10');
+  await tax.getByRole('button', { name: 'Save rate' }).click();
   await expect(merchant.getByRole('cell', { name: '10.00%' })).toBeVisible();
 
   // Discount: 10% off.

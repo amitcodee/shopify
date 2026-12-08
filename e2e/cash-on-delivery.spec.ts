@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN_URL, createStore, signUp, storefrontUrl } from './helpers';
+import { ADMIN_URL, createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 test('merchant turns on cash on delivery; shopper orders with it; merchant records the cash', async ({
   browser,
@@ -7,8 +7,7 @@ test('merchant turns on cash on delivery; shopper orders with it; merchant recor
   const merchant = await browser.newPage();
   await signUp(merchant);
   const { subdomain, storeId } = await createStore(merchant, 'Cash Co');
-  await merchant.getByRole('link', { name: 'Products', exact: true }).click();
-  await merchant.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(merchant);
   await merchant.getByLabel('Title', { exact: true }).fill('Ceramic Mug');
   await merchant.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
   await merchant.getByLabel('Price for Default', { exact: true }).fill('18');

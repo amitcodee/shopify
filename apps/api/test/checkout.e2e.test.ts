@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PasswordService } from '../src/auth/password.service.js';
 import { EMAIL_SENDER, type MemoryEmailSender } from '../src/email/email.js';
 import { OrderLifecycle } from '../src/orders/order-lifecycle.service.js';
 import { OutboxProcessor } from '../src/outbox/outbox.service.js';
@@ -391,6 +392,45 @@ describe('Checkout, payments & orders', () => {
     expect(await ctx.platform.order.count({ where: { storeId: merchant.store.id } })).toBe(1);
   });
 
+  // DB-10: stock rows are locked in variant id order, never in cart order, so a checkout and a
+  // cancel/restock over the same variants queue instead of deadlocking.
+  it('locks stock rows in variant id order, whatever the cart order', async () => {
+    const { sf, variantId, merchant, admin } = await setup(5);
+    const second = await ctx
+      .http()
+      .post(`${admin}/products`)
+      .set(merchant.auth)
+      .send({ title: 'Shade', status: 'ACTIVE', variants: [{ price: 900, inventoryQuantity: 5 }] })
+      .expect(201);
+    const [low, high] = [variantId, second.body.variants[0].id as string].sort();
+    const cart = (await sf('post', '/cart').expect(201)).body.token as string;
+    for (const id of [high!, low!]) {
+      await sf('post', '/cart/lines', { cart }).send({ variantId: id, quantity: 1 }).expect(201);
+    }
+    let placed: Promise<{ status: number }> | undefined;
+    let highLockedMeanwhile = false;
+    await ctx.platform.$transaction(
+      async (held) => {
+        const rows = await held.$queryRaw<unknown[]>`
+          SELECT id FROM "ProductVariant" WHERE id = ${low}::uuid FOR NO KEY UPDATE`;
+        expect(rows).toHaveLength(1);
+        placed = checkout(sf, cart).then((r) => r);
+        await new Promise((r) => setTimeout(r, 1500)); // checkout now waits on `low`
+        try {
+          await ctx.platform.$transaction(
+            (probe) =>
+              probe.$queryRaw`SELECT id FROM "ProductVariant" WHERE id = ${high}::uuid FOR NO KEY UPDATE NOWAIT`,
+          );
+        } catch {
+          highLockedMeanwhile = true;
+        }
+      },
+      { timeout: 15_000 },
+    );
+    expect((await placed!).status).toBe(201);
+    expect(highLockedMeanwhile).toBe(false);
+  });
+
   it('expires unpaid orders and restarting checkout does not hold stock twice', async () => {
     const { sf, variantId, merchant } = await setup(3);
     const cart = await cartWith(sf, variantId, 2);
@@ -577,6 +617,35 @@ describe('Checkout, payments & orders', () => {
       .expect(401);
     expect(bad.body.detail).toBe('Invalid email or password.');
 
+    // Per-account lockout, whatever the IP (API-03): after 10 attempts the right password waits.
+    await registerCustomer(ctx, sf, {
+      name: 'Target',
+      email: 'target@example.com',
+      password: 'target-password-1',
+    });
+    for (let i = 0; i < 9; i += 1) {
+      await sf('post', '/customers/login')
+        .set('X-Forwarded-For', `203.0.113.${i + 1}`)
+        .send({ email: 'target@example.com', password: `guess-${i}-guess` })
+        .expect(401);
+    }
+    await sf('post', '/customers/login')
+      .send({ email: 'target@example.com', password: 'target-password-1' })
+      .expect(200); // 10th attempt still allowed
+    const locked = await sf('post', '/customers/login')
+      .send({ email: 'target@example.com', password: 'target-password-1' })
+      .expect(429);
+    expect(locked.body.detail).toMatch(/too many/i);
+    // Unknown emails lock the same way: the 429 reveals nothing about which accounts exist.
+    for (let i = 0; i < 10; i += 1) {
+      await sf('post', '/customers/login')
+        .send({ email: 'ghost@example.com', password: 'whatever-1' })
+        .expect(401);
+    }
+    await sf('post', '/customers/login')
+      .send({ email: 'ghost@example.com', password: 'whatever-1' })
+      .expect(429);
+
     // A guest (from checkout) cannot be claimed without the emailed activation link.
     const guestCart = await cartWith(sf, variantId, 1);
     await checkout(sf, guestCart).expect(201); // creates guest ada@example.com
@@ -589,7 +658,9 @@ describe('Checkout, payments & orders', () => {
       .expect(401);
 
     await outbox.processBatch();
-    const activation = mailbox.sent.find((m) => m.subject.startsWith('Activate your'));
+    const activation = mailbox.sent.find(
+      (m) => m.to === 'ada@example.com' && m.subject.startsWith('Activate your'),
+    );
     const link = /\/account\/activate\/([\w-]+)/.exec(activation?.text ?? '')?.[1] ?? '';
     expect(activation?.text).toContain(`http://${host}/account/activate/`);
     const activated = await sf('post', '/customers/activate')
@@ -599,6 +670,16 @@ describe('Checkout, payments & orders', () => {
     await sf('post', '/customers/activate')
       .send({ token: link, password: 'ada-real-password-2' })
       .expect(404);
+
+    // A bad link is refused before the (memory-hungry) password hash runs (API-02).
+    const hash = vi.spyOn((ctx.app as INestApplication).get(PasswordService), 'hash');
+    for (const path of ['/customers/activate', '/customers/reset']) {
+      await sf('post', path)
+        .send({ token: 'not-a-real-token', password: 'whatever-pass-1' })
+        .expect(404);
+    }
+    expect(hash).not.toHaveBeenCalled();
+    hash.mockRestore();
 
     // Password reset: always 202; the link works once and revokes old sessions.
     await sf('post', '/customers/password-reset').send({ email: 'nobody@example.com' }).expect(202);

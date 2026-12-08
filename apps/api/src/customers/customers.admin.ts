@@ -45,7 +45,7 @@ export class AdminCustomersService {
       const [rows, total] = await Promise.all([
         tx.customer.findMany({
           where,
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
         }),

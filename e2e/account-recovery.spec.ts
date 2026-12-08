@@ -13,12 +13,12 @@ test('merchant resets a forgotten password from the emailed link', async ({ page
   await expect(page.getByText('we sent a link to reset the password')).toBeVisible();
 
   await page.goto(`${ADMIN_URL}/reset-password/${emailLinkToken('reset-password', email)}`);
-  await page.getByLabel('New password').fill('brand-new-password-42');
+  await page.getByLabel('New password', { exact: true }).fill('brand-new-password-42');
   await page.getByRole('button', { name: 'Save new password' }).click();
   await expect(page.getByText('Password changed.')).toBeVisible();
 
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('brand-new-password-42');
+  await page.getByLabel('Password', { exact: true }).fill('brand-new-password-42');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
 });

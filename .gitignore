@@ -45,3 +45,6 @@ deploy/env/*.env
 
 # Coolify API token for scripts/coolify-sync.mjs
 .coolify-token
+
+# Lighthouse / k6 output (audit phase 10)
+/perf-results/

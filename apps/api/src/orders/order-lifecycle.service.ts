@@ -42,6 +42,19 @@ export const COD_CONFIRMATION_HOURS = 12;
 /** Provider name of the part of an order paid with a gift card (settled at checkout). */
 export const GIFT_CARD_PAYMENT = 'gift_card';
 
+/**
+ * Locks the variants' rows in id order before any stock changes, so a checkout and a
+ * cancel/restock over the same variants always queue instead of deadlocking (audit DB-10).
+ */
+async function lockVariants(tx: TenantTx, storeId: string, variantIds: string[]): Promise<void> {
+  const ids = [...new Set(variantIds)].sort();
+  if (ids.length < 2) return;
+  await tx.$queryRaw`
+    SELECT id FROM "ProductVariant"
+    WHERE id = ANY(${ids}::uuid[]) AND "storeId" = ${storeId}::uuid
+    ORDER BY id FOR NO KEY UPDATE`;
+}
+
 @Injectable()
 export class OrderLifecycle {
   private readonly logger = new Logger(OrderLifecycle.name);
@@ -158,6 +171,15 @@ export class OrderLifecycle {
     for (const part of parts) {
       byBundle.set(part.bundleVariantId, [...(byBundle.get(part.bundleVariantId) ?? []), part]);
     }
+    await lockVariants(
+      tx,
+      storeId,
+      reserved.flatMap((l) =>
+        byBundle.has(l.variantId!)
+          ? byBundle.get(l.variantId!)!.map((p) => p.componentVariantId)
+          : [l.variantId!],
+      ),
+    );
     const touched = new Set<string>();
     for (const line of reserved) {
       const variantId = line.variantId!;
@@ -248,6 +270,16 @@ export class OrderLifecycle {
     actorUserId: string | null,
     orderId: string,
   ): Promise<void> {
+    await lockVariants(
+      tx,
+      storeId,
+      lines
+        .filter((l) => l.stockReserved && l.variantId)
+        .flatMap((l) => {
+          const parts = parseBundleSnapshot(l.components);
+          return parts.length > 0 ? parts.map((c) => c.variantId) : [l.variantId!];
+        }),
+    );
     const touched = new Set<string>();
     for (const line of lines) {
       if (!line.stockReserved || !line.variantId) continue;

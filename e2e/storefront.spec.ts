@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp, storefrontUrl } from './helpers';
+import { createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 test('shopper browses a store by subdomain, searches, and manages the cart', async ({
   browser,
@@ -8,8 +8,7 @@ test('shopper browses a store by subdomain, searches, and manages the cart', asy
   const merchant = await browser.newPage();
   await signUp(merchant);
   const { subdomain } = await createStore(merchant, 'Sunny Shop');
-  await merchant.getByRole('link', { name: 'Products', exact: true }).click();
-  await merchant.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(merchant);
   await merchant.getByLabel('Title', { exact: true }).fill('Straw Hat');
   await merchant
     .getByLabel('Description', { exact: true })
@@ -85,7 +84,7 @@ test('shopper browses a store by subdomain, searches, and manages the cart', asy
   const missingProduct = await shopper.goto(storefrontUrl(subdomain, '/products/no-such-product'));
   expect(missingProduct?.status()).toBe(404);
   await expect(shopper.getByRole('heading', { name: 'We couldn’t find that page.' })).toBeVisible();
-  await expect(shopper.getByRole('searchbox', { name: 'Search products' })).toBeVisible();
+  await expect(shopper.getByPlaceholder('Search products', { exact: true })).toBeVisible();
   await expect(shopper.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute(
     'href',
     '/collections/all',
@@ -111,7 +110,7 @@ test('shopper browses a store by subdomain, searches, and manages the cart', asy
   await expect(
     shopper.getByRole('heading', {
       level: 1,
-      name: 'Open your own online store',
+      name: 'Build your online store in India',
     }),
   ).toBeVisible();
   // Store-only routes and unknown paths are real 404s on the platform site.
