@@ -216,7 +216,7 @@ export const SELLING_GUIDES: MarketingArticle[] = [
       'A domain is the address customers use to reach your store. Hosting runs the website, and ecommerce software provides the catalog and checkout. With a hosted platform such as Make E Shop, the store software and hosting come together, while a custom domain still needs its own registration and connection.',
     takeaways: [
       'Separate the domain registration, DNS service and store platform in your planning.',
-      'Use the DNS records shown for your own store rather than copying another merchant\'s settings.',
+      "Use the DNS records shown for your own store rather than copying another merchant's settings.",
       'Check the final HTTPS address and important links before putting it in ads or packaging.',
     ],
     sections: [
@@ -261,7 +261,7 @@ export const SELLING_GUIDES: MarketingArticle[] = [
         id: 'connect-domain',
         title: 'Connect a custom domain in Make E Shop',
         paragraphs: [
-          'Open Settings, then Domains in your store admin. Add the address you want to connect. The admin provides a TXT record for ownership verification and a CNAME record for routing. Copy the values shown for your store into the active DNS provider. Follow that provider\'s instructions for its record-name field; some interfaces add the base domain automatically.',
+          "Open Settings, then Domains in your store admin. Add the address you want to connect. The admin provides a TXT record for ownership verification and a CNAME record for routing. Copy the values shown for your store into the active DNS provider. Follow that provider's instructions for its record-name field; some interfaces add the base domain automatically.",
           'Use Verify after saving the records. If verification remains pending, check that you edited the authoritative DNS provider, entered the correct hostname and copied the complete value. Existing records or an accidentally repeated domain name can point to the wrong destination. Allow time for changes to become visible, then verify again. Once connected, choose Make primary for the address you want the platform to use.',
         ],
         checklist: [
@@ -377,7 +377,7 @@ export const SELLING_GUIDES: MarketingArticle[] = [
         title: 'Edit for clarity and keep the originals',
         paragraphs: [
           'Crop consistently, straighten the image and make restrained exposure and white-balance adjustments. Compare the edited result with the item under neutral light. Removing a stray piece of dust is different from hiding a feature the buyer will receive. Avoid aggressive sharpening and filters that change the apparent material or color.',
-          'Keep the original image separately from the web export. Use a supported image format and choose a size that remains sharp at the storefront\'s displayed dimensions without uploading unnecessarily large files. There is no single ideal file size for every product photo: inspect both the visual result and how quickly the page loads on a phone. Use descriptive filenames to keep your own media organized.',
+          "Keep the original image separately from the web export. Use a supported image format and choose a size that remains sharp at the storefront's displayed dimensions without uploading unnecessarily large files. There is no single ideal file size for every product photo: inspect both the visual result and how quickly the page loads on a phone. Use descriptive filenames to keep your own media organized.",
         ],
       },
       {
@@ -453,7 +453,7 @@ export const SELLING_GUIDES: MarketingArticle[] = [
             ['Physical count', '20', 'Check all pieces of this SKU'],
             ['Damaged', '2', 'Remove from sellable storage'],
             ['Committed to orders', '3', 'Keep linked to their orders'],
-            ['Uncommitted and sellable', '15', 'Reconcile against the platform\'s stock definition'],
+            ['Uncommitted and sellable', '15', "Reconcile against the platform's stock definition"],
           ],
         },
       },

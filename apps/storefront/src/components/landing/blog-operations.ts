@@ -40,7 +40,7 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         id: 'unboxing-experience',
         title: 'Creating a memorable unboxing experience',
         paragraphs: [
-          'The unboxing moment is your first physical interaction with the customer. Even simple touches make a difference: a branded sticker sealing the box, a thank-you card with the customer\'s name, tissue paper wrapping the product. These cost Rs 3-10 per order but significantly improve perceived value.',
+          "The unboxing moment is your first physical interaction with the customer. Even simple touches make a difference: a branded sticker sealing the box, a thank-you card with the customer's name, tissue paper wrapping the product. These cost Rs 3-10 per order but significantly improve perceived value.",
           'Include a care instructions card for products that need it. Add a small free sample or discount card for the next purchase. Some Indian D2C brands include handwritten notes  --  this works well at low volume. At higher volume, printed cards with a personal tone work nearly as well. Avoid excessive packaging that feels wasteful  --  Indian customers increasingly value eco-friendly practices.',
         ],
       },
@@ -67,7 +67,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Yes, if kept reasonable. A branded sticker and printed thank-you card cost Rs 3-5 per order and significantly improve customer perception. Custom printed boxes cost Rs 15-30 more but are worth it for premium products. The unboxing experience directly affects repeat purchase rates.',
       },
     ],
-    related: ['ecommerce-shipping-strategy-india', 'order-fulfillment-process-ecommerce', 'returns-refunds-policy-ecommerce'],
+    related: [
+      'ecommerce-shipping-strategy-india',
+      'order-fulfillment-process-ecommerce',
+      'returns-refunds-policy-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -135,7 +139,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Most Indian courier aggregators offer return pickup at Rs 50-80 per shipment. For defective items, absorb this cost. For voluntary returns, either deduct from the refund amount or use a prepaid return label. Reverse shipping is typically 30-50% cheaper than forward shipping.',
       },
     ],
-    related: ['cod-orders-rto-checklist', 'ecommerce-shipping-strategy-india', 'consumer-protection-ecommerce-india'],
+    related: [
+      'cod-orders-rto-checklist',
+      'ecommerce-shipping-strategy-india',
+      'consumer-protection-ecommerce-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -202,7 +210,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'At least 2 for your core products. Single-supplier dependency means one factory problem can shut down your store. Even if one supplier is cheaper, maintain a relationship with a backup. For non-core or seasonal products, one supplier is acceptable.',
       },
     ],
-    related: ['ecommerce-business-plan-india', 'inventory-management-small-online-store', 'purchase-orders-stock-management'],
+    related: [
+      'ecommerce-business-plan-india',
+      'inventory-management-small-online-store',
+      'purchase-orders-stock-management',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -227,7 +239,7 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         title: 'Setting up a home fulfillment station',
         paragraphs: [
           'Most Indian ecommerce businesses start from home. Dedicate a room or section with shelving for inventory, a table for packing and storage for packaging materials. Metal shelving racks from local hardware stores cost Rs 3000-8000 and can hold significant inventory. Label each shelf with SKU ranges or product categories.',
-          'Your packing station needs: a flat surface at comfortable standing height, packaging materials within arm\'s reach, a weighing scale, a label printer or printed labels, tape dispenser and scissors. This setup handles 20-50 orders per day efficiently. Invest Rs 5000-15000 in this setup  --  it pays for itself in time saved within the first week.',
+          "Your packing station needs: a flat surface at comfortable standing height, packaging materials within arm's reach, a weighing scale, a label printer or printed labels, tape dispenser and scissors. This setup handles 20-50 orders per day efficiently. Invest Rs 5000-15000 in this setup  --  it pays for itself in time saved within the first week.",
         ],
       },
       {
@@ -269,7 +281,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Consider 3PL when order volume exceeds 100-200 per day, shipping speed is critical, or you want to focus on products and marketing. 3PL costs Rs 25-60 per order but saves you space, labor and operational complexity. Compare total cost including storage, pick-pack and shipping against doing it yourself.',
       },
     ],
-    related: ['ecommerce-shipping-strategy-india', 'order-fulfillment-process-ecommerce', 'inventory-management-small-online-store'],
+    related: [
+      'ecommerce-shipping-strategy-india',
+      'order-fulfillment-process-ecommerce',
+      'inventory-management-small-online-store',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -302,7 +318,7 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         title: 'Setting response time expectations',
         paragraphs: [
           'WhatsApp: respond within 1-2 hours during business hours, auto-reply after hours with expected response time. Email: respond within 12-24 hours. Phone: answer during stated hours or return calls within 4 hours. Display these commitments on your contact page  --  setting expectations reduces frustration.',
-          'Create templates for common responses: order status updates, shipping delays, return instructions and payment confirmations. Templates ensure consistency and speed but personalize each one with the customer\'s name and order details. Robotic copy-paste responses are worse than a slightly delayed personal reply.',
+          "Create templates for common responses: order status updates, shipping delays, return instructions and payment confirmations. Templates ensure consistency and speed but personalize each one with the customer's name and order details. Robotic copy-paste responses are worse than a slightly delayed personal reply.",
         ],
       },
       {
@@ -336,7 +352,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Respond politely and factually. Offer to resolve the issue privately. If the review is clearly fake (no order record), flag it for removal on the platform. Never argue publicly with a reviewer  --  potential customers are reading your response.',
       },
     ],
-    related: ['returns-refunds-policy-ecommerce', 'whatsapp-business-ecommerce-india', 'customer-retention-ecommerce-india'],
+    related: [
+      'returns-refunds-policy-ecommerce',
+      'whatsapp-business-ecommerce-india',
+      'customer-retention-ecommerce-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -360,7 +380,7 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         id: 'order-receipt',
         title: 'Order receipt and verification',
         paragraphs: [
-          'When an order arrives, verify payment status before processing. Prepaid orders can be processed immediately. Cash on delivery orders need an additional verification step  --  confirm the customer\'s phone number and address, especially for high-value orders or first-time buyers from high-RTO pin codes.',
+          "When an order arrives, verify payment status before processing. Prepaid orders can be processed immediately. Cash on delivery orders need an additional verification step  --  confirm the customer's phone number and address, especially for high-value orders or first-time buyers from high-RTO pin codes.",
           'Check inventory availability before confirming the order. If a product is out of stock due to a sync delay, contact the customer immediately with alternatives rather than silently cancelling. Quick communication on stockouts builds trust even when you cannot fulfill the original order.',
         ],
       },
@@ -403,7 +423,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Start with an aggregator like Shiprocket, Delhivery or iThink Logistics. They offer multiple courier options, rate comparison and unified tracking. Once you consistently ship 200+ orders per day, negotiate direct accounts with 1-2 primary couriers for better rates.',
       },
     ],
-    related: ['ecommerce-shipping-strategy-india', 'ecommerce-packaging-guide-india', 'warehouse-fulfillment-small-ecommerce'],
+    related: [
+      'ecommerce-shipping-strategy-india',
+      'ecommerce-packaging-guide-india',
+      'warehouse-fulfillment-small-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -451,7 +475,7 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         id: 'gst-compliance',
         title: 'GST compliance for online sellers',
         paragraphs: [
-          'File GST returns monthly (GSTR-1 for sales, GSTR-3B for summary) or quarterly under the QRMP scheme if turnover is under Rs 5 crore. Keep all purchase invoices for input tax credit claims. Your store\'s GST invoicing feature generates compliant invoices  --  ensure your GSTIN, HSN codes and tax rates are configured correctly.',
+          "File GST returns monthly (GSTR-1 for sales, GSTR-3B for summary) or quarterly under the QRMP scheme if turnover is under Rs 5 crore. Keep all purchase invoices for input tax credit claims. Your store's GST invoicing feature generates compliant invoices  --  ensure your GSTIN, HSN codes and tax rates are configured correctly.",
           'Maintain a GST-compliant invoice format with mandatory fields: seller GSTIN, buyer details (GSTIN for B2B), HSN/SAC code, taxable value, CGST/SGST or IGST rates and amounts. Store all invoices for 6 years as per GST rules. Work with a CA or tax professional for quarterly reviews  --  the cost (Rs 2000-5000 per quarter) prevents expensive compliance mistakes.',
         ],
       },
@@ -470,7 +494,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Net profit = Revenue - Cost of goods - Shipping - Packaging - Platform fees - Payment gateway fees - Marketing - Software - Rent - Salaries - Taxes. Track this monthly. Many stores have positive gross margins but negative net margins because they undercount operating expenses.',
       },
     ],
-    related: ['gst-registration-online-selling-india', 'online-store-cost-india', 'ecommerce-business-plan-india'],
+    related: [
+      'gst-registration-online-selling-india',
+      'online-store-cost-india',
+      'ecommerce-business-plan-india',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -529,7 +557,7 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         id: 'performance-tracking',
         title: 'Tracking delivery performance',
         paragraphs: [
-          'Monitor four metrics weekly: on-time delivery rate, RTO rate, delivery attempt success rate and customer complaint rate. If a courier\'s on-time rate drops below 85%, escalate or switch for affected routes. If RTO rates exceed 20% for COD orders, investigate whether it is a courier issue or customer verification issue.',
+          "Monitor four metrics weekly: on-time delivery rate, RTO rate, delivery attempt success rate and customer complaint rate. If a courier's on-time rate drops below 85%, escalate or switch for affected routes. If RTO rates exceed 20% for COD orders, investigate whether it is a courier issue or customer verification issue.",
           'Create a simple dashboard tracking these metrics per courier and per zone. This data helps you route future orders to the best-performing courier for each destination. Some routes might be best served by Delhivery while others perform better with BlueDart.',
         ],
       },
@@ -548,7 +576,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Free shipping above a minimum order value increases average order value and conversion rate. Set the threshold at 20-30% above your current average order value. For example, if average orders are Rs 800, offer free shipping above Rs 999. Below the threshold, charge actual shipping cost or a flat rate.',
       },
     ],
-    related: ['ecommerce-shipping-strategy-india', 'cod-orders-rto-checklist', 'order-fulfillment-process-ecommerce'],
+    related: [
+      'ecommerce-shipping-strategy-india',
+      'cod-orders-rto-checklist',
+      'order-fulfillment-process-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -615,7 +647,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'First, check if the product page needs better photos or descriptions. Then try discounting 15-25% or bundling with popular items. If it still does not move in 30 days, liquidate at cost. Holding dead stock costs more (storage, tied-up capital) than taking a small loss.',
       },
     ],
-    related: ['inventory-management-small-online-store', 'supplier-management-ecommerce-india', 'warehouse-fulfillment-small-ecommerce'],
+    related: [
+      'inventory-management-small-online-store',
+      'supplier-management-ecommerce-india',
+      'warehouse-fulfillment-small-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
   {
@@ -682,7 +718,11 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
         a: 'Most small store owners save 10-15 hours per week by automating order notifications, email flows, inventory alerts and social scheduling. At 20+ orders per day, automation becomes essential rather than optional.',
       },
     ],
-    related: ['whatsapp-business-ecommerce-india', 'email-marketing-ecommerce-india', 'order-fulfillment-process-ecommerce'],
+    related: [
+      'whatsapp-business-ecommerce-india',
+      'email-marketing-ecommerce-india',
+      'order-fulfillment-process-ecommerce',
+    ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
 ];

@@ -127,10 +127,7 @@ export async function SellOnlineIndiaPage() {
       {/* How it works */}
       <section className={`bg-mk-subtle ${section}`}>
         <div className={container}>
-          <SectionHeading
-            title="From sign-up to selling in four steps"
-            eyebrow="How it works"
-          />
+          <SectionHeading title="From sign-up to selling in four steps" eyebrow="How it works" />
           <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step) => (
               <div key={step.number}>
@@ -153,10 +150,7 @@ export async function SellOnlineIndiaPage() {
           />
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {SELL_CATEGORIES.map((cat) => (
-              <div
-                key={cat.title}
-                className="rounded-2xl border border-mk-line bg-mk-surface p-6"
-              >
+              <div key={cat.title} className="rounded-2xl border border-mk-line bg-mk-surface p-6">
                 <h3 className="text-lg font-semibold text-mk-fg">{cat.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-mk-muted">{cat.body}</p>
                 <a
@@ -174,10 +168,7 @@ export async function SellOnlineIndiaPage() {
       {/* Platform highlights */}
       <section className={`bg-mk-subtle ${section}`}>
         <div className={container}>
-          <SectionHeading
-            title="Built for selling in India"
-            eyebrow="Platform features"
-          />
+          <SectionHeading title="Built for selling in India" eyebrow="Platform features" />
           <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {

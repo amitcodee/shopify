@@ -27,7 +27,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         paragraphs: [
           'A payment gateway is the layer between your checkout page and your bank account. It handles authorization, fraud checks and routing of payments. A poor gateway experience   --   slow loading, failed UPI requests, confusing bank redirects   --   costs you completed orders, not just reputation. Indian shoppers abandon checkout faster than almost anywhere else when payment does not go smoothly.',
           'For small and new stores, two practical concerns dominate: how quickly money reaches your bank account and what happens when a payment fails. A gateway that settles in T+2 days (two days after the transaction) is meaningfully different from one that settles in T+7 when you need that cash to restock. Know your expected order volume, average order value and peak sale days before choosing.',
-          'Integration support also matters. If you are using a hosted platform like Make E Shop, Razorpay, PayU, Cashfree, PhonePe and Paytm are all supported. You configure the gateway through the payments settings without writing code. If you are on a custom setup, check the gateway\'s SDK quality and how actively it is maintained.',
+          "Integration support also matters. If you are using a hosted platform like Make E Shop, Razorpay, PayU, Cashfree, PhonePe and Paytm are all supported. You configure the gateway through the payments settings without writing code. If you are on a custom setup, check the gateway's SDK quality and how actively it is maintained.",
         ],
       },
       {
@@ -114,9 +114,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
           'The practical downside is reconciliation complexity. Two settlement reports, two sets of refund workflows and two dashboards to monitor. For a store doing fewer than a hundred orders a month, this overhead often outweighs the resilience benefit. Set up a primary gateway, test it thoroughly and add a secondary only after you understand how the first one works under real order conditions.',
           'If your primary gateway goes down during a critical sale, having a secondary that you have never tested is worse than it sounds   --   the checkout configuration, test orders and refund process for the backup all need to work when you need them, not be discovered mid-crisis. Test any secondary gateway with real orders before relying on it.',
         ],
-        links: [
-          { label: 'Set up payments in Make E Shop', href: '/guides/set-up-payments' },
-        ],
+        links: [{ label: 'Set up payments in Make E Shop', href: '/guides/set-up-payments' }],
       },
     ],
     faqs: [
@@ -178,7 +176,8 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
           'GST rates vary by product category. The most common rates are 0% (exempt items like most fresh food), 5%, 12%, 18% and 28%. Fashion and clothing has a split: garments priced below ₹1,000 attract 5% GST; those above ₹1,000 attract 12%. Footwear, handicrafts, home décor and electronics all have their own applicable rates. The correct rate matters for your pricing, your invoices and your returns.',
         ],
         table: {
-          caption: 'GST rate examples by common ecommerce category (verify current rates with a CA)',
+          caption:
+            'GST rate examples by common ecommerce category (verify current rates with a CA)',
           columns: ['Category', 'Approximate GST Rate', 'Notes'],
           rows: [
             ['Clothing under ₹1,000 MRP', '5%', 'Per garment, not per order'],
@@ -253,7 +252,11 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         a: 'Selling without required GST registration attracts a penalty of ₹10,000 or the tax amount due, whichever is higher, plus interest. The penalties compound with time. Register before you begin selling if your business triggers the obligation.',
       },
     ],
-    related: ['online-store-cost-india', 'start-online-store-india', 'ecommerce-business-plan-india'],
+    related: [
+      'online-store-cost-india',
+      'start-online-store-india',
+      'ecommerce-business-plan-india',
+    ],
     cta: { label: 'Explore GST invoicing tools', href: '/features/gst-invoicing' },
   },
   {
@@ -277,7 +280,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         id: 'legal-requirements',
         title: 'Legal requirements before you start selling',
         paragraphs: [
-          "The legal requirements for selling homemade products in India depend on what you make. Food products   --   including baked goods, pickles, jams, spices, homemade chocolates and beverages   --   require FSSAI (Food Safety and Standards Authority of India) registration or licensing before you sell a single item. FSSAI registration is for small businesses with an annual turnover below ₹12 lakh; a State or Central license is required above that. Apply through the FoSCoS portal (foscos.fssai.gov.in).",
+          'The legal requirements for selling homemade products in India depend on what you make. Food products   --   including baked goods, pickles, jams, spices, homemade chocolates and beverages   --   require FSSAI (Food Safety and Standards Authority of India) registration or licensing before you sell a single item. FSSAI registration is for small businesses with an annual turnover below ₹12 lakh; a State or Central license is required above that. Apply through the FoSCoS portal (foscos.fssai.gov.in).',
           'Non-food products like candles, soaps, cosmetics and skincare have their own requirements. Handmade cosmetics and skincare products sold commercially require registration under the Drugs and Cosmetics Act. The regulations were tightened in recent years and now extend to home manufacturers selling online. Candles sold as home décor have fewer regulatory requirements, but any claim of therapeutic benefit would bring the product under a stricter framework.',
           'GST registration is required for interstate sales regardless of turnover (see the GST guide linked at the end of this article). Business registration   --   sole proprietorship, LLP or private limited   --   is not legally mandatory to start selling, but it simplifies banking, GST compliance and professional credibility. A current account in your business name is easier to reconcile than a personal savings account used for business receipts.',
         ],
@@ -293,8 +296,8 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         id: 'labeling-and-packaging',
         title: 'Labeling and packaging: what must appear on the product',
         paragraphs: [
-          "FSSAI-registered food products must carry specific label information: product name, list of ingredients in descending order by weight, net quantity, name and address of the manufacturer, FSSAI license number, best before or expiry date, batch number and country of origin. If your product makes a nutritional claim (high protein, low sugar), additional rules apply. Keep a printed checklist from the official FSSAI guidelines rather than relying on templates found elsewhere   --   requirements have been updated several times.",
-          "Packaging protects the product and shapes the first impression. For food, it must also preserve safety   --   an airtight, food-grade container is a compliance requirement, not just a presentational choice. For non-food products, packaging conveys the quality and care that your customer cannot assess before buying. Many home-based sellers underinvest here and then wonder why conversion rates are low. A well-labeled, cleanly packaged product communicates professionalism before the customer opens it.",
+          'FSSAI-registered food products must carry specific label information: product name, list of ingredients in descending order by weight, net quantity, name and address of the manufacturer, FSSAI license number, best before or expiry date, batch number and country of origin. If your product makes a nutritional claim (high protein, low sugar), additional rules apply. Keep a printed checklist from the official FSSAI guidelines rather than relying on templates found elsewhere   --   requirements have been updated several times.',
+          'Packaging protects the product and shapes the first impression. For food, it must also preserve safety   --   an airtight, food-grade container is a compliance requirement, not just a presentational choice. For non-food products, packaging conveys the quality and care that your customer cannot assess before buying. Many home-based sellers underinvest here and then wonder why conversion rates are low. A well-labeled, cleanly packaged product communicates professionalism before the customer opens it.',
           'Consider the unboxing experience for products sold online. The customer has not seen the product in person; the moment they open the parcel is when their impression of your brand forms. A simple tissue wrap, a printed card and a sticker seal cost very little and dramatically improve how a ₹400 handmade candle feels compared to arriving in a plain plastic bag.',
         ],
       },
@@ -302,7 +305,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         id: 'product-photography',
         title: 'Photographing handmade products at home',
         paragraphs: [
-          'Handmade products need photography that shows what makes them handmade. Texture, variation, the maker\'s care in finishing   --   these are reasons buyers choose handmade over mass-produced. A flat, overexposed image on a white backdrop erases exactly what makes the product distinctive. Find a background that complements your product: a wooden surface, a linen cloth or a contextual setting. Avoid busy backgrounds that compete with the product.',
+          "Handmade products need photography that shows what makes them handmade. Texture, variation, the maker's care in finishing   --   these are reasons buyers choose handmade over mass-produced. A flat, overexposed image on a white backdrop erases exactly what makes the product distinctive. Find a background that complements your product: a wooden surface, a linen cloth or a contextual setting. Avoid busy backgrounds that compete with the product.",
           'Natural light from a window remains the most reliable starting point for a home shoot. Use it in the morning when it is soft and consistent. Take a lead image that is immediately recognizable in a small thumbnail   --   this appears in collection grids and social media posts. Then take a close-up showing texture or finish, an in-use or styled shot and a packaging shot showing what will arrive.',
           'Consistency across your product range matters as much as quality for any single image. If your soap bars look photographed in four different environments with four different lighting conditions, the store looks like a clearinghouse rather than a considered brand. Pick a simple setup and use it for every product, even if it is not elaborate.',
         ],
@@ -317,7 +320,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         id: 'pricing-handmade-goods',
         title: 'Pricing handmade products sustainably',
         paragraphs: [
-          "The most common mistake home-based sellers make is underpricing. The usual cause is accounting only for materials while treating labor as free. If you spend two hours making a batch of twelve candles, that time has a cost even if you are making them in your kitchen. A simple starting formula: (material cost + packaging + your hourly rate × hours) × markup factor = wholesale price. Retail price is typically 2× to 2.5× the wholesale price if you plan to ever sell through any other channel.",
+          'The most common mistake home-based sellers make is underpricing. The usual cause is accounting only for materials while treating labor as free. If you spend two hours making a batch of twelve candles, that time has a cost even if you are making them in your kitchen. A simple starting formula: (material cost + packaging + your hourly rate × hours) × markup factor = wholesale price. Retail price is typically 2× to 2.5× the wholesale price if you plan to ever sell through any other channel.',
           'Your markup needs to cover the costs that are not in the per-unit calculation: your FSSAI registration fee, photography, your website, payment gateway charges (1.8% to 2.5% per transaction), shipping materials and returns. If your store is on Make E Shop, include the subscription cost in your monthly fixed cost calculation. Calculate a break-even order volume for your first month before setting prices   --   it shows whether the business is viable at the market price, not just satisfying to make.',
           "Handmade pricing often reflects exclusivity, craft skill and ingredients that mass-produced alternatives do not use. Communicating this matters as much as the number itself. If a customer compares your ₹650 beeswax candle to a ₹120 paraffin candle from a supermarket, the description, photo and labeling need to do enough work to justify that difference. Don't apologize for your price in the description; explain the value instead.",
         ],
@@ -391,18 +394,18 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         id: 'link-instagram-to-store',
         title: 'Linking Instagram to your online store effectively',
         paragraphs: [
-          "The link in your Instagram bio is valuable real estate. For most sellers, this should point to your online store homepage or a curated collection page, not a link aggregator with ten competing destinations. If you are running a campaign or promoting a specific product, change the link temporarily and reference it explicitly in posts (\"link in bio   --   the new arrivals collection\").",
+          'The link in your Instagram bio is valuable real estate. For most sellers, this should point to your online store homepage or a curated collection page, not a link aggregator with ten competing destinations. If you are running a campaign or promoting a specific product, change the link temporarily and reference it explicitly in posts ("link in bio   --   the new arrivals collection").',
           'Product tags in posts and stories, once Instagram Shopping is approved, link directly to individual product pages. This reduces friction compared to asking followers to navigate from a homepage. Keep the product page they land on consistent with the content that brought them there   --   if you post a Reel featuring a specific earring, the tag should take them to that exact product, not a broad jewellery collection.',
-          "Stories with link stickers (available to all accounts) can go directly to any URL. Use these for time-sensitive promotions, new launches or restocked items. Create a brief, visual story that explains the offer, then place the link sticker prominently. Stories disappear after 24 hours, so they are suited to limited-time messages. Save high-performing stories as Highlights if the offer is ongoing.",
+          'Stories with link stickers (available to all accounts) can go directly to any URL. Use these for time-sensitive promotions, new launches or restocked items. Create a brief, visual story that explains the offer, then place the link sticker prominently. Stories disappear after 24 hours, so they are suited to limited-time messages. Save high-performing stories as Highlights if the offer is ongoing.',
         ],
       },
       {
         id: 'content-strategy',
         title: 'Content strategy for product sellers on Instagram',
         paragraphs: [
-          "The Instagram content that drives product discovery and trust falls into a few consistent categories: product photography (what it looks like), making or process content (how it is made), in-use or customer context (how it fits into real life), and social proof (what customers say about it). Most small brands under-invest in the last two and wonder why follower counts do not translate to sales.",
-          "Post frequency matters less than consistency. Three well-thought-out posts a week, published consistently for three months, will outperform a burst of daily posts for two weeks followed by silence. Use a simple content calendar   --   even a note in your phone. Rotate across your content categories so you are not posting only product shots with no personality or only process content with no clear call to buy.",
-          "Indian audiences on Instagram respond well to content in Hindi or the regional language, prices displayed openly, before-and-after comparisons and direct comparisons with familiar alternatives. Authenticity resonates more than production value for most product categories. A shaky phone video of you packing orders, explaining what you are including and why, often outperforms a polished lifestyle shoot.",
+          'The Instagram content that drives product discovery and trust falls into a few consistent categories: product photography (what it looks like), making or process content (how it is made), in-use or customer context (how it fits into real life), and social proof (what customers say about it). Most small brands under-invest in the last two and wonder why follower counts do not translate to sales.',
+          'Post frequency matters less than consistency. Three well-thought-out posts a week, published consistently for three months, will outperform a burst of daily posts for two weeks followed by silence. Use a simple content calendar   --   even a note in your phone. Rotate across your content categories so you are not posting only product shots with no personality or only process content with no clear call to buy.',
+          'Indian audiences on Instagram respond well to content in Hindi or the regional language, prices displayed openly, before-and-after comparisons and direct comparisons with familiar alternatives. Authenticity resonates more than production value for most product categories. A shaky phone video of you packing orders, explaining what you are including and why, often outperforms a polished lifestyle shoot.',
         ],
       },
       {
@@ -410,7 +413,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         title: 'Using Reels to reach new audiences',
         paragraphs: [
           "Reels are Instagram's highest-reach format for accounts without large existing audiences. The algorithm surfaces Reels to users who do not follow you, making them the primary organic discovery mechanism for new sellers. A Reel does not need to be elaborate   --   a 15 to 30 second video showing the product, the making process, or the unboxing experience can reach tens of thousands of people if it holds attention in the first three seconds.",
-          "Use text overlays and captions on every Reel   --   many viewers watch without sound. The first frame and first three seconds determine whether someone watches or scrolls. Lead with the most interesting visual: the finished product, an unexpected transformation or a satisfying process step. Add product tags to Reels once your Instagram Shopping is approved so viewers can tap to buy without leaving the app.",
+          'Use text overlays and captions on every Reel   --   many viewers watch without sound. The first frame and first three seconds determine whether someone watches or scrolls. Lead with the most interesting visual: the finished product, an unexpected transformation or a satisfying process step. Add product tags to Reels once your Instagram Shopping is approved so viewers can tap to buy without leaving the app.',
           'Ideas for product Reels that consistently perform well for Indian sellers: "What\'s in your package today" unboxing-style videos, the making process sped up with satisfying cuts, before-and-after styling or use demonstrations, and direct "here is the product, here is the price, here is how to order" videos. The last style feels obvious but works extremely well   --   many potential buyers appreciate directness.',
         ],
       },
@@ -420,17 +423,15 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         paragraphs: [
           'Instagram Insights (available on business accounts) shows reach, impressions, profile visits and link taps for each post. The metric that matters most for sales is not likes or saves   --   it is link taps and profile visits that result in website sessions. Connect your store analytics to Instagram referral traffic to close the loop: how many sessions came from Instagram, how many converted to orders and what was the average order value.',
           "Make E Shop's analytics shows the traffic source for your store sessions and orders. Check this weekly rather than relying on Instagram\'s in-app metrics alone. Instagram will show you impressions; your store analytics shows you revenue. The gap between the two   --   high Instagram reach but low store conversion   --   usually means the product page experience is the problem, not the content.",
-          "Review your content performance monthly and double down on the formats and topics that generate link taps and store sessions, not the ones that generate the most likes. Likes are a vanity metric for product sellers. A post with 300 likes and 80 link taps is more valuable than a post with 2,000 likes and 5 link taps. Set a simple monthly benchmark: at minimum 1-2% of your post reach should result in a profile visit.",
+          'Review your content performance monthly and double down on the formats and topics that generate link taps and store sessions, not the ones that generate the most likes. Likes are a vanity metric for product sellers. A post with 300 likes and 80 link taps is more valuable than a post with 2,000 likes and 5 link taps. Set a simple monthly benchmark: at minimum 1-2% of your post reach should result in a profile visit.',
         ],
-        links: [
-          { label: 'View your store analytics', href: '/features/analytics' },
-        ],
+        links: [{ label: 'View your store analytics', href: '/features/analytics' }],
       },
     ],
     faqs: [
       {
         q: 'Can I sell directly on Instagram in India?',
-        a: "Instagram Shopping (product tagging and catalogue browsing) is available in India. However, in-app checkout (completing the purchase without leaving Instagram) is not available in India as of late 2026. Tagged products link to your external online store to complete the purchase.",
+        a: 'Instagram Shopping (product tagging and catalogue browsing) is available in India. However, in-app checkout (completing the purchase without leaving Instagram) is not available in India as of late 2026. Tagged products link to your external online store to complete the purchase.',
       },
       {
         q: 'How do I link Instagram to my online store?',
@@ -442,7 +443,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
       },
       {
         q: 'How many Instagram followers do I need before starting an online store?',
-        a: "You do not need a minimum follower count. Many successful stores are launched before the Instagram account has significant reach, and the store itself generates credibility that helps grow the social following. Start the store when you have product ready to sell, not when you hit an arbitrary follower milestone.",
+        a: 'You do not need a minimum follower count. Many successful stores are launched before the Instagram account has significant reach, and the store itself generates credibility that helps grow the social following. Start the store when you have product ready to sell, not when you hit an arbitrary follower milestone.',
       },
       {
         q: 'Should I use Instagram DMs to take orders instead of a website?',
@@ -510,9 +511,9 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         id: 'choosing-courier-partners',
         title: 'What to look for when choosing courier partners',
         paragraphs: [
-          "Serviceability is the first filter: does the courier deliver to the pincodes your customers order from? In India, the top 50 to 100 pincodes by ecommerce volume are covered by almost every major courier. Beyond that, coverage varies significantly. Download a serviceability report from any courier you are evaluating and cross-reference it against your historical order addresses or the states you plan to target.",
-          "Delivery performance data   --   first-attempt delivery rate, average transit time and RTO rate by zone   --   is the most important information you can gather, and the hardest to get reliably before you have orders. Ask the courier for their published performance data for the zones you care about. After your first 50 to 100 shipments, calculate your own RTO rate by zone and courier and use that data to make decisions.",
-          "COD (Cash on Delivery) remittance schedule matters for cash flow. Most couriers remit COD collections on a weekly cycle, some on a faster schedule for high-volume sellers. If a large share of your orders are COD   --   which is common in many Indian product categories   --   waiting 7 to 14 days for cash that customers have already paid significantly affects your ability to restock.",
+          'Serviceability is the first filter: does the courier deliver to the pincodes your customers order from? In India, the top 50 to 100 pincodes by ecommerce volume are covered by almost every major courier. Beyond that, coverage varies significantly. Download a serviceability report from any courier you are evaluating and cross-reference it against your historical order addresses or the states you plan to target.',
+          'Delivery performance data   --   first-attempt delivery rate, average transit time and RTO rate by zone   --   is the most important information you can gather, and the hardest to get reliably before you have orders. Ask the courier for their published performance data for the zones you care about. After your first 50 to 100 shipments, calculate your own RTO rate by zone and courier and use that data to make decisions.',
+          'COD (Cash on Delivery) remittance schedule matters for cash flow. Most couriers remit COD collections on a weekly cycle, some on a faster schedule for high-volume sellers. If a large share of your orders are COD   --   which is common in many Indian product categories   --   waiting 7 to 14 days for cash that customers have already paid significantly affects your ability to restock.',
         ],
         checklist: [
           'Download and cross-reference serviceability reports against your target pincodes.',
@@ -537,18 +538,21 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
         title: 'Managing COD orders and reducing RTO',
         paragraphs: [
           'RTO   --   parcels that cannot be delivered and return to your warehouse   --   is one of the most expensive outcomes in Indian ecommerce. You pay the outbound shipping, the return shipping and lose the revenue from the failed sale. RTO rates above 20% to 25% on a category can make the business unprofitable even at reasonable unit economics. COD orders have significantly higher RTO rates than prepaid orders because the commitment cost to the buyer is zero at the time of purchase.',
-          "Reduce RTO with pre-dispatch confirmation: call or WhatsApp the customer to confirm the order before dispatching, particularly for high-value or new customers. This adds a small operational cost but meaningfully reduces RTO. Fake addresses and incorrect pincodes are caught early. Ambivalent customers cancel before dispatch rather than refusing delivery. Some sellers use a WhatsApp Business message with the parcel details and an explicit confirmation link; a non-response triggers a manual review before dispatch.",
-          "On Make E Shop, you can configure COD as a payment option alongside prepaid methods. Consider adding a small COD handling charge (₹20 to ₹50) to your COD orders   --   this reduces impulse COD orders from customers who have no intention of paying, while remaining acceptable to customers who genuinely prefer COD. Offer a small prepaid incentive (5% discount or free shipping on prepaid) to shift the mix toward lower-RTO orders.",
+          'Reduce RTO with pre-dispatch confirmation: call or WhatsApp the customer to confirm the order before dispatching, particularly for high-value or new customers. This adds a small operational cost but meaningfully reduces RTO. Fake addresses and incorrect pincodes are caught early. Ambivalent customers cancel before dispatch rather than refusing delivery. Some sellers use a WhatsApp Business message with the parcel details and an explicit confirmation link; a non-response triggers a manual review before dispatch.',
+          'On Make E Shop, you can configure COD as a payment option alongside prepaid methods. Consider adding a small COD handling charge (₹20 to ₹50) to your COD orders   --   this reduces impulse COD orders from customers who have no intention of paying, while remaining acceptable to customers who genuinely prefer COD. Offer a small prepaid incentive (5% discount or free shipping on prepaid) to shift the mix toward lower-RTO orders.',
         ],
         links: [
-          { label: 'COD operations and RTO reduction checklist', href: '/blog/cod-orders-rto-checklist' },
+          {
+            label: 'COD operations and RTO reduction checklist',
+            href: '/blog/cod-orders-rto-checklist',
+          },
         ],
       },
       {
         id: 'free-shipping-strategy',
         title: 'Free shipping: when to offer it and how to price it',
         paragraphs: [
-          "Free shipping is a pricing decision before it is a marketing decision. The shipping cost does not disappear when you offer it for free   --   it moves from the checkout line into your product price or your margin. The question is not whether to offer free shipping but whether the price elasticity of your products supports absorbing the cost and whether the conversion uplift justifies it.",
+          'Free shipping is a pricing decision before it is a marketing decision. The shipping cost does not disappear when you offer it for free   --   it moves from the checkout line into your product price or your margin. The question is not whether to offer free shipping but whether the price elasticity of your products supports absorbing the cost and whether the conversion uplift justifies it.',
           'A common and practical approach is a free shipping threshold: free shipping on orders above ₹500 or ₹999. This encourages customers to add more items to reach the threshold (increasing average order value) while ensuring that the smallest orders, where shipping as a percentage of order value is highest, still contribute to delivery costs. Test your threshold against your actual order value distribution   --   set it just above your median order value.',
           'If you offer flat-rate shipping rather than free shipping, set the rate to cover your average shipping cost across all zones rather than your cheapest zone. Undercharging on remote pincode deliveries because your flat rate is calibrated for metro orders creates a margin leak that is easy to miss until you review the numbers. Use Make E Shop shipping zones to set different rates for different delivery regions so the charge more accurately reflects the actual cost.',
         ],
@@ -568,7 +572,7 @@ export const GROWTH_GUIDES: MarketingArticle[] = [
       },
       {
         q: 'Should I offer free shipping?',
-        a: "Only if the economics work. Calculate whether your average order value supports absorbing the shipping cost into your margin, or whether you can raise prices enough to cover it without reducing conversion. A free shipping threshold (e.g., free shipping above ₹799) is usually more sustainable than blanket free shipping, as it filters out the smallest orders where shipping cost is a highest percentage of revenue.",
+        a: 'Only if the economics work. Calculate whether your average order value supports absorbing the shipping cost into your margin, or whether you can raise prices enough to cover it without reducing conversion. A free shipping threshold (e.g., free shipping above ₹799) is usually more sustainable than blanket free shipping, as it filters out the smallest orders where shipping cost is a highest percentage of revenue.',
       },
       {
         q: 'What is RTO in ecommerce and how do I reduce it?',
