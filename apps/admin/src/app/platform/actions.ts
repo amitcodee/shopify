@@ -42,13 +42,22 @@ export async function setStorePlanAction(
   try {
     await api(`/platform/stores/${storeId}/plan`, {
       method: 'PUT',
-      body: { planId: requiredString(formData, 'planId'), status: 'ACTIVE' },
+      body: {
+        planId: requiredString(formData, 'planId'),
+        // EXPIRED ends a trial at once: the merchant's next subscription is charged right away.
+        status: formData.get('status') === 'EXPIRED' ? 'EXPIRED' : 'ACTIVE',
+      },
     });
   } catch (error) {
     return toFormState(error, formData);
   }
   revalidatePath('/platform', 'layout');
-  return { success: 'Plan assigned.' };
+  return {
+    success:
+      formData.get('status') === 'EXPIRED'
+        ? 'Trial ended: the merchant can subscribe now.'
+        : 'Plan assigned.',
+  };
 }
 
 function limit(formData: FormData, key: string): number | null {

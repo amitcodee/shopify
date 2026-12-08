@@ -172,4 +172,49 @@ describe('Razorpay plan change during a paid period', () => {
       await ctx.platform.subscription.findUniqueOrThrow({ where: { storeId: m.store.id } }),
     ).toMatchObject({ providerRef: 'sub_fresh', providerPhase: 'pending_auth' });
   });
+  // Platform "End trial: merchant pays now" sets EXPIRED: the next checkout charges at once.
+  it('charges at once when the operator ended the trial', async () => {
+    const billing = ctx.app.get(BillingService);
+    const m = await merchantWithStore(ctx);
+    const plan = await ctx.platform.plan.create({
+      data: {
+        code: `now-${randomUUID().slice(0, 8)}`,
+        name: 'Now',
+        priceMonthly: 1000,
+        trialDays: 0,
+      },
+    });
+    const subscription = await ctx.platform.subscription.update({
+      where: { storeId: m.store.id },
+      data: { planId: plan.id, status: 'EXPIRED', provider: 'manual', trialEndsAt: null },
+    });
+    razorpay.createSubscription.mockClear();
+    razorpay.createSubscription.mockResolvedValueOnce({
+      id: 'sub_now',
+      plan_id: 'plan_fresh',
+      status: 'created',
+      current_start: null,
+      current_end: null,
+      start_at: null,
+      charge_at: null,
+      paid_count: 0,
+      total_count: 120,
+      remaining_count: 120,
+      short_url: null,
+      notes: { storeId: m.store.id, planId: plan.id, phase: 'regular', interval: 'month' },
+    } satisfies RazorpaySubscription);
+    const start = (
+      billing as unknown as { startRazorpay: (...args: unknown[]) => Promise<unknown> }
+    ).startRazorpay.bind(billing);
+    await start(
+      { id: m.store.id },
+      subscription,
+      plan,
+      { id: m.session.user.id, email: m.session.user.email },
+      { ipAddress: null, userAgent: null },
+    );
+    expect(razorpay.createSubscription).toHaveBeenCalledWith(
+      expect.objectContaining({ startAt: null }),
+    );
+  });
 });

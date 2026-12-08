@@ -195,8 +195,18 @@ export default async function PlatformStorePage({
                 <div className="min-w-48 flex-1">
                   <SelectField
                     name="planId"
-                    label="Assign plan (free, no billing)"
+                    label="Plan"
                     options={plans.map((p) => ({ value: p.id, label: p.name }))}
+                  />
+                </div>
+                <div className="min-w-48 flex-1">
+                  <SelectField
+                    name="status"
+                    label="How"
+                    options={[
+                      { value: 'ACTIVE', label: 'Free, no billing' },
+                      { value: 'EXPIRED', label: 'End trial: merchant pays now' },
+                    ]}
                   />
                 </div>
                 <SubmitButton variant="secondary">Assign plan</SubmitButton>
