@@ -14,12 +14,13 @@ test('a template picked at sign-up starts the store; merchant applies another an
   await expect(merchant.getByText(/start with the “Radiance” template/)).toBeVisible();
   await expect(merchant.getByLabel('Email')).toHaveValue(email);
   await merchant.getByLabel('Your name').fill('Template Merchant');
-  await merchant.getByLabel('Password').fill('e2e-password-123456');
+  await merchant.getByLabel('Password', { exact: true }).fill('e2e-password-123456');
   await merchant.getByRole('button', { name: 'Create account' }).click();
   await expect(merchant).toHaveURL(/\/verify-email$/);
   await verifyEmail(merchant, email);
 
-  await expect(merchant.getByLabel('What will you sell?')).toHaveValue('beauty');
+  // The template's industry is pre-selected in the onboarding wizard's "What will you sell?".
+  await expect(merchant.locator('input[name="industry"]')).toHaveValue('beauty');
   const { subdomain, storeId } = await createStore(merchant, 'Glow Lab', { payments: false });
 
   // The store starts with Radiance (Beauty · Glow).
@@ -31,16 +32,29 @@ test('a template picked at sign-up starts the store; merchant applies another an
   // Template store: filter, then apply a dark template.
   await merchant.goto(`${ADMIN_URL}/s/${storeId}/settings/theme`);
   await expect(merchant.getByText('Radiance').first()).toBeVisible();
-  await expect(merchant.getByText('420 templates')).toBeVisible();
+  await expect(merchant.getByText('530 templates')).toBeVisible();
+  // Premium styles (Ignite and the like) are bought separately; Footwear Launch is the free
+  // dark "launch" template.
   await merchant.getByRole('button', { name: 'Electronics & gadgets' }).click();
   await merchant.getByLabel('Search templates').fill('ign');
-  await expect(merchant.getByText('Showing 1 of 420 templates')).toBeVisible();
+  await expect(merchant.getByText('Showing 1 of 530 templates')).toBeVisible();
   await expect(merchant.getByRole('link', { name: 'Preview Ignite' })).toHaveAttribute(
     'href',
     /\?theme_preview=electronics-launch$/,
   );
-  await merchant.getByRole('button', { name: 'Apply Ignite' }).click();
-  await expect(merchant.getByText(/“Ignite” applied/)).toBeVisible();
+  await expect(
+    merchant.getByRole('button', { name: /^Buy ₹[\d,]+ the Launch premium/ }),
+  ).toBeVisible();
+  await expect(merchant.getByRole('button', { name: 'Apply Ignite' })).toHaveCount(0);
+
+  await merchant.getByRole('button', { name: 'Footwear & bags' }).click();
+  await merchant.getByLabel('Search templates').fill('footwear launch');
+  await expect(merchant.getByRole('link', { name: 'Preview Footwear Launch' })).toHaveAttribute(
+    'href',
+    /\?theme_preview=footwear-launch$/,
+  );
+  await merchant.getByRole('button', { name: 'Apply Footwear Launch' }).click();
+  await expect(merchant.getByText(/“Footwear Launch” applied/)).toBeVisible();
 
   await shopper.reload();
   await expect(shopper.locator('body')).toHaveAttribute('data-dark', '');

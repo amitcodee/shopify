@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PasswordService } from '../src/auth/password.service.js';
 import { EMAIL_SENDER, type MemoryEmailSender } from '../src/email/email.js';
 import { OrderLifecycle } from '../src/orders/order-lifecycle.service.js';
 import { OutboxProcessor } from '../src/outbox/outbox.service.js';
@@ -577,6 +578,35 @@ describe('Checkout, payments & orders', () => {
       .expect(401);
     expect(bad.body.detail).toBe('Invalid email or password.');
 
+    // Per-account lockout, whatever the IP (API-03): after 10 attempts the right password waits.
+    await registerCustomer(ctx, sf, {
+      name: 'Target',
+      email: 'target@example.com',
+      password: 'target-password-1',
+    });
+    for (let i = 0; i < 9; i += 1) {
+      await sf('post', '/customers/login')
+        .set('X-Forwarded-For', `203.0.113.${i + 1}`)
+        .send({ email: 'target@example.com', password: `guess-${i}-guess` })
+        .expect(401);
+    }
+    await sf('post', '/customers/login')
+      .send({ email: 'target@example.com', password: 'target-password-1' })
+      .expect(200); // 10th attempt still allowed
+    const locked = await sf('post', '/customers/login')
+      .send({ email: 'target@example.com', password: 'target-password-1' })
+      .expect(429);
+    expect(locked.body.detail).toMatch(/too many/i);
+    // Unknown emails lock the same way: the 429 reveals nothing about which accounts exist.
+    for (let i = 0; i < 10; i += 1) {
+      await sf('post', '/customers/login')
+        .send({ email: 'ghost@example.com', password: 'whatever-1' })
+        .expect(401);
+    }
+    await sf('post', '/customers/login')
+      .send({ email: 'ghost@example.com', password: 'whatever-1' })
+      .expect(429);
+
     // A guest (from checkout) cannot be claimed without the emailed activation link.
     const guestCart = await cartWith(sf, variantId, 1);
     await checkout(sf, guestCart).expect(201); // creates guest ada@example.com
@@ -589,7 +619,9 @@ describe('Checkout, payments & orders', () => {
       .expect(401);
 
     await outbox.processBatch();
-    const activation = mailbox.sent.find((m) => m.subject.startsWith('Activate your'));
+    const activation = mailbox.sent.find(
+      (m) => m.to === 'ada@example.com' && m.subject.startsWith('Activate your'),
+    );
     const link = /\/account\/activate\/([\w-]+)/.exec(activation?.text ?? '')?.[1] ?? '';
     expect(activation?.text).toContain(`http://${host}/account/activate/`);
     const activated = await sf('post', '/customers/activate')
@@ -599,6 +631,16 @@ describe('Checkout, payments & orders', () => {
     await sf('post', '/customers/activate')
       .send({ token: link, password: 'ada-real-password-2' })
       .expect(404);
+
+    // A bad link is refused before the (memory-hungry) password hash runs (API-02).
+    const hash = vi.spyOn((ctx.app as INestApplication).get(PasswordService), 'hash');
+    for (const path of ['/customers/activate', '/customers/reset']) {
+      await sf('post', path)
+        .send({ token: 'not-a-real-token', password: 'whatever-pass-1' })
+        .expect(404);
+    }
+    expect(hash).not.toHaveBeenCalled();
+    hash.mockRestore();
 
     // Password reset: always 202; the link works once and revokes old sessions.
     await sf('post', '/customers/password-reset').send({ email: 'nobody@example.com' }).expect(202);

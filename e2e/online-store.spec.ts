@@ -8,8 +8,10 @@ test('merchant publishes a page and a policy and links them from the storefront 
   await signUp(page);
   const { subdomain } = await createStore(page, 'Content Co', { payments: false });
 
-  await page.getByRole('link', { name: 'Online store' }).first().click();
-  await page.getByRole('link', { name: 'Add page' }).click();
+  // "Online store" opens Themes; Pages and Blog sit under it in the sidebar.
+  await page.getByRole('link', { name: 'Online store', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Pages', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Add page', exact: true }).click();
   await page.getByLabel('Title', { exact: true }).fill('About us');
   await page.getByLabel('Content').fill('We roast coffee.\n\nFounded in 2021.');
   await page.getByRole('button', { name: 'Create page' }).click();
@@ -70,10 +72,10 @@ test('a password-protected store shows a password page until the visitor enters 
   await visitor.goto(storefrontUrl(subdomain, '/collections/all'));
   await expect(visitor.getByText('Launching next week.')).toBeVisible();
   await expect(visitor.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-  await visitor.getByLabel('Password').fill('nope');
+  await visitor.getByLabel('Password', { exact: true }).fill('nope');
   await visitor.getByRole('button', { name: 'Enter store' }).click();
   await expect(visitor.getByText('That password is not right.')).toBeVisible();
-  await visitor.getByLabel('Password').fill('let-me-in');
+  await visitor.getByLabel('Password', { exact: true }).fill('let-me-in');
   await visitor.getByRole('button', { name: 'Enter store' }).click();
   await expect(visitor.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await visitor.goto(storefrontUrl(subdomain, '/collections/all'));
@@ -83,16 +85,18 @@ test('a password-protected store shows a password page until the visitor enters 
 test('merchant publishes a blog post that shoppers can read', async ({ page, browser }) => {
   await signUp(page);
   const { subdomain } = await createStore(page, 'Journal Co', { payments: false });
-  await page.getByRole('link', { name: 'Online store' }).first().click();
-  await page.getByRole('link', { name: 'Blog' }).click();
+  await page.getByRole('link', { name: 'Online store', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Blog', exact: true }).first().click();
   await page.getByRole('link', { name: 'Write post' }).click();
+  // Block editor: title, summary, then content blocks (a new post starts with one paragraph).
   await page.getByLabel('Title', { exact: true }).fill('How we roast');
-  await page.getByLabel('Excerpt').fill('Behind the scenes.');
-  await page.getByLabel('Content').fill('Slowly.\n\nWith care.');
+  await page.getByLabel('Summary').fill('Behind the scenes.');
+  await page.getByLabel('Paragraph').first().fill('Slowly. With care.');
   await page.getByLabel('Tags').fill('coffee, process');
-  await page.getByLabel('Visibility').selectOption('published');
-  await page.getByRole('button', { name: 'Create post' }).click();
-  await expect(page.getByLabel('URL handle')).toHaveValue('how-we-roast');
+  await page.getByRole('radio', { name: /Publish now/ }).check();
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(page).toHaveURL(/\/online-store\/blog\/[0-9a-f-]{36}$/);
+  await expect(page.locator('a[href$="/blog/how-we-roast"]').first()).toBeVisible();
 
   const shopper = await browser.newPage();
   await shopper.goto(storefrontUrl(subdomain, '/blog'));
@@ -100,6 +104,6 @@ test('merchant publishes a blog post that shoppers can read', async ({ page, bro
   await shopper.getByRole('link', { name: 'How we roast' }).click();
   await expect(shopper.getByRole('heading', { name: 'How we roast' })).toBeVisible();
   await expect(shopper.getByText('With care.')).toBeVisible();
-  await shopper.getByRole('link', { name: 'coffee' }).click();
+  await shopper.getByRole('link', { name: 'coffee', exact: true }).first().click();
   await expect(shopper.getByRole('heading', { name: 'Blog · coffee' })).toBeVisible();
 });

@@ -101,7 +101,8 @@ export class AnthropicThemeAiClient implements ThemeAiClient {
     apiKey: string,
     private readonly model: string,
   ) {
-    this.client = new Anthropic({ apiKey });
+    // Same bound as the store-key client (ai-client.ts); SDK defaults are 10 min and 2 retries.
+    this.client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 1 });
   }
 
   async suggest(prompt: string, theme: Theme, storeName: string): Promise<ThemeAiOutput | null> {

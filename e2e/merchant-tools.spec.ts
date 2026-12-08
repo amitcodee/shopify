@@ -11,7 +11,7 @@ test('merchant duplicates a product, exports orders and prints a packing slip; s
   await merchant.goto(`${ADMIN_URL}/s/${storeId}/products/new`);
   await merchant.getByLabel('Title', { exact: true }).fill('Wool Overcoat');
   await merchant.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
-  await merchant.getByLabel('Tags').fill('outerwear');
+  await merchant.getByRole('combobox', { name: 'Add tag' }).fill('outerwear,');
   await merchant.getByLabel('Price for Default', { exact: true }).fill('120');
   await merchant.getByLabel('Starting stock for Default').fill('5');
   await merchant.getByRole('button', { name: 'Create product' }).click();
@@ -70,7 +70,8 @@ test('merchant duplicates a product, exports orders and prints a packing slip; s
   // Phones get a collapsed menu instead of the full sidebar.
   await merchant.setViewportSize({ width: 390, height: 844 });
   await merchant.goto(`${ADMIN_URL}/s/${storeId}/orders`);
-  const menu = merchant.getByText('Menu ·');
+  // A "Menu" disclosure replaces the sidebar on phones.
+  const menu = merchant.getByRole('banner').locator('summary', { hasText: /^Menu$/ });
   await expect(menu).toBeVisible();
   await expect(merchant.getByRole('link', { name: 'Products', exact: true })).toBeHidden();
   await menu.click();

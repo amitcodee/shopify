@@ -20,7 +20,7 @@ export async function signUp(page: Page, name = 'E2E Merchant') {
   await page.goto(`${ADMIN_URL}/signup`);
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/verify-email$/);
   await verifyEmail(page, email);
@@ -52,12 +52,26 @@ export async function verifyEmail(page: Page, email: string) {
 }
 
 /** Creates a store and (unless `payments: false`) sets up sandbox payments through the UI. */
-export async function createStore(page: Page, name: string, { payments = true } = {}) {
+export async function createStore(
+  page: Page,
+  name: string,
+  { payments = true, currency = 'USD' } = {},
+) {
   const subdomain = `shop-${uniqueSuffix()}`;
   await page.getByLabel('Store name').fill(name);
   await page.getByLabel('Store address').fill(subdomain);
-  await page.getByRole('button', { name: 'Create store' }).click();
-  await expect(page.getByRole('heading', { name: `Welcome to ${name}` })).toBeVisible();
+  // Onboarding is a 7-chapter wizard (since 2026-12-05); the other answers are optional or
+  // pre-filled, so step through with Continue and open the store on the last chapter.
+  // The wizard defaults to INR; the specs were written for a USD store.
+  for (let chapter = 2; chapter <= 7; chapter += 1) {
+    if (chapter === 7) await page.getByLabel('Store currency').selectOption(currency);
+    await page.getByRole('button', { name: 'Continue →' }).click();
+    await expect(page.getByText(`Chapter ${chapter} of 7`)).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Create my store' }).click();
+  // The store dashboard (redesigned: "Store overview", store name in the store switcher).
+  await expect(page.getByRole('heading', { name: 'Store overview', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: `${name} Switch store`, exact: true })).toBeVisible();
   const storeId = /\/s\/([0-9a-f-]{36})/.exec(page.url())?.[1];
   if (!storeId) throw new Error(`Unexpected URL after store creation: ${page.url()}`);
   if (payments) {
@@ -74,4 +88,25 @@ export async function enablePayments(page: Page, storeId: string) {
   await expect(page.getByRole('heading', { name: 'Sandbox onboarding' })).toBeVisible();
   await page.getByRole('button', { name: 'Complete onboarding' }).click();
   await expect(page.getByText('Payments are set up.')).toBeVisible();
+}
+
+/**
+ * Sidebar → Products → Add product, waiting for each page. The dashboard has its own "Add
+ * product" button, and the products page header has a help link whose name contains "add
+ * products", so match exactly and only once the products page is showing.
+ */
+export async function openNewProduct(page: Page) {
+  await page.getByRole('link', { name: 'Products', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Products', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Add product', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Add product', level: 1 })).toBeVisible();
+}
+
+/** Signs out from anywhere in the admin: inside a store it sits in the account menu. */
+export async function signOut(page: Page) {
+  const direct = page.getByRole('button', { name: 'Sign out' });
+  if (!(await direct.isVisible())) {
+    await page.locator('summary', { hasText: 'Account menu' }).click();
+  }
+  await direct.click();
 }

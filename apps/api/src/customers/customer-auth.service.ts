@@ -1,10 +1,13 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { InjectThrottlerStorage, type ThrottlerStorage } from '@nestjs/throttler';
 import type {
   CustomerAccount,
   CustomerRegisterResult,
@@ -26,6 +29,9 @@ import type { ShopContext } from '../storefront/store-resolver.js';
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const LINK_TTL_MS = 24 * 60 * 60 * 1000;
 const INVALID = 'Invalid email or password.';
+/** Sign-in attempts per store account, whatever the IP (API-03); then a 15-minute wait. */
+const LOGIN_ATTEMPTS = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 /** Per-store customer accounts (separate identity realm from staff users). */
 @Injectable()
@@ -35,6 +41,7 @@ export class CustomerAuthService {
     private readonly passwords: PasswordService,
     private readonly outbox: OutboxService,
     private readonly urls: StoreUrls,
+    @InjectThrottlerStorage() private readonly throttle: ThrottlerStorage,
   ) {}
 
   async register(
@@ -71,6 +78,21 @@ export class CustomerAuthService {
   }
 
   async login(shop: ShopContext, email: string, password: string): Promise<CustomerSession> {
+    // Counted for unknown emails too, so a 429 says nothing about which accounts exist.
+    const account = createHash('sha256').update(`${shop.id}:${email.toLowerCase()}`).digest('hex');
+    const attempts = await this.throttle.increment(
+      account,
+      LOGIN_WINDOW_MS,
+      LOGIN_ATTEMPTS,
+      LOGIN_WINDOW_MS,
+      'customer-login',
+    );
+    if (attempts.isBlocked) {
+      throw new HttpException(
+        { detail: 'Too many sign-in attempts. Try again in a few minutes.' },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     const customer = await this.tenantDb.run(shop.id, (tx) =>
       tx.customer.findUnique({ where: { storeId_email: { storeId: shop.id, email } } }),
     );
@@ -125,6 +147,21 @@ export class CustomerAuthService {
     token: string,
     password: string,
   ): Promise<CustomerSession> {
+    // Refuse a bad link before hashing: Argon2 is deliberately expensive (API-02).
+    // The claim below re-checks under the transaction.
+    const live = await this.tenantDb.run(shop.id, (tx) =>
+      tx.customerToken.findFirst({
+        where: {
+          storeId: shop.id,
+          tokenHash: hashToken(token),
+          purpose,
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true },
+      }),
+    );
+    if (!live) throw new NotFoundException('This link is invalid or has expired.');
     const passwordHash = await this.passwords.hash(password);
     return this.tenantDb.run(shop.id, async (tx) => {
       const record = await tx.customerToken.findFirst({

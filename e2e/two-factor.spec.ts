@@ -26,17 +26,21 @@ function totp(secret: string, offsetSteps = 0): string {
 test('merchant enables two-factor authentication and must use it to sign in', async ({ page }) => {
   const { email, password } = await signUp(page, 'Secure Merchant');
   await page.goto(`${ADMIN_URL}/account/security`);
-  await page.getByRole('button', { name: 'Set up two-factor authentication' }).click();
-  const secret = (await page.locator('code').first().textContent())?.trim() ?? '';
+  // Method choice (since the 2FA redesign): authenticator app, then show the QR code and key.
+  await page.getByRole('button', { name: /Authenticator app/ }).click();
+  await page.getByRole('button', { name: 'Show QR code' }).click();
+  await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
+  // The key is shown in groups of four for typing.
+  const secret = ((await page.locator('code').first().textContent()) ?? '').replace(/\s/g, '');
   expect(secret).toMatch(/^[A-Z2-7]{32}$/);
 
   await page.getByLabel('6-digit code').fill(totp(secret));
-  await page.getByRole('button', { name: 'Turn on' }).click();
-  await expect(page.getByText('On', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Turn on two-factor authentication' }).click();
+  await expect(page.getByText('Two-factor authentication is on')).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.getByText('Enter the 6-digit code from your authenticator app.')).toBeVisible();

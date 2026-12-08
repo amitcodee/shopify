@@ -1,6 +1,6 @@
 ---
 name: production-audit-2026-12
-description: State of the 2026-12-07 production audit (master prompt in test.md): what is fixed, what is pending, decisions owed
+description: State of the 2026-12-07/08 production audit (master prompt in test.md): what is fixed, what is pending, decisions owed
 metadata:
   type: project
 ---
@@ -31,3 +31,24 @@ address), whether pre-fix unverified customers must re-verify. Owner actions: co
 test key leaked in git history (ce65fe4) is rotated; put the Coolify panel behind TLS and rotate its token.
 
 Related: [[shopify-clone-progress]], [[shopify-dev-environment]], [[shopify-user-preferences]].
+
+**Round 2 (2026-12-08, uncommitted):** full API suite run (333/334, stale test fixed). Phases 7, 8,
+12, 14, 15 reviewed read-only: `docs/audit/15..17-*.md`. Fixed with failing-test-first: API-01
+(split card/gift-card refund sent full amount to provider), API-02 (shopper activate/reset hashed
+before token check; throttled), API-03 (shopper lockout 10/15 min per store+email), API-05
+(413/415 not 500), DB-01 (cleanup first run 5 min after boot). AI-04 timeout set. Full API suite
+337/337. Playwright suite was stale (password toggle locator, marketing tests); repaired, re-run
+not completed (memory). Open mediums: AI-01/API-04 (no AI quota), API-06 (segments N+1),
+DB-02 (Order email index), REL-01 (restore leaves wrong table owner), OBS-01/03 (no access logs,
+no alerting). Playwright still not run.
+Later 2026-12-08: AI-01 fixed (THEME_AI_DAILY_LIMIT, default 30/store/day), REL-01 restore docs
+rewritten + local drill passed. Playwright suite is badly out of date with the week's admin
+redesigns (onboarding wizard, dashboard, 2FA, audit log, templates): helper and 8 specs updated,
+more remain. Found FE-01: early click on "Add product" (before hydration) is lost permanently.
+End of 2026-12-08: all gates green (API 338/338, Playwright main 35/35, marketing 10/10, lint,
+typecheck, format). Playwright re-baselined to the new admin (QA-03). FE-01 withdrawn: it was a
+test locator hitting the "How it works" help link, not a bug. FE-03 fixed: `(store)/loading.tsx`
+caused soft 404s (200 + noindex) for missing products/collections/pages/posts; skeleton now only
+on search and cart. Committed on branch `audit/2026-12-08` and pushed; not merged, not deployed.
+Open: API-06, DB-02, OBS-01/03, FE-02, phases 9/10; owner decisions SEC-03, AUTHZ-02, SEC-01
+re-verification, AI daily limit per plan.

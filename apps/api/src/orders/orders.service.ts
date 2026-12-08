@@ -296,7 +296,8 @@ export class OrdersService {
         result = await provider.refund({
           providerRef: pending.payment.providerRef,
           providerPaymentId: pending.payment.providerPaymentId,
-          amount: input.amount,
+          // Only the card's share: any rest was booked to the gift card above.
+          amount: pending.refund.amount,
           currency: pending.currency,
           idempotencyKey: `refund-${pending.refund.id}`,
           reverseTransfer: pending.payment.destinationAccountId !== null,

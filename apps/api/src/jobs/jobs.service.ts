@@ -17,6 +17,9 @@ import { StoreClosureService } from '../stores/store-closure.service.js';
 import { WebhooksService } from '../webhooks/webhooks.service.js';
 import { MaintenanceService } from './maintenance.service.js';
 
+/** Long-period jobs first run this long after boot, once the app has settled. */
+const FIRST_RUN_DELAY_MS = 5 * 60_000;
+
 /**
  * In-process scheduler for background work (see ADR 0003). Each job is guarded against
  * overlapping runs; several processes can run it safely (SKIP LOCKED / idempotent transitions).
@@ -25,6 +28,7 @@ import { MaintenanceService } from './maintenance.service.js';
 export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(JobsService.name);
   private readonly timers: NodeJS.Timeout[] = [];
+  private readonly firstRuns: NodeJS.Timeout[] = [];
   private readonly running = new Set<string>();
 
   constructor(
@@ -50,8 +54,15 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
     this.every('refund-status', 15 * 60_000, () => this.refunds.syncDue());
     // Trials end, renewals land and grace periods run out on their own schedule: check often.
     this.every('billing', 10 * 60_000, () => this.billing.renewDue());
-    this.every('cleanup', 24 * 60 * 60_000, () => this.maintenance.cleanup());
-    this.every('erase-closed-stores', 6 * 60 * 60_000, () => this.closures.purgeDue());
+    // Long-period jobs also run shortly after boot: deploys and restarts come more often than
+    // once a day, and a plain interval would then never fire (DB-01). Both are idempotent.
+    this.every('cleanup', 24 * 60 * 60_000, () => this.maintenance.cleanup(), FIRST_RUN_DELAY_MS);
+    this.every(
+      'erase-closed-stores',
+      6 * 60 * 60_000,
+      () => this.closures.purgeDue(),
+      FIRST_RUN_DELAY_MS,
+    );
     this.logger.log(
       'Background jobs started (outbox, webhooks, unpaid order expiry, checkout recovery, review requests, refund status, billing, closed-store erasure)',
     );
@@ -59,10 +70,11 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
 
   onModuleDestroy(): void {
     for (const timer of this.timers) clearInterval(timer);
+    for (const timer of this.firstRuns) clearTimeout(timer);
   }
 
-  private every(name: string, ms: number, job: () => Promise<unknown>): void {
-    const timer = setInterval(() => {
+  private every(name: string, ms: number, job: () => Promise<unknown>, firstRunMs?: number): void {
+    const tick = () => {
       if (this.running.has(name)) return;
       this.running.add(name);
       job()
@@ -71,8 +83,14 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
           reportError(error, { job: name });
         })
         .finally(() => this.running.delete(name));
-    }, ms);
+    };
+    const timer = setInterval(tick, ms);
     timer.unref();
     this.timers.push(timer);
+    if (firstRunMs !== undefined) {
+      const first = setTimeout(tick, firstRunMs);
+      first.unref();
+      this.firstRuns.push(first);
+    }
   }
 }

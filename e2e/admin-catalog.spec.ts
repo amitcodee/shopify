@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp } from './helpers';
+import { createStore, openNewProduct, signUp } from './helpers';
 
 // 1x1 transparent PNG.
 const PNG = Buffer.from(
@@ -14,12 +14,11 @@ test('merchant builds a catalog: product with variants, image, stock, collection
   await createStore(page, 'Catalog Co');
 
   // Create a product with two options -> 4 variants.
-  await page.getByRole('link', { name: 'Products', exact: true }).click();
-  await page.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(page);
   await page.getByLabel('Title', { exact: true }).fill('Rain Jacket');
   await page.getByLabel('Description', { exact: true }).fill('Waterproof and breathable.');
   await page.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
-  await page.getByLabel('Tags', { exact: true }).fill('outdoor, rain');
+  await page.getByRole('combobox', { name: 'Add tag' }).fill('outdoor, rain,');
   await page.getByRole('button', { name: 'Add option' }).click();
   await page.getByLabel('Option name').fill('Size');
   await page.getByLabel('Values (comma separated)').fill('M, L');
@@ -63,18 +62,22 @@ test('merchant builds a catalog: product with variants, image, stock, collection
   await expect(page.getByRole('row', { name: /RJ-M-GRN/ })).toContainText('12');
 
   // Tag-based collection picks the product up automatically.
-  await page.getByRole('link', { name: 'Collections' }).click();
+  await page.getByRole('link', { name: 'Collections', exact: true }).first().click();
   await page.getByRole('link', { name: 'Create collection' }).click();
   await page.getByLabel('Title', { exact: true }).fill('Rainy Days');
-  await page.getByLabel('Automated: include products tagged').fill('rain');
+  await page.getByRole('radio', { name: /Automated/ }).check();
+  await page.getByLabel('Products tagged').fill('rain');
   await page.getByRole('button', { name: 'Create collection' }).click();
-  await expect(page.getByText(/tagged “rain” \(1\)/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rainy Days', level: 1 })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Rain Jacket' })).toBeVisible();
 
   // Invite a staff member.
-  await page.getByRole('link', { name: 'Settings' }).click();
-  await page.getByRole('link', { name: 'Staff' }).click();
-  await page.getByLabel('Email', { exact: true }).fill('helper@example.com');
-  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Staff', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Invite staff' }).click();
+  const invite = page.getByRole('dialog', { name: 'Invite staff' });
+  await invite.getByLabel('Email', { exact: true }).fill('helper@example.com');
+  await invite.getByRole('button', { name: 'Send invitation' }).click();
   await expect(page.getByText(/Invitation sent to helper@example.com/)).toBeVisible();
   await expect(page.getByRole('cell', { name: 'helper@example.com' })).toBeVisible();
 });

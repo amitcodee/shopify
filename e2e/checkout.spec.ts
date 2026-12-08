@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp, storefrontUrl } from './helpers';
+import { createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 test('shopper checks out and pays in the sandbox; merchant fulfils and refunds', async ({
   browser,
@@ -7,8 +7,7 @@ test('shopper checks out and pays in the sandbox; merchant fulfils and refunds',
   const merchant = await browser.newPage();
   await signUp(merchant);
   const { subdomain, storeId } = await createStore(merchant, 'Checkout Co');
-  await merchant.getByRole('link', { name: 'Products', exact: true }).click();
-  await merchant.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(merchant);
   await merchant.getByLabel('Title', { exact: true }).fill('Ceramic Mug');
   await merchant.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
   await merchant.getByLabel('Price for Default', { exact: true }).fill('18');
@@ -64,7 +63,7 @@ test('shopper checks out and pays in the sandbox; merchant fulfils and refunds',
   await expect(merchant.getByText('Needs response')).toBeVisible();
 
   // The dashboard reflects the sale.
-  await merchant.getByRole('link', { name: 'Overview' }).click();
+  await merchant.getByRole('link', { name: 'Dashboard', exact: true }).first().click();
   await expect(merchant.getByText('Net sales (30d)')).toBeVisible();
   await expect(merchant.getByText('A customer disputed a payment.')).toBeVisible();
   await expect(merchant.getByText('$18.00').first()).toBeVisible();

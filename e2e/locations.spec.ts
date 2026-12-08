@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp } from './helpers';
+import { createStore, openNewProduct, signUp } from './helpers';
 
 test('merchant adds a location, stocks it and moves stock between locations', async ({ page }) => {
   await signUp(page);
   await createStore(page, 'Two Sites Co', { payments: false });
-  await page.getByRole('link', { name: 'Products', exact: true }).click();
-  await page.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(page);
   await page.getByLabel('Title', { exact: true }).fill('Crate');
   await page.getByLabel('Price for Default', { exact: true }).fill('20');
   await page.getByLabel('Starting stock for Default').fill('6');
@@ -15,15 +14,17 @@ test('merchant adds a location, stocks it and moves stock between locations', as
   await page.getByRole('link', { name: 'Settings' }).first().click();
   await page.getByRole('link', { name: 'Locations' }).click();
   await expect(page.getByText('6 unit(s) on hand')).toBeVisible();
-  const add = page
-    .locator('form')
-    .filter({ has: page.getByRole('button', { name: 'Add location' }) });
+  // "Add location" opens a side sheet with the form.
+  await page.getByRole('button', { name: 'Add location' }).click();
+  const add = page.getByRole('dialog', { name: 'Add a location' });
   await add.getByLabel('Name').fill('Warehouse');
   await add.getByLabel('Address').fill('9 Dock Road');
   await add.getByRole('button', { name: 'Add location' }).click();
   await expect(page.getByRole('heading', { name: 'Warehouse' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Inventory' }).first().click();
+  // Inventory sits under Products in the sidebar.
+  await page.getByRole('link', { name: 'Products', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Inventory', exact: true }).first().click();
   const row = page.getByRole('row', { name: /Crate/ });
   await expect(row).toContainText('Main location: 6');
   await row.getByText('Move stock').click();

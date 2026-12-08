@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStore, outboxLinkToken, signUp, storefrontUrl } from './helpers';
+import { createStore, openNewProduct, outboxLinkToken, signUp, storefrontUrl } from './helpers';
 
 test('customer registers, buys while signed in, sees order history, signs out and back in', async ({
   browser,
@@ -7,8 +7,7 @@ test('customer registers, buys while signed in, sees order history, signs out an
   const merchant = await browser.newPage();
   await signUp(merchant);
   const { subdomain } = await createStore(merchant, 'Account Co');
-  await merchant.getByRole('link', { name: 'Products', exact: true }).click();
-  await merchant.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(merchant);
   await merchant.getByLabel('Title', { exact: true }).fill('Notebook');
   await merchant.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
   await merchant.getByLabel('Price for Default', { exact: true }).fill('9.50');
@@ -26,7 +25,7 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await expect(shopper.getByText('Almost done: we sent you an email.')).toBeVisible();
   const token = outboxLinkToken('casey@example.com', '/account/activate/');
   await shopper.goto(storefrontUrl(subdomain, `/account/activate/${token}`));
-  await shopper.getByLabel('New password').fill('casey-password-123');
+  await shopper.getByLabel('New password', { exact: true }).fill('casey-password-123');
   await shopper.getByRole('button', { name: 'Activate account' }).click();
   await expect(shopper.getByRole('heading', { name: 'Your account' })).toBeVisible();
   await expect(shopper.getByText('You haven’t placed any orders yet.')).toBeVisible();
@@ -57,7 +56,7 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await expect(shopper.getByText('Requested — waiting for the store')).toBeVisible();
 
   await merchant.getByRole('link', { name: 'Orders', exact: true }).first().click();
-  await merchant.getByRole('link', { name: 'Returns' }).click();
+  await merchant.getByRole('link', { name: 'Returns', exact: true }).first().click();
   await merchant.getByRole('link', { name: '#1001' }).click();
   await merchant.getByRole('button', { name: 'Approve return' }).click();
   await expect(merchant.getByRole('button', { name: 'Receive and refund' })).toBeVisible();

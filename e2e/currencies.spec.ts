@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { createStore, signUp, storefrontUrl } from './helpers';
+import { createStore, openNewProduct, signUp, storefrontUrl } from './helpers';
 
 test('merchant enables a currency and shoppers browse in it', async ({ page, browser }) => {
   await signUp(page);
   const { subdomain } = await createStore(page, 'Euro Co');
-  await page.getByRole('link', { name: 'Products', exact: true }).click();
-  await page.getByRole('link', { name: 'Add product' }).first().click();
+  await openNewProduct(page);
   await page.getByLabel('Title', { exact: true }).fill('Kettle');
   await page.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
   await page.getByLabel('Price for Default', { exact: true }).fill('19.99');

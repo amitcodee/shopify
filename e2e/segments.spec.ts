@@ -4,8 +4,8 @@ import { createStore, signUp } from './helpers';
 test('merchant creates a customer segment and edits its conditions', async ({ page }) => {
   await signUp(page);
   await createStore(page, 'Segment Co', { payments: false });
-  await page.getByRole('link', { name: 'Customers' }).first().click();
-  await page.getByRole('link', { name: 'Segments' }).click();
+  await page.getByRole('link', { name: 'Customers', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Segments', exact: true }).first().click();
   await page.getByRole('link', { name: 'Create segment' }).click();
 
   await page.getByLabel('Segment name').fill('Repeat buyers');
@@ -23,7 +23,7 @@ test('merchant creates a customer segment and edits its conditions', async ({ pa
   await expect(page.getByText('Condition 2: enter a whole number or amount.')).toBeVisible();
   await expect(page.getByLabel('Condition 2 value')).toHaveValue('abc'); // kept after the error
 
-  await page.getByRole('link', { name: 'Segments' }).click();
+  await page.getByRole('link', { name: 'Segments', exact: true }).first().click();
   await expect(page.getByRole('row', { name: /Repeat buyers/ })).toContainText(
     'Number of paid orders ≥ 2',
   );

@@ -12,11 +12,12 @@ test('marketing site pages render on the root host and 404 on store hosts', asyn
   await expect(page).toHaveURL(/\/features\/checkout$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  await page.goto(root('/templates/beauty-classic'));
-  await expect(page.getByRole('heading', { level: 1, name: /Velvet/ })).toBeVisible();
+  // The free template of the beauty industry (ids changed with the 530-template catalogue).
+  await page.goto(root('/templates/beauty-glow'));
+  await expect(page.getByRole('heading', { level: 1, name: /Radiance/ })).toBeVisible();
   await expect(
     page.getByRole('link', { name: /Start with this template/ }).first(),
-  ).toHaveAttribute('href', /signup\?template=beauty-classic/);
+  ).toHaveAttribute('href', /signup\?template=beauty-glow/);
 
   for (const path of ['/pricing', '/switch', '/security', '/guides', '/contact', '/about']) {
     const res = await page.goto(root(path));
@@ -48,14 +49,14 @@ test('legal pages, the cookie notice and the platform sitemap', async ({ page })
   await expect(page.getByRole('cell', { name: 'cart_token' })).toBeVisible();
   expect((await page.goto(root('/legal/not-a-policy')))?.status()).toBe(404);
 
-  // Only essential cookies, so the notice just informs; dismissing it sticks across pages.
+  // Analytics consent banner (since 2026-12-05): a choice sticks across pages.
   await page.goto(root('/'));
-  const notice = page.getByRole('region', { name: 'Cookie notice' });
+  const notice = page.getByRole('region', { name: 'Cookie preferences' });
   await expect(notice).toBeVisible();
-  await notice.getByRole('button', { name: 'OK' }).click();
+  await notice.getByRole('button', { name: 'Deny analytics' }).click();
   await expect(notice).toBeHidden();
   await page.goto(root('/pricing'));
-  await expect(page.getByRole('region', { name: 'Cookie notice' })).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Cookie preferences' })).toBeHidden();
 
   const sitemap = await (await page.goto(root('/sitemap.xml')))?.text();
   expect(sitemap).toContain('/legal/privacy');

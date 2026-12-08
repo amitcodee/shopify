@@ -108,6 +108,8 @@ const envSchema = z
     ANTHROPIC_API_KEY: z.string().min(10).optional(),
     /** Claude model for the AI design assistant. */
     THEME_AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
+    /** Ask AI calls a store may make per day on the platform's key (its own model is not capped). */
+    THEME_AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(10_000).default(30),
     /** Shared HMAC secret proving storefront requests come from our storefront server. */
     STOREFRONT_SHARED_SECRET: z.string().min(32),
     /** Root domain whose subdomains are stores (port ignored), e.g. "localhost" or "myshops.example". */

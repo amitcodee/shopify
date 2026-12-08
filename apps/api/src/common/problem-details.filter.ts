@@ -62,7 +62,26 @@ export function toProblem(exception: unknown): ProblemDetails {
       return { type: 'about:blank', title: 'Not Found', status: 404 };
     }
   }
+  // body-parser (too large, bad charset, …) throws plain errors with a 4xx status and
+  // `expose: true`; they are the client's fault, not ours (API-05).
+  const clientError = clientErrorStatus(exception);
+  if (clientError) {
+    return { type: 'about:blank', title: clientError.title, status: clientError.status };
+  }
   return { type: 'about:blank', title: 'Internal Server Error', status: 500 };
+}
+
+const CLIENT_ERROR_TITLES: Record<number, string> = {
+  400: 'Bad Request',
+  413: 'Payload Too Large',
+  415: 'Unsupported Media Type',
+};
+
+function clientErrorStatus(exception: unknown): { status: number; title: string } | null {
+  if (typeof exception !== 'object' || exception === null) return null;
+  const { status, expose } = exception as { status?: unknown; expose?: unknown };
+  if (expose !== true || typeof status !== 'number' || status < 400 || status > 499) return null;
+  return { status, title: CLIENT_ERROR_TITLES[status] ?? 'Bad Request' };
 }
 
 /** Renders every error as RFC 9457 problem+json and never leaks internals for 5xx. */

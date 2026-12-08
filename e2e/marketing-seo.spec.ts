@@ -323,7 +323,12 @@ test('sitemap, crawler rules and answer summary expose only current marketing ro
   expect(sitemap).toContain('/shopify-alternative-india');
   expect(sitemap).toContain('/features/gst-invoicing');
   expect(sitemap).not.toContain('/features/domains');
-  expect(sitemap).not.toContain('<lastmod>');
+  // Only editorial articles carry <lastmod> (their fixed release date); other pages have none.
+  for (const entry of sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? []) {
+    const lastmod = /<lastmod>(.*?)<\/lastmod>/.exec(entry)?.[1];
+    if (!lastmod) continue;
+    expect(entry).toMatch(/<loc>[^<]*\/blog\/[^<]+<\/loc>/);
+  }
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   expect(new Set(urls).size).toBe(urls.length);
   const robots = await (await request.get('/robots.txt')).text();

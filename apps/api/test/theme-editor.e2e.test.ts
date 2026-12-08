@@ -386,6 +386,38 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
       .expect(422);
     await ctx.http().post(`${admin}/theme/ai`).set(m.auth).send({ prompt: 'x', theme }).expect(400);
   });
+
+  it('caps platform-paid Ask AI calls per store per day (AI-01)', async () => {
+    const { m, admin } = await setup();
+    const theme = (await ctx.http().get(`${admin}/theme`).set(m.auth).expect(200)).body;
+    ai.next = { summary: 'ok', preset: null, changes: noChanges() };
+    const limit = 30; // THEME_AI_DAILY_LIMIT default
+    for (let i = 0; i < limit; i += 1) {
+      await ctx
+        .http()
+        .post(`${admin}/theme/ai`)
+        .set(m.auth)
+        .send({ prompt: `try ${i}`, theme })
+        .expect(200);
+    }
+    const before = ai.calls.length;
+    const capped = await ctx
+      .http()
+      .post(`${admin}/theme/ai`)
+      .set(m.auth)
+      .send({ prompt: 'one more', theme })
+      .expect(429);
+    expect(capped.body.detail).toMatch(/30 requests a day/);
+    expect(ai.calls.length).toBe(before); // the provider is never called past the cap
+    // Another store has its own allowance.
+    const other = await setup();
+    await ctx
+      .http()
+      .post(`${other.admin}/theme/ai`)
+      .set(other.m.auth)
+      .send({ prompt: 'hello', theme })
+      .expect(200);
+  });
 });
 
 describe('Theme editor AI without an API key', () => {
