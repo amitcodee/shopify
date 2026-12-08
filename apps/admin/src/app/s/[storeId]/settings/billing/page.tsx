@@ -338,9 +338,10 @@ export default async function BillingPage({
         {billing.invoices.length === 0 ? (
           <p className="text-sm text-slate-500">No invoices yet.</p>
         ) : (
-          <Table head={['Date', 'Plan', 'Period', 'Amount', 'Status']}>
+          <Table head={['Invoice', 'Date', 'Plan', 'Period', 'Amount', 'Status', '']}>
             {billing.invoices.map((i) => (
               <tr key={i.id}>
+                <Td>{i.number}</Td>
                 <Td>{formatDateTime(i.createdAt)}</Td>
                 <Td>{i.planName}</Td>
                 <Td>
@@ -352,6 +353,16 @@ export default async function BillingPage({
                   <Badge tone={i.status === 'PAID' ? 'green' : 'gray'}>
                     {i.status.toLowerCase()}
                   </Badge>
+                </Td>
+                <Td>
+                  {i.status === 'PAID' ? (
+                    <a
+                      href={`/s/${storeId}/settings/billing/invoices/${i.id}`}
+                      className="text-sm font-medium text-emerald-700 hover:underline"
+                    >
+                      Download PDF
+                    </a>
+                  ) : null}
                 </Td>
               </tr>
             ))}

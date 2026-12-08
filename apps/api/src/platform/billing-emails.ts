@@ -4,12 +4,15 @@ import { ENV, type Env } from '../config/env.js';
 import { PLATFORM_DB } from '../database/database.module.js';
 import { platformEmail, type PlatformEmail } from '../email/platform-email.js';
 import { OutboxService } from '../outbox/outbox.service.js';
+import { PlatformInvoices } from './platform-invoices.js';
 
 /** What happened to a store's MakeeShop subscription, for the email to its owner. */
 export type BillingNotice =
   | { kind: 'subscribed'; planName: string; amount: number; currency: string; firstChargeAt: Date }
   | {
       kind: 'payment_received';
+      /** The recorded invoice: its PDF is attached. */
+      invoiceId: string;
       planName: string;
       amount: number;
       currency: string;
@@ -39,6 +42,7 @@ export class BillingEmails {
     @Inject(PLATFORM_DB) private readonly db: PrismaClient,
     @Inject(ENV) private readonly env: Env,
     private readonly outbox: OutboxService,
+    private readonly invoices: PlatformInvoices,
   ) {}
 
   async send(storeId: string, notice: BillingNotice): Promise<void> {
@@ -62,8 +66,16 @@ export class BillingEmails {
         billingUrl: `${this.env.ADMIN_PUBLIC_URL}/s/${storeId}/settings/billing`,
       });
       const siteUrl = this.env.STOREFRONT_PUBLIC_URL.replace('{subdomain}.', '');
+      const message = platformEmail(email, siteUrl);
+      if (notice.kind === 'payment_received') {
+        // The invoice travels with the receipt; it is also on the billing page.
+        const file = await this.invoices.pdf(storeId, notice.invoiceId);
+        message.attachments = [
+          { filename: file.filename, contentType: 'application/pdf', base64: file.base64 },
+        ];
+      }
       // Platform mail is not a store's data: queued without a tenant, like account emails.
-      await this.outbox.enqueueEmail(this.db, null, platformEmail(email, siteUrl));
+      await this.outbox.enqueueEmail(this.db, null, message);
     } catch (error) {
       this.logger.error(`Could not queue the ${notice.kind} email for store ${storeId}`, error);
     }

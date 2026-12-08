@@ -1466,6 +1466,8 @@ enum InvoiceStatus {
 
 model PlatformInvoice {
   id             String        @id @default(uuid(7)) @db.Uuid
+  /// Consecutive invoice serial (GST: one series, no gaps), printed as MES/<FY>/<number>.
+  number         Int           @unique @default(autoincrement())
   /// Kept after the store is erased (tax records), so not a foreign key.
   storeId        String        @db.Uuid
   subscriptionId String?       @db.Uuid

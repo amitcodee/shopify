@@ -27,6 +27,7 @@ import { ENV, type Env } from '../config/env.js';
 import { PLATFORM_DB, TenantDb } from '../database/database.module.js';
 import { RazorpayError } from '../payments/razorpay/razorpay-client.js';
 import { BillingEmails } from './billing-emails.js';
+import { invoiceNumber } from './invoice-pdf.js';
 import { BILLING_PROVIDER, type BillingProvider } from './billing-provider.js';
 import { addDays, billingState, PlanLimits, PlansService, toPlanDto } from './plans.service.js';
 import {
@@ -143,6 +144,7 @@ export class BillingService implements OnApplicationBootstrap {
         plans: plans.map(toPlanDto),
         invoices: invoices.map((i) => ({
           id: i.id,
+          number: invoiceNumber({ number: i.number, issuedAt: i.createdAt }),
           planName: i.planName,
           amount: i.amount,
           currency: i.currency,
@@ -741,6 +743,7 @@ export class BillingService implements OnApplicationBootstrap {
   }
 
   private async sendReceipt(row: {
+    id: string;
     storeId: string;
     planName: string;
     amount: number;
@@ -751,6 +754,7 @@ export class BillingService implements OnApplicationBootstrap {
   }): Promise<void> {
     await this.emails?.send(row.storeId, {
       kind: 'payment_received',
+      invoiceId: row.id,
       planName: row.planName,
       amount: row.amount,
       currency: row.currency,
@@ -787,7 +791,13 @@ export class BillingService implements OnApplicationBootstrap {
         data: [row],
         skipDuplicates: true,
       });
-      if (count === 1) await this.sendReceipt(row);
+      if (count === 1) {
+        const saved = await this.platformDb.platformInvoice.findUnique({
+          where: { providerRef: invoice.id },
+          select: { id: true },
+        });
+        if (saved) await this.sendReceipt({ ...row, id: saved.id });
+      }
     }
   }
 
@@ -1042,8 +1052,8 @@ export class BillingService implements OnApplicationBootstrap {
           periodEnd: subscription.currentPeriodEnd,
           providerRef: outcome.eventId,
         };
-        await this.platformDb.platformInvoice.create({ data: row });
-        await this.sendReceipt(row);
+        const saved = await this.platformDb.platformInvoice.create({ data: row });
+        await this.sendReceipt({ ...row, id: saved.id });
         // A successful retry clears dunning.
         await this.platformDb.subscription.update({
           where: { id: subscription.id },

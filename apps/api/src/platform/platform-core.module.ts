@@ -9,6 +9,7 @@ import {
 import { OutboxService } from '../outbox/outbox.service.js';
 import { BillingEmails } from './billing-emails.js';
 import { BillingService } from './billing.service.js';
+import { PlatformInvoices } from './platform-invoices.js';
 import { PlatformSettingsService } from './platform-settings.service.js';
 import { PlanLimits, PlansService } from './plans.service.js';
 import { RAZORPAY_BILLING, RazorpayBilling } from './razorpay-billing.js';
@@ -23,6 +24,7 @@ import { TemplatePurchasesService } from './template-purchases.js';
     BillingService,
     BillingEmails,
     OutboxService,
+    PlatformInvoices,
     PlatformSettingsService,
     TemplatePurchasesService,
     {
@@ -50,6 +52,7 @@ import { TemplatePurchasesService } from './template-purchases.js';
     },
   ],
   exports: [
+    PlatformInvoices,
     PlansService,
     PlanLimits,
     BillingService,

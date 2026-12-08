@@ -122,4 +122,65 @@ describe('billing emails to the store owner', () => {
     });
     expect(await subjectsTo(email)).toContain('Your Mail subscription is cancelled');
   });
+  it('attaches the invoice PDF to the receipt and serves it to the store only', async () => {
+    const billing = ctx.app.get(BillingService);
+    const { m, remote, email } = await storeWithMandate();
+    razorpay.listInvoices.mockResolvedValue([
+      {
+        id: 'inv_pdf_1',
+        status: 'paid',
+        amount_paid: 1000,
+        currency: 'INR',
+        billing_start: unix(new Date()),
+        billing_end: unix(new Date()) + 30 * 86_400,
+        paid_at: unix(new Date()),
+      },
+    ]);
+    await billing.applyRazorpay(remote('active'));
+    razorpay.listInvoices.mockResolvedValue([]);
+
+    const rows = await ctx.platform.outboxMessage.findMany({ where: { type: 'email' } });
+    const receipt = rows
+      .map(
+        (r) =>
+          r.payload as {
+            to: string;
+            subject: string;
+            attachments?: { filename: string; base64: string }[];
+          },
+      )
+      .find((p) => p.to === email && p.subject.startsWith('Payment received'));
+    expect(receipt?.attachments?.[0]?.filename).toMatch(
+      /^MakeeShop-invoice-MES-\d{4}-\d{2}-\d{6}\.pdf$/,
+    );
+    expect(Buffer.from(receipt!.attachments![0]!.base64, 'base64').subarray(0, 5).toString()).toBe(
+      '%PDF-',
+    );
+
+    const overview = await ctx
+      .http()
+      .get(`/api/v1/admin/stores/${m.store.id}/billing`)
+      .set(m.auth)
+      .expect(200);
+    const invoice = overview.body.invoices[0] as { id: string; number: string };
+    expect(invoice.number).toMatch(/^MES\/\d{4}-\d{2}\/\d{6}$/);
+    const pdf = await ctx
+      .http()
+      .get(`/api/v1/admin/stores/${m.store.id}/billing/invoices/${invoice.id}/pdf`)
+      .set(m.auth)
+      .expect(200);
+    expect(
+      Buffer.from(pdf.body.base64 as string, 'base64')
+        .subarray(0, 5)
+        .toString(),
+    ).toBe('%PDF-');
+
+    // Another store cannot fetch it, even through its own billing route.
+    const other = await merchantWithStore(ctx);
+    await ctx
+      .http()
+      .get(`/api/v1/admin/stores/${other.store.id}/billing/invoices/${invoice.id}/pdf`)
+      .set(other.auth)
+      .expect(404);
+  });
 });

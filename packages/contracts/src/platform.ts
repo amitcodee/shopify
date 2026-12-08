@@ -153,6 +153,8 @@ export const billingOverviewSchema = z.object({
   invoices: z.array(
     z.object({
       id: z.uuid(),
+      /** Printed invoice number, e.g. MES/2026-27/000001. */
+      number: z.string(),
       planName: z.string(),
       amount: z.number().int(),
       currency: z.string(),

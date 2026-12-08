@@ -4,11 +4,19 @@ import { join } from 'node:path';
 import { Logger } from '@nestjs/common';
 import nodemailer, { type Transporter } from 'nodemailer';
 
+export interface EmailAttachment {
+  filename: string;
+  contentType: string;
+  /** File content, base64-encoded (the outbox stores messages as JSON). */
+  base64: string;
+}
+
 export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
   html?: string;
+  attachments?: EmailAttachment[];
 }
 
 /** Port for sending email; swap the adapter (SMTP, SES, Postmark…) by configuration. */
@@ -73,6 +81,11 @@ export class PostmarkEmailSender implements EmailSender {
         Subject: message.subject,
         TextBody: message.text,
         HtmlBody: message.html,
+        Attachments: message.attachments?.map((a) => ({
+          Name: a.filename,
+          Content: a.base64,
+          ContentType: a.contentType,
+        })),
         MessageStream: 'outbound',
       }),
       signal: AbortSignal.timeout(10_000),
@@ -129,6 +142,12 @@ export class SmtpEmailSender implements EmailSender {
       subject: message.subject,
       text: message.text,
       html: message.html,
+      attachments: message.attachments?.map((a) => ({
+        filename: a.filename,
+        content: a.base64,
+        encoding: 'base64',
+        contentType: a.contentType,
+      })),
     });
   }
 }

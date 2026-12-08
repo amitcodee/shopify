@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Headers, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import { ApiBearerAuth, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -22,6 +33,7 @@ import {
   StoreAccessGuard,
 } from '../tenancy/store-access.guard.js';
 import { BillingService } from './billing.service.js';
+import { type InvoiceFile, PlatformInvoices } from './platform-invoices.js';
 
 @ApiTags('Billing')
 @ApiBearerAuth()
@@ -29,7 +41,21 @@ import { BillingService } from './billing.service.js';
 @AllowBillingLocked()
 @Controller('admin/stores/:storeId/billing')
 export class BillingController {
-  constructor(private readonly billing: BillingService) {}
+  constructor(
+    private readonly billing: BillingService,
+    private readonly invoices: PlatformInvoices,
+  ) {}
+
+  /** One invoice as a PDF (base64 in JSON; the admin serves it as a file). */
+  @Get('invoices/:invoiceId/pdf')
+  @AllowSuspendedStore()
+  @RequirePermission('settings:read')
+  invoicePdf(
+    @CurrentStore() store: StoreContext,
+    @Param('invoiceId', ParseUUIDPipe) invoiceId: string,
+  ): Promise<InvoiceFile> {
+    return this.invoices.pdf(store.id, invoiceId);
+  }
 
   @Get()
   @AllowSuspendedStore()
