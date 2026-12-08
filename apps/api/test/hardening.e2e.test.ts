@@ -295,6 +295,11 @@ describe('Phase 8 hardening', () => {
       });
       expect(exported.body.customer.orders).toHaveLength(1);
       expect(JSON.stringify(exported.body)).not.toContain('passwordHash');
+      // Internal keys are not personal data (audit API-07).
+      for (const key of ['accessTokenHash', 'checkoutKey', 'idempotencyKey']) {
+        expect(JSON.stringify(exported.body)).not.toContain(key);
+      }
+      expect(exported.body.customer.orders[0]).toHaveProperty('lines');
 
       // Staff who may edit customers but not read orders get the profile without the orders.
       const staff = await merchantWithStore(ctx);

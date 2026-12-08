@@ -392,6 +392,45 @@ describe('Checkout, payments & orders', () => {
     expect(await ctx.platform.order.count({ where: { storeId: merchant.store.id } })).toBe(1);
   });
 
+  // DB-10: stock rows are locked in variant id order, never in cart order, so a checkout and a
+  // cancel/restock over the same variants queue instead of deadlocking.
+  it('locks stock rows in variant id order, whatever the cart order', async () => {
+    const { sf, variantId, merchant, admin } = await setup(5);
+    const second = await ctx
+      .http()
+      .post(`${admin}/products`)
+      .set(merchant.auth)
+      .send({ title: 'Shade', status: 'ACTIVE', variants: [{ price: 900, inventoryQuantity: 5 }] })
+      .expect(201);
+    const [low, high] = [variantId, second.body.variants[0].id as string].sort();
+    const cart = (await sf('post', '/cart').expect(201)).body.token as string;
+    for (const id of [high!, low!]) {
+      await sf('post', '/cart/lines', { cart }).send({ variantId: id, quantity: 1 }).expect(201);
+    }
+    let placed: Promise<{ status: number }> | undefined;
+    let highLockedMeanwhile = false;
+    await ctx.platform.$transaction(
+      async (held) => {
+        const rows = await held.$queryRaw<unknown[]>`
+          SELECT id FROM "ProductVariant" WHERE id = ${low}::uuid FOR NO KEY UPDATE`;
+        expect(rows).toHaveLength(1);
+        placed = checkout(sf, cart).then((r) => r);
+        await new Promise((r) => setTimeout(r, 1500)); // checkout now waits on `low`
+        try {
+          await ctx.platform.$transaction(
+            (probe) =>
+              probe.$queryRaw`SELECT id FROM "ProductVariant" WHERE id = ${high}::uuid FOR NO KEY UPDATE NOWAIT`,
+          );
+        } catch {
+          highLockedMeanwhile = true;
+        }
+      },
+      { timeout: 15_000 },
+    );
+    expect((await placed!).status).toBe(201);
+    expect(highLockedMeanwhile).toBe(false);
+  });
+
   it('expires unpaid orders and restarting checkout does not hold stock twice', async () => {
     const { sf, variantId, merchant } = await setup(3);
     const cart = await cartWith(sf, variantId, 2);

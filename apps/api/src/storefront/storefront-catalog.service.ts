@@ -95,6 +95,9 @@ const COLLECTION_SELECT = {
   imageWidths: true,
 } satisfies Prisma.CollectionSelect;
 
+/** Most collections a storefront lists at once. */
+export const STOREFRONT_COLLECTIONS_LIMIT = 250;
+
 @Injectable()
 export class StorefrontCatalogService {
   constructor(
@@ -425,8 +428,10 @@ export class StorefrontCatalogService {
       .run(shop.id, (tx) =>
         tx.collection.findMany({
           where: { storeId: shop.id, published: true },
-          orderBy: { title: 'asc' },
+          orderBy: [{ title: 'asc' }, { id: 'asc' }],
           select: COLLECTION_SELECT,
+          // Public and unauthenticated: bound the response (audit API-07).
+          take: STOREFRONT_COLLECTIONS_LIMIT,
         }),
       )
       .then((rows) => rows.map((c) => this.collectionDto(c)));

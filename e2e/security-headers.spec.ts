@@ -61,3 +61,18 @@ test('static files are served with nosniff (ZAP 10021)', async ({ request }) => 
     expect(res.headers()['x-content-type-options']).toBe('nosniff');
   }
 });
+
+test('the landing email box hands the email over without sending it to a server (ZAP-02)', async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on('request', (r) => requested.push(r.url()));
+  await page.goto('http://localhost:3210/features/online-store');
+  await page.getByPlaceholder('Enter your email').first().fill('zap02@example.com');
+  await page.getByRole('button', { name: 'Start free trial' }).first().click();
+  await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/signup`));
+  await expect(page.getByLabel('Email')).toHaveValue('zap02@example.com');
+  await expect(page).not.toHaveURL(/zap02/);
+  // Fragments never reach the network, so no request carried the address.
+  expect(requested.filter((u) => u.includes('zap02'))).toEqual([]);
+});

@@ -1,5 +1,6 @@
 import { findThemeTemplate } from '@repo/contracts';
 import Link from 'next/link';
+import { EmailFromLink } from '@/components/email-from-link';
 import { ActionForm, Field, SubmitButton } from '@/components/form';
 import { linkClass } from '@/components/ui';
 import { marketingUrl } from '@/lib/storefront';
@@ -7,7 +8,7 @@ import { signupAction } from '../actions';
 
 export const metadata = { title: 'Create account' };
 
-/** `?email=` and `?template=` come from the marketing site's sign-up links. */
+/** `#email=` (or `?email=` without JavaScript) and `?template=` come from the marketing site. */
 export default async function SignupPage({
   searchParams,
 }: {
@@ -47,6 +48,7 @@ export default async function SignupPage({
           required
           defaultValue={email?.slice(0, 254)}
         />
+        <EmailFromLink />
         {template ? <input type="hidden" name="template" value={template.id} /> : null}
         <Field
           name="password"

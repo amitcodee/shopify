@@ -7,12 +7,14 @@ test('a template picked at sign-up starts the store; merchant applies another an
   const merchant = await browser.newPage();
   const email = `e2e-${uniqueSuffix()}@example.com`;
 
-  // Sign-up link from the marketing site carries the email and the chosen template.
+  // Sign-up link from the marketing site carries the email (in the fragment, so servers never
+  // log it) and the chosen template; the page then drops the email from the address bar.
   await merchant.goto(
-    `${ADMIN_URL}/signup?email=${encodeURIComponent(email)}&template=beauty-glow`,
+    `${ADMIN_URL}/signup?template=beauty-glow#email=${encodeURIComponent(email)}`,
   );
   await expect(merchant.getByText(/start with the “Radiance” template/)).toBeVisible();
   await expect(merchant.getByLabel('Email')).toHaveValue(email);
+  await expect(merchant).toHaveURL(/\/signup\?template=beauty-glow$/);
   await merchant.getByLabel('Your name').fill('Template Merchant');
   await merchant.getByLabel('Password', { exact: true }).fill('e2e-password-123456');
   await merchant.getByRole('button', { name: 'Create account' }).click();

@@ -66,3 +66,7 @@ Phase 10 + ZAP 2026-12-08: playwright.perf.config.ts runs Lighthouse (pnpm dlx) 
 (needs ZAP_JAR, JAVA_HOME; OpenJDK 21 + ZAP installed via winget). k6 must hit 127.0.0.1 with a
 Host header (it does not resolve *.localhost). Results: perf 76-96, k6 0 errors p95<90ms, ZAP no
 High; fixed nosniff on static files. Open Low: PERF-01 (GTM vs LCP, owner), ZAP-02 (email in URL).
+2026-12-08 late: fixed API-07 (export omits internal keys; storefront collections take 250), DB-10
+(lockVariants in id order; test must lock via ctx.platform, owner sees 0 rows under forced RLS, and
+use FOR NO KEY UPDATE or the FK check blocks first), ZAP-02 (email in URL fragment), DB-06 part
+(_prisma_migrations revoked). Left: DB-03/04, platform-table grants, OBS, PERF-01.

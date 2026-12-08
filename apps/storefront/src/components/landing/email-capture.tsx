@@ -1,9 +1,26 @@
-import { useId } from 'react';
+'use client';
+
+import { type FormEvent, useId } from 'react';
 
 /**
- * "Enter your email → Start free trial": a plain GET form to the admin sign-up, which prefills the
- * email (the storefront CSP allows form submissions to the admin origin).
+ * "Enter your email → Start free trial": a GET form to the admin sign-up, which prefills the
+ * email (the storefront CSP allows form submissions to the admin origin). With JavaScript the
+ * email travels in the URL fragment, which browsers never send to servers, so it stays out of
+ * access logs (audit ZAP-02); without it the plain `?email=` form still works.
  */
+function toFragment(event: FormEvent<HTMLFormElement>) {
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const email = String(data.get('email') ?? '').trim();
+  if (!email) return;
+  event.preventDefault();
+  const url = new URL(form.action);
+  const template = data.get('template');
+  if (template) url.searchParams.set('template', String(template));
+  url.hash = new URLSearchParams({ email }).toString();
+  window.location.assign(url.toString());
+}
+
 export function EmailCapture({
   signupUrl,
   tone = 'dark',
@@ -20,6 +37,7 @@ export function EmailCapture({
     <form
       action={signupUrl}
       method="get"
+      onSubmit={toFragment}
       className={`flex w-full max-w-md flex-col gap-2 rounded-lg p-1.5 sm:flex-row ${
         dark
           ? 'bg-mk-surface-2 ring-1 ring-mk-line backdrop-blur-xl'

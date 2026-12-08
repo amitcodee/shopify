@@ -97,8 +97,9 @@ profile with simulated slow 4G and 4× CPU slowdown; results in `perf-results/` 
 - **ZAP-01 (Low, fixed):** `X-Content-Type-Options: nosniff` was missing on static files
   (`/_next/static/*`, fonts, public files): the proxy adds security headers to pages only. Both
   Next configs now send it for every path; `security-headers.spec.ts` checks a real chunk.
-- **ZAP-02 (Low, open):** the landing page's email box opens admin sign-up with `?email=…` in the
-  URL (browser history, server logs). Suggest posting it or using a short-lived cookie.
+- **ZAP-02 (Low, fixed):** the landing email box put `?email=…` in the sign-up URL (server logs,
+  history). It now goes in the URL fragment (never sent to servers) and the sign-up page removes
+  it from the address bar; tested in `security-headers.spec.ts` and `templates.spec.ts`.
 - Accepted: anti-CSRF tokens (forms are Next server actions, which check the Origin); SRI on the
   GTM script (GTM changes its script, so a fixed hash cannot work); `style-src 'unsafe-inline'`
   (React style attributes); API 404s for `/robots.txt` and `/sitemap.xml` carry
