@@ -89,4 +89,4 @@ trial end 2026-12-12). Fixed e4f4687: stale providerRef from the old key broke c
 plan is visible to merchants: switch off "Available to merchants" after the charge is confirmed.
 2026-12-08 18:20 UTC: first LIVE Razorpay charge succeeded (Rs 10, store "test", Test plan, invoice
 paid, plan Active). Platform store page can now end a trial ("End trial: merchant pays now",
-faee8a9). Test plan hidden from merchants (2026-12-08). Optional: cancel the test store's Rs 10/month mandate if unwanted.
+faee8a9). Test plan hidden from merchants (2026-12-08). Test store auto-pay cancelled (ends 2027-01-07, no further charge).
