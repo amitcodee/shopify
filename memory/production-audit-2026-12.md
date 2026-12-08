@@ -92,3 +92,5 @@ paid, plan Active). Platform store page can now end a trial ("End trial: merchan
 faee8a9). Test plan hidden from merchants (2026-12-08). Test store auto-pay cancelled (ends 2027-01-07, no further charge).
 2026-12-09: removed one-off files (test.md, pendingtask.md, PROJECT_PROGRESS.md, template-preview.html,
 audit-evidence/); they remain in git history. Findings and fixes live in docs/audit/.
+
+**2026-12-09 launch check:** GST invoice PDFs live (46e3aa4 deployed: invoice numbers MES/<FY>/NNNNNN, Download PDF on billing page, PDF attached to the receipt email; TAX INVOICE only once platform settings have legal name, address and GSTIN). Local launch load test (962bdaa, `K6_BIN="C:/Program Files/k6/k6.exe" pnpm exec playwright test -c playwright.perf.config.ts launch-load`, SHOPPERS/BUYERS env): 100 shoppers + 20 buyers + 2 signups/s gave 0 failures, page p95 ~450 ms; 300 + 60 gave 0 failures, page p95 ~1.5 s, about 195 req/s on one dev PC. Sentry issue JAVASCRIPT-NEXTJS-1 resolved; UptimeRobot 3/3 up. No platform refund flow for plan payments (refund from the Razorpay dashboard).
