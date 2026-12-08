@@ -23,8 +23,8 @@ Paused on 2026-12-07; resumed 2026-12-08 at the owner's request (pending tests, 
 | 3 Functional (API e2e)                                 | done    | 2026-12-08 full suite 337/337 with all round-2 fixes                                                     |
 | 3 Playwright                                           | done    | re-baselined (QA-03): main 35/35, marketing 10/10; FE-01/FE-02 withdrawn, FE-03 fixed                    |
 | 4-6 Security / tenant isolation                        | done    | no cross-tenant leak found; see `docs/audit/13-initial-findings.md`                                      |
-| 7 API, 8 DB, 10 performance, load                      | partial | 7 and 8 reviewed: `16-api-findings.md`, `17-database-findings.md`; 10/load pending                       |
-| 9 Frontend / a11y / Lighthouse                         | partial | axe-core: 27 pages, 0 violations after A11Y-01..03 (`18-scans-and-accessibility.md`); Lighthouse pending |
+| 7 API, 8 DB, 10 performance, load                      | done    | 7/8 reviewed and fixed; Lighthouse + bounded k6 (20 VUs, 0 errors, p95 < 90 ms)                          |
+| 9 Frontend / a11y / Lighthouse                         | done    | axe: 27 pages, 0 violations (A11Y-01..03 fixed); Lighthouse 7 pages (`18-scans-and-accessibility.md`)    |
 | 11 Payments (sandbox)                                  | partial | SEC-02/04/05 fixed with tests; SEC-03 blocked on a pricing decision                                      |
 | 12 AI                                                  | done    | `15-ai-reliability-observability.md` (AI-01..04)                                                         |
 | 13 Infra                                               | done    | INFRA-001..012 recorded; repo-side fixes applied                                                         |
@@ -40,7 +40,7 @@ lint, typecheck and format all exit 0. Before any Playwright run, rebuild what c
 (`pnpm --filter @repo/api build`, `next build` in apps/admin or apps/storefront): it serves the
 built output. Never run the API suite and Playwright at the same time (shared test DB).
 
-Still open: Lighthouse/performance and k6 load test (phase 10), OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03/04/06 (Low), phase 9/10 (Lighthouse, performance, load).
+Still open: OBS-01/03 (access logs, alerting), PERF-01 and ZAP-02 (Low), API-07 (unpaginated lists), DB-03/04/06 (Low), phase 9/10 (Lighthouse, performance, load).
 
 ## Decisions needed from the owner
 
@@ -107,3 +107,9 @@ Still open: Lighthouse/performance and k6 load test (phase 10), OBS-01/03 (acces
 | 2026-12-08 crypto test before SAST-01 fix   | fail | 4-byte GCM tag accepted                                 |
 | 2026-12-08 axe main (19 pages) before fixes | 1    | search aria-controls (critical), theme/404 contrast     |
 | 2026-12-08 axe main + marketing after fixes | 0    | 0 violations; marketing suite 11/11                     |
+| 2026-12-08 lighthouse 7 pages + k6          | 0    | perf 76–96; k6 1,168 req, 0 failed, p95 < 90 ms         |
+| 2026-12-08 ZAP quick scan admin/landing/api | 0    | no High; nosniff on static files fixed (ZAP-01)         |
+| 2026-12-08 FINAL vitest full API suite      | 0    | 343/343 (57 files)                                      |
+| 2026-12-08 FINAL playwright main            | 0    | 37/37 (incl. accessibility scan)                        |
+| 2026-12-08 FINAL playwright marketing       | 0    | 11/11 (incl. accessibility scan)                        |
+| 2026-12-08 FINAL turbo lint + typecheck     | 0    | 15/15; prettier --check 0                               |

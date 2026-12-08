@@ -62,3 +62,7 @@ Scans 2026-12-08 (tools installed: gitleaks, osv-scanner, trivy, k6 via winget; 
 Trivy only reviewed postgres Dockerfile flags (.trivyignore). Semgrep found GCM tag length not
 pinned (fixed, SAST-01). axe: e2e/accessibility.spec.ts + marketing scan, 0 violations after
 fixing search aria-controls, 404 title, contrast. Report: docs/audit/18-scans-and-accessibility.md.
+Phase 10 + ZAP 2026-12-08: playwright.perf.config.ts runs Lighthouse (pnpm dlx) + k6 + ZAP
+(needs ZAP_JAR, JAVA_HOME; OpenJDK 21 + ZAP installed via winget). k6 must hit 127.0.0.1 with a
+Host header (it does not resolve *.localhost). Results: perf 76-96, k6 0 errors p95<90ms, ZAP no
+High; fixed nosniff on static files. Open Low: PERF-01 (GTM vs LCP, owner), ZAP-02 (email in URL).

@@ -64,3 +64,42 @@ Result: 0 violations on all 27 pages scanned.
 
 Not covered by automation: manual screen-reader passes, keyboard-only walkthroughs of every
 flow, and pages behind 2FA/staff permissions.
+
+## Performance — Lighthouse and k6 (phase 10)
+
+`playwright test -c playwright.perf.config.ts` (production builds, local). Lighthouse 12, mobile
+profile with simulated slow 4G and 4× CPU slowdown; results in `perf-results/` (git-ignored).
+
+| Page            | Perf | A11y | Best pr. | SEO | LCP ms | CLS | TBT ms | TTFB ms |
+| --------------- | ---- | ---- | -------- | --- | ------ | --- | ------ | ------- |
+| landing         | 76   | 97   | 93       | 100 | 6205   | 0   | 71     | 47      |
+| store home      | 94   | 100  | 96       | 100 | 3159   | 0   | 46     | 161     |
+| store catalogue | 93   | 98   | 96       | 92  | 3129   | 0   | 64     | 17      |
+| store product   | 93   | 100  | 96       | 92  | 3131   | 0   | 32     | 27      |
+| admin sign-in   | 95   | 100  | 100      | 66  | 2884   | 0   | 25     | 9       |
+| admin overview  | 96   | 100  | 100      | 63  | 2819   | 0   | 51     | 140     |
+| admin products  | 95   | 100  | 100      | 63  | 2779   | 0   | 95     | 18      |
+
+- Admin SEO: the only failing audit is "page is blocked from indexing"; the admin is `noindex`
+  on purpose.
+- **PERF-01 (Low, owner decision):** landing LCP is 0.63 s observed but 6.2 s simulated: on slow
+  4G the 181 KiB Google Tag Manager script competes with the hero photo. Loading GTM after the
+  `load` event would lift the score, but analytics would miss visitors who leave very quickly.
+- k6 (`e2e/perf/k6-storefront.js`): ramp to 20 shoppers for ~55 s over home, catalogue, product
+  and search: 1,168 requests, 0 failed, about 21 requests/s; p95 79–90 ms, max 362 ms. One
+  machine with the API in test mode, so this is a smoke-level load check, not capacity planning.
+
+## Dynamic scan — OWASP ZAP 2.17 (local only)
+
+`-quickurl` (spider + active scan) against the local admin, landing site and API, from
+`e2e/perf/zap.spec.ts`. **No High alerts.**
+
+- **ZAP-01 (Low, fixed):** `X-Content-Type-Options: nosniff` was missing on static files
+  (`/_next/static/*`, fonts, public files): the proxy adds security headers to pages only. Both
+  Next configs now send it for every path; `security-headers.spec.ts` checks a real chunk.
+- **ZAP-02 (Low, open):** the landing page's email box opens admin sign-up with `?email=…` in the
+  URL (browser history, server logs). Suggest posting it or using a short-lived cookie.
+- Accepted: anti-CSRF tokens (forms are Next server actions, which check the Origin); SRI on the
+  GTM script (GTM changes its script, so a fixed hash cannot work); `style-src 'unsafe-inline'`
+  (React style attributes); API 404s for `/robots.txt` and `/sitemap.xml` carry
+  `default-src 'none'` without `frame-ancestors` (JSON only, nothing to frame).

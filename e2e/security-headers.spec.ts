@@ -48,3 +48,16 @@ test('admin and storefront send a nonce-based CSP and security headers without b
   expect(adminViolations).toEqual([]);
   expect(shopperViolations).toEqual([]);
 });
+
+test('static files are served with nosniff (ZAP 10021)', async ({ request }) => {
+  for (const origin of [ADMIN_URL, 'http://localhost:3210']) {
+    const html = await (
+      await request.get(`${origin}/${origin === ADMIN_URL ? 'login' : ''}`)
+    ).text();
+    const asset = /\/_next\/static\/[^"']+\.(?:js|css)/.exec(html)?.[0];
+    expect(asset, `a static asset on ${origin}`).toBeTruthy();
+    const res = await request.get(`${origin}${asset}`);
+    expect(res.ok()).toBe(true);
+    expect(res.headers()['x-content-type-options']).toBe('nosniff');
+  }
+});
