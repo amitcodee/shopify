@@ -8,7 +8,7 @@ import { FreeShippingBar } from '@/components/apps/free-shipping-bar';
 import { getCart, getShop } from '@/lib/shop';
 import { LineProperties } from '@/components/cart/line-properties';
 
-export const metadata = { title: 'Cart' };
+export const metadata = { title: 'Cart', robots: { index: false, follow: false } };
 
 export default async function CartPage({
   searchParams,

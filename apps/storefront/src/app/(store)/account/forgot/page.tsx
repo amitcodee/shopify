@@ -1,7 +1,7 @@
 import { ForgotForm } from '../forms';
 import { AuthCard } from '../auth-card';
 
-export const metadata = { title: 'Reset password' };
+export const metadata = { title: 'Reset password', robots: { index: false, follow: false } };
 
 export default function ForgotPage() {
   return (
