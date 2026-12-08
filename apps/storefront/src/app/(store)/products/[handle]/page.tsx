@@ -59,15 +59,28 @@ export async function generateMetadata({
     return { title: `Preview: ${product.title}`, robots: { index: false, follow: false } };
   }
   const description = product.seoDescription ?? product.description.slice(0, 160);
+  const canonical = `${await storeOrigin()}/products/${product.handle}`;
+  const images = product.images.slice(0, 1).map((i) => ({
+    url: i.url,
+    alt: product.title,
+  }));
   return {
     title: product.seoTitle ?? product.title,
     description,
     // `?collection=` only changes the breadcrumbs; search engines get one URL per product.
-    alternates: { canonical: `${await storeOrigin()}/products/${product.handle}` },
+    alternates: { canonical },
     openGraph: {
+      type: 'website',
+      url: canonical,
       title: product.title,
       description,
-      images: product.images.slice(0, 1).map((i) => i.url),
+      images,
+    },
+    twitter: {
+      card: images.length ? 'summary_large_image' : 'summary',
+      title: product.title,
+      description,
+      images: images.length ? [images[0]!.url] : undefined,
     },
   };
 }
@@ -178,10 +191,12 @@ export default async function ProductPage({
 
   const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, crumbCollection, { label: product.title }];
   const paragraphs = product.description.split(/\n\s*\n/).filter((p) => p.trim() !== '');
+  const productUrl = `${origin}/products/${product.handle}`;
   const structured = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.title,
+    url: productUrl,
     description: product.description,
     image: product.images.map((i) => i.url),
     brand: product.vendor ? { '@type': 'Brand', name: product.vendor } : undefined,

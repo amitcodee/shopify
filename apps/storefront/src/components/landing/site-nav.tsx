@@ -33,6 +33,13 @@ interface NavCard {
 
 const WHY_US: NavCard[] = [
   {
+    title: 'Sell online in India',
+    body: 'Your own branded store with UPI, COD, GST invoicing and shipping — no marketplace commissions.',
+    href: '/sell-online-india',
+    icon: 'globe',
+    photo: 'checkout-counter',
+  },
+  {
     title: 'Templates for every industry',
     body: 'Explore free and premium designs for your industry. Pick a template when you create your store.',
     href: '/templates',

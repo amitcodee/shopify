@@ -1,10 +1,24 @@
 import type { ProductCardPage, StorefrontCollection } from '@repo/contracts';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/product/breadcrumbs';
 import { sf } from '@/lib/api';
+import { storeOrigin } from '@/lib/shop';
 import { srcSetFor } from '@/lib/images';
 
-export const metadata = { title: 'Collections' };
+export async function generateMetadata(): Promise<Metadata> {
+  const origin = await storeOrigin();
+  return {
+    title: 'Collections',
+    description: 'Browse all product collections. Find exactly what you are looking for.',
+    alternates: { canonical: `${origin}/collections` },
+    openGraph: {
+      title: 'Collections',
+      description: 'Browse all product collections. Find exactly what you are looking for.',
+      url: `${origin}/collections`,
+    },
+  };
+}
 
 /** Each collection with its product count and the image of its newest product. */
 async function withCovers(collections: StorefrontCollection[]) {

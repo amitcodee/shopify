@@ -1,7 +1,7 @@
 import { RegisterForm } from '../forms';
 import { AuthCard } from '../auth-card';
 
-export const metadata = { title: 'Create account' };
+export const metadata = { title: 'Create account', robots: { index: false, follow: false } };
 
 export default function RegisterPage() {
   return (

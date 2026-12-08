@@ -6,7 +6,7 @@ import { getCustomerToken, getShop } from '@/lib/shop';
 import { setReviewEmailsAction } from './actions';
 import { LogoutButton } from './forms';
 
-export const metadata = { title: 'Your account' };
+export const metadata = { title: 'Your account', robots: { index: false, follow: false } };
 
 export default async function AccountPage() {
   const customerToken = await getCustomerToken();

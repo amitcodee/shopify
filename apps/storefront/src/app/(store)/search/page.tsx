@@ -11,7 +11,7 @@ import { PageLinks, ProductGrid } from '@/components/product-grid';
 import { sf } from '@/lib/api';
 import { getShop } from '@/lib/shop';
 
-export const metadata = { title: 'Search' };
+export const metadata = { title: 'Search', robots: { index: false, follow: true } };
 
 export default async function SearchPage({
   searchParams,

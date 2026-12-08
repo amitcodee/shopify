@@ -11,6 +11,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'All features', href: '/features' },
       { label: 'Templates', href: '/templates' },
       { label: 'Pricing', href: '/pricing' },
+      { label: 'Sell online in India', href: '/sell-online-india' },
       { label: 'Switch to us', href: '/switch' },
       { label: 'Shopify alternative in India', href: '/shopify-alternative-india' },
     ],

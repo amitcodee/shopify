@@ -13,6 +13,7 @@ import { PageLinks, ProductGrid } from '@/components/product-grid';
 import { isNotFound, sf } from '@/lib/api';
 import { srcSetFor } from '@/lib/images';
 import { getShop, storeOrigin } from '@/lib/shop';
+import { jsonLd } from '@/lib/seo';
 
 async function getCollection(handle: string): Promise<StorefrontCollection | null> {
   if (handle === 'all') return { title: 'All products', handle: 'all', description: '' };
@@ -33,14 +34,25 @@ export async function generateMetadata({
   if (!collection) return {};
   const description =
     collection.seoDescription ?? (collection.description.slice(0, 160) || undefined);
+  const title = collection.seoTitle ?? collection.title;
+  const canonical = `${await storeOrigin()}/collections/${collection.handle}`;
+  const images = collection.image ? [collection.image.url] : undefined;
   return {
-    title: collection.seoTitle ?? collection.title,
+    title,
     description,
-    alternates: { canonical: `${await storeOrigin()}/collections/${collection.handle}` },
+    alternates: { canonical },
     openGraph: {
-      title: collection.seoTitle ?? collection.title,
+      type: 'website',
+      url: canonical,
+      title,
       description,
-      images: collection.image ? [collection.image.url] : undefined,
+      images,
+    },
+    twitter: {
+      card: images ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      images,
     },
   };
 }
@@ -67,8 +79,34 @@ export default async function CollectionPage({
   });
   const path = `/collections/${collection.handle}`;
 
+  const origin = await storeOrigin();
+  const collectionUrl = `${origin}/collections/${collection.handle}`;
+  const structured = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: collection.title,
+    url: collectionUrl,
+    description: collection.description || undefined,
+    ...(collection.image ? { image: collection.image.url } : {}),
+    numberOfItems: products.total,
+    isPartOf: { '@type': 'WebSite', url: `${origin}/` },
+  };
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Collections', item: `${origin}/collections` },
+      { '@type': 'ListItem', position: 3, name: collection.title, item: collectionUrl },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd([structured, breadcrumbLd]) }}
+      />
       <Breadcrumbs
         items={[
           { label: 'Home', href: '/' },

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PlainText } from '@/components/content';
 import { isNotFound, sf } from '@/lib/api';
+import { storeOrigin } from '@/lib/shop';
 
 async function getPolicy(kind: string): Promise<Policy | null> {
   if (!policyKindSchema.safeParse(kind).success) return null;
@@ -20,7 +21,15 @@ export async function generateMetadata({
   params: Promise<{ kind: string }>;
 }): Promise<Metadata> {
   const policy = await getPolicy((await params).kind);
-  return policy ? { title: policy.title } : {};
+  if (!policy) return {};
+  const description = policy.body?.slice(0, 160).replace(/\s+/g, ' ').trim() || undefined;
+  const canonical = `${await storeOrigin()}/policies/${(await params).kind}`;
+  return {
+    title: policy.title,
+    description,
+    alternates: { canonical },
+    openGraph: { title: policy.title, description },
+  };
 }
 
 export default async function PolicyPage({ params }: { params: Promise<{ kind: string }> }) {
