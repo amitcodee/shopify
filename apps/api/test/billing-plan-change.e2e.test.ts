@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BillingService } from '../src/platform/billing.service.js';
+import { RazorpayError } from '../src/payments/razorpay/razorpay-client.js';
 import { RAZORPAY_BILLING, type RazorpaySubscription } from '../src/platform/razorpay-billing.js';
 import { createTestApp, merchantWithStore, resetDatabase, type TestContext } from './utils.js';
 
@@ -9,8 +10,12 @@ import { createTestApp, merchantWithStore, resetDatabase, type TestContext } fro
 describe('Razorpay plan change during a paid period', () => {
   let ctx: TestContext;
   const razorpay = {
+    keyId: 'rzp_test_fake',
     cancelSubscription: vi.fn().mockResolvedValue({}),
     listInvoices: vi.fn().mockResolvedValue([]),
+    fetchSubscription: vi.fn(),
+    createPlan: vi.fn().mockResolvedValue('plan_fresh'),
+    createSubscription: vi.fn(),
   };
   const unix = (d: Date) => Math.floor(d.getTime() / 1000);
 
@@ -105,5 +110,66 @@ describe('Razorpay plan change during a paid period', () => {
       providerRef: 'sub_old',
     });
     expect(razorpay.cancelSubscription).not.toHaveBeenCalled();
+  });
+  // Production: a store kept the id of a subscription made under an earlier Razorpay key. The new
+  // key answers 400 "The ID provided is invalid", which used to fail every checkout with a 500.
+  it('starts a new checkout when Razorpay no longer knows the stored subscription', async () => {
+    const billing = ctx.app.get(BillingService);
+    const m = await merchantWithStore(ctx);
+    await ctx.platform.subscription.update({
+      where: { storeId: m.store.id },
+      data: { provider: 'razorpay', providerRef: 'sub_gone', providerPhase: 'regular' },
+    });
+    const subscription = await ctx.platform.subscription.findUniqueOrThrow({
+      where: { storeId: m.store.id },
+    });
+    const plan = await ctx.platform.plan.create({
+      data: {
+        code: `test-${randomUUID().slice(0, 8)}`,
+        name: 'Test',
+        priceMonthly: 1000,
+        trialDays: 0,
+      },
+    });
+    razorpay.fetchSubscription.mockRejectedValueOnce(
+      new RazorpayError(
+        400,
+        'BAD_REQUEST_ERROR',
+        'The ID provided is invalid or could not be found.',
+      ),
+    );
+    razorpay.createSubscription.mockResolvedValueOnce({
+      id: 'sub_fresh',
+      plan_id: 'plan_fresh',
+      status: 'created',
+      current_start: null,
+      current_end: null,
+      start_at: null,
+      charge_at: null,
+      paid_count: 0,
+      total_count: 120,
+      remaining_count: 120,
+      short_url: 'https://rzp.io/x',
+      notes: { storeId: m.store.id, planId: plan.id, phase: 'regular', interval: 'month' },
+    } satisfies RazorpaySubscription);
+
+    const start = (
+      billing as unknown as {
+        startRazorpay: (...args: unknown[]) => Promise<{ checkout: { subscriptionId: string } }>;
+      }
+    ).startRazorpay.bind(billing);
+    const result = await start(
+      { id: m.store.id },
+      subscription,
+      plan,
+      { id: m.session.user.id, email: m.session.user.email },
+      { ipAddress: null, userAgent: null },
+    );
+
+    expect(result.checkout.subscriptionId).toBe('sub_fresh');
+    expect(razorpay.createSubscription).toHaveBeenCalledOnce();
+    expect(
+      await ctx.platform.subscription.findUniqueOrThrow({ where: { storeId: m.store.id } }),
+    ).toMatchObject({ providerRef: 'sub_fresh', providerPhase: 'pending_auth' });
   });
 });

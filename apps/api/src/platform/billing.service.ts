@@ -387,10 +387,26 @@ export class BillingService implements OnApplicationBootstrap {
 
     // An earlier, never-authorised checkout with the same terms is reused instead of piling up
     // abandoned subscriptions in Razorpay. One started before the offer changed is replaced.
+    // A reference Razorpay no longer knows (made under an earlier API key, or deleted) is stale:
+    // nothing bills on it, so a new checkout replaces it.
+    let staleRef = false;
     if (subscription.provider === 'razorpay' && subscription.providerRef) {
-      const existing = await razorpay.fetchSubscription(subscription.providerRef);
-      const notes = subscriptionNotes(existing);
+      const existing = await razorpay
+        .fetchSubscription(subscription.providerRef)
+        .catch((error: unknown) => {
+          if (error instanceof RazorpayError && error.status < 500) return null;
+          throw error;
+        });
+      staleRef = existing === null;
+      if (staleRef) {
+        this.logger.warn(
+          `Razorpay does not know subscription ${subscription.providerRef} of ${store.id}; starting a new one.`,
+        );
+      }
+      const notes = existing ? subscriptionNotes(existing) : null;
       if (
+        existing &&
+        notes &&
         existing.status === 'created' &&
         notes.planId === plan.id &&
         notes.phase === phase &&
@@ -445,6 +461,7 @@ export class BillingService implements OnApplicationBootstrap {
     // Only a subscription that is not live yet may be replaced; a live mandate keeps billing
     // until the new one is authorised (then it is cancelled, see `applyRazorpay`).
     const live =
+      !staleRef &&
       subscription.provider === 'razorpay' &&
       subscription.providerRef &&
       subscription.providerPhase !== 'pending_auth';
