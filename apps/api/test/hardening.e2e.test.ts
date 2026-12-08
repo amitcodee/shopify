@@ -376,5 +376,18 @@ describe('Phase 8 hardening', () => {
       expect(result.sessions).toBeGreaterThanOrEqual(1);
       expect(await ctx.platform.session.count({ where: { userId: session.user.id } })).toBe(0);
     });
+
+    // OBS-03: messages that give up after all retries raise an alert, once per new failure.
+    it('alerts when outbox messages fail after all retries', async () => {
+      const maintenance = ctx.app.get(MaintenanceService);
+      await ctx.owner.outboxMessage.deleteMany({ where: { status: 'FAILED' } });
+      expect(await maintenance.checkFailedOutbox()).toBe(0);
+      await ctx.owner.outboxMessage.create({
+        data: { type: 'email.test', payload: {}, status: 'FAILED', lastError: 'smtp down' },
+      });
+      await expect(maintenance.checkFailedOutbox()).rejects.toThrow(/1 outbox message\(s\) failed/);
+      // The same failure is not reported again.
+      expect(await maintenance.checkFailedOutbox()).toBe(1);
+    });
   });
 });

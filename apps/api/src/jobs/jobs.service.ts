@@ -63,8 +63,14 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
       () => this.closures.purgeDue(),
       FIRST_RUN_DELAY_MS,
     );
+    this.every(
+      'failed-outbox-alert',
+      60 * 60_000,
+      () => this.maintenance.checkFailedOutbox(),
+      FIRST_RUN_DELAY_MS,
+    );
     this.logger.log(
-      'Background jobs started (outbox, webhooks, unpaid order expiry, checkout recovery, review requests, refund status, billing, closed-store erasure)',
+      'Background jobs started (outbox, failed-outbox alert, webhooks, unpaid order expiry, checkout recovery, review requests, refund status, billing, closed-store erasure)',
     );
   }
 

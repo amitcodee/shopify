@@ -9,7 +9,29 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export class MaintenanceService {
   private readonly logger = new Logger(MaintenanceService.name);
 
+  /** Failed outbox messages seen at the last check (null before the first one). */
+  private lastFailedCount: number | null = null;
+
   constructor(@Inject(PLATFORM_DB) private readonly db: PrismaClient) {}
+
+  /**
+   * Alert when outbox messages (emails, events) give up after all retries: throws when the
+   * count of the last 7 days rose since the previous check, so the job runner logs it as an
+   * error and reports it to Sentry (audit OBS-03). Returns the current count.
+   */
+  async checkFailedOutbox(now = new Date()): Promise<number> {
+    const failed = await this.db.outboxMessage.count({
+      where: { status: 'FAILED', createdAt: { gte: new Date(now.getTime() - 7 * DAY_MS) } },
+    });
+    const previous = this.lastFailedCount ?? 0;
+    this.lastFailedCount = failed;
+    if (failed > previous) {
+      throw new Error(
+        `${failed - previous} outbox message(s) failed after all retries (${failed} in 7 days); see OutboxMessage.lastError`,
+      );
+    }
+    return failed;
+  }
 
   async cleanup(now = new Date()): Promise<Record<string, number>> {
     const daysAgo = (days: number) => new Date(now.getTime() - days * DAY_MS);

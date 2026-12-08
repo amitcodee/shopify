@@ -22,6 +22,10 @@ async function bootstrap(): Promise<void> {
 
   const url = `http://localhost:${env.API_PORT}`;
   Logger.log(`API listening on ${url}/api/v1 (docs: ${url}/api/docs)`, 'Bootstrap');
+  if (env.NODE_ENV === 'production' && !env.SENTRY_DSN) {
+    // Audit OBS-02: without it, 5xx errors and failed jobs reach only the container log.
+    Logger.warn('SENTRY_DSN is not set: errors are not reported anywhere.', 'Bootstrap');
+  }
 }
 
 void bootstrap();

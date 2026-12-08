@@ -70,3 +70,5 @@ High; fixed nosniff on static files. Open Low: PERF-01 (GTM vs LCP, owner), ZAP-
 (lockVariants in id order; test must lock via ctx.platform, owner sees 0 rows under forced RLS, and
 use FOR NO KEY UPDATE or the FK check blocks first), ZAP-02 (email in URL fragment), DB-06 part
 (_prisma_migrations revoked). Left: DB-03/04, platform-table grants, OBS, PERF-01.
+OBS repo side done 2026-12-08: access-log middleware (ACCESS_LOG, route pattern only), Sentry
+startup warning, hourly failed-outbox-alert job, maskEmail. PR #1 open (audit/2026-12-08 → master).

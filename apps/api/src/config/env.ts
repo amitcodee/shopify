@@ -202,6 +202,8 @@ const envSchema = z
       .pipe(z.array(z.string().min(32))),
     /** Let webhooks reach private/loopback addresses (default: only outside production). */
     WEBHOOK_ALLOW_PRIVATE_URLS: z.enum(['true', 'false']).optional(),
+    /** One JSON access-log line per request (default: on, except under test). */
+    ACCESS_LOG: z.enum(['true', 'false']).optional(),
     /** Require platform admins to use two-factor authentication (default: on in production). */
     REQUIRE_PLATFORM_2FA: z.enum(['true', 'false']).optional(),
     /** Serve the OpenAPI reference at /api/docs (default: on; "false" hides it). */
@@ -374,6 +376,10 @@ export function allowPrivateWebhooks(env: Env): boolean {
   return env.WEBHOOK_ALLOW_PRIVATE_URLS
     ? env.WEBHOOK_ALLOW_PRIVATE_URLS === 'true'
     : env.NODE_ENV !== 'production';
+}
+
+export function accessLogEnabled(env: Env): boolean {
+  return env.ACCESS_LOG ? env.ACCESS_LOG === 'true' : env.NODE_ENV !== 'test';
 }
 
 export function requirePlatform2fa(env: Env): boolean {

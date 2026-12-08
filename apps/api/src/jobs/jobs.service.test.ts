@@ -7,7 +7,10 @@ function jobs() {
     outbox: { processBatch: vi.fn().mockResolvedValue(0) },
     lifecycle: { expireStaleOrders: vi.fn().mockResolvedValue(0) },
     billing: { renewDue: vi.fn().mockResolvedValue(0) },
-    maintenance: { cleanup: vi.fn().mockResolvedValue({}) },
+    maintenance: {
+      cleanup: vi.fn().mockResolvedValue({}),
+      checkFailedOutbox: vi.fn().mockResolvedValue(0),
+    },
     recovery: { sendDue: vi.fn().mockResolvedValue(0) },
     webhooks: { deliverDue: vi.fn().mockResolvedValue(0) },
     closures: { purgeDue: vi.fn().mockResolvedValue(0) },
