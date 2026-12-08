@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable @next/next/no-html-link-for-pages -- marketing routes require a full navigation. */
 import { useState } from 'react';
 import { Icon, type IconName } from './icons';
 import { Photo, type PhotoName } from './photos';

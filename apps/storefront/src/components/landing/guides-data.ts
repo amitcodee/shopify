@@ -111,7 +111,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: 'Connect your own gateway',
-        body: 'Under “Ways to get paid”, pick Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal, paste the API keys from that gateway’s dashboard and click “Verify and connect”. Start in “Test (no real money)”, then switch to “Live”. Click “Use for checkout” on the gateway shoppers should pay with.',
+        body: 'Under “Ways to get paid”, pick Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal, paste the API keys from that gateway’s dashboard and click “Verify and connect”. Start with test keys, then switch to live keys: Razorpay and Stripe read the mode from the key itself (rzp_test_ or sk_test_), the other gateways have a “Test (no real money)” or “Live” choice. Click “Use for checkout” on the gateway shoppers should pay with.',
       },
       {
         title: 'Offer cash on delivery',

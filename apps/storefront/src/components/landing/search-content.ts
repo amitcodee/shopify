@@ -1,6 +1,7 @@
 import { BRAND, findThemeTemplate } from '@repo/contracts';
 import { findMarketingArticle } from './blog-data';
 import { findFeatureArea } from './features-data';
+import { guideExtras } from './guides-seo';
 import { findGuide } from './guides-data';
 import { findLegalDoc } from './legal-data';
 
@@ -126,7 +127,14 @@ export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
   }
   if (group === 'guides') {
     const guide = findGuide(slug);
-    return guide && { title: guide.title, description: guide.summary, label: guide.title };
+    const extras = guide && guideExtras(slug);
+    return (
+      guide && {
+        title: extras?.seoTitle ?? guide.title,
+        description: extras?.seoDescription ?? guide.summary,
+        label: guide.title,
+      }
+    );
   }
   if (group === 'legal') {
     const doc = findLegalDoc(slug);

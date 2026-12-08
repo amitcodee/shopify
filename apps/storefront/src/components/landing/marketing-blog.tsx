@@ -9,6 +9,8 @@ import {
 } from './blog-data';
 import { Photo } from './photos';
 import { jsonLd, siteUrl } from '@/lib/seo';
+import { ARTICLE_DIAGRAMS } from './blog-diagrams';
+import { FlowDiagram } from './flow-diagram';
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -152,6 +154,7 @@ export function MarketingBlogIndex() {
 }
 
 export function MarketingBlogArticle({ article }: { article: MarketingArticle }) {
+  const diagram = ARTICLE_DIAGRAMS[article.slug];
   const origin = siteUrl();
   const path = `/blog/${article.slug}`;
   const url = `${origin}${path}`;
@@ -275,6 +278,11 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                   </div>
+                  {diagram && diagram.section === section.id ? (
+                    <div className="mt-6">
+                      <FlowDiagram flow={diagram.flow} id={`flow-${section.id}`} />
+                    </div>
+                  ) : null}
                   {section.checklist ? (
                     <ul className="mt-5 list-disc space-y-2 pl-5 text-base leading-7 text-mk-muted">
                       {section.checklist.map((item) => (

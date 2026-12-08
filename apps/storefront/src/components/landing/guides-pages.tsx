@@ -1,4 +1,9 @@
+/* eslint-disable @next/next/no-img-element -- static same-origin screenshots with explicit sizes. */
+import { BRAND } from '@repo/contracts';
+import { jsonLd, siteUrl } from '@/lib/seo';
 import { findFeatureArea } from './features-data';
+import { FlowDiagram } from './flow-diagram';
+import { guideExtras, type GuideShot } from './guides-seo';
 import { GUIDES, type Guide } from './guides-data';
 import { Icon, type IconName } from './icons';
 import {
@@ -141,7 +146,69 @@ export function GuidesHub() {
 }
 
 /** `/guides/[slug]`: one guide, laid out like a help-center article. */
+function Screenshot({ shot }: { shot: GuideShot }) {
+  return (
+    <figure className="mt-6 overflow-hidden rounded-xl bg-mk-subtle ring-1 ring-mk-line">
+      <img
+        src={`/media/guides/${shot.file}.webp`}
+        alt={shot.alt}
+        width={1366}
+        height={860}
+        loading="lazy"
+        decoding="async"
+        className="h-auto w-full"
+      />
+      <figcaption className="border-t border-mk-line px-4 py-3 text-sm leading-6 text-mk-muted">
+        {shot.caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** HowTo + FAQPage for a guide, from the same text the page shows. */
+function guideSchema(guide: Guide) {
+  const extras = guideExtras(guide.slug);
+  const origin = siteUrl();
+  const url = `${origin}/guides/${guide.slug}`;
+  const graph: object[] = [
+    {
+      '@type': 'HowTo',
+      '@id': `${url}#howto`,
+      name: extras?.seoTitle ?? guide.title,
+      description: extras?.seoDescription ?? guide.summary,
+      inLanguage: 'en-IN',
+      ...(extras ? { totalTime: `PT${extras.minutes}M` } : {}),
+      ...(extras?.shots[0] ? { image: `${origin}/media/guides/${extras.shots[0].file}.webp` } : {}),
+      tool: [{ '@type': 'HowToTool', name: `${BRAND.name} admin (${guide.where})` }],
+      step: guide.steps.map((step, i) => {
+        const shot = extras?.shots.find((s) => s.afterStep === i + 1);
+        return {
+          '@type': 'HowToStep',
+          position: i + 1,
+          name: step.title,
+          text: step.body,
+          url: `${url}#step-${i + 1}`,
+          ...(shot ? { image: `${origin}/media/guides/${shot.file}.webp` } : {}),
+        };
+      }),
+    },
+  ];
+  if (extras?.faqs.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: extras.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    });
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
 export function GuidePage({ guide }: { guide: Guide }) {
+  const extras = guideExtras(guide.slug);
   const index = GUIDES.indexOf(guide);
   const prev = GUIDES[index - 1];
   const next = GUIDES[index + 1];
@@ -154,6 +221,10 @@ export function GuidePage({ guide }: { guide: Guide }) {
     }`;
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(guideSchema(guide)) }}
+      />
       <section className={`relative isolate overflow-hidden ${paper}`}>
         <div
           aria-hidden="true"
@@ -170,6 +241,12 @@ export function GuidePage({ guide }: { guide: Guide }) {
                 <Icon name="stack" className="size-4 text-mk-accent" />
                 {guide.steps.length} steps
               </span>
+              {extras ? (
+                <span className="inline-flex items-center gap-2 rounded-full bg-mk-surface px-3 py-1.5 shadow-sm ring-1 ring-mk-line">
+                  <Icon name="rocket" className="size-4 text-mk-accent" />
+                  About {extras.minutes} minutes
+                </span>
+              ) : null}
               <span className="inline-flex items-center gap-2 rounded-full bg-mk-surface px-3 py-1.5 shadow-sm ring-1 ring-mk-line">
                 <Icon name="layout" className="size-4 text-mk-accent" />
                 In your admin: <span className="font-semibold text-mk-fg">{guide.where}</span>
@@ -211,6 +288,14 @@ export function GuidePage({ guide }: { guide: Guide }) {
           </nav>
 
           <article className="min-w-0">
+            {extras ? (
+              <div className="mb-12">
+                <h2 className="mb-4 text-[11px] font-semibold tracking-[0.14em] text-mk-dim uppercase">
+                  At a glance
+                </h2>
+                <FlowDiagram flow={extras.flow} id={`flow-${guide.slug}`} />
+              </div>
+            ) : null}
             <h2 className="sr-only">Steps</h2>
             <ol className="relative">
               {guide.steps.map((step, i) => (
@@ -233,6 +318,11 @@ export function GuidePage({ guide }: { guide: Guide }) {
                       {step.title}
                     </h3>
                     <p className="mt-2.5 text-[1.0625rem] leading-8 text-mk-fg-soft">{step.body}</p>
+                    {extras?.shots
+                      .filter((shot) => shot.afterStep === i + 1)
+                      .map((shot) => (
+                        <Screenshot key={shot.file} shot={shot} />
+                      ))}
                   </div>
                 </li>
               ))}
@@ -258,6 +348,26 @@ export function GuidePage({ guide }: { guide: Guide }) {
                   ))}
                 </ul>
               </aside>
+            ) : null}
+            {extras?.faqs.length ? (
+              <section aria-labelledby="guide-faq" className="mt-14 border-t border-mk-line pt-10">
+                <h2 id="guide-faq" className="text-2xl font-semibold tracking-tight text-mk-fg">
+                  Questions about this step
+                </h2>
+                <div className="mt-4 divide-y divide-mk-line">
+                  {extras.faqs.map((faq) => (
+                    <details key={faq.q} className="group py-4">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-mk-fg [&::-webkit-details-marker]:hidden">
+                        {faq.q}
+                        <span aria-hidden="true" className="text-mk-accent group-open:rotate-45">
+                          +
+                        </span>
+                      </summary>
+                      <p className="mt-3 leading-7 text-mk-muted">{faq.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
             ) : null}
             <div className="mt-14 grid gap-4 sm:grid-cols-2">
               {prev ? (

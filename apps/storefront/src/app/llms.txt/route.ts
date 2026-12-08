@@ -8,6 +8,7 @@ import {
 import { notFound } from 'next/navigation';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
 import { GUIDES } from '@/components/landing/guides-data';
+import { guideExtras } from '@/components/landing/guides-seo';
 import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
 import { fetchPublicPlans } from '@/components/landing/public-api';
 import { INDIA_FAQS } from '@/components/landing/search-content';
@@ -84,7 +85,7 @@ ${FEATURE_AREAS.map((f) => `- [${f.name}](${url}/features/${f.slug})`).join('\n'
 - [Business terms and policies](${url}/legal)
 
 ## Guides
-${GUIDES.map((g) => `- [${g.title}](${url}/guides/${g.slug})`).join('\n')}
+${GUIDES.map((g) => `- [${guideExtras(g.slug)?.seoTitle ?? g.title}](${url}/guides/${g.slug}/index.md): ${guideExtras(g.slug)?.seoDescription ?? g.summary}`).join('\n')}
 
 ## Articles
 ${MARKETING_ARTICLES.map((article) => `- [${article.title}](${url}/blog/${article.slug}/index.md): ${article.description}`).join('\n')}

@@ -4,6 +4,7 @@ import {
   articleWordCount,
   findMarketingArticle,
 } from '@/components/landing/blog-data';
+import { ARTICLE_DIAGRAMS } from '@/components/landing/blog-diagrams';
 import { isNotFound, requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
@@ -40,6 +41,14 @@ export async function GET(
       ...article.sections.flatMap((section) => [
         `## ${section.title}`,
         ...section.paragraphs,
+        ...(ARTICLE_DIAGRAMS[article.slug]?.section === section.id
+          ? [
+              `**${ARTICLE_DIAGRAMS[article.slug]!.flow.title}:**`,
+              ARTICLE_DIAGRAMS[article.slug]!.flow.steps.map(
+                (s, i) => `${i + 1}. ${s.label}${s.detail ? `: ${s.detail}` : ''}`,
+              ).join('\n'),
+            ]
+          : []),
         ...(section.checklist ?? []).map((item) => `- ${item}`),
         ...(section.table
           ? [

@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- marketing links require full page loads. */
-import { BRAND, FREE_TEMPLATE_COUNT } from '@repo/contracts';
+import { FREE_TEMPLATE_COUNT } from '@repo/contracts';
 import { AnswerSection } from './india-content';
 import {
   buttonPrimary,

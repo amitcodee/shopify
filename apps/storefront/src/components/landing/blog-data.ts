@@ -1,13 +1,16 @@
 import type { PhotoName } from './photos';
+import { ALTERNATIVES_ARTICLES } from './blog-alternatives';
 import { COMPARISON_ARTICLES } from './blog-comparisons';
 import { GROWTH_GUIDES } from './blog-growth-guides';
 import { GROWTH_SCALE_ARTICLES } from './blog-growth-scale';
 import { INDUSTRY_ARTICLES } from './blog-industries';
 import { MARKETING_ARTICLES_BATCH } from './blog-marketing';
+import { MORE_NICHE_ARTICLES } from './blog-niches-more';
 import { NICHE_GUIDES } from './blog-niche-guides';
 import { OPERATIONS_ARTICLES } from './blog-operations';
 import { PAYMENTS_LEGAL_ARTICLES } from './blog-payments-legal';
 import { SELLING_GUIDES } from './blog-selling-guides';
+import { START_ONLINE_ARTICLES } from './blog-start-online';
 import { STORE_SETUP_ARTICLES } from './blog-store-setup';
 import { TECHNICAL_ARTICLES } from './blog-technical';
 
@@ -52,6 +55,9 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
   ...GROWTH_SCALE_ARTICLES,
   ...TECHNICAL_ARTICLES,
   ...COMPARISON_ARTICLES,
+  ...START_ONLINE_ARTICLES,
+  ...ALTERNATIVES_ARTICLES,
+  ...MORE_NICHE_ARTICLES,
   {
     slug: 'start-online-store-india',
     title: 'How to Start an Online Store in India: A Practical Launch Plan',

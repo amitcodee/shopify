@@ -20,7 +20,7 @@ export const E2E_ENCRYPTION_KEY = 'e2e-encryption-key-0123456789abcdef0123';
 export default defineConfig({
   testDir: './e2e',
   // Runs under playwright.marketing.config.ts (own server on :3220, no database).
-  testIgnore: ['marketing-seo.spec.ts', 'perf/**'],
+  testIgnore: ['marketing-seo.spec.ts', 'perf/**', 'screenshots/**'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

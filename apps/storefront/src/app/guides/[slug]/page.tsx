@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { marketingMetadata } from '@/lib/seo';
+import { marketingMetadata, siteUrl } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { GuidePage } from '@/components/landing/guides-pages';
 import { findGuide } from '@/components/landing/guides-data';
@@ -10,7 +10,13 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isRootHost(await requestHost())) return {};
-  return marketingMetadata('/guides/' + (await params).slug);
+  const path = '/guides/' + (await params).slug;
+  const meta = marketingMetadata(path);
+  if (!findGuide((await params).slug) || !meta.alternates) return meta;
+  return {
+    ...meta,
+    alternates: { ...meta.alternates, types: { 'text/markdown': `${siteUrl()}${path}/index.md` } },
+  };
 }
 
 /** One guide (root host only). Unknown ids are 404s. */
