@@ -1,5 +1,15 @@
 import type { PhotoName } from './photos';
+import { COMPARISON_ARTICLES } from './blog-comparisons';
+import { GROWTH_GUIDES } from './blog-growth-guides';
+import { GROWTH_SCALE_ARTICLES } from './blog-growth-scale';
+import { INDUSTRY_ARTICLES } from './blog-industries';
+import { MARKETING_ARTICLES_BATCH } from './blog-marketing';
+import { NICHE_GUIDES } from './blog-niche-guides';
+import { OPERATIONS_ARTICLES } from './blog-operations';
+import { PAYMENTS_LEGAL_ARTICLES } from './blog-payments-legal';
 import { SELLING_GUIDES } from './blog-selling-guides';
+import { STORE_SETUP_ARTICLES } from './blog-store-setup';
+import { TECHNICAL_ARTICLES } from './blog-technical';
 
 export interface ArticleSection {
   id: string;
@@ -32,6 +42,16 @@ const RELEASE_DATE = '2026-12-05T09:00:00+05:30';
 
 export const MARKETING_ARTICLES: MarketingArticle[] = [
   ...SELLING_GUIDES,
+  ...GROWTH_GUIDES,
+  ...NICHE_GUIDES,
+  ...MARKETING_ARTICLES_BATCH,
+  ...OPERATIONS_ARTICLES,
+  ...INDUSTRY_ARTICLES,
+  ...STORE_SETUP_ARTICLES,
+  ...PAYMENTS_LEGAL_ARTICLES,
+  ...GROWTH_SCALE_ARTICLES,
+  ...TECHNICAL_ARTICLES,
+  ...COMPARISON_ARTICLES,
   {
     slug: 'start-online-store-india',
     title: 'How to Start an Online Store in India: A Practical Launch Plan',
@@ -78,9 +98,9 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'payments-delivery',
         title: '3. Connect payments and make delivery promises you can keep',
         paragraphs: [
-          'Choose a supported gateway and complete the provider’s account requirements. Check which payment methods are enabled for your business, how charges work and how you will reconcile settlements. If you offer cash on delivery, decide who reviews those orders and how you will respond when a buyer cannot be reached.',
+          'Choose a supported gateway and complete the provider\'s account requirements. Check which payment methods are enabled for your business, how charges work and how you will reconcile settlements. If you offer cash on delivery, decide who reviews those orders and how you will respond when a buyer cannot be reached.',
           'Separate dispatch time from delivery time. Dispatch is the time you need to prepare a parcel; delivery depends on the shipping service and destination. Set the shipping zones and charges for the places you can serve. Explain exclusions before checkout rather than cancelling orders after payment.',
-          'Business registration and tax requirements depend on what you sell and how your business operates. Get advice for your circumstances, then configure the relevant business and product tax details. A store builder’s invoice tools do not decide your registration obligations.',
+          'Business registration and tax requirements depend on what you sell and how your business operates. Get advice for your circumstances, then configure the relevant business and product tax details. A store builder\'s invoice tools do not decide your registration obligations.',
         ],
         links: [
           { label: 'Set up payments', href: '/guides/set-up-payments' },
@@ -91,7 +111,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'test-launch',
         title: '4. Run a launch rehearsal on a real phone',
         paragraphs: [
-          'Ask someone who has not built the site to find a product and explain its size, price and delivery terms. Watch where they pause. Then test a complete order using your gateway’s supported test process. Check the admin order, stock movement, email and invoice details instead of stopping when the checkout displays success.',
+          'Ask someone who has not built the site to find a product and explain its size, price and delivery terms. Watch where they pause. Then test a complete order using your gateway\'s supported test process. Check the admin order, stock movement, email and invoice details instead of stopping when the checkout displays success.',
           'Try an unavailable item, a wrong discount code and a delivery address outside your service area. Your store should explain what the shopper can do next. Keep a short issue list with an owner for each fix. Recheck the final version after connecting your domain, because a working preview is not the same as a checked launch.',
         ],
         checklist: [
@@ -177,7 +197,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         title: 'Read the whole plan, not just the headline number',
         paragraphs: [
           'Write down the trial period, introductory price, regular price, billing cycle and limits that matter to you. A yearly payment may reduce the monthly equivalent but requires more cash upfront. Check the actual invoice amount and cancellation terms instead of comparing monthly labels alone.',
-          'Make E Shop publishes current plans in INR on its pricing page. Your own supported gateway and cash on delivery do not carry a platform transaction fee; built-in payment charges depend on the plan. Your gateway’s processing charges remain separate. Confirm the current terms for the payment route you will actually use.',
+          'Make E Shop publishes current plans in INR on its pricing page. Your own supported gateway and cash on delivery do not carry a platform transaction fee; built-in payment charges depend on the plan. Your gateway\'s processing charges remain separate. Confirm the current terms for the payment route you will actually use.',
           'When comparing a Shopify alternative, list the functions you would otherwise pay for separately. Count only features you need. A long feature list does not help your budget if a missing integration creates manual work every day.',
         ],
         links: [
@@ -193,7 +213,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
           'The remaining ₹320 is contribution toward fixed costs and any other expenses, not net profit. It excludes items such as salaries, discounts, advertising and unexpected losses. If a promotion reduces the realized revenue, redo the calculation rather than assuming the same margin survives.',
         ],
         table: {
-          caption: 'Illustrative economics for one delivered order — not a quote',
+          caption: 'Illustrative economics for one delivered order  --  not a quote',
           columns: ['Item', 'Assumed amount'],
           rows: [
             ['Revenue on a consistent tax basis', '₹1,000'],
@@ -256,10 +276,10 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'To offer UPI on a Make E Shop store, connect a supported Indian gateway and confirm UPI is enabled for your account. Check the entire order and payment workflow, including cancelled and pending attempts. A customer’s screenshot is not a substitute for the confirmed payment status in your systems.',
+      'To offer UPI on a Make E Shop store, connect a supported Indian gateway and confirm UPI is enabled for your account. Check the entire order and payment workflow, including cancelled and pending attempts. A customer\'s screenshot is not a substitute for the confirmed payment status in your systems.',
     takeaways: [
       'Gateway account approval and method availability are provider-specific.',
-      'Check the admin order as well as the buyer’s checkout result.',
+      'Check the admin order as well as the buyer\'s checkout result.',
       'Reconcile paid orders with provider settlements; they are different events.',
     ],
     sections: [
@@ -268,7 +288,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         title: 'Start with the gateway account',
         paragraphs: [
           'Make E Shop supports connections to Indian gateways including Razorpay, PayU, Cashfree, PhonePe and Paytm. Decide which provider fits your business and confirm its onboarding requirements, supported methods, charges and settlement terms. The presence of a gateway integration does not guarantee that every account can use every payment method.',
-          'Use the business account intended for your store. Keep access to the gateway dashboard with an authorized owner, and decide who can handle refunds or change payment settings. Record where to find the provider’s support channel before you need help with a live order.',
+          'Use the business account intended for your store. Keep access to the gateway dashboard with an authorized owner, and decide who can handle refunds or change payment settings. Record where to find the provider\'s support channel before you need help with a live order.',
         ],
         links: [{ label: 'Make E Shop payment options', href: '/features/payments' }],
       },
@@ -277,8 +297,8 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         title: 'Connect the provider in your store admin',
         paragraphs: [
           'Open your payment settings and follow the connection flow for the selected provider. Use the credentials for the intended test or live mode. Keep secret keys in the settings fields designed for them; do not put them in page content, public screenshots or messages to customers.',
-          'For supported integrations, Make E Shop manages the connection between checkout and its order system. If a provider asks you to configure additional account settings, follow the provider’s current instructions. Gateway products can use different checkout flows, so avoid copying steps from an unrelated integration tutorial.',
-          'Razorpay’s integration documentation distinguishes the checkout result from server-side payment verification. That distinction matters operationally even when a hosted platform handles the technical work: your fulfillment decision should use the confirmed order state, not simply the fact that someone reached a success screen.',
+          'For supported integrations, Make E Shop manages the connection between checkout and its order system. If a provider asks you to configure additional account settings, follow the provider\'s current instructions. Gateway products can use different checkout flows, so avoid copying steps from an unrelated integration tutorial.',
+          'Razorpay\'s integration documentation distinguishes the checkout result from server-side payment verification. That distinction matters operationally even when a hosted platform handles the technical work: your fulfillment decision should use the confirmed order state, not simply the fact that someone reached a success screen.',
         ],
         links: [
           { label: 'Make E Shop payment setup guide', href: '/guides/set-up-payments' },
@@ -292,7 +312,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'payment-test-plan',
         title: 'Test more than a successful checkout',
         paragraphs: [
-          'Use the provider’s supported test process before opening checkout to customers. Test-mode behavior may differ from a live UPI experience. Follow the current provider instructions for any live verification you perform, and keep it limited to your own authorized account and order.',
+          'Use the provider\'s supported test process before opening checkout to customers. Test-mode behavior may differ from a live UPI experience. Follow the current provider instructions for any live verification you perform, and keep it limited to your own authorized account and order.',
           'Write down what should happen in the store for each outcome. Check that the correct amount and currency appear, an unpaid order is not treated as paid, and returning to checkout does not create confusion. If a test fails, save the order and payment references so support can investigate the same transaction.',
         ],
         table: {
@@ -318,8 +338,8 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'settlements',
         title: 'Reconcile orders, settlements and refunds',
         paragraphs: [
-          'A paid order and a bank settlement are separate records. Match the order to the provider transaction, then match settlements to your bank records according to the provider’s schedule. Track processing charges and refunds separately so the net amount does not look like an unexplained short payment.',
-          'Make E Shop’s platform fee depends on the payment route and plan; using your own supported gateway does not remove that gateway’s processing charges. Review current pricing alongside the provider agreement. Keep a small reconciliation routine as orders grow rather than waiting until an accounting deadline.',
+          'A paid order and a bank settlement are separate records. Match the order to the provider transaction, then match settlements to your bank records according to the provider\'s schedule. Track processing charges and refunds separately so the net amount does not look like an unexplained short payment.',
+          'Make E Shop\'s platform fee depends on the payment route and plan; using your own supported gateway does not remove that gateway\'s processing charges. Review current pricing alongside the provider agreement. Keep a small reconciliation routine as orders grow rather than waiting until an accounting deadline.',
         ],
         links: [
           { label: 'Understand the full store budget', href: '/blog/online-store-cost-india' },
@@ -354,7 +374,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
     takeaways: [
       'Separate cancellation, return to origin and post-delivery return.',
       'Review delivery information and the payable total before dispatch.',
-      'Measure settled delivery outcomes, not yesterday’s unfinished shipments.',
+      'Measure settled delivery outcomes, not yesterday\'s unfinished shipments.',
     ],
     sections: [
       {
@@ -384,7 +404,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'delivery-follow-up',
         title: 'Make delivery follow-up useful',
         paragraphs: [
-          'Add the shipment tracking information when you fulfill the order. Tell the customer how to get help if delivery details need attention. Use the carrier’s actual tracking events rather than promising an exact arrival time you cannot control.',
+          'Add the shipment tracking information when you fulfill the order. Tell the customer how to get help if delivery details need attention. Use the carrier\'s actual tracking events rather than promising an exact arrival time you cannot control.',
           'When a carrier reports a failed attempt, check the available reason promptly and use your normal support process to resolve an address or availability issue. Keep a record of the outcome. Repeated calls without useful information can frustrate customers; a clear message with the order reference and next step is easier to act on.',
         ],
         links: [{ label: 'Fulfillment and refund guide', href: '/guides/fulfil-and-refund' }],
@@ -461,7 +481,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'product-title',
         title: 'Give every product a specific, readable name',
         paragraphs: [
-          'A title should help a shopper recognize the item without opening several pages. Include the product type and the attributes that distinguish it. “Cotton tote bag, zip closure, natural” tells the buyer more than “Amazing premium bag best price India.” Only include material, origin or performance claims you can support.',
+          'A title should help a shopper recognize the item without opening several pages. Include the product type and the attributes that distinguish it. "Cotton tote bag, zip closure, natural" tells the buyer more than "Amazing premium bag best price India." Only include material, origin or performance claims you can support.',
           'Treat the page heading and the search title as related pieces of information. Keep them consistent about what is being sold, but use the search title to summarize the item clearly in limited space. Avoid adding the same string of locations and keywords to every product. If the item has genuine variants, describe the selected option accurately.',
         ],
       },
@@ -469,7 +489,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'buying-information',
         title: 'Write the details a buyer would otherwise ask you',
         paragraphs: [
-          'Begin with what the product is and who it suits. Then provide the specific dimensions, materials, contents, compatibility or care information relevant to that item. A familiar category does not remove the need for detail: “standard size” means little to someone comparing two shops.',
+          'Begin with what the product is and who it suits. Then provide the specific dimensions, materials, contents, compatibility or care information relevant to that item. A familiar category does not remove the need for detail: "standard size" means little to someone comparing two shops.',
           'For the tote example, an original description could explain the measured dimensions, closure, strap length, care method and whether a laptop of a stated size fits. Use your actual measurements. Do not present a made-up example as a specification. Put delivery and return information close enough that a shopper can find it before deciding.',
         ],
         checklist: [
@@ -491,8 +511,8 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'technical-basics',
         title: 'Check the information search engines can read',
         paragraphs: [
-          'Google’s product-data guidance explains that product structured data and Merchant Center feeds are ways to communicate details such as price and availability. They should describe the actual product and agree with what visitors see. Structured data is not a reason to invent ratings or publish an offer that is no longer available.',
-          'Make E Shop product pages include product structured data. After changing a price or stock state, inspect a representative page and check the output as well as the visible page. Google’s Rich Results Test and URL Inspection can help identify eligibility or crawling issues; they do not promise that a particular appearance or ranking will be shown.',
+          'Google\'s product-data guidance explains that product structured data and Merchant Center feeds are ways to communicate details such as price and availability. They should describe the actual product and agree with what visitors see. Structured data is not a reason to invent ratings or publish an offer that is no longer available.',
+          'Make E Shop product pages include product structured data. After changing a price or stock state, inspect a representative page and check the output as well as the visible page. Google\'s Rich Results Test and URL Inspection can help identify eligibility or crawling issues; they do not promise that a particular appearance or ranking will be shown.',
           'Keep internal links pointed at the preferred product URL. Google recommends consistent ecommerce URLs to reduce confusion from alternate versions. Before changing a live product handle, plan how visitors and links to the old address will reach the new page. Confirm redirect support for your setup first.',
         ],
         links: [
@@ -519,8 +539,8 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
     ],
     faqs: [
       {
-        q: 'Should every product description contain “buy online in India”?',
-        a: 'No. Write for the item and the customer’s decision. Include location or delivery information where it is useful and accurate, rather than repeating the same phrase across the catalog.',
+        q: 'Should every product description contain "buy online in India"?',
+        a: 'No. Write for the item and the customer\'s decision. Include location or delivery information where it is useful and accurate, rather than repeating the same phrase across the catalog.',
       },
       {
         q: 'Does product structured data guarantee higher rankings?',
@@ -544,7 +564,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Move a small sample first, check the results, then import the rest in manageable batches. Make E Shop’s product CSV importer creates new products and supports image URLs, but it skips existing handles. It is not a complete migration of your theme, customer accounts, order history or apps.',
+      'Move a small sample first, check the results, then import the rest in manageable batches. Make E Shop\'s product CSV importer creates new products and supports image URLs, but it skips existing handles. It is not a complete migration of your theme, customer accounts, order history or apps.',
     takeaways: [
       'Keep an untouched source export and edit a working copy.',
       'Preserve variant grouping and check imported image results.',
@@ -555,7 +575,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         id: 'backup',
         title: 'Export and preserve the source catalog',
         paragraphs: [
-          'Export the products you intend to move from Shopify and keep the original file unchanged. Shopify’s export guide explains the available export selections and warns that sorting a CSV can separate related variant or image rows. Work on a copy and keep rows for the same product together.',
+          'Export the products you intend to move from Shopify and keep the original file unchanged. Shopify\'s export guide explains the available export selections and warns that sorting a CSV can separate related variant or image rows. Work on a copy and keep rows for the same product together.',
           'Save your images and a list of important product URLs as well. A CSV may point to images hosted elsewhere; an image address is not the same as a permanent backup. Keep the source media available while the destination imports it. Separately export or preserve the business records you need for ongoing operations.',
         ],
         links: [
@@ -590,7 +610,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         title: 'Test a representative sample and read the result',
         paragraphs: [
           'Choose a simple product, a product with several variants and one with multiple images. Import that sample, then open the resulting products in the admin and storefront. Check the product count and variant count separately. Inspect the actual images, descriptions and prices rather than relying only on a success message.',
-          'The current Make E Shop importer accepts files up to 4 MB and caps the parsed CSV at 5,000 rows. Image downloads have a separate budget of 100 attempts per import. Split larger catalogs thoughtfully, keeping a product’s related rows together. Check current limits again if the import screen or release changes.',
+          'The current Make E Shop importer accepts files up to 4 MB and caps the parsed CSV at 5,000 rows. Image downloads have a separate budget of 100 attempts per import. Split larger catalogs thoughtfully, keeping a product\'s related rows together. Check current limits again if the import screen or release changes.',
           'The result reports created products, skipped products and errors. An image download can fail while the product itself is still created. Fix missing images on those created products or use the available image tools; simply importing the same handle again will not update it.',
         ],
       },
@@ -652,7 +672,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
     sections: [
       {
         id: 'search-intent',
-        title: 'Start with the shopper’s question',
+        title: 'Start with the shopper\'s question',
         paragraphs: [
           'List the questions customers ask before choosing your products: what the item is, which size or variant fits, what it costs, how it is delivered and what happens if it does not work for them. Group related products into collections that make those choices easier. A page for every keyword variation usually adds clutter rather than useful information.',
           'Use the language your customers use, but do not force the same phrase into every heading. A specific product name and complete product details help people decide whether a page matches their need. Include location or delivery coverage only where it is accurate and useful.',
@@ -791,7 +811,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         title: 'Evaluate visibility without chasing invented metrics',
         paragraphs: [
           'Monitor search impressions, clicks, queries and landing pages in the tools available to your business. If AI referrals or citations matter to you, record what you can actually observe and identify the source. A manually repeated prompt is not a stable measure of market share because answers can vary by query, person, location and time.',
-          'Use customer outcomes too: did the guide reduce repeated questions, help a shopper choose the right variant or explain a checkout issue? Improve content when evidence shows a real need. Do not rewrite pages just to add fashionable acronyms or claim “AI optimized” status.',
+          'Use customer outcomes too: did the guide reduce repeated questions, help a shopper choose the right variant or explain a checkout issue? Improve content when evidence shows a real need. Do not rewrite pages just to add fashionable acronyms or claim "AI optimized" status.',
         ],
       },
     ],

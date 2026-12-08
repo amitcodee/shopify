@@ -33,7 +33,7 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     priority:
       path === '/'
         ? 1
-        : ['/pricing', '/templates', '/features'].includes(path)
+        : ['/pricing', '/templates', '/features', '/sell-online-india'].includes(path)
           ? 0.9
           : path.startsWith('/legal')
             ? 0.3

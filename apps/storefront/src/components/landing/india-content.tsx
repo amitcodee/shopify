@@ -6,10 +6,13 @@ import { buttonPrimary, buttonSecondary, container, section, SectionHeading } fr
 export function AnswerSection({
   path,
   title = 'Questions about selling online in India',
+  faqs,
 }: {
   path: string;
   title?: string;
+  faqs?: { q: string; a: string }[];
 }) {
+  const items = faqs ?? INDIA_FAQS;
   return (
     <section
       id="faq"
@@ -18,12 +21,12 @@ export function AnswerSection({
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(faqPage(INDIA_FAQS, path)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqPage(items, path)) }}
       />
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <SectionHeading id="india-faq-title" title={title} eyebrow="Before you start" />
         <div className="mt-9 divide-y divide-mk-line rounded-2xl border border-mk-line bg-mk-surface px-5 sm:px-8">
-          {INDIA_FAQS.map(({ q, a }, index) => (
+          {items.map(({ q, a }, index) => (
             <details key={q} open={index === 0} className="group py-5">
               <summary className="cursor-pointer rounded font-semibold text-mk-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mk-accent">
                 {q}

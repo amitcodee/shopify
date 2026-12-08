@@ -19,6 +19,12 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
       'Build your online store with Make E Shop. An India-focused Shopify alternative with UPI, cash on delivery, GST invoicing tools and storefront templates.',
     label: 'Home',
   },
+  '/sell-online-india': {
+    title: 'How to Sell Online in India: Your Own Ecommerce Store',
+    description:
+      'Start selling online in India with your own store. Accept UPI, COD and cards, manage inventory, ship across India and grow your brand — no marketplace commissions.',
+    label: 'Sell online in India',
+  },
   '/shopify-alternative-india': {
     title: 'Shopify Alternative in India',
     description:

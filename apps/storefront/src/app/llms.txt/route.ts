@@ -71,6 +71,7 @@ ${planLines.join('\n') || '- See the pricing page.'}
 
 ## Product and business pages
 - [Home](${url}/): product overview and store setup paths.
+- [Sell online in India](${url}/sell-online-india): how to start selling online in India with your own ecommerce store.
 - [Shopify alternative in India](${url}/shopify-alternative-india): comparison, total costs, suitability and migration limits.
 - [Pricing](${url}/pricing): plans, trial, fees and FAQ.
 - [Features](${url}/features): everything a store can do.
