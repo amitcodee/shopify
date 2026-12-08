@@ -228,6 +228,27 @@ export class OrdersService {
     const pending = await this.tenantDb.run(store.id, async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId}::uuid AND "storeId" = ${store.id}::uuid FOR UPDATE`;
       const order = await this.find(tx, store.id, orderId);
+      // Idempotent retry (API-08): under the order lock, a key that already has live refund rows
+      // is a repeat of that refund, not a new one.
+      if (input.idempotencyKey) {
+        const earlier = order.refunds.filter((r) => r.idempotencyKey === input.idempotencyKey);
+        const live = earlier.filter((r) => r.status !== 'FAILED');
+        if (live.length > 0) {
+          if (live.reduce((sum, r) => sum + r.amount, 0) !== input.amount) {
+            throw new ConflictException(
+              'This refund was already submitted with a different amount. Reload the order.',
+            );
+          }
+          return null;
+        }
+        if (earlier.length > 0) {
+          // The earlier attempt failed at the provider: free the key so this one can retry.
+          await tx.refund.updateMany({
+            where: { id: { in: earlier.map((r) => r.id) } },
+            data: { idempotencyKey: null },
+          });
+        }
+      }
       if (order.financialStatus !== 'PAID' && order.financialStatus !== 'PARTIALLY_REFUNDED') {
         throw new ConflictException('Only paid orders can be refunded.');
       }
@@ -265,6 +286,7 @@ export class OrdersService {
             amount,
             reason: input.reason ?? null,
             actorUserId: actor.id,
+            idempotencyKey: input.idempotencyKey ?? null,
           },
         });
       const refund = payment && toPayment > 0 ? await row(payment.id, toPayment) : null;
@@ -278,6 +300,7 @@ export class OrdersService {
         currency: order.currency,
       };
     });
+    if (!pending) return this.get(store.id, orderId);
 
     const provider = pending.payment
       ? ((await this.storeGateways.forProviderName(store.id, pending.payment.provider)) ??

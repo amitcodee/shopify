@@ -47,7 +47,13 @@ export async function refundAction(
   try {
     await api(`/admin/stores/${storeId}/orders/${orderId}/refunds`, {
       method: 'POST',
-      body: { amount, reason: optionalString(formData, 'reason'), restock },
+      body: {
+        amount,
+        reason: optionalString(formData, 'reason'),
+        restock,
+        // One key per rendering of the form: a double submit or retry refunds once.
+        idempotencyKey: optionalString(formData, 'idempotencyKey'),
+      },
     });
   } catch (error) {
     return toFormState(error, formData);

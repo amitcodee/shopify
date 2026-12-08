@@ -164,6 +164,11 @@ export const refundInputSchema = z.strictObject({
     .array(z.strictObject({ lineId: z.uuid(), quantity: z.number().int().min(1) }))
     .max(100)
     .default([]),
+  /**
+   * Makes a retry safe: a second request with the same key returns the order instead of
+   * refunding again (double clicks, retries after a lost response).
+   */
+  idempotencyKey: z.uuid().optional(),
 });
 export type RefundInput = z.input<typeof refundInputSchema>;
 

@@ -14,7 +14,7 @@ throttle on real client IP, URI versioning `v1` everywhere.
 | API-05 | Low    | Fixed     | Oversized/badly encoded body returns 500 (and reports to Sentry) instead of 413/415                                                                       | Map 4xx `status` errors in `problem-details.filter.ts`             |
 | API-06 | Medium | Fixed     | N+1: segments run one customer aggregate each (`segments.ts:123`); rule collections one tag query each                                                    | Lazy/cached counts or one CTE; grouped tag query                   |
 | API-07 | Low    | Confirmed | Unpaginated lists (discounts, blog with body, suppliers, segments, storefront collections); privacy export includes order `accessTokenHash`/`checkoutKey` | `take`/paginate; drop `body` from list; `select` in export         |
-| API-08 | Low    | Plausible | Admin refunds have no idempotency key; double submit refunds twice                                                                                        | `Idempotency-Key` unique on (orderId, key)                         |
+| API-08 | Low    | Fixed     | Admin refunds have no idempotency key; double submit refunds twice                                                                                        | `Idempotency-Key` unique on (orderId, key)                         |
 
 Suspected, not verified: deep offsets (page 10,000 × 100); product CSV export built in memory;
 orders export (50k rows) as one JSON string. Not covered: latency measurements, compression,

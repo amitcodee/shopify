@@ -1182,21 +1182,25 @@ enum RefundStatus {
 }
 
 model Refund {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  storeId     String       @db.Uuid
-  orderId     String       @db.Uuid
-  paymentId   String       @db.Uuid
-  amount      Int
-  reason      String?
-  status      RefundStatus @default(PENDING)
-  providerRef String?
-  actorUserId String?      @db.Uuid
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id             String       @id @default(uuid(7)) @db.Uuid
+  storeId        String       @db.Uuid
+  orderId        String       @db.Uuid
+  paymentId      String       @db.Uuid
+  amount         Int
+  reason         String?
+  status         RefundStatus @default(PENDING)
+  providerRef    String?
+  actorUserId    String?      @db.Uuid
+  /// The admin's idempotency key: one refund per key and payment (audit API-08). Cleared on
+  /// rows that FAILED so the same key can try again.
+  idempotencyKey String?      @db.Uuid
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   order   Order   @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
   payment Payment @relation(fields: [storeId, paymentId], references: [storeId, id], onDelete: Cascade)
 
+  @@unique([orderId, paymentId, idempotencyKey])
   @@index([orderId])
   @@index([storeId, createdAt])
 }

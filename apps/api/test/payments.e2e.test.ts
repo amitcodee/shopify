@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { createPrismaClient, withTenant } from '@repo/db';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PlansService } from '../src/platform/plans.service.js';
 import { CONNECT_PROVIDERS, type ConnectProvider } from '../src/payments/connect-provider.js';
 import { type MockConnectProvider } from '../src/payments/mock-connect.provider.js';
 import { MOCK_SIGNATURE_HEADER } from '../src/payments/mock-payment.provider.js';
+import { PAYMENT_PROVIDERS, type PaymentProvider } from '../src/payments/payment-provider.js';
 import {
   createStore,
   createTestApp,
@@ -196,6 +197,40 @@ describe('Payments (Connect payout accounts)', () => {
       expect.arrayContaining([{ currency: 'USD', amount: expect.any(Number) }]),
     );
     expect(stats.body.storesAcceptingPayments).toBeGreaterThanOrEqual(1);
+  });
+
+  it('a refund retried with the same idempotency key is issued once (API-08)', async () => {
+    const { sf, auth, admin, store, session, variantId } = await setup();
+    await enablePayments(ctx, store.id, session.token);
+    const placed = await checkout(sf, variantId);
+    await payMock(sf, placed.body.paymentUrl as string);
+    const order = (await ctx.http().get(`${admin}/orders`).set(auth).expect(200)).body.items[0];
+    const refund = (body: object) =>
+      ctx.http().post(`${admin}/orders/${order.id}/refunds`).set(auth).send(body);
+    const paid = await ctx.platform.payment.findFirstOrThrow({ where: { orderId: order.id } });
+    const provider = (ctx.app as INestApplication)
+      .get<Map<string, PaymentProvider>>(PAYMENT_PROVIDERS)
+      .get(paid.provider)!;
+    const providerRefunds = vi.spyOn(provider, 'refund');
+
+    // A double click: two identical requests at once, then a retry after a lost response.
+    const key = randomUUID();
+    const [a, b] = await Promise.all([
+      refund({ amount: 1000, idempotencyKey: key }),
+      refund({ amount: 1000, idempotencyKey: key }),
+    ]);
+    expect([a.status, b.status]).toEqual([201, 201]);
+    const retry = await refund({ amount: 1000, idempotencyKey: key }).expect(201);
+    expect(retry.body.refundableAmount).toBe(9000);
+    expect(await ctx.platform.refund.count({ where: { orderId: order.id } })).toBe(1);
+    expect(providerRefunds).toHaveBeenCalledTimes(1);
+
+    // The same key with a different amount is a mistake, not a retry.
+    await refund({ amount: 500, idempotencyKey: key }).expect(409);
+    // A new key is a new refund.
+    await refund({ amount: 500, idempotencyKey: randomUUID() }).expect(201);
+    expect(await ctx.platform.refund.count({ where: { orderId: order.id } })).toBe(2);
+    providerRefunds.mockRestore();
   });
 
   it('a restricted account cannot take payments until the provider re-enables it', async () => {

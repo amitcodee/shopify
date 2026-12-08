@@ -271,7 +271,24 @@ EXISTS "Order_storeId_email_idx"`, alone in its file (it cannot run in a transac
 - The case-insensitive (`ILIKE`) email lookups in checkout recovery cannot use this index; they
   are bounded by store and date and were not part of the finding.
 
+### API-08 — refund idempotency (Low, fixed)
+
+- Refund input takes an optional `idempotencyKey` (UUID), stored on the refund rows with a unique
+  index on (orderId, paymentId, idempotencyKey). Under the existing order row lock, a key that
+  already has live refund rows returns the order without refunding again; the same key with a
+  different amount is a 409. Rows that FAILED at the provider give their key up, so a retry after
+  a provider failure really retries.
+- The admin order page renders a fresh key into the refund form (server-side `randomUUID()`),
+  so a double click or a resubmit after a lost response refunds once; a successful refund
+  revalidates the page and issues a new key.
+- Test first (`payments.e2e`): two concurrent identical requests plus a retry → one refund row,
+  one provider call; different amount with the same key → 409; new key → second refund. Before
+  the fix the API rejected the key (400). Migration `20261208150000_refund_idempotency_key`;
+  `prisma migrate diff` shows no drift.
+
 ### Regression after part 2
 
+- After API-08: API 339/339; full Playwright 35/35 (checkout spec issues a refund through the
+  admin form); turbo lint + typecheck 15/15.
 - `vitest run` (API): 338/338. `nest build` 0. Playwright segments, admin-catalog, online-store,
   storefront, checkout: 7/7. Lint + typecheck (api, db) 0. `prettier --check .` 0.

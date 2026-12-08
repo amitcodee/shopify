@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   formatMoney,
   minorToDecimalString,
@@ -256,6 +257,7 @@ export default async function OrderPage({
                 action={refundAction.bind(null, storeId, orderId, order.currency)}
                 className="space-y-4"
               >
+                <input type="hidden" name="idempotencyKey" value={randomUUID()} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field
                     name="amount"
