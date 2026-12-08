@@ -78,11 +78,13 @@ function conditionSql(c: SegmentCondition): Prisma.Sql {
   }
 }
 
-/** Active customers with their paid-order stats, filtered by every condition. */
-function membersQuery(storeId: string, conditions: SegmentCondition[]): Prisma.Sql {
-  const where = conditions.length
-    ? Prisma.join(conditions.map(conditionSql), ' AND ')
-    : Prisma.sql`TRUE`;
+/** All conditions joined with AND (no conditions match everyone). */
+function whereSql(conditions: SegmentCondition[]): Prisma.Sql {
+  return conditions.length ? Prisma.join(conditions.map(conditionSql), ' AND ') : Prisma.sql`TRUE`;
+}
+
+/** Active customers with their paid-order stats, as the `stats` CTE. */
+function statsCte(storeId: string): Prisma.Sql {
   return Prisma.sql`
     WITH stats AS (
       SELECT c.id, c.email, c.name, c."createdAt" AS created_at,
@@ -96,8 +98,12 @@ function membersQuery(storeId: string, conditions: SegmentCondition[]): Prisma.S
         AND o."financialStatus" IN ('PAID', 'PARTIALLY_REFUNDED')
       WHERE c."storeId" = ${storeId}::uuid AND c."disabledAt" IS NULL
       GROUP BY c.id
-    )
-    SELECT * FROM stats WHERE ${where}`;
+    )`;
+}
+
+/** Active customers with their paid-order stats, filtered by every condition. */
+function membersQuery(storeId: string, conditions: SegmentCondition[]): Prisma.Sql {
+  return Prisma.sql`${statsCte(storeId)} SELECT * FROM stats WHERE ${whereSql(conditions)}`;
 }
 
 @Injectable()
@@ -113,18 +119,15 @@ export class SegmentsService {
         where: { storeId },
         orderBy: { name: 'asc' },
       });
-      return Promise.all(
-        rows.map(async (r) => {
-          const conditions = storedConditions.parse(r.conditions);
-          return {
-            id: r.id,
-            name: r.name,
-            conditions,
-            customerCount: await this.count(tx, storeId, conditions),
-            updatedAt: r.updatedAt.toISOString(),
-          };
-        }),
-      );
+      const conditions = rows.map((r) => storedConditions.parse(r.conditions));
+      const counts = await this.countEach(tx, storeId, conditions);
+      return rows.map((r, i) => ({
+        id: r.id,
+        name: r.name,
+        conditions: conditions[i] ?? [],
+        customerCount: counts[i] ?? 0,
+        updatedAt: r.updatedAt.toISOString(),
+      }));
     });
   }
 
@@ -248,6 +251,27 @@ export class SegmentsService {
     const [row] = await tx.$queryRaw<{ count: number }[]>`
       SELECT COUNT(*)::int AS count FROM (${membersQuery(storeId, conditions)}) matched`;
     return row?.count ?? 0;
+  }
+
+  /**
+   * Counts several segments in one pass: the customer stats are built once and each segment is
+   * a FILTER over them (one aggregate per segment was an N+1, audit API-06).
+   */
+  private async countEach(
+    tx: TenantTx,
+    storeId: string,
+    segments: SegmentCondition[][],
+  ): Promise<number[]> {
+    if (!segments.length) return [];
+    const columns = Prisma.join(
+      segments.map(
+        (conditions, i) =>
+          Prisma.sql`(COUNT(*) FILTER (WHERE ${whereSql(conditions)}))::int AS ${Prisma.raw(`c${i}`)}`,
+      ),
+    );
+    const [row] = await tx.$queryRaw<Record<string, number>[]>`
+      ${statsCte(storeId)} SELECT ${columns} FROM stats`;
+    return segments.map((_, i) => row?.[`c${i}`] ?? 0);
   }
 
   private async find(tx: TenantTx, storeId: string, id: string) {

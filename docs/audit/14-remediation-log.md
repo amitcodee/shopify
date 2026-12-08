@@ -241,6 +241,37 @@ Every spec was re-run and updated to the current UI; only test code changed, exc
   store-wide loading skeleton moved to `search/` and `cart/`, which never 404. After: those URLs
   return 404, valid pages 200; storefront spec passes. Trade-off: other store pages no longer show
   the skeleton while loading (the previous page stays until the next one is ready).
-- **FE-02 (Low, plausible):** on the admin sign-up page the browser reports Google Analytics
-  requests (`google-analytics.com/g/collect`) blocked by the admin's Content Security Policy, so
-  admin analytics are silently lost (or the tag should not load in the admin at all).
+- **FE-02 — withdrawn (not reproduced).** The admin has no analytics code at all (no GA/GTM
+  reference in its source or `.next` build). A probe of `/signup` plus the whole sign-up flow
+  logged no analytics requests and no console or CSP errors. On the marketing site GTM loads, GA
+  `g/collect` returns 204 and Clarity collects, with no CSP violation. The original report most
+  likely came from the storefront help tab that the FE-01 locator opened by mistake.
+
+## Round 2, part 2 (2026-12-08)
+
+### API-06 — N+1 queries in segment and collection lists (Medium, fixed)
+
+- Segments: `list()` ran the full customer-stats aggregate once per segment. Now the stats CTE is
+  built once and each segment is a `COUNT(*) FILTER (WHERE …)` column (`countEach`); the
+  conditions are still compiled from typed fields with bound values.
+- Collections: each rule (tag) collection ran its own product query. `ruleMembers` resolves all
+  tags in one query (`unnest(tags)` + `LATERAL … LIMIT 500`), same rule (ACTIVE, has tag), same
+  cap and order; an `id` tiebreak was added to both paths so ties order the same way.
+- Tests first: `segments.e2e` (4 segments; spy on the per-segment `count`) failed with "called
+  4 times"; `catalog.e2e` (rule collections, draft product excluded; spy on `productIds`) failed
+  with "called 3 times". Both pass after the fix, with the same counts and ids as before.
+
+### DB-02 — Order (storeId, email) index (Medium, fixed)
+
+- New migration `20261208120000_order_store_email_index`: `CREATE INDEX CONCURRENTLY IF NOT
+EXISTS "Order_storeId_email_idx"`, alone in its file (it cannot run in a transaction block),
+  so the Order table stays writable while it builds. `@@index([storeId, email])` in the schema.
+- Applied to the test database with `prisma migrate deploy`; `prisma migrate diff` from the
+  database to the schema reports an empty migration (no drift).
+- The case-insensitive (`ILIKE`) email lookups in checkout recovery cannot use this index; they
+  are bounded by store and date and were not part of the finding.
+
+### Regression after part 2
+
+- `vitest run` (API): 338/338. `nest build` 0. Playwright segments, admin-catalog, online-store,
+  storefront, checkout: 7/7. Lint + typecheck (api, db) 0. `prettier --check .` 0.

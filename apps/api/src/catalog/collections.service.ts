@@ -42,7 +42,7 @@ export class CollectionsService {
     if (collection.ruleTag) {
       const rows = await tx.product.findMany({
         where: { storeId: collection.storeId, status: 'ACTIVE', tags: { has: collection.ruleTag } },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         select: { id: true },
         take: 500,
       });
@@ -58,6 +58,32 @@ export class CollectionsService {
       select: { productId: true },
     });
     return rows.map((r) => r.productId);
+  }
+
+  /**
+   * `productIds` for many rule tags at once: per tag, the newest 500 ACTIVE products carrying it
+   * (the same rule and cap as `productIds`), in one query instead of one per collection.
+   */
+  static async ruleMembers(
+    tx: TenantTx,
+    storeId: string,
+    tags: string[],
+  ): Promise<Map<string, string[]>> {
+    const unique = [...new Set(tags)];
+    const byTag = new Map<string, string[]>(unique.map((t) => [t, []]));
+    if (!unique.length) return byTag;
+    const rows = await tx.$queryRaw<{ tag: string; id: string }[]>`
+      SELECT t.tag, p.id
+      FROM unnest(${unique}::text[]) AS t(tag)
+      CROSS JOIN LATERAL (
+        SELECT id, "createdAt" FROM "Product"
+        WHERE "storeId" = ${storeId}::uuid AND status = 'ACTIVE' AND t.tag = ANY(tags)
+        ORDER BY "createdAt" DESC, id DESC
+        LIMIT 500
+      ) p
+      ORDER BY t.tag, p."createdAt" DESC, p.id DESC`;
+    for (const r of rows) byTag.get(r.tag)?.push(r.id);
+    return byTag;
   }
 
   private async toDto(tx: TenantTx, c: Collection, withProducts = false): Promise<CollectionDto> {
@@ -132,7 +158,7 @@ export class CollectionsService {
   list(storeId: string): Promise<CollectionDto[]> {
     return this.tenantDb.run(storeId, async (tx) => {
       const rows = await tx.collection.findMany({ where: { storeId }, orderBy: { title: 'asc' } });
-      // Manual collections share one query; rule collections each need their own tag lookup.
+      // Manual collections share one query, and so do rule collections (audit API-06).
       const manual = rows.filter((c) => !c.ruleTag).map((c) => c.id);
       const links = manual.length
         ? await tx.collectionProduct.findMany({
@@ -147,11 +173,14 @@ export class CollectionsService {
         if (ids) ids.push(link.productId);
         else members.set(link.collectionId, [link.productId]);
       }
-      const items: CollectionDto[] = [];
-      for (const c of rows) {
-        items.push(c.ruleTag ? await this.toDto(tx, c) : this.dto(c, members.get(c.id) ?? []));
-      }
-      return items;
+      const byTag = await CollectionsService.ruleMembers(
+        tx,
+        storeId,
+        rows.flatMap((c) => (c.ruleTag ? [c.ruleTag] : [])),
+      );
+      return rows.map((c) =>
+        this.dto(c, (c.ruleTag ? byTag.get(c.ruleTag) : members.get(c.id)) ?? []),
+      );
     });
   }
 

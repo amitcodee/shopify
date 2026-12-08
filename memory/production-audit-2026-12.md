@@ -50,5 +50,8 @@ typecheck, format). Playwright re-baselined to the new admin (QA-03). FE-01 with
 test locator hitting the "How it works" help link, not a bug. FE-03 fixed: `(store)/loading.tsx`
 caused soft 404s (200 + noindex) for missing products/collections/pages/posts; skeleton now only
 on search and cart. Committed on branch `audit/2026-12-08` and pushed; not merged, not deployed.
-Open: API-06, DB-02, OBS-01/03, FE-02, phases 9/10; owner decisions SEC-03, AUTHZ-02, SEC-01
+Part 2 same day: API-06 fixed (segment counts in one FILTER query, rule collections in one
+LATERAL query), DB-02 fixed (Order storeId+email index, CONCURRENTLY, own migration), FE-02
+withdrawn (admin has no GA; not reproducible). Open: OBS-01/03, API-07/08, DB-03..07, phases
+9/10; owner decisions SEC-03, AUTHZ-02, SEC-01
 re-verification, AI daily limit per plan.

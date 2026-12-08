@@ -869,6 +869,8 @@ model Order {
   @@index([status, expiresAt])
   @@index([storeId, customerId])
   @@index([storeId, paidAt])
+  /// Checkout's unpaid-orders-per-email cap counts by exact email (audit DB-02).
+  @@index([storeId, email])
   @@index([status, recoveryStatus, createdAt])
 }
 
