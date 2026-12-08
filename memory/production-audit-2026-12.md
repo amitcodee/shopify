@@ -87,3 +87,6 @@ UptimeRobot (free, 5 min, email alerts) watches api health, landing and admin lo
 2026-12-08: live Razorpay mandate works (store "test" on a Rs 10 "Test" plan, first charge at
 trial end 2026-12-12). Fixed e4f4687: stale providerRef from the old key broke checkout. The Test
 plan is visible to merchants: switch off "Available to merchants" after the charge is confirmed.
+2026-12-08 18:20 UTC: first LIVE Razorpay charge succeeded (Rs 10, store "test", Test plan, invoice
+paid, plan Active). Platform store page can now end a trial ("End trial: merchant pays now",
+faee8a9). Still to do: hide the Test plan; cancel the test store's Rs 10/month mandate if unwanted.
