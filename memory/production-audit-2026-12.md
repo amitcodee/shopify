@@ -80,3 +80,6 @@ checks. All branches are merged into master; work directly on master from now on
 deploys via Coolify). Owner still to do: SENTRY_DSN, uptime monitor, APP_VERSION, 4 decisions.
 Owner delegated the 4 decisions to Claude (2026-12-08): SEC-03 fixed (plan change at renewal once
 paid), AUTHZ-02 accepted, SEC-01 no forced re-verify, AI 30/day all plans. See AUDIT_PROGRESS.md.
+2026-12-08: SENTRY_DSN set in Coolify (Sentry org techcadd, API only; frontends have no SDK);
+3997f9c+638afce deployed, 25/25 live checks. APP_VERSION still 0.0.0-dev: Coolify did not pass
+SOURCE_COMMIT into compose interpolation; set APP_VERSION by hand in Coolify if wanted.
