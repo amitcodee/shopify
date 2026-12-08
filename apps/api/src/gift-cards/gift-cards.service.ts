@@ -57,7 +57,7 @@ export class GiftCardsService {
       const [rows, total] = await Promise.all([
         tx.giftCard.findMany({
           where,
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
           include: { customer: { select: { email: true } } },

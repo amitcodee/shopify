@@ -116,7 +116,7 @@ export class OrdersService {
         tx.order.findMany({
           where,
           include: { lines: { select: { quantity: true } }, customer: { select: { name: true } } },
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
         }),

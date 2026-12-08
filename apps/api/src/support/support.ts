@@ -169,8 +169,8 @@ export class SupportService {
         },
         // Staff work the oldest waiting ticket first; merchants see their latest first.
         orderBy: staff
-          ? [{ priority: 'desc' }, { lastMessageAt: 'asc' }]
-          : [{ lastMessageAt: 'desc' }],
+          ? [{ priority: 'desc' }, { lastMessageAt: 'asc' }, { id: 'asc' }]
+          : [{ lastMessageAt: 'desc' }, { id: 'desc' }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
       }),

@@ -53,6 +53,7 @@ on search and cart. Committed on branch `audit/2026-12-08` and pushed; not merge
 Part 2 same day: API-06 fixed (segment counts in one FILTER query, rule collections in one
 LATERAL query), DB-02 fixed (Order storeId+email index, CONCURRENTLY, own migration), FE-02
 withdrawn (admin has no GA; not reproducible). API-08 fixed (refund idempotencyKey, unique per
-order+payment+key, admin form sends one per render). Open: OBS-01/03, API-07, DB-03..07, phases
+order+payment+key, admin form sends one per render). DB-07 fixed (id tiebreak on 12 paged lists),
+DB-05 fixed (11 FK indexes; Order one CONCURRENTLY). Open: OBS-01/03, API-07, DB-03/04/06, phases
 9/10; owner decisions SEC-03, AUTHZ-02, SEC-01
 re-verification, AI daily limit per plan.

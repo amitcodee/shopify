@@ -15,23 +15,23 @@ Paused on 2026-12-07; resumed 2026-12-08 at the owner's request (pending tests, 
 
 ## Status
 
-| Phase                                                  | State   | Notes                                                                                              |
-| ------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------- |
-| 0 Skills / agents                                      | done    | `.claude/skills/` (28 incl. `saas-production-audit`), `.claude/agents/` (9)                        |
-| 1 Discovery                                            | partial | existing docs reused; diagrams/inventories pending                                                 |
-| 2 Static checks                                        | done    | format 0, typecheck api/admin/storefront 0, lint all packages clean after fixes                    |
-| 3 Functional (API e2e)                                 | done    | 2026-12-08 full suite 337/337 with all round-2 fixes                                               |
-| 3 Playwright                                           | done    | re-baselined (QA-03): main 35/35, marketing 10/10; FE-01/FE-02 withdrawn, FE-03 fixed              |
-| 4-6 Security / tenant isolation                        | done    | no cross-tenant leak found; see `docs/audit/13-initial-findings.md`                                |
-| 7 API, 8 DB, 10 performance, load                      | partial | 7 and 8 reviewed: `16-api-findings.md`, `17-database-findings.md`; 10/load pending                 |
-| 9 Frontend / a11y / Lighthouse                         | pending | admin dev server crashes (Jest worker); needs a restart by the owner                               |
-| 11 Payments (sandbox)                                  | partial | SEC-02/04/05 fixed with tests; SEC-03 blocked on a pricing decision                                |
-| 12 AI                                                  | done    | `15-ai-reliability-observability.md` (AI-01..04)                                                   |
-| 13 Infra                                               | done    | INFRA-001..012 recorded; repo-side fixes applied                                                   |
-| 14-15 Reliability, observability, backup restore drill | partial | reviewed (REL-01..04, OBS-01..04); local restore drill passed; OBS-01/03 open                      |
-| 17 Initial report                                      | done    | `docs/audit/13-initial-findings.md`                                                                |
-| 18 Remediation                                         | partial | round 2: API-01/02/03/05, AI-01/04, DB-01, REL-01 (local drill), QA-02/03, FE-03, API-06/08, DB-02 |
-| 19-23 Regression, readiness, deploy                    | pending |                                                                                                    |
+| Phase                                                  | State   | Notes                                                                                                    |
+| ------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| 0 Skills / agents                                      | done    | `.claude/skills/` (28 incl. `saas-production-audit`), `.claude/agents/` (9)                              |
+| 1 Discovery                                            | partial | existing docs reused; diagrams/inventories pending                                                       |
+| 2 Static checks                                        | done    | format 0, typecheck api/admin/storefront 0, lint all packages clean after fixes                          |
+| 3 Functional (API e2e)                                 | done    | 2026-12-08 full suite 337/337 with all round-2 fixes                                                     |
+| 3 Playwright                                           | done    | re-baselined (QA-03): main 35/35, marketing 10/10; FE-01/FE-02 withdrawn, FE-03 fixed                    |
+| 4-6 Security / tenant isolation                        | done    | no cross-tenant leak found; see `docs/audit/13-initial-findings.md`                                      |
+| 7 API, 8 DB, 10 performance, load                      | partial | 7 and 8 reviewed: `16-api-findings.md`, `17-database-findings.md`; 10/load pending                       |
+| 9 Frontend / a11y / Lighthouse                         | pending | admin dev server crashes (Jest worker); needs a restart by the owner                                     |
+| 11 Payments (sandbox)                                  | partial | SEC-02/04/05 fixed with tests; SEC-03 blocked on a pricing decision                                      |
+| 12 AI                                                  | done    | `15-ai-reliability-observability.md` (AI-01..04)                                                         |
+| 13 Infra                                               | done    | INFRA-001..012 recorded; repo-side fixes applied                                                         |
+| 14-15 Reliability, observability, backup restore drill | partial | reviewed (REL-01..04, OBS-01..04); local restore drill passed; OBS-01/03 open                            |
+| 17 Initial report                                      | done    | `docs/audit/13-initial-findings.md`                                                                      |
+| 18 Remediation                                         | partial | round 2: API-01/02/03/05, AI-01/04, DB-01, REL-01 (local drill), QA-02/03, FE-03, API-06/08, DB-02/05/07 |
+| 19-23 Regression, readiness, deploy                    | pending |                                                                                                          |
 
 ## Pending tests (run these first when resuming)
 
@@ -40,7 +40,7 @@ lint, typecheck and format all exit 0. Before any Playwright run, rebuild what c
 (`pnpm --filter @repo/api build`, `next build` in apps/admin or apps/storefront): it serves the
 built output. Never run the API suite and Playwright at the same time (shared test DB).
 
-Still open: OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03..07 (Low), phase 9/10 (Lighthouse, performance, load).
+Still open: OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03/04/06 (Low), phase 9/10 (Lighthouse, performance, load).
 
 ## Decisions needed from the owner
 
@@ -98,3 +98,5 @@ Still open: OBS-01/03 (access logs, alerting), API-07 (unpaginated lists), DB-03
 | 2026-12-08 API-08 test before fix           | fail | idempotency key rejected (400): no retry protection     |
 | 2026-12-08 vitest full API suite (API-08)   | 0    | 339/339                                                 |
 | 2026-12-08 playwright full (after API-08)   | 0    | 35/35                                                   |
+| 2026-12-08 DB-07 paging test before fix     | fail | 201 of 300 customers seen (99 repeated/missing)         |
+| 2026-12-08 DB-05 unindexed FK query         | —    | 11 before; 0 after the two migrations; no drift         |

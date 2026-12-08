@@ -168,7 +168,7 @@ export class BlogService {
       const [rows, total] = await Promise.all([
         tx.blogPost.findMany({
           where,
-          orderBy: { publishedAt: 'desc' },
+          orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * PAGE_SIZE,
           take: PAGE_SIZE,
         }),

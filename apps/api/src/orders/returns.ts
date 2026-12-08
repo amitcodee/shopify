@@ -141,7 +141,7 @@ export class ReturnsService {
       const [rows, total] = await Promise.all([
         tx.return.findMany({
           where,
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
           include: { lines: true, order: { include: { lines: true } } },

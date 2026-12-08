@@ -792,6 +792,7 @@ model DraftOrder {
   @@unique([storeId, number])
   @@index([storeId, status, createdAt])
   @@index([orderId])
+  @@index([customerId])
 }
 
 model Order {
@@ -872,6 +873,7 @@ model Order {
   /// Checkout's unpaid-orders-per-email cap counts by exact email (audit DB-02).
   @@index([storeId, email])
   @@index([status, recoveryStatus, createdAt])
+  @@index([giftCardId])
 }
 
 enum RecoveryStatus {
@@ -1009,6 +1011,7 @@ model GiftCard {
   @@unique([storeId, id])
   @@unique([storeId, codeHash])
   @@index([storeId, createdAt])
+  @@index([customerId])
 }
 
 /// Append-only balance history of a gift card.
@@ -1100,6 +1103,7 @@ model Dispute {
   @@unique([provider, providerDisputeId])
   @@index([storeId, status])
   @@index([orderId])
+  @@index([paymentId])
 }
 
 enum PaymentAccountStatus {
@@ -1203,6 +1207,7 @@ model Refund {
   @@unique([orderId, paymentId, idempotencyKey])
   @@index([orderId])
   @@index([storeId, createdAt])
+  @@index([paymentId])
 }
 
 model Fulfillment {
@@ -1449,6 +1454,8 @@ model Subscription {
   store    Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
   plan     Plan              @relation(fields: [planId], references: [id])
   invoices PlatformInvoice[]
+
+  @@index([planId])
 }
 
 enum InvoiceStatus {
@@ -1474,6 +1481,7 @@ model PlatformInvoice {
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
 
   @@index([storeId, createdAt])
+  @@index([subscriptionId])
 }
 
 /// A premium template style bought by a store (one-time). Kept after the store is erased (tax
@@ -1552,6 +1560,7 @@ model ApiToken {
   createdBy User  @relation(fields: [createdById], references: [id])
 
   @@index([storeId, createdAt])
+  @@index([createdById])
 }
 
 /// Outbound webhook: POSTs signed JSON to a merchant URL when a topic's event happens.
@@ -1768,6 +1777,7 @@ model PurchaseOrder {
   @@unique([storeId, number])
   @@index([storeId, status, createdAt])
   @@index([storeId, supplierId])
+  @@index([locationId])
 }
 
 model PurchaseOrderLine {
@@ -1953,6 +1963,7 @@ model SupportTicket {
   @@index([storeId, lastMessageAt])
   @@index([status, lastMessageAt])
   @@index([assignedToId, status])
+  @@index([openedById])
 }
 
 model SupportTicketMessage {
@@ -1971,6 +1982,7 @@ model SupportTicketMessage {
   attachments SupportTicketAttachment[]
 
   @@index([ticketId, createdAt])
+  @@index([authorId])
 }
 
 /// A file on a ticket message, stored privately under `stores/<storeId>/support/` and served

@@ -286,7 +286,34 @@ EXISTS "Order_storeId_email_idx"`, alone in its file (it cannot run in a transac
   the fix the API rejected the key (400). Migration `20261208150000_refund_idempotency_key`;
   `prisma migrate diff` shows no drift.
 
+### DB-07 — paged lists repeat and drop rows (Low, fixed)
+
+- 12 OFFSET-paged queries ordered only by a timestamp (orders, customers, draft orders, returns,
+  gift cards, audit log, abandoned checkouts, blog posts, three platform lists, support tickets)
+  now add `id` as a tiebreak, so the order is total.
+- Test first (`list-paging.e2e`): 300 customers with the same `createdAt`, paged 9 at a time while
+  some are updated between pages (as in real use). Before: only 201 distinct customers came back
+  (99 repeated, 99 never shown). After: all 300 exactly once. Without the updates the old code
+  happened to pass, so the test keeps them.
+- Not done: keyset pagination and the full `count` per page (finding's second half).
+
+### DB-05 — foreign keys without an index (Low, fixed)
+
+- A catalogue query found 11 foreign keys with no index leading on their own column (composite
+  `(storeId, x)` keys counted as covered when an index starts with `x`): Order.giftCardId,
+  Refund.paymentId, Dispute.paymentId, DraftOrder.customerId, GiftCard.customerId,
+  PurchaseOrder.locationId, Subscription.planId, PlatformInvoice.subscriptionId,
+  ApiToken.createdById, SupportTicket.openedById, SupportTicketMessage.authorId.
+- Migration `20261208170000_foreign_key_indexes` (ten small tables, plain CREATE INDEX) and
+  `20261208170100_order_gift_card_index` (Order, CONCURRENTLY, alone in its file). Same names in
+  the schema; `prisma migrate diff`: no drift; the catalogue query now returns 0 rows.
+
 ### Regression after part 2
+
+- After DB-05/07: two full API runs were 339/340, each with one different test timing out under
+  memory pressure (1.7 GB free): online-store `beforeAll` (30 s hook) and a sign-up transaction
+  over Prisma's 5 s limit (2 small inserts; the password hash is outside it). Both files pass on
+  re-run; the six affected files 33/33. Playwright list-heavy specs 8/8. Lint/typecheck 7/7.
 
 - After API-08: API 339/339; full Playwright 35/35 (checkout spec issues a refund through the
   admin form); turbo lint + typecheck 15/15.
