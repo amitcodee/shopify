@@ -3,4 +3,4 @@
 - [User preferences](shopify-user-preferences.md) — Hinglish short asks, autonomy, premium quality, honest content, stock photos approved
 - [Production audit Dec 2026](production-audit-2026-12.md) — 2026-12-09: SEO + AEO pass live (Zoho comparison, honest Shopify page, no-code FAQ; Bing sitemap submitted); offsite B2 backups; firewall; no courier integrations (never claim them)
 - [Admin-driven marketing copy](admin-driven-marketing-copy.md) — plan numbers on makeeshop.in are {{tokens}} filled live from Platform → Plans; never hardcode
-- [End-user test pass Dec 2026](end-user-test-pass-2026-12.md) — 2026-12-09: password loop, theme draft, hero layout, branded emails, IST times, shipping quick setup; local commits not pushed
+- [End-user test pass Dec 2026](end-user-test-pass-2026-12.md) — 2026-12-09: password loop, theme draft, hero layout, branded emails, IST times, shipping quick setup, checkout country fix; local commits not pushed
