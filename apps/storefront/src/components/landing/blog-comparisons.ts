@@ -396,7 +396,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
               'Yes',
               'Low',
               'Excellent  --  your own gateway + COD controls',
-              '7,990  -  9,990 (yearly plans, incl. taxes)',
+              '{{std.yearly}}  -  {{pro.yearly}} (yearly plans, incl. taxes)',
               'Indian SMBs wanting a complete hosted store',
             ],
             [
@@ -529,7 +529,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
     summary:
       'Shopify is the global market leader with a huge app store, and it suits brands that sell internationally or need very specialised apps. Make E Shop is a hosted ecommerce platform built for Indian sellers: prices in rupees including taxes, checkout through your own Indian gateway (Razorpay, PayU, Cashfree, PhonePe, Paytm), cash on delivery with built-in limits and GST tax invoices from your orders. For a small business selling mainly within India, Make E Shop usually costs less and needs fewer add-ons; for global selling or a deep app ecosystem, Shopify is worth its higher cost.',
     takeaways: [
-      'Make E Shop Standard is ₹799/month (₹99/month for the first 3 months) and Pro is ₹999/month, both including taxes, with a 7-day free trial.',
+      'Make E Shop Standard is {{std.price}}/month ({{std.intro}}/month for the first {{std.introPeriod}}) and Pro is {{pro.price}}/month, both including taxes, with a {{trial}}-day free trial.',
       'Shopify Payments is not available in India, so Shopify stores here use a third-party gateway and Shopify adds its own transaction fee on top on most plans.',
       'Make E Shop includes Indian gateways, cash on delivery controls and GST invoices; on Shopify, Indian GST invoices and courier tools usually come from apps.',
       'Shopify has thousands of apps and a global theme market; Make E Shop has a focused built-in feature set and no third-party app store.',
@@ -549,7 +549,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'pricing',
         title: 'How much do Shopify and Make E Shop cost in India?',
         paragraphs: [
-          'Make E Shop prices are in Indian rupees and include taxes. Standard costs ₹99/month for the first 3 months, then ₹799/month, or ₹7,990 paid yearly; it has a 2.5% platform fee only on sales through built-in payments, and no platform fee on sales through your own gateway or cash on delivery. Pro costs ₹999/month or ₹9,990 yearly, has no platform fee on sales and includes premium templates. Your gateway’s own processing charges are separate on every platform.',
+          'Make E Shop prices are in Indian rupees and include taxes. Standard costs {{std.intro}}/month for the first {{std.introPeriod}}, then {{std.price}}/month, or {{std.yearly}} paid yearly; it has a {{std.fee}} platform fee only on sales through built-in payments, and no platform fee on sales through your own gateway or cash on delivery. Pro costs {{pro.price}}/month or {{pro.yearly}} yearly, has no platform fee on sales and includes premium templates. Your gateway’s own processing charges are separate on every platform.',
           'Shopify shows Indian prices on its own pricing page, and they change from time to time, so check shopify.com for the current plan cost. Because Shopify Payments is not offered in India, you connect a gateway such as Razorpay or PayU, and Shopify charges an additional transaction fee on each order on most plans, on top of the gateway’s charge. Add any paid apps you need for GST invoices, courier booking or cash on delivery checks.',
           'The fair comparison is a realistic first year: subscription, paid apps or premium templates, the Shopify transaction fee if it applies, gateway charges and your own time.',
         ],
@@ -560,7 +560,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
             [
               'Plan price',
               'See shopify.com pricing for India',
-              '₹799/month Standard, ₹999/month Pro, incl. taxes',
+              '{{std.price}}/month Standard, {{pro.price}}/month Pro, incl. taxes',
             ],
             [
               'Extra fee per order with an Indian gateway',
@@ -641,7 +641,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Is Make E Shop cheaper than Shopify?',
-        a: 'For most small Indian stores, yes: Make E Shop is ₹799/month on Standard (₹99/month for the first 3 months) or ₹999/month on Pro, including taxes, with no extra fee on your own gateway. Compare with Shopify’s current India pricing plus its transaction fee and any apps you need.',
+        a: 'For most small Indian stores, yes: Make E Shop is {{std.price}}/month on Standard ({{std.intro}}/month for the first {{std.introPeriod}}) or {{pro.price}}/month on Pro, including taxes, with no extra fee on your own gateway. Compare with Shopify’s current India pricing plus its transaction fee and any apps you need.',
       },
       {
         q: 'Does Make E Shop connect to Shiprocket?',

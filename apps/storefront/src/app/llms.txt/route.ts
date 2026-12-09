@@ -16,6 +16,7 @@ import { INDIA_FAQS } from '@/components/landing/search-content';
 import { requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,7 @@ const money = (minor: number, currency: string) =>
  * the details live, for AI assistants and answer engines. Built from live plan data.
  */
 export async function GET(): Promise<Response> {
+  await ensurePlanFacts();
   if (!isRootHost(await requestHost())) return storeLlms();
   const url = siteUrl();
   const plans = (await fetchPublicPlans()) ?? [];

@@ -1,4 +1,5 @@
 import type { Flow } from './flow-diagram';
+import { livePlanText } from './plan-facts';
 
 /**
  * Search and answer-engine extras for each guide in guides-data.ts: a descriptive title and
@@ -67,7 +68,7 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
       },
       {
         q: 'Do I need to pay to create a store?',
-        a: 'New stores start with a 7-day free trial. See the pricing page for the current plans after the trial.',
+        a: 'New stores start with a {{trial}}-day free trial. See the pricing page for the current plans after the trial.',
       },
     ],
   },
@@ -469,3 +470,6 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
 export function guideExtras(slug: string): GuideExtras | undefined {
   return GUIDE_EXTRAS[slug];
 }
+
+// Plan numbers ({{trial}}, {{std.price}}, …) follow the live plans; see plan-facts.ts.
+livePlanText(GUIDE_EXTRAS);

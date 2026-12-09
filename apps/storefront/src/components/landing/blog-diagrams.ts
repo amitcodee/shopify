@@ -1,4 +1,5 @@
 import type { Flow } from './flow-diagram';
+import { livePlanText } from './plan-facts';
 
 /**
  * Process diagrams for journal articles, drawn by FlowDiagram after the named section's text.
@@ -24,7 +25,7 @@ export const ARTICLE_DIAGRAMS: Record<string, { section: string; flow: Flow }> =
     flow: {
       title: 'How a Make E Shop store comes together',
       steps: [
-        { label: 'Sign up', detail: '7-day free trial' },
+        { label: 'Sign up', detail: '{{trial}}-day free trial' },
         { label: 'Name your store', detail: 'Address on makeeshop.in' },
         { label: 'Add products', detail: 'Variants, photos, stock' },
         { label: 'Connect payments', detail: 'Your gateway or COD' },
@@ -181,3 +182,6 @@ export const ARTICLE_DIAGRAMS: Record<string, { section: string; flow: Flow }> =
     },
   },
 };
+
+// Plan numbers ({{trial}}, {{std.price}}, …) follow the live plans; see plan-facts.ts.
+livePlanText(ARTICLE_DIAGRAMS);

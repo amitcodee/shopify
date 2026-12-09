@@ -3,6 +3,7 @@ import { guideMarkdown, markdownResponse } from '@/components/landing/markdown-c
 import { requestHost } from '@/lib/api';
 import { siteUrl } from '@/lib/seo';
 import { isRootHost } from '@/lib/shop';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ): Promise<Response> {
+  await ensurePlanFacts();
   const guide = findGuide((await params).slug);
   if (!guide || !isRootHost(await requestHost())) {
     return new Response('Not found', { status: 404 });

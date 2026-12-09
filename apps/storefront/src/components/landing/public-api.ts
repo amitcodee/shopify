@@ -19,12 +19,32 @@ const publicPlanSchema = z.object({
 });
 export type PublicPlan = z.infer<typeof publicPlanSchema>;
 
-/** GET an unauthenticated `/api/v1/public/*` resource; null on any failure (callers fail soft). */
+const MEMO_MS = 30_000;
+const memo = new Map<string, { at: number; value: Promise<unknown> }>();
+
+/**
+ * GET an unauthenticated `/api/v1/public/*` resource; null on any failure (callers fail soft).
+ *
+ * These are values the operator edits in the admin (plans, contact details), so they bypass
+ * Next's data cache (which kept serving old plans long after an edit) and are memoised in
+ * memory for 30 seconds instead: an admin change shows on the marketing site within half a
+ * minute. A failed fetch is not memoised.
+ */
 async function getPublic<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
+  const hit = memo.get(path);
+  if (hit && Date.now() - hit.at < MEMO_MS) return hit.value as Promise<T | null>;
+  const value = fetchPublic(path, schema);
+  memo.set(path, { at: Date.now(), value });
+  const result = await value;
+  if (result === null) memo.delete(path);
+  return result;
+}
+
+async function fetchPublic<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   try {
     const res = await fetch(`${apiUrl}/api/v1/public/${path}`, {
-      next: { revalidate: 300 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
@@ -35,7 +55,8 @@ async function getPublic<T>(path: string, schema: z.ZodType<T>): Promise<T | nul
   }
 }
 
-const inr = (minor: number, currency: string) =>
+/** "₹799" / "₹7,990" / "₹99.50": whole rupees without decimals. */
+export const formatMoney = (minor: number, currency: string) =>
   new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
     style: 'currency',
     currency,
@@ -58,9 +79,9 @@ export function planTerms(plan: PublicPlan): PlanTerms {
   if (plan.trialDays > 0) parts.push(`free for ${plan.trialDays} days`);
   if (plan.introPrice !== null && plan.introCycles > 0 && plan.introPrice < plan.priceMonthly)
     parts.push(
-      `${inr(plan.introPrice, plan.currency)}/month for ${plan.introCycles} month${plan.introCycles === 1 ? '' : 's'}${plan.introUpiOnly ? ' with UPI AutoPay' : ''}`,
+      `${formatMoney(plan.introPrice, plan.currency)}/month for ${plan.introCycles} month${plan.introCycles === 1 ? '' : 's'}${plan.introUpiOnly ? ' with UPI AutoPay' : ''}`,
     );
-  parts.push(`${inr(plan.priceMonthly, plan.currency)}/month`);
+  parts.push(`${formatMoney(plan.priceMonthly, plan.currency)}/month`);
   return {
     trialDays: plan.trialDays,
     phrase: parts.join(', then '),

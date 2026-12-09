@@ -14,12 +14,12 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'You can start selling online in India without paying anything upfront by using a WhatsApp Business catalog, social media posts or a marketplace listing, but none of these is a free website you fully control. Free website builder plans usually come with limits such as a branded subdomain, platform branding or fees on sales. Make E Shop is not free: it has a 7-day free trial with no card needed, then paid plans starting at ₹99 a month for the first 3 months and ₹799 a month after that.',
+      'You can start selling online in India without paying anything upfront by using a WhatsApp Business catalog, social media posts or a marketplace listing, but none of these is a free website you fully control. Free website builder plans usually come with limits such as a branded subdomain, platform branding or fees on sales. Make E Shop is not free: it has a {{trial}}-day free trial with no card needed, then paid plans starting at {{std.intro}} a month for the first {{std.introPeriod}} and {{std.price}} a month after that.',
     takeaways: [
       'Truly free options exist, but each one charges you in another way: commissions, limits, lost control or your own time.',
       'A marketplace listing has no website cost, yet commissions, fees and GST rules apply to every sale.',
       'WhatsApp and Instagram are free to use and good for testing demand, but they do not give you a checkout, stock tracking or order records.',
-      'Make E Shop has a 7-day free trial, then Standard at ₹99/month for 3 months and ₹799/month after, or Pro at ₹999/month. Prices include taxes; gateway charges are separate.',
+      'Make E Shop has a {{trial}}-day free trial, then Standard at {{std.intro}}/month for {{std.introPeriod}} and {{std.price}}/month after, or Pro at {{pro.price}}/month. Prices include taxes; gateway charges are separate.',
     ],
     sections: [
       {
@@ -28,7 +28,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           'Yes, if by store you mean a way to show products and take orders. Many Indian sellers take their first orders through a WhatsApp Business catalog, an Instagram profile or a listing on a marketplace, and none of these asks for a monthly fee to get started. If you mean a website on your own domain with its own checkout, stock tracking and invoices, the honest answer is that it is rarely free for long. Somebody pays for the hosting, the security certificate, the payment connection and the software updates, and that cost usually comes back to you as a subscription, a commission or a limit.',
           'That is not a reason to avoid free options. They are a sensible way to check whether people want what you sell before you spend money on a website. The mistake is assuming that a free tool will stay free as you grow, or that it gives you the same control as a store you run yourself. This guide lists the free options one by one, what each costs you in practice, and the point at which a paid store starts to make sense.',
-          'One thing to be clear about from the start: Make E Shop is not a free website builder. It offers a 7-day free trial so you can build and test a store without paying, and after that you choose a paid plan. The prices are listed further down so you can compare them with the free routes on equal terms.',
+          'One thing to be clear about from the start: Make E Shop is not a free website builder. It offers a {{trial}}-day free trial so you can build and test a store without paying, and after that you choose a paid plan. The prices are listed further down so you can compare them with the free routes on equal terms.',
         ],
       },
       {
@@ -115,22 +115,22 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
         id: 'make-e-shop-price',
         title: 'What does Make E Shop cost after the free trial?',
         paragraphs: [
-          'Every new Make E Shop store starts with a 7-day free trial, and no card is needed to start it. During the trial you can pick a template, add products, connect payments and place test orders. After the trial you choose a paid plan to keep selling. Prices are in Indian rupees and include taxes. Your payment gateway’s own processing charges are separate on every plan.',
-          'The Standard plan costs ₹99 a month for the first 3 months, then ₹799 a month, or ₹7,990 paid yearly. It has a 2.5% platform fee on sales taken through the built-in payments option, and no platform fee on sales through your own gateway or cash on delivery. The Pro plan costs ₹999 a month or ₹9,990 paid yearly, has no platform fee on sales and includes every premium template. Every plan includes 15 free templates; premium designs on Standard start at ₹299, one-time.',
+          'Every new Make E Shop store starts with a {{trial}}-day free trial, and no card is needed to start it. During the trial you can pick a template, add products, connect payments and place test orders. After the trial you choose a paid plan to keep selling. Prices are in Indian rupees and include taxes. Your payment gateway’s own processing charges are separate on every plan.',
+          'The Standard plan costs {{std.intro}} a month for the first {{std.introPeriod}}, then {{std.price}} a month, or {{std.yearly}} paid yearly. It has a {{std.fee}} platform fee on sales taken through the built-in payments option, and no platform fee on sales through your own gateway or cash on delivery. The Pro plan costs {{pro.price}} a month or {{pro.yearly}} paid yearly, has no platform fee on sales and includes every premium template. Every plan includes 15 free templates; premium designs on Standard start at ₹299, one-time.',
           'Plan prices can change, so treat the pricing page as the source of truth. If you are comparing Make E Shop with a free option, compare the total monthly cost of running the business, including commissions, your time and the sales you lose to a slow manual process, rather than the subscription line alone.',
         ],
         table: {
           caption: 'Make E Shop plans (prices include taxes; gateway charges separate)',
           columns: ['Plan', 'Price', 'Platform fee on sales', 'Templates'],
           rows: [
-            ['Free trial', '₹0 for 7 days, no card needed', 'Not applicable', 'Build and test'],
+            ['Free trial', '₹0 for {{trial}} days, no card needed', 'Not applicable', 'Build and test'],
             [
               'Standard',
-              '₹99/month for 3 months, then ₹799/month (or ₹7,990/year)',
-              '2.5% on built-in payments; none on your own gateway or COD',
+              '{{std.intro}}/month for {{std.introPeriod}}, then {{std.price}}/month (or {{std.yearly}}/year)',
+              '{{std.fee}} on built-in payments; none on your own gateway or COD',
               '15 free; premium from ₹299 one-time',
             ],
-            ['Pro', '₹999/month (or ₹9,990/year)', 'None', 'All premium templates included'],
+            ['Pro', '{{pro.price}}/month (or {{pro.yearly}}/year)', 'None', 'All premium templates included'],
           ],
         },
         links: [
@@ -171,7 +171,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
     faqs: [
       {
         q: 'Is Make E Shop free?',
-        a: 'No. Make E Shop has a 7-day free trial with no card needed. After that you choose a paid plan: Standard at ₹99 a month for the first 3 months and then ₹799 a month (or ₹7,990 a year), or Pro at ₹999 a month (or ₹9,990 a year). Prices include taxes; gateway charges are separate.',
+        a: 'No. Make E Shop has a {{trial}}-day free trial with no card needed. After that you choose a paid plan: Standard at {{std.intro}} a month for the first {{std.introPeriod}} and then {{std.price}} a month (or {{std.yearly}} a year), or Pro at {{pro.price}} a month (or {{pro.yearly}} a year). Prices include taxes; gateway charges are separate.',
       },
       {
         q: 'What is the cheapest way to sell online in India?',
@@ -187,7 +187,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Can I build my store during the trial and pay later?',
-        a: 'Yes. You can set up products, a template, payments and test orders during the 7-day trial. To keep selling after the trial, you choose a paid plan.',
+        a: 'Yes. You can set up products, a template, payments and test orders during the {{trial}}-day trial. To keep selling after the trial, you choose a paid plan.',
       },
     ],
     related: [
@@ -196,7 +196,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
       'marketplace-vs-own-store-india',
       'whatsapp-business-ecommerce-india',
     ],
-    cta: { label: 'Start your 7-day free trial', href: '/pricing' },
+    cta: { label: 'Start your {{trial}}-day free trial', href: '/pricing' },
   },
 
   {
@@ -253,7 +253,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
         title: 'Step 2: Create your account and store',
         paragraphs: [
           'On Make E Shop, open the sign-up page and enter your name, email and a password of at least 12 characters. A confirmation link arrives by email and stays valid for 24 hours. After confirming, you name your store, choose the store address and add a contact email. Choose the store address carefully: it becomes your store’s web address and is the one thing you cannot change later, although you can connect your own domain on top of it.',
-          'Next you pick your currency and answer what you will sell. The store starts with a matching template that you can change any time. Every new store starts with a 7-day free trial and no card is needed to start.',
+          'Next you pick your currency and answer what you will sell. The store starts with a matching template that you can change any time. Every new store starts with a {{trial}}-day free trial and no card is needed to start.',
         ],
         links: [{ label: 'Guide: create your store', href: '/guides/create-your-store' }],
       },
@@ -492,7 +492,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
         id: 'cost-and-checklist',
         title: 'The small business ecommerce website checklist',
         paragraphs: [
-          'Use this checklist to compare any platform, including ours. A platform that misses one of the first six items will cost you time every day. When comparing prices, add the plan price, any fee the platform takes on sales, gateway charges and paid add-ons such as premium themes. For reference, Make E Shop Standard costs ₹99 a month for the first 3 months then ₹799 a month, with a 2.5% platform fee only on sales through its built-in payments; Pro costs ₹999 a month with no platform fee. Both include taxes and start with a 7-day free trial.',
+          'Use this checklist to compare any platform, including ours. A platform that misses one of the first six items will cost you time every day. When comparing prices, add the plan price, any fee the platform takes on sales, gateway charges and paid add-ons such as premium themes. For reference, Make E Shop Standard costs {{std.intro}} a month for the first {{std.introPeriod}} then {{std.price}} a month, with a {{std.fee}} platform fee only on sales through its built-in payments; Pro costs {{pro.price}} a month with no platform fee. Both include taxes and start with a {{trial}}-day free trial.',
         ],
         checklist: [
           'Mobile-friendly product pages with variants and clear photos',
@@ -537,7 +537,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
       'cod-orders-rto-checklist',
       'online-store-cost-india',
     ],
-    cta: { label: 'Try it free for 7 days', href: '/pricing' },
+    cta: { label: 'Try it free for {{trial}} days', href: '/pricing' },
   },
 
   {
@@ -591,7 +591,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
           caption: 'WhatsApp Business catalog compared with your own online store',
           columns: ['Point', 'WhatsApp Business catalog', 'Own online store'],
           rows: [
-            ['Cost to start', 'Free app', 'Subscription; Make E Shop has a 7-day free trial'],
+            ['Cost to start', 'Free app', 'Subscription; Make E Shop has a {{trial}}-day free trial'],
             ['Checkout', 'In chat, by hand', 'Cart and checkout, any time of day'],
             [
               'Payments',
@@ -688,7 +688,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
       'multi-channel-selling-india',
       'first-100-customers-online-store',
     ],
-    cta: { label: 'Start your store free for 7 days', href: '/pricing' },
+    cta: { label: 'Start your store free for {{trial}} days', href: '/pricing' },
   },
 
   {

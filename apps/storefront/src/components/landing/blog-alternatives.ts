@@ -888,7 +888,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Zoho Commerce is the online store builder in the Zoho suite, so it fits businesses that already run their accounts, stock or customers on Zoho Books, Zoho Inventory or Zoho CRM. Make E Shop is a standalone hosted ecommerce platform for Indian sellers that includes the store, checkout through your own Indian gateway, cash on delivery limits, inventory and GST tax invoices in one admin, at ₹799 or ₹999 a month including taxes. If you live in Zoho already, Zoho Commerce keeps everything connected; if you want one simple store admin without a wider software suite, Make E Shop is the more direct fit.',
+      'Zoho Commerce is the online store builder in the Zoho suite, so it fits businesses that already run their accounts, stock or customers on Zoho Books, Zoho Inventory or Zoho CRM. Make E Shop is a standalone hosted ecommerce platform for Indian sellers that includes the store, checkout through your own Indian gateway, cash on delivery limits, inventory and GST tax invoices in one admin, at {{std.price}} or {{pro.price}} a month including taxes. If you live in Zoho already, Zoho Commerce keeps everything connected; if you want one simple store admin without a wider software suite, Make E Shop is the more direct fit.',
     takeaways: [
       'Zoho Commerce is strongest when your business already uses other Zoho apps, because orders and stock flow into the same suite.',
       'Make E Shop is a single store admin: storefront, checkout, cash on delivery controls, stock, returns and GST invoices without connecting other apps.',
@@ -975,7 +975,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
             [
               'Pricing',
               'See zoho.com/commerce',
-              '₹799/month Standard, ₹999/month Pro, incl. taxes',
+              '{{std.price}}/month Standard, {{pro.price}}/month Pro, incl. taxes',
             ],
           ],
         },
@@ -985,7 +985,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
         id: 'cost',
         title: 'How should you compare the cost?',
         paragraphs: [
-          'Make E Shop Standard costs ₹99/month for the first 3 months, then ₹799/month or ₹7,990 a year; Pro costs ₹999/month or ₹9,990 a year. Prices include taxes and both plans have a 7-day free trial. Sales through your own gateway or cash on delivery carry no platform fee.',
+          'Make E Shop Standard costs {{std.intro}}/month for the first {{std.introPeriod}}, then {{std.price}}/month or {{std.yearly}} a year; Pro costs {{pro.price}}/month or {{pro.yearly}} a year. Prices include taxes and both plans have a {{trial}}-day free trial. Sales through your own gateway or cash on delivery carry no platform fee.',
           'For Zoho Commerce, open its pricing page and pick the plan with the features you need, then add any other Zoho apps you would pay for, such as Books or Inventory. If you already pay for those apps, Zoho Commerce may cost you less in practice; if you do not, compare the full bundle.',
         ],
         checklist: [
@@ -1022,7 +1022,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Is Make E Shop an Indian alternative to Zoho Commerce?',
-        a: 'Yes. Make E Shop is a hosted ecommerce platform for Indian businesses with Indian payment gateways, cash on delivery limits, inventory and GST tax invoices built in, priced at ₹799 or ₹999 a month including taxes with a 7-day free trial.',
+        a: 'Yes. Make E Shop is a hosted ecommerce platform for Indian businesses with Indian payment gateways, cash on delivery limits, inventory and GST tax invoices built in, priced at {{std.price}} or {{pro.price}} a month including taxes with a {{trial}}-day free trial.',
       },
       {
         q: 'Can I build an online store without coding on either platform?',

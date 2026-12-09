@@ -3,6 +3,7 @@
  * data, payment providers); the operator should have them reviewed for their jurisdiction and add
  * their legal entity details before launch.
  */
+import { livePlanText } from './plan-facts';
 
 export type LegalBlock =
   string | { list: string[] } | { table: { head: string[]; rows: string[][] } } | { note: string };
@@ -73,7 +74,7 @@ const terms: LegalDoc = {
       id: 'plans',
       title: 'Plans, fees and trials',
       blocks: [
-        'Plans and their prices are shown on our pricing page. New stores start with a 7-day free trial. Some plans charge a platform fee on sales paid through our built-in payments, shown on the pricing page; there is no platform fee on payments through your own gateway or cash on delivery. Prices may change; we will tell you in advance and the new price applies from your next billing period. See the Billing & Refund Policy for details.',
+        'Plans and their prices are shown on our pricing page. New stores start with a {{trial}}-day free trial. Some plans charge a platform fee on sales paid through our built-in payments, shown on the pricing page; there is no platform fee on payments through your own gateway or cash on delivery. Prices may change; we will tell you in advance and the new price applies from your next billing period. See the Billing & Refund Policy for details.',
       ],
     },
     {
@@ -473,7 +474,7 @@ const billing: LegalDoc = {
       title: 'Plans and prices',
       blocks: [
         'Each plan has a monthly price, shown on the pricing page in Indian rupees. Where a plan has a platform fee on sales (shown on the pricing page), it is deducted only from payments through our built-in payments; payments through your own gateway and cash on delivery carry no platform fee. Payment providers charge their own processing fees separately.',
-        'Where a plan has an introductory price (for example ₹99 a month for the first 3 months, then ₹799 a month), it applies once per store, to its first paid months.',
+        'Where a plan has an introductory price (for example {{std.intro}} a month for the first {{std.introPeriod}}, then {{std.price}} a month), it applies once per store, to its first paid months.',
       ],
     },
     {
@@ -488,7 +489,7 @@ const billing: LegalDoc = {
       id: 'trial',
       title: 'Free trial',
       blocks: [
-        'New stores start with a 7-day free trial; no card or UPI mandate is needed to start. You can subscribe at any time during the trial and the first charge happens when the trial ends. If the trial ends without a subscription, the storefront goes offline and the admin shows only billing until you subscribe; your data is kept.',
+        'New stores start with a {{trial}}-day free trial; no card or UPI mandate is needed to start. You can subscribe at any time during the trial and the first charge happens when the trial ends. If the trial ends without a subscription, the storefront goes offline and the admin shows only billing until you subscribe; your data is kept.',
       ],
     },
     {
@@ -845,3 +846,6 @@ export const LEGAL_DOCS: LegalDoc[] = [
 export function findLegalDoc(slug: string): LegalDoc | undefined {
   return LEGAL_DOCS.find((d) => d.slug === slug);
 }
+
+// Plan numbers ({{trial}}, {{std.price}}, …) follow the live plans; see plan-facts.ts.
+livePlanText(LEGAL_DOCS);

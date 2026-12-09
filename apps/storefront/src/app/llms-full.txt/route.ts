@@ -8,6 +8,7 @@ import { INDIA_FAQS } from '@/components/landing/search-content';
 import { requestHost } from '@/lib/api';
 import { siteUrl } from '@/lib/seo';
 import { isRootHost } from '@/lib/shop';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export const dynamic = 'force-dynamic';
  * The page-by-page index is /llms.txt. Root host only.
  */
 export async function GET(): Promise<Response> {
+  await ensurePlanFacts();
   if (!isRootHost(await requestHost())) notFound();
   const url = siteUrl();
   const strip = (md: string) =>

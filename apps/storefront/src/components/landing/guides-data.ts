@@ -1,4 +1,5 @@
 import type { IconName } from './icons';
+import { livePlanText } from './plan-facts';
 
 export interface Guide {
   slug: string;
@@ -52,7 +53,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     tips: [
-      'Every new store starts with a 7-day free trial.',
+      'Every new store starts with a {{trial}}-day free trial.',
       'Your store address keeps working even after you connect your own domain.',
     ],
     features: ['online-store'],
@@ -396,3 +397,6 @@ export const GUIDES: Guide[] = [
 export function findGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);
 }
+
+// Plan numbers ({{trial}}, {{std.price}}, …) follow the live plans; see plan-facts.ts.
+livePlanText(GUIDES);

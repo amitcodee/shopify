@@ -5,6 +5,7 @@ import { sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { requestHost } from '@/lib/api';
 import { siteUrl } from '@/lib/seo';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ const xml = (v: string) =>
 
 /** RSS 2.0 feed of the newest posts, for feed readers, newsletters and aggregators. */
 export async function GET(): Promise<Response> {
+  await ensurePlanFacts();
   const shop = await getShop();
   if (!shop && isRootHost(await requestHost())) {
     const origin = siteUrl();

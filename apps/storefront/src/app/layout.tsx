@@ -17,6 +17,7 @@ import { getCart, getShop, getThemePreview, isEditorPreview, isRootHost } from '
 import { themeAttributes, themeStyle } from '@/lib/theme';
 import { PasswordForm } from './(store)/password/password-form';
 import './globals.css';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 /** The admin origin, allowed to talk to the theme editor's preview frame. */
 const adminOrigin = new URL(process.env.ADMIN_PUBLIC_URL ?? 'http://localhost:3100').origin;
@@ -45,6 +46,7 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
+  await ensurePlanFacts();
   const shop = await getShop();
   if (!shop && isRootHost(await requestHost())) {
     const url = siteUrl();
@@ -96,6 +98,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // No store: pages still render so store-only routes answer 404 (app/(store)/layout.tsx), and
   // not-found.tsx shows the marketing 404 or "Store not found".
   if (!shop) {
+    // Marketing copy quotes the live plans (trial days, prices) from Platform → Plans.
+    await ensurePlanFacts();
     const requestHeaders = await headers();
     const path = requestHeaders.get('x-pathname') ?? '/';
     const platform = isRootHost(host);

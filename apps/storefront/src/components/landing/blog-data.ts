@@ -13,6 +13,7 @@ import { SELLING_GUIDES } from './blog-selling-guides';
 import { START_ONLINE_ARTICLES } from './blog-start-online';
 import { STORE_SETUP_ARTICLES } from './blog-store-setup';
 import { TECHNICAL_ARTICLES } from './blog-technical';
+import { livePlanText } from './plan-facts';
 
 export interface ArticleSection {
   id: string;
@@ -942,3 +943,6 @@ export function articleWordCount(article: MarketingArticle): number {
 export function articleReadingMinutes(article: MarketingArticle): number {
   return Math.max(1, Math.ceil(articleWordCount(article) / 220));
 }
+
+// Plan numbers ({{trial}}, {{std.price}}, …) follow the live plans; see plan-facts.ts.
+livePlanText(MARKETING_ARTICLES);

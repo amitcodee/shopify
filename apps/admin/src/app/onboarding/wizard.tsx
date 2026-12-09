@@ -34,11 +34,14 @@ export function OnboardingWizard({
   email,
   startIndustry,
   startTemplateName,
+  trialDays,
 }: {
   domain: string;
   email: string;
   startIndustry: string;
   startTemplateName: string | null;
+  /** Free days on the default plan (0 = no trial). */
+  trialDays: number;
 }) {
   // The chapter lives in the URL (?step=2), so the browser's Back and Forward turn the pages.
   // A chapter is only shown once reached, so a reload or a pasted link cannot skip questions.
@@ -289,7 +292,7 @@ export function OnboardingWizard({
           <Page index={6} step={step}>
             <Heading
               title="Your store is ready to open"
-              text="We'll set up your storefront, pages and checkout. Your 7-day free trial starts now; no card needed."
+              text={`We'll set up your storefront, pages and checkout.${trialDays > 0 ? ` Your ${trialDays}-day free trial starts now; no card needed.` : ''}`}
             />
             {fix ? (
               <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-800">

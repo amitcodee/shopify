@@ -11,6 +11,7 @@ import { PlainText } from '@/components/content';
 import { isNotFound, requestHost, sf } from '@/lib/api';
 import { jsonLd, marketingMetadata, siteUrl } from '@/lib/seo';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 async function getPost(handle: string): Promise<StorefrontBlogPost | null> {
   try {
@@ -36,6 +37,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { handle } = await params;
   if (!(await getShop()) && isRootHost(await requestHost())) {
+    await ensurePlanFacts();
     const article = findMarketingArticle(handle);
     if (!article) return { robots: { index: false, follow: true } };
     const path = `/blog/${article.slug}`;
@@ -107,6 +109,7 @@ export async function generateMetadata({
 export default async function BlogPostPage({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   if (!(await getShop()) && isRootHost(await requestHost())) {
+    await ensurePlanFacts();
     const article = findMarketingArticle(handle);
     if (!article) notFound();
     return <MarketingBlogArticle article={article} />;

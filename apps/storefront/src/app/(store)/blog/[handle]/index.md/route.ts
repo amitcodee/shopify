@@ -8,6 +8,7 @@ import { ARTICLE_DIAGRAMS } from '@/components/landing/blog-diagrams';
 import { isNotFound, requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
+import { ensurePlanFacts } from '@/components/landing/plan-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ handle: string }> },
 ): Promise<Response> {
+  await ensurePlanFacts();
   const { handle } = await params;
   const shop = await getShop();
   if (!shop && isRootHost(await requestHost())) {
