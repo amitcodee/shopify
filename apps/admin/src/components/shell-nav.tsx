@@ -98,7 +98,7 @@ function NavRow({
         <>
           <span
             aria-hidden
-            className="grid h-5 min-w-5 place-items-center rounded-full bg-indigo-600 px-1.5 text-[11px] leading-none font-semibold text-white tabular-nums"
+            className="grid h-5 min-w-5 place-items-center rounded-full bg-[#b9f69a] px-1.5 text-xs leading-none font-bold text-[#06210f] tabular-nums shadow-[0_0_0_2px_rgba(185,246,154,0.25)]"
           >
             {item.badge > 99 ? '99+' : item.badge}
           </span>

@@ -170,7 +170,7 @@ export function NotificationsBell({
         {count ? (
           <span
             aria-hidden
-            className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white ring-2 ring-white"
+            className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#dc2626] px-1 text-[11px] leading-none font-bold text-white shadow-sm"
           >
             {count > 99 ? '99+' : count}
           </span>
