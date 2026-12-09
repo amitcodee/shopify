@@ -1,8 +1,22 @@
 import type { StoreApps as Apps } from '@repo/contracts';
 import { StoreCookieNotice } from './store-cookie-notice';
 
-/** Site-wide store apps: the WhatsApp chat button and the cookie notice. */
-export function StoreApps({ apps }: { apps: Apps }) {
+/** Site-wide store apps: the WhatsApp chat button, the cookie banner and analytics. */
+export function StoreApps({
+  apps,
+  policies,
+  nonce,
+}: {
+  apps: Apps;
+  /** Published policy kinds, for the banner's link. */
+  policies: string[];
+  nonce?: string;
+}) {
+  const policyHref = policies.includes('cookies')
+    ? '/policies/cookies'
+    : policies.includes('privacy')
+      ? '/policies/privacy'
+      : null;
   const chat = apps.whatsapp;
   return (
     <>
@@ -19,7 +33,14 @@ export function StoreApps({ apps }: { apps: Apps }) {
           </svg>
         </a>
       ) : null}
-      {apps.cookieNotice.enabled ? <StoreCookieNotice message={apps.cookieNotice.message} /> : null}
+      <StoreCookieNotice
+        message={apps.cookieNotice.message}
+        showNotice={apps.cookieNotice.enabled}
+        googleAnalyticsId={apps.tracking.googleAnalyticsId}
+        clarityId={apps.tracking.clarityId}
+        policyHref={policyHref}
+        nonce={nonce}
+      />
     </>
   );
 }

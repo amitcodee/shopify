@@ -74,18 +74,25 @@ export async function generateMetadata(): Promise<Metadata> {
       verification,
     };
   }
-  return shop
-    ? {
-        title: { default: shop.name, template: `%s · ${shop.name}` },
-        description: `Shop ${shop.name}`,
-        icons: shop.theme.settings.faviconUrl
-          ? {
-              icon: shop.theme.settings.faviconUrl,
-              apple: shop.theme.settings.faviconUrl,
-            }
-          : undefined,
-      }
-    : { title: BRAND.name, robots: { index: false } };
+  if (shop) {
+    const { seo } = shop.apps;
+    const description = seo.homeDescription || `Shop ${shop.name}`;
+    const images = seo.shareImageUrl ? [{ url: seo.shareImageUrl }] : undefined;
+    return {
+      title: { default: seo.homeTitle || shop.name, template: `%s · ${shop.name}` },
+      description,
+      openGraph: { siteName: shop.name, type: 'website', description, images },
+      twitter: { card: images ? 'summary_large_image' : 'summary', images },
+      verification: {
+        google: seo.googleVerification || undefined,
+        other: seo.bingVerification ? { 'msvalidate.01': seo.bingVerification } : undefined,
+      },
+      icons: shop.theme.settings.faviconUrl
+        ? { icon: shop.theme.settings.faviconUrl, apple: shop.theme.settings.faviconUrl }
+        : undefined,
+    };
+  }
+  return { title: BRAND.name, robots: { index: false } };
 }
 
 /** Paths that belong to one shopper and keep working while the store is locked. */
@@ -241,7 +248,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             taxesIncluded={shop.pricesIncludeTax}
           />
         ) : null}
-        <StoreApps apps={shop.apps} />
+        <StoreApps
+          apps={shop.apps}
+          policies={shop.policies.map((p) => p.kind)}
+          nonce={(await headers()).get('x-nonce') ?? undefined}
+        />
         {editing ? <EditorBridge adminOrigin={adminOrigin} /> : null}
         {shop.theme.settings.motion === 'lively' ? <ScrollReveal /> : null}
       </body>

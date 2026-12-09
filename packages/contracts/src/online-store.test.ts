@@ -25,7 +25,7 @@ describe('menu links', () => {
   it('only knows the listed link types', () => {
     expect(menuItemSchema.safeParse({ title: 'x', link: { type: 'script' } }).success).toBe(false);
     expect(
-      menuItemSchema.safeParse({ title: 'x', link: { type: 'policy', kind: 'cookies' } }).success,
+      menuItemSchema.safeParse({ title: 'x', link: { type: 'policy', kind: 'imprint' } }).success,
     ).toBe(false);
   });
 });

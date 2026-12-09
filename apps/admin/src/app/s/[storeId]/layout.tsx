@@ -96,6 +96,7 @@ export default async function StoreLayout({
         { label: 'Blog', href: `${base}/online-store/blog` },
         { label: 'Navigation', href: `${base}/online-store/navigation` },
         { label: 'Policies', href: `${base}/online-store/policies` },
+        { label: 'Preferences', href: `${base}/online-store/preferences` },
         { label: 'Password', href: `${base}/online-store/password` },
       ],
     },

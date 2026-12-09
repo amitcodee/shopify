@@ -6,6 +6,7 @@ import {
   type MenuLink,
   type Page,
   type PolicyKind,
+  type StoreApps,
   policyKindSchema,
 } from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
@@ -200,4 +201,39 @@ export async function deletePostAction(storeId: string, postId: string) {
   await api(`/admin/stores/${storeId}/blog-posts/${postId}`, { method: 'DELETE' });
   revalidatePath(`/s/${storeId}/online-store/blog`);
   redirect(`/s/${storeId}/online-store/blog`);
+}
+
+/** Online store → Preferences: home SEO, search-engine verification, analytics and cookie banner. */
+export async function savePreferencesAction(
+  storeId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const text = (key: string) => requiredString(formData, key).trim();
+  try {
+    const current = await api<StoreApps>(`/admin/stores/${storeId}/apps`);
+    const next: StoreApps = {
+      ...current,
+      seo: {
+        homeTitle: text('seo.homeTitle'),
+        homeDescription: text('seo.homeDescription'),
+        shareImageUrl: text('seo.shareImageUrl'),
+        googleVerification: text('seo.googleVerification'),
+        bingVerification: text('seo.bingVerification'),
+      },
+      tracking: {
+        googleAnalyticsId: text('tracking.googleAnalyticsId'),
+        clarityId: text('tracking.clarityId'),
+      },
+      cookieNotice: {
+        enabled: formData.get('cookieNotice.enabled') === 'on',
+        message: text('cookieNotice.message') || current.cookieNotice.message,
+      },
+    };
+    await api(`/admin/stores/${storeId}/apps`, { method: 'PUT', body: next });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath(`/s/${storeId}/online-store/preferences`);
+  return { success: 'Preferences saved. Your storefront shows them within 30 seconds.' };
 }

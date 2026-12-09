@@ -42,30 +42,32 @@ export function proxy(request: NextRequest) {
     (draftParam && draftParam.length <= 400 ? draftParam : null) ??
     request.cookies.get(THEME_DRAFT_PARAM)?.value ??
     null;
-  const clarityOrigins = isPlatformHost ? ['https://*.clarity.ms', 'https://c.bing.com'] : [];
-  const trackerScriptOrigins = isPlatformHost
-    ? ['https://www.clarity.ms', 'https://*.clarity.ms', 'https://www.googletagmanager.com']
-    : [];
-  const trackerConnectOrigins = isPlatformHost
-    ? [
-        ...clarityOrigins,
-        'https://www.google-analytics.com',
-        'https://region1.google-analytics.com',
-        'https://analytics.google.com',
-      ]
-    : [];
-  const trackerImageOrigins = isPlatformHost
-    ? [
-        ...clarityOrigins,
-        'https://www.google-analytics.com',
-        'https://region1.google-analytics.com',
-      ]
-    : [];
+  // Analytics for the marketing site, and for stores whose merchant added Google Analytics or
+  // Clarity (Online store → Preferences); store tags load only after the shopper accepts.
+  const clarityOrigins = ['https://*.clarity.ms', 'https://c.bing.com'];
+  const trackerScriptOrigins = [
+    'https://www.clarity.ms',
+    'https://*.clarity.ms',
+    'https://www.googletagmanager.com',
+  ];
+  const trackerConnectOrigins = [
+    ...clarityOrigins,
+    'https://www.google-analytics.com',
+    'https://*.google-analytics.com',
+    'https://analytics.google.com',
+    'https://www.googletagmanager.com',
+  ];
+  const trackerImageOrigins = [
+    ...clarityOrigins,
+    'https://www.google-analytics.com',
+    'https://*.google-analytics.com',
+    'https://www.googletagmanager.com',
+  ];
   const csp = contentSecurityPolicy({
     nonce,
     dev: !isProd,
     imageOrigins: [...mediaOrigins, ...trackerImageOrigins, 'https://i.ytimg.com'],
-    defaultOrigins: clarityOrigins,
+    defaultOrigins: isPlatformHost ? clarityOrigins : [],
     scriptOrigins: trackerScriptOrigins,
     connectOrigins: trackerConnectOrigins,
     formActionOrigins: [adminOrigin],

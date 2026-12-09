@@ -8,6 +8,60 @@ import { z } from 'zod';
 
 const plain = (max: number, fallback: string) => z.string().trim().max(max).default(fallback);
 
+/**
+ * Merchants often paste the whole tag or snippet a dashboard shows them; keep only the code.
+ * `pattern` finds the code inside the pasted text (its first group, or the whole match).
+ */
+const pastedCode = (
+  pattern: RegExp,
+  valid: RegExp,
+  message: string,
+  normalize: (code: string) => string = (code) => code,
+) =>
+  z.preprocess(
+    (value) => {
+      if (typeof value !== 'string') return value;
+      const text = value.trim();
+      const found = text.match(pattern);
+      return normalize(found ? (found.slice(1).find(Boolean) ?? found[0]) : text);
+    },
+    z.string().regex(valid, message),
+  );
+
+/** Google Search Console "HTML tag" code (the content of google-site-verification). */
+export const googleVerificationSchema = pastedCode(
+  /google-site-verification["']?\s+content=["']([^"']+)["']/i,
+  /^$|^[A-Za-z0-9_-]{20,100}$/,
+  'Paste the HTML tag (or its content code) from Google Search Console',
+);
+/** Bing Webmaster Tools meta tag code (the content of msvalidate.01). */
+export const bingVerificationSchema = pastedCode(
+  /msvalidate\.01["']?\s+content=["']([^"']+)["']/i,
+  /^$|^[A-Fa-f0-9]{32}$/,
+  'Paste the meta tag (or its 32-character code) from Bing Webmaster Tools',
+);
+/** Google Analytics 4 measurement ID, e.g. G-ABC123XYZ9. */
+export const gaMeasurementIdSchema = pastedCode(
+  /\bG-[A-Z0-9]{4,15}\b/i,
+  /^$|^G-[A-Z0-9]{4,15}$/,
+  'Use the Measurement ID from Google Analytics, like G-ABC123XYZ9',
+  (id) => id.toUpperCase(),
+);
+/** Microsoft Clarity project ID, e.g. abcd1234ef. */
+export const clarityIdSchema = pastedCode(
+  /clarity\.ms\/tag\/([a-z0-9]+)|"script",\s*"([a-z0-9]+)"/i,
+  /^$|^[a-z0-9]{6,20}$/,
+  'Use the Project ID from Microsoft Clarity (Settings → Overview), like abcd1234ef',
+  (id) => id.toLowerCase(),
+);
+
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === '' || /^https?:\/\/\S+$/.test(v), 'Use a full https:// link')
+  .default('');
+
 export const storeAppsSchema = z.strictObject({
   whatsapp: z
     .strictObject({
@@ -65,6 +119,31 @@ export const storeAppsSchema = z.strictObject({
       productTools: z.boolean().default(true),
     })
     .default({ enabled: false, productTools: true }),
+  /** Search listing of the home page and search-engine ownership checks. */
+  seo: z
+    .strictObject({
+      /** Home page title in search results; empty uses the store name. */
+      homeTitle: plain(70, ''),
+      homeDescription: plain(320, ''),
+      /** Picture shown when a store link is shared (WhatsApp, Facebook, X). */
+      shareImageUrl: httpsUrl,
+      googleVerification: googleVerificationSchema.default(''),
+      bingVerification: bingVerificationSchema.default(''),
+    })
+    .default({
+      homeTitle: '',
+      homeDescription: '',
+      shareImageUrl: '',
+      googleVerification: '',
+      bingVerification: '',
+    }),
+  /** Analytics tags; they load only after a shopper accepts analytics cookies. */
+  tracking: z
+    .strictObject({
+      googleAnalyticsId: gaMeasurementIdSchema.default(''),
+      clarityId: clarityIdSchema.default(''),
+    })
+    .default({ googleAnalyticsId: '', clarityId: '' }),
   cookieNotice: z
     .strictObject({
       enabled: z.boolean().default(false),
@@ -79,7 +158,8 @@ export const storeAppsSchema = z.strictObject({
     }),
 });
 export type StoreApps = z.output<typeof storeAppsSchema>;
-export type StoreAppId = keyof StoreApps;
+/** Apps in the Apps catalog (SEO and tracking are set on Online store → Preferences). */
+export type StoreAppId = Exclude<keyof StoreApps, 'seo' | 'tracking'>;
 
 /** Parses stored apps JSON; anything invalid falls back to defaults (all off). */
 export function parseStoreApps(value: unknown): StoreApps {
@@ -155,7 +235,7 @@ export const STORE_APP_CATALOG: {
     name: 'Cookie notice',
     tagline: 'A short notice about the cookies your store uses',
     description:
-      'A small dismissible notice for shoppers. Your store only sets essential cookies, so it informs rather than asks for consent.',
+      'A small notice for shoppers about the essential cookies your store uses. When you add Google Analytics or Microsoft Clarity (Online store → Preferences), shoppers are asked to accept or reject analytics cookies instead, and their choice is saved.',
     category: 'Compliance',
   },
 ];

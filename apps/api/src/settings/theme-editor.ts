@@ -231,7 +231,9 @@ export class ThemeEditorService {
         action: 'apps.updated',
         entityType: 'apps',
         entityId: storeId,
-        data: Object.fromEntries(Object.entries(apps).map(([id, app]) => [id, app.enabled])),
+        data: Object.fromEntries(
+          Object.entries(apps).map(([id, app]) => [id, 'enabled' in app ? app.enabled : true]),
+        ),
         meta,
       });
     });

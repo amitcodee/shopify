@@ -1,5 +1,6 @@
 import type { Shop } from '@repo/contracts';
 import Link from 'next/link';
+import { CookieSettingsButton } from '@/components/apps/store-cookie-notice';
 import { MenuLink } from '@/components/content';
 import { ArrowUpIcon } from '@/components/header/icons';
 import { SocialLinks } from './social-links';
@@ -30,6 +31,10 @@ export function StoreFooter({ shop }: { shop: Shop }) {
       {p.title}
     </Link>
   ));
+  const tracked = Boolean(shop.apps.tracking.googleAnalyticsId || shop.apps.tracking.clarityId);
+  if (tracked) {
+    policyLinks.push(<CookieSettingsButton key="cookie-settings" className={linkClass} />);
+  }
   const hasLinks = menuLinks.length > 0 || policyLinks.length > 0;
   const currencyNote =
     shop.currencies.length > 1 ? (

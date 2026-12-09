@@ -5,10 +5,15 @@ import type { PolicyKind } from '@repo/contracts';
  * merchant's own terms: general wording, not legal advice, and nothing is claimed for the store
  * until the merchant fills it in.
  */
-export const POLICY_STARTERS: Record<
-  PolicyKind,
-  (store: { name: string; email: string; currency: string }) => string
-> = {
+export interface StarterStore {
+  name: string;
+  email: string;
+  currency: string;
+  /** Analytics tools the store has added (Online store → Preferences), e.g. "Google Analytics". */
+  analytics: string[];
+}
+
+export const POLICY_STARTERS: Record<PolicyKind, (store: StarterStore) => string> = {
   refund: ({ name, email }) =>
     [
       `Returns and refunds at ${name}`,
@@ -26,6 +31,7 @@ export const POLICY_STARTERS: Record<
       'Why we use it: to process and deliver your orders, send order updates, answer your questions and, if you agree, send offers.',
       'Who we share it with: only the services needed to run the store, such as the payment provider, the courier and our store platform. We do not sell your information.',
       'Payments: card and UPI details are handled by the payment provider. We do not store them.',
+      'Cookies: see our Cookie policy for the cookies this store uses and how to change your choice.',
       `Your choices: you can ask to see, correct or delete your information by emailing ${email}. You can unsubscribe from marketing emails at any time.`,
       'Last updated: [date]',
     ].join('\n\n'),
@@ -61,5 +67,18 @@ export const POLICY_STARTERS: Record<
       'Phone / WhatsApp: [your number]',
       'Address: [your business address]',
       'Hours: [e.g. Monday to Saturday, 10 am to 6 pm]',
+    ].join('\n\n'),
+  cookies: ({ name, email, analytics }) =>
+    [
+      `This policy explains the cookies ${name} uses. Cookies are small files a website saves in your browser.`,
+      'Essential cookies: these keep the store working, for example remembering your cart, keeping you signed in to your account and protecting checkout. The store cannot work without them, so they are always on.',
+      analytics.length > 0
+        ? `Analytics cookies: we use ${analytics.join(' and ')} to understand how visitors use the store, so we can improve it. These load only if you click “Accept” on the cookie banner.`
+        : 'Analytics cookies: we do not use analytics or advertising cookies.',
+      analytics.length > 0
+        ? 'Changing your choice: use the “Cookie settings” link at the bottom of any page to accept or reject analytics cookies at any time. You can also delete cookies in your browser settings.'
+        : 'You can delete cookies in your browser settings at any time.',
+      `Questions: email ${email}.`,
+      'Last updated: [date]',
     ].join('\n\n'),
 };

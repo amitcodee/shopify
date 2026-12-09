@@ -23,7 +23,14 @@ export const pageSchema = z.object({
 });
 export type Page = z.infer<typeof pageSchema>;
 
-export const POLICY_KINDS = ['refund', 'privacy', 'terms', 'shipping', 'contact'] as const;
+export const POLICY_KINDS = [
+  'refund',
+  'privacy',
+  'terms',
+  'shipping',
+  'contact',
+  'cookies',
+] as const;
 export const policyKindSchema = z.enum(POLICY_KINDS);
 export type PolicyKind = z.infer<typeof policyKindSchema>;
 
@@ -33,6 +40,7 @@ export const POLICY_TITLES: Record<PolicyKind, string> = {
   terms: 'Terms of service',
   shipping: 'Shipping policy',
   contact: 'Contact information',
+  cookies: 'Cookie policy',
 };
 
 /** An empty body removes the policy from the storefront. */

@@ -23,7 +23,13 @@ const SECTIONS = [
   {
     path: '/policies',
     title: 'Policies',
-    description: 'Refund, privacy, shipping and terms pages linked from checkout.',
+    description: 'Refund, privacy, shipping, terms and cookie pages linked from checkout.',
+  },
+  {
+    path: '/preferences',
+    title: 'Preferences',
+    description:
+      'How your store looks in Google and when shared, Search Console, Analytics and Clarity, and cookie consent.',
   },
   {
     path: '/password',

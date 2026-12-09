@@ -102,7 +102,8 @@ describe('Online store: pages, policies, navigation', () => {
   it('publishes policies and removes them when emptied', async () => {
     const { merchant, admin, sf } = await setup();
     await sf('get', '/policies/privacy').expect(404);
-    await sf('get', '/policies/cookies').expect(400);
+    await sf('get', '/policies/cookies').expect(404);
+    await sf('get', '/policies/imprint').expect(400);
 
     await ctx
       .http()
@@ -124,6 +125,7 @@ describe('Online store: pages, policies, navigation', () => {
       'terms',
       'shipping',
       'contact',
+      'cookies',
     ]);
 
     await ctx

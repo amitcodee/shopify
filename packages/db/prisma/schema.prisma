@@ -583,6 +583,7 @@ enum PolicyKind {
   TERMS
   SHIPPING
   CONTACT
+  COOKIES
 }
 
 /// Store policies shown at /policies/<kind> and linked from the footer and checkout.

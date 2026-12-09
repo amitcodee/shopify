@@ -329,6 +329,40 @@ describe('Theme editor: drafts, preview tokens, publishing, apps and AI', () => 
     expect(shop.apps.freeShippingBar).toMatchObject({ enabled: true, threshold: 7500 });
   });
 
+  it('saves SEO, search-engine verification and analytics, keeping only the pasted codes', async () => {
+    const { m, admin, sf } = await setup();
+    const initial = (await ctx.http().get(`${admin}/apps`).set(m.auth).expect(200)).body;
+    await ctx
+      .http()
+      .put(`${admin}/apps`)
+      .set(m.auth)
+      .send({ ...initial, tracking: { googleAnalyticsId: 'UA-1-1', clarityId: '' } })
+      .expect(400);
+    await ctx
+      .http()
+      .put(`${admin}/apps`)
+      .set(m.auth)
+      .send({
+        ...initial,
+        seo: {
+          homeTitle: 'Handmade kurtis',
+          homeDescription: 'Cotton kurtis made in Jaipur.',
+          shareImageUrl: 'https://cdn.example.com/share.jpg',
+          googleVerification:
+            '<meta name="google-site-verification" content="abcdefghijklmnopqrstuvwxyz012345" />',
+          bingVerification: '',
+        },
+        tracking: { googleAnalyticsId: 'g-abc123xyz9', clarityId: 'ABCD1234EF' },
+      })
+      .expect(200);
+    const { apps } = (await sf('get', '/shop').expect(200)).body;
+    expect(apps.seo).toMatchObject({
+      homeTitle: 'Handmade kurtis',
+      googleVerification: 'abcdefghijklmnopqrstuvwxyz012345',
+    });
+    expect(apps.tracking).toEqual({ googleAnalyticsId: 'G-ABC123XYZ9', clarityId: 'abcd1234ef' });
+  });
+
   it('applies only valid AI suggestions and reports what changed', async () => {
     const { m, admin } = await setup();
     expect((await ctx.http().get(`${admin}/theme/ai`).set(m.auth).expect(200)).body.enabled).toBe(
