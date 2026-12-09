@@ -139,7 +139,7 @@ function resourceCards(links: MarketingLinks): NavCard[] {
     },
     {
       title: 'Free tools',
-      body: 'GST, profit margin, courier weight and discount calculators.',
+      body: 'GST and margin calculators, and return, shipping and privacy policy generators.',
       href: '/tools',
       icon: 'file',
     },

@@ -1,6 +1,11 @@
 'use client';
 
 import { type ReactNode, useId, useState } from 'react';
+import {
+  PrivacyPolicyGenerator,
+  ReturnPolicyGenerator,
+  ShippingPolicyGenerator,
+} from './policy-generators';
 import type { ToolSlug } from './tools-data';
 
 const inr = (n: number) =>
@@ -439,6 +444,9 @@ const CALCULATORS: Record<ToolSlug, () => ReactNode> = {
   'profit-margin-calculator': MarginCalculator,
   'volumetric-weight-calculator': VolumetricCalculator,
   'discount-calculator': DiscountCalculator,
+  'return-policy-generator': ReturnPolicyGenerator,
+  'shipping-policy-generator': ShippingPolicyGenerator,
+  'privacy-policy-generator': PrivacyPolicyGenerator,
 };
 
 /** The interactive calculator for a tool page. */

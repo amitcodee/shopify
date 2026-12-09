@@ -8,7 +8,10 @@ export type ToolSlug =
   | 'gst-calculator'
   | 'profit-margin-calculator'
   | 'volumetric-weight-calculator'
-  | 'discount-calculator';
+  | 'discount-calculator'
+  | 'return-policy-generator'
+  | 'shipping-policy-generator'
+  | 'privacy-policy-generator';
 
 export interface Tool {
   slug: ToolSlug;
@@ -22,6 +25,8 @@ export interface Tool {
   description: string;
   /** One-paragraph answer shown above the calculator. */
   answer: string;
+  /** Section headings; calculators default to "How it is worked out" and "Example". */
+  sections?: { method: string; example: string };
   formula: { label: string; value: string }[];
   example: string;
   steps: string[];
@@ -215,6 +220,204 @@ export const TOOLS: Tool[] = [
       { label: 'Run a discount in your store', href: '/guides/run-a-discount' },
       { label: 'What is a discount code?', href: '/glossary/discount-code' },
       { label: 'Profit margin calculator', href: '/tools/profit-margin-calculator' },
+    ],
+  },
+  {
+    slug: 'return-policy-generator',
+    name: 'Return policy generator',
+    heading: 'Return and refund policy generator',
+    seoTitle: 'Free Return & Refund Policy Generator for Indian Online Stores',
+    description:
+      'Create a return, refund and cancellation policy for your online store in India in two minutes. Covers COD refunds and a grievance officer. Free.',
+    answer:
+      'Fill in your store details and choose how you handle returns, and you get a complete return, refund and cancellation policy to copy onto your website. It covers the return window, items you do not take back, who pays return shipping, refunds for UPI and cash on delivery orders, damaged parcels and the grievance officer that online sellers in India are expected to name.',
+    sections: { method: 'What the policy covers', example: 'Why it matters' },
+    formula: [
+      {
+        label: 'Cancellations',
+        value:
+          'Whether orders can be cancelled before they ship, and how prepaid orders are refunded.',
+      },
+      {
+        label: 'Returns or exchanges',
+        value: 'The window in days, the condition items must be in and how to start a return.',
+      },
+      {
+        label: 'Exclusions',
+        value: 'Items you do not take back, such as innerwear or custom-made products.',
+      },
+      {
+        label: 'Refunds',
+        value: 'How long refunds take, and how cash on delivery orders are refunded.',
+      },
+      {
+        label: 'Grievance officer',
+        value: 'Who customers can complain to, with acknowledgement within 48 hours.',
+      },
+    ],
+    example:
+      'The Consumer Protection (E-Commerce) Rules, 2020 expect online sellers to show their return, refund, exchange and cancellation terms clearly before purchase, and to name a grievance officer who acknowledges complaints within 48 hours and resolves them within a month. A clear policy also cuts disputes and payment chargebacks.',
+    steps: [
+      'Enter your store name, contact details and grievance officer.',
+      'Choose returns and exchanges, exchanges only or no returns, and set the return window.',
+      'Pick who pays return shipping, the refund time and how cash on delivery orders are refunded.',
+      'Copy the text or download it, read it through, and publish it as a page on your store.',
+    ],
+    faqs: [
+      {
+        q: 'Is a return policy mandatory in India?',
+        a: 'Online sellers are expected to display their return, refund, exchange and cancellation terms. You can choose not to accept change-of-mind returns, but you still have to replace or refund items that are damaged, defective or not as described.',
+      },
+      {
+        q: 'How do refunds work for cash on delivery orders?',
+        a: 'There is no card or UPI payment to reverse, so ask the customer for a UPI ID or bank account, or offer store credit. Say which you do in your policy.',
+      },
+      {
+        q: 'What is a reasonable return window?',
+        a: 'Seven days after delivery is common for fashion and lifestyle products in India. Some brands offer 15 or 30 days to stand out. Choose what you can actually manage.',
+      },
+      {
+        q: 'Is this legal advice?',
+        a: 'No. It is a clear starting point based on common practice. Read it, change anything that does not match how you work, and ask a lawyer if you are unsure.',
+      },
+    ],
+    links: [
+      {
+        label: 'How to write a returns and refunds policy',
+        href: '/blog/returns-refunds-policy-ecommerce',
+      },
+      {
+        label: 'Consumer protection rules for online stores',
+        href: '/blog/consumer-protection-ecommerce-india',
+      },
+      { label: 'Shipping policy generator', href: '/tools/shipping-policy-generator' },
+    ],
+  },
+  {
+    slug: 'shipping-policy-generator',
+    name: 'Shipping policy generator',
+    heading: 'Shipping policy generator',
+    seoTitle: 'Free Shipping Policy Generator for Indian Online Stores',
+    description:
+      'Create a shipping and delivery policy for your online store in India: delivery times, charges, COD, tracking and failed deliveries. Free, no sign-up.',
+    answer:
+      'Enter where you deliver, how long packing and delivery take and what you charge, and you get a complete shipping policy for your website. It covers processing and delivery times, free-shipping thresholds, cash on delivery, tracking, failed or refused deliveries and damaged parcels.',
+    sections: { method: 'What the policy covers', example: 'Why it matters' },
+    formula: [
+      {
+        label: 'Delivery area',
+        value: 'All of India or the places you serve, and whether you ship abroad.',
+      },
+      {
+        label: 'Times',
+        value: 'Days to pack an order, and delivery estimates for metros and the rest of India.',
+      },
+      {
+        label: 'Charges',
+        value: 'Free, free above an amount, a flat charge or calculated at checkout.',
+      },
+      {
+        label: 'Cash on delivery',
+        value: 'Whether it is offered, any order limit and confirmation calls.',
+      },
+      {
+        label: 'Problems',
+        value: 'Failed and refused deliveries, reshipping and damaged parcels.',
+      },
+    ],
+    example:
+      'Most questions to a new online store are “when will it arrive?” and “how much is shipping?”. Answering them on a shipping page, and showing the free-shipping amount, reduces abandoned checkouts and support messages. Being clear about refused cash on delivery orders also cuts return-to-origin (RTO) losses.',
+    steps: [
+      'Enter your store name, contact details and grievance officer.',
+      'Set your packing time and delivery estimates.',
+      'Choose how you charge for shipping and whether you offer cash on delivery.',
+      'Copy or download the policy, check it, and publish it as a page on your store.',
+    ],
+    faqs: [
+      {
+        q: 'What should a shipping policy include?',
+        a: 'Where you deliver, how long orders take to pack and arrive, what shipping costs, which payment options you take, how tracking works and what happens when a delivery fails or a parcel is damaged.',
+      },
+      {
+        q: 'Should I promise a delivery date?',
+        a: 'Give ranges in working days rather than fixed dates, and say that remote areas, festivals and weather can add time.',
+      },
+      {
+        q: 'How do I reduce refused COD orders?',
+        a: 'Confirm cash on delivery orders by phone or message before dispatch, set a maximum COD order value, and say in your policy that repeated refusals can turn COD off for that customer.',
+      },
+    ],
+    links: [
+      {
+        label: 'Choosing delivery partners in India',
+        href: '/blog/delivery-partners-ecommerce-india',
+      },
+      { label: 'What is RTO?', href: '/glossary/rto' },
+      { label: 'Volumetric weight calculator', href: '/tools/volumetric-weight-calculator' },
+    ],
+  },
+  {
+    slug: 'privacy-policy-generator',
+    name: 'Privacy policy generator',
+    heading: 'Privacy policy generator for online stores',
+    seoTitle: 'Free Privacy Policy Generator for Indian Online Stores (DPDP)',
+    description:
+      'Create a privacy policy for your online store written for India’s DPDP Act: what you collect, payments, cookies and analytics, and customer rights. Free.',
+    answer:
+      'Tell us your store details, payment gateway and the analytics tools you use, and you get a privacy policy for your online store. It explains what personal data you collect and why, who you share it with, cookies, how long you keep data, and the rights customers have under India’s Digital Personal Data Protection Act, 2023.',
+    sections: { method: 'What the policy covers', example: 'Why it matters' },
+    formula: [
+      {
+        label: 'Data collected',
+        value:
+          'Contact and delivery details, orders, account details, messages and technical data.',
+      },
+      { label: 'Payments', value: 'That card and UPI details stay with your payment gateway.' },
+      {
+        label: 'Sharing',
+        value: 'Payment, courier, platform and analytics providers, and that you do not sell data.',
+      },
+      {
+        label: 'Cookies',
+        value: 'Essential cookies, and analytics or ads tools only with consent.',
+      },
+      {
+        label: 'Rights',
+        value: 'Access, correction, deletion, withdrawing consent and nominating someone.',
+      },
+    ],
+    example:
+      'Every online store collects names, phone numbers and addresses. India’s Digital Personal Data Protection Act, 2023 expects businesses to say what they collect and why, take consent where needed and let people correct or delete their data. Payment gateways and ad platforms also ask for a privacy policy link before you go live.',
+    steps: [
+      'Enter your store name, contact details and grievance officer.',
+      'Add your payment gateway and say whether customers can create accounts.',
+      'Tick the analytics and ads tools you use, and whether you send marketing messages.',
+      'Copy or download the policy, check it, and link it from your footer and checkout.',
+    ],
+    faqs: [
+      {
+        q: 'Does my small online store need a privacy policy?',
+        a: 'Yes. Any store that collects names, phone numbers or addresses handles personal data. Payment gateways and ad platforms usually ask for a privacy policy link too.',
+      },
+      {
+        q: 'Do I need cookie consent for Google Analytics?',
+        a: 'Asking before you load analytics or ad tracking is the safer practice, and it is what visitors increasingly expect. Load those tools only after the visitor agrees.',
+      },
+      {
+        q: 'Is this legal advice?',
+        a: 'No. It is a clear starting point. Make sure it matches what you actually collect and use, and ask a lawyer if you handle sensitive data or sell abroad.',
+      },
+    ],
+    links: [
+      {
+        label: 'Terms and privacy policy for your store',
+        href: '/blog/terms-conditions-privacy-policy-store',
+      },
+      {
+        label: 'Legal requirements for online stores in India',
+        href: '/blog/ecommerce-legal-requirements-india',
+      },
+      { label: 'Return policy generator', href: '/tools/return-policy-generator' },
     ],
   },
 ];

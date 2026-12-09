@@ -53,7 +53,7 @@ function toolSchema(t: Tool) {
   ];
 }
 
-/** `/tools`: the free calculators. */
+/** `/tools`: the free calculators and policy generators. */
 export function ToolsHub() {
   const list = {
     '@context': 'https://schema.org',
@@ -74,10 +74,10 @@ export function ToolsHub() {
           <Breadcrumbs items={[{ label: 'Free tools' }]} />
           <div className="mt-8 max-w-3xl">
             <Eyebrow>Free tools</Eyebrow>
-            <h1 className={`mt-5 text-mk-fg ${display}`}>Calculators for online sellers</h1>
+            <h1 className={`mt-5 text-mk-fg ${display}`}>Free tools for online sellers</h1>
             <p className={`mt-6 text-mk-muted ${lead}`}>
-              GST, profit margins, courier weight and discounts, worked out in your browser. Free,
-              no sign-up, and nothing you type is sent anywhere.
+              GST, profit margin, courier weight and discount calculators, plus return, shipping and
+              privacy policy generators. Free, no sign-up, and nothing you type is sent anywhere.
             </p>
           </div>
         </div>
@@ -135,17 +135,23 @@ export function ToolPage({ tool }: { tool: Tool }) {
         <article className={`${container} grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]`}>
           <div className="max-w-3xl">
             <h2 className="text-2xl font-semibold tracking-tight text-mk-fg">
-              How it is worked out
+              {tool.sections?.method ?? 'How it is worked out'}
             </h2>
             <dl className="mt-4 space-y-3">
               {tool.formula.map((f) => (
                 <div key={f.label} className="rounded-xl bg-mk-subtle p-4 ring-1 ring-mk-line">
                   <dt className="text-sm font-semibold text-mk-fg">{f.label}</dt>
-                  <dd className="mt-1 font-mono text-sm leading-6 text-mk-fg-soft">{f.value}</dd>
+                  <dd
+                    className={`mt-1 text-sm leading-6 text-mk-fg-soft ${tool.sections ? '' : 'font-mono'}`}
+                  >
+                    {f.value}
+                  </dd>
                 </div>
               ))}
             </dl>
-            <h2 className="mt-10 text-2xl font-semibold tracking-tight text-mk-fg">Example</h2>
+            <h2 className="mt-10 text-2xl font-semibold tracking-tight text-mk-fg">
+              {tool.sections?.example ?? 'Example'}
+            </h2>
             <p className="mt-3 text-[1.0625rem] leading-8 text-mk-fg-soft">{tool.example}</p>
             <h2 className="mt-10 text-2xl font-semibold tracking-tight text-mk-fg">
               How to use it
@@ -192,14 +198,15 @@ export function ToolPage({ tool }: { tool: Tool }) {
               ))}
             </ul>
             <p className="mt-6 text-sm leading-6 text-mk-muted">
-              Selling online? {BRAND.name} works out GST on every order and prints GST invoices for
-              you.
+              {tool.sections
+                ? `Selling online? ${BRAND.name} has starter policy pages built in and shows which legal pages your store is still missing.`
+                : `Selling online? ${BRAND.name} works out GST on every order and prints GST invoices for you.`}
             </p>
             <Link
-              href="/features/gst-invoicing"
+              href={tool.sections ? '/features/online-store' : '/features/gst-invoicing'}
               className={`mt-2 inline-block text-sm ${textLink}`}
             >
-              GST invoicing <Arrow />
+              {tool.sections ? 'Online store features' : 'GST invoicing'} <Arrow />
             </Link>
           </aside>
         </article>
