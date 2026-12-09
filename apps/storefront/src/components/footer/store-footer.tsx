@@ -18,9 +18,13 @@ export function StoreFooter({ shop }: { shop: Shop }) {
     </a>
   );
   const linkClass = 'underline-offset-4 hover:text-zinc-900 hover:underline';
-  const menuLinks = shop.menus.footer.map((link) => (
-    <MenuLink key={`${link.title}-${link.href}`} link={link} className={linkClass} />
-  ));
+  // Dropdowns have no place in a footer: their links are listed in order instead.
+  const menuLinks = shop.menus.footer
+    .flatMap((link) => [link, ...link.children.flatMap((c) => [c, ...c.children])])
+    .filter((link) => link.href !== null)
+    .map((link) => (
+      <MenuLink key={`${link.title}-${link.href}`} link={link} className={linkClass} />
+    ));
   const policyLinks = shop.policies.map((p) => (
     <Link key={p.kind} href={`/policies/${p.kind}`} className={linkClass}>
       {p.title}

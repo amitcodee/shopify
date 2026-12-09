@@ -11,13 +11,7 @@ import {
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { api } from '@/lib/api';
-import {
-  type FormState,
-  formValues,
-  optionalString,
-  requiredString,
-  toFormState,
-} from '@/lib/form';
+import { type FormState, optionalString, requiredString, toFormState } from '@/lib/form';
 
 function pageBody(formData: FormData) {
   return {
@@ -98,47 +92,82 @@ function parseLink(target: string, url: string): MenuLink | null {
       return { type, kind: value as PolicyKind };
     case 'url':
       return { type, url: url.trim() };
+    case 'none':
+      return { type };
     default:
       return null;
   }
 }
 
-/** Rows are numbered fields (title-0, target-0, url-0, position-0, ...); blank titles are skipped. */
+/** A builder row as posted in the hidden "items" field. */
+interface PostedNode {
+  title?: unknown;
+  target?: unknown;
+  url?: unknown;
+  children?: unknown;
+}
+
+/** The menu builder posts its rows as JSON in one hidden "items" field. */
 export async function saveMenuAction(
   storeId: string,
   handle: MenuHandle,
-  rows: number,
   _: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const entries: { position: number; index: number; item: MenuItem }[] = [];
-  for (let i = 0; i < rows; i++) {
-    const title = requiredString(formData, `title-${i}`).trim();
-    if (!title) continue;
-    const link = parseLink(
-      requiredString(formData, `target-${i}`),
-      requiredString(formData, `url-${i}`),
-    );
-    if (!link) return { error: `Choose where “${title}” links to.`, values: formValues(formData) };
-    const position = Number(requiredString(formData, `position-${i}`)) || i + 1;
-    entries.push({ position, index: i, item: { title, link } });
-  }
-  entries.sort((a, b) => a.position - b.position || a.index - b.index);
+  let posted: unknown;
   try {
-    await api(`/admin/stores/${storeId}/menus/${handle}`, {
-      method: 'PUT',
-      body: { items: entries.map((e) => e.item) },
+    posted = JSON.parse(requiredString(formData, 'items') || '[]');
+  } catch {
+    return { error: 'The menu could not be read. Reload the page and try again.' };
+  }
+  let missing: string | null = null;
+  const convert = (value: unknown, depth: number): MenuItem[] => {
+    if (!Array.isArray(value)) return [];
+    return value.flatMap((raw: PostedNode) => {
+      const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+      if (!title) return [];
+      const link = parseLink(
+        typeof raw.target === 'string' ? raw.target : '',
+        typeof raw.url === 'string' ? raw.url : '',
+      );
+      if (!link) {
+        missing ??= title;
+        return [];
+      }
+      // The deepest links (mega-menu column links) have no children field at all.
+      return depth < 2
+        ? [{ title, link, children: convert(raw.children, depth + 1) }]
+        : [{ title, link } as MenuItem];
     });
+  };
+  const items = convert(posted, 0);
+  if (missing) return { error: `Choose where “${missing}” links to.` };
+  try {
+    await api(`/admin/stores/${storeId}/menus/${handle}`, { method: 'PUT', body: { items } });
   } catch (error) {
-    // Validation paths look like "items.3.link.url"; name the row instead of a hidden field.
+    // Validation paths look like "items.3.children.1.link.url"; name the link instead.
     const state = toFormState(error, formData);
     const [path, message] = Object.entries(state?.fieldErrors ?? {})[0] ?? [];
-    const row = /^items\.(\d+)/.exec(path ?? '');
-    const title = row ? entries[Number(row[1])]?.item.title : undefined;
-    return title ? { error: `“${title}”: ${message}`, values: state?.values } : state;
+    const indexes = [...(path ?? '').matchAll(/(?:items|children)\.(\d+)/g)].map((m) =>
+      Number(m[1]),
+    );
+    type Named = { title: string; children?: Named[] };
+    let node: Named | undefined;
+    let list: Named[] = items;
+    for (const i of indexes) {
+      node = list[i];
+      list = node?.children ?? [];
+    }
+    if (node && message) return { error: `“${node.title}”: ${message}` };
+    if (path?.endsWith('children')) {
+      return { error: 'A dropdown or column holds at most 12 links.' };
+    }
+    return state?.error
+      ? { error: state.error }
+      : { error: message ?? 'The menu could not be saved.' };
   }
   revalidatePath(`/s/${storeId}/online-store/navigation`);
-  return { success: 'Menu saved.' };
+  return { success: 'Menu saved. Your storefront shows it within 30 seconds.' };
 }
 
 export async function resetMenuAction(storeId: string, handle: MenuHandle) {

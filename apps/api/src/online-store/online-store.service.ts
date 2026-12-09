@@ -11,6 +11,11 @@ import {
   POLICY_TITLES,
   type Policy as PolicyDto,
   type PolicyKind,
+  type MenuChild,
+  type MenuLeaf,
+  type MenuLink,
+  type ResolvedChild,
+  type ResolvedLeaf,
   type ResolvedLink,
   type StorefrontPage,
 } from '@repo/contracts';
@@ -37,7 +42,7 @@ function parseItems(value: unknown): MenuItem[] {
 }
 
 /** Footer links until the merchant saves a footer menu (published policies are always listed). */
-const DEFAULT_FOOTER: MenuItem[] = [{ title: 'Search', link: { type: 'search' } }];
+const DEFAULT_FOOTER: MenuItem[] = [{ title: 'Search', link: { type: 'search' }, children: [] }];
 
 @Injectable()
 export class OnlineStoreService {
@@ -274,10 +279,12 @@ export class OnlineStoreService {
 
     const stored = new Map(menuRows.map((r) => [r.handle, parseItems(r.items)]));
     const main = stored.get('main') ?? [
-      { title: 'Shop all', link: { type: 'catalog' } },
-      ...collections
-        .slice(0, 5)
-        .map((c): MenuItem => ({ title: c.title, link: { type: 'collection', handle: c.handle } })),
+      { title: 'Shop all', link: { type: 'catalog' }, children: [] },
+      ...collections.slice(0, 5).map((c): MenuItem => ({
+        title: c.title,
+        link: { type: 'collection', handle: c.handle },
+        children: [],
+      })),
     ];
     const footer = stored.get('footer') ?? DEFAULT_FOOTER;
 
@@ -288,15 +295,22 @@ export class OnlineStoreService {
     };
   }
 
-  /** Builds a resolver that drops links to missing, hidden or draft targets. */
+  /**
+   * Builds a resolver that drops links to missing, hidden or draft targets, at every level of a
+   * dropdown. A heading without a link ("none") stays only while it still has links under it.
+   */
   private async linkResolver(
     tx: TenantTx,
     storeId: string,
     items: MenuItem[],
     publishedPolicies: Set<PolicyKind>,
   ): Promise<(item: MenuItem) => ResolvedLink[]> {
+    const all: { link: MenuLink }[] = items.flatMap((i) => [
+      i,
+      ...i.children.flatMap((c) => [c, ...c.children]),
+    ]);
     const handles = (type: 'collection' | 'product' | 'page') =>
-      items.flatMap((i) => (i.link.type === type ? [i.link.handle] : []));
+      all.flatMap((i) => (i.link.type === type ? [i.link.handle] : []));
     const [collections, products, pages] = await Promise.all([
       tx.collection.findMany({
         where: { storeId, published: true, handle: { in: handles('collection') } },
@@ -317,9 +331,12 @@ export class OnlineStoreService {
       page: new Set(pages.map((p) => p.handle)),
     };
 
-    return ({ title, link }) => {
-      const internal = (href: string): ResolvedLink[] => [{ title, href, external: false }];
+    /** The link's own target; undefined when it points at something hidden or missing. */
+    const target = (link: MenuLink): { href: string | null; external: boolean } | undefined => {
+      const internal = (href: string) => ({ href, external: false });
       switch (link.type) {
+        case 'none':
+          return { href: null, external: false };
         case 'home':
           return internal('/');
         case 'catalog':
@@ -329,18 +346,35 @@ export class OnlineStoreService {
         case 'blog':
           return internal('/blog');
         case 'collection':
-          return live.collection.has(link.handle) ? internal(`/collections/${link.handle}`) : [];
+          return live.collection.has(link.handle)
+            ? internal(`/collections/${link.handle}`)
+            : undefined;
         case 'product':
-          return live.product.has(link.handle) ? internal(`/products/${link.handle}`) : [];
+          return live.product.has(link.handle) ? internal(`/products/${link.handle}`) : undefined;
         case 'page':
-          return live.page.has(link.handle) ? internal(`/pages/${link.handle}`) : [];
+          return live.page.has(link.handle) ? internal(`/pages/${link.handle}`) : undefined;
         case 'policy':
-          return publishedPolicies.has(link.kind) ? internal(`/policies/${link.kind}`) : [];
+          return publishedPolicies.has(link.kind) ? internal(`/policies/${link.kind}`) : undefined;
         case 'url':
-          return link.url.startsWith('/')
-            ? internal(link.url)
-            : [{ title, href: link.url, external: true }];
+          return link.url.startsWith('/') ? internal(link.url) : { href: link.url, external: true };
       }
+    };
+
+    const leaf = ({ title, link }: MenuLeaf): ResolvedLeaf[] => {
+      const t = target(link);
+      return t && t.href !== null ? [{ title, ...t }] : [];
+    };
+    const child = ({ title, link, children }: MenuChild): ResolvedChild[] => {
+      const t = target(link);
+      const kids = children.flatMap(leaf);
+      if (!t || (t.href === null && kids.length === 0)) return [];
+      return [{ title, ...t, children: kids }];
+    };
+    return ({ title, link, children }) => {
+      const t = target(link);
+      const kids = children.flatMap(child);
+      if (!t || (t.href === null && kids.length === 0)) return [];
+      return [{ title, ...t, children: kids }];
     };
   }
 

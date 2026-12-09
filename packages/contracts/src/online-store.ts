@@ -71,17 +71,40 @@ export const menuLinkSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('page'), handle: handleSchema }),
   z.strictObject({ type: z.literal('policy'), kind: policyKindSchema }),
   z.strictObject({ type: z.literal('url'), url: menuUrlSchema }),
+  /** No page of its own: a heading that only opens its dropdown. */
+  z.strictObject({ type: z.literal('none') }),
 ]);
 export type MenuLink = z.infer<typeof menuLinkSchema>;
 
-export const menuItemSchema = z.strictObject({
-  title: z.string().trim().min(1, 'Enter a label').max(60),
+/** Most links in one dropdown, or in one column of a mega menu. */
+export const MENU_MAX_CHILDREN = 12;
+/** Most top-level links in a menu. */
+export const MENU_MAX_ITEMS = 20;
+
+const menuTitleSchema = z.string().trim().min(1, 'Enter a label').max(60);
+
+/** A link inside a column of a mega menu (the deepest level). */
+export const menuLeafSchema = z.strictObject({ title: menuTitleSchema, link: menuLinkSchema });
+export type MenuLeaf = z.infer<typeof menuLeafSchema>;
+
+/** A dropdown link; with links of its own it becomes a column of a mega menu. */
+export const menuChildSchema = z.strictObject({
+  title: menuTitleSchema,
   link: menuLinkSchema,
+  children: z.array(menuLeafSchema).max(MENU_MAX_CHILDREN).default([]),
+});
+export type MenuChild = z.infer<typeof menuChildSchema>;
+
+/** A top-level menu link; with children it opens a dropdown (or a mega menu). */
+export const menuItemSchema = z.strictObject({
+  title: menuTitleSchema,
+  link: menuLinkSchema,
+  children: z.array(menuChildSchema).max(MENU_MAX_CHILDREN).default([]),
 });
 export type MenuItem = z.infer<typeof menuItemSchema>;
 
 export const menuInputSchema = z.strictObject({
-  items: z.array(menuItemSchema).max(20),
+  items: z.array(menuItemSchema).max(MENU_MAX_ITEMS),
 });
 export type MenuInput = z.input<typeof menuInputSchema>;
 
@@ -93,13 +116,29 @@ export const menuSchema = z.object({
 });
 export type Menu = z.infer<typeof menuSchema>;
 
-/** A menu link resolved for the storefront; links to missing or hidden targets are dropped. */
-export const resolvedLinkSchema = z.object({
+/**
+ * A menu link resolved for the storefront; links to missing or hidden targets are dropped.
+ * `href` is null for a heading that only opens its dropdown.
+ */
+const resolvedLeafSchema = z.object({
   title: z.string(),
-  href: z.string(),
+  href: z.string().nullable(),
   external: z.boolean(),
 });
+export type ResolvedLeaf = z.infer<typeof resolvedLeafSchema>;
+const resolvedChildSchema = resolvedLeafSchema.extend({
+  children: z.array(resolvedLeafSchema).default([]),
+});
+export type ResolvedChild = z.infer<typeof resolvedChildSchema>;
+export const resolvedLinkSchema = resolvedLeafSchema.extend({
+  children: z.array(resolvedChildSchema).default([]),
+});
 export type ResolvedLink = z.infer<typeof resolvedLinkSchema>;
+
+/** A dropdown whose links have links of their own shows as a wide mega menu with columns. */
+export function isMegaMenu(link: ResolvedLink): boolean {
+  return link.children.some((c) => c.children.length > 0);
+}
 
 export const storefrontPageSchema = z.object({
   title: z.string(),

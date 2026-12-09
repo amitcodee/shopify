@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRightIcon, ChevronDownIcon } from './icons';
+import { useDropdown } from './use-dropdown';
 
 type Collection = { title: string; handle: string };
 
@@ -17,57 +17,15 @@ export function ShopMenu({
   collections: Collection[];
   linkClassName: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointer(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    }
-    function onFocus(event: FocusEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('focusin', onFocus);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('focusin', onFocus);
-    };
-  }, [open]);
-
-  function hover(next: boolean) {
-    clearTimeout(hoverTimer.current);
-    hoverTimer.current = setTimeout(() => setOpen(next), next ? 80 : 180);
-  }
+  const { open, close, root, button, panelId, rootProps, buttonProps } = useDropdown();
 
   const twoColumns = collections.length > 6;
   return (
-    <div
-      ref={root}
-      className="relative"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && hover(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && hover(false)}
-    >
+    <div ref={root} className="relative" {...rootProps}>
       <button
         ref={button}
         type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          clearTimeout(hoverTimer.current);
-          setOpen((v) => !v);
-        }}
+        {...buttonProps}
         className={`inline-flex items-center gap-1 [text-transform:inherit] ${linkClassName}`}
       >
         Shop
@@ -87,7 +45,7 @@ export function ShopMenu({
                 <li key={c.handle}>
                   <Link
                     href={`/collections/${c.handle}`}
-                    onClick={() => setOpen(false)}
+                    onClick={close}
                     className="-mx-2 block rounded-md px-2 py-1.5 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
                   >
                     {c.title}
@@ -97,7 +55,7 @@ export function ShopMenu({
             </ul>
             <Link
               href="/collections/all"
-              onClick={() => setOpen(false)}
+              onClick={close}
               className="mt-4 flex items-center justify-between border-t border-zinc-200 pt-4 text-sm font-semibold text-zinc-900 hover:underline"
             >
               Shop all products

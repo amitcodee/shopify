@@ -154,11 +154,11 @@ describe('Online store: pages, policies, navigation', () => {
     // Default: catalog + published collections, search in the footer.
     const before = await sf('get', '/shop').expect(200);
     expect(before.body.menus.main).toEqual([
-      { title: 'Shop all', href: '/collections/all', external: false },
-      { title: 'Mugs', href: '/collections/mugs', external: false },
+      { title: 'Shop all', href: '/collections/all', external: false, children: [] },
+      { title: 'Mugs', href: '/collections/mugs', external: false, children: [] },
     ]);
     expect(before.body.menus.footer).toEqual([
-      { title: 'Search', href: '/search', external: false },
+      { title: 'Search', href: '/search', external: false, children: [] },
     ]);
 
     await ctx
@@ -197,11 +197,11 @@ describe('Online store: pages, policies, navigation', () => {
 
     const after = await sf('get', '/shop').expect(200);
     expect(after.body.menus.main).toEqual([
-      { title: 'Home', href: '/', external: false },
-      { title: 'Mugs', href: '/collections/mugs', external: false },
-      { title: 'FAQ', href: '/pages/faq', external: false },
-      { title: 'Blog', href: 'https://blog.example.com', external: true },
-      { title: 'Sale', href: '/search?q=sale', external: false },
+      { title: 'Home', href: '/', external: false, children: [] },
+      { title: 'Mugs', href: '/collections/mugs', external: false, children: [] },
+      { title: 'FAQ', href: '/pages/faq', external: false, children: [] },
+      { title: 'Blog', href: 'https://blog.example.com', external: true, children: [] },
+      { title: 'Sale', href: '/search?q=sale', external: false, children: [] },
     ]);
 
     await ctx
@@ -320,6 +320,107 @@ describe('Online store: pages, policies, navigation', () => {
     expect((await sf('get', '/shop').expect(200)).body.locked).toBe(false);
   });
 
+  it('resolves dropdowns and mega menus, dropping hidden links at every level', async () => {
+    const { merchant, admin, sf } = await setup();
+    for (const [title, handle, published] of [
+      ['Tops', 'tops', true],
+      ['Dresses', 'dresses', true],
+      ['Hidden', 'hidden', false],
+    ] as const) {
+      await ctx
+        .http()
+        .post(`${admin}/collections`)
+        .set(merchant.auth)
+        .send({ title, handle, published })
+        .expect(201);
+    }
+    await ctx
+      .http()
+      .put(`${admin}/menus/main`)
+      .set(merchant.auth)
+      .send({
+        items: [
+          {
+            title: 'Women',
+            link: { type: 'none' },
+            children: [
+              {
+                title: 'Clothing',
+                link: { type: 'catalog' },
+                children: [
+                  { title: 'Tops', link: { type: 'collection', handle: 'tops' } },
+                  { title: 'Secret', link: { type: 'collection', handle: 'hidden' } },
+                ],
+              },
+              { title: 'Dresses', link: { type: 'collection', handle: 'dresses' } },
+              // A heading whose only link is hidden disappears with it.
+              {
+                title: 'Empty',
+                link: { type: 'none' },
+                children: [{ title: 'Secret', link: { type: 'collection', handle: 'hidden' } }],
+              },
+            ],
+          },
+          // A heading with nothing under it is dropped.
+          { title: 'Nothing', link: { type: 'none' } },
+        ],
+      })
+      .expect(200);
+    const shop = await sf('get', '/shop').expect(200);
+    expect(shop.body.menus.main).toEqual([
+      {
+        title: 'Women',
+        href: null,
+        external: false,
+        children: [
+          {
+            title: 'Clothing',
+            href: '/collections/all',
+            external: false,
+            children: [{ title: 'Tops', href: '/collections/tops', external: false }],
+          },
+          { title: 'Dresses', href: '/collections/dresses', external: false, children: [] },
+        ],
+      },
+    ]);
+    // Deeper than a mega-menu column, or more than 12 links in a dropdown, is refused.
+    const link = { type: 'home' };
+    await ctx
+      .http()
+      .put(`${admin}/menus/main`)
+      .set(merchant.auth)
+      .send({
+        items: [
+          {
+            title: 'A',
+            link,
+            children: [
+              {
+                title: 'B',
+                link,
+                children: [{ title: 'C', link, children: [{ title: 'D', link }] }],
+              },
+            ],
+          },
+        ],
+      })
+      .expect(400);
+    await ctx
+      .http()
+      .put(`${admin}/menus/main`)
+      .set(merchant.auth)
+      .send({
+        items: [
+          {
+            title: 'A',
+            link,
+            children: Array.from({ length: 13 }, (_, i) => ({ title: `L${i}`, link })),
+          },
+        ],
+      })
+      .expect(400);
+  });
+
   it('publishes blog posts: drafts and scheduled posts stay hidden', async () => {
     const { merchant, admin, sf } = await setup();
     const post = (body: object) =>
@@ -380,7 +481,7 @@ describe('Online store: pages, policies, navigation', () => {
       .send({ items: [{ title: 'Journal', link: { type: 'blog' } }] })
       .expect(200);
     expect((await sf('get', '/shop').expect(200)).body.menus.main).toEqual([
-      { title: 'Journal', href: '/blog', external: false },
+      { title: 'Journal', href: '/blog', external: false, children: [] },
     ]);
     const map = await sf('get', '/sitemap').expect(200);
     expect(map.body.posts.map((p: { handle: string }) => p.handle)).toEqual(['older']);

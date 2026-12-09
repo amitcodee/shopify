@@ -123,14 +123,24 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
           caption: 'Make E Shop plans (prices include taxes; gateway charges separate)',
           columns: ['Plan', 'Price', 'Platform fee on sales', 'Templates'],
           rows: [
-            ['Free trial', '₹0 for {{trial}} days, no card needed', 'Not applicable', 'Build and test'],
+            [
+              'Free trial',
+              '₹0 for {{trial}} days, no card needed',
+              'Not applicable',
+              'Build and test',
+            ],
             [
               'Standard',
               '{{std.intro}}/month for {{std.introPeriod}}, then {{std.price}}/month (or {{std.yearly}}/year)',
               '{{std.fee}} on built-in payments; none on your own gateway or COD',
               '15 free; premium from ₹299 one-time',
             ],
-            ['Pro', '{{pro.price}}/month (or {{pro.yearly}}/year)', 'None', 'All premium templates included'],
+            [
+              'Pro',
+              '{{pro.price}}/month (or {{pro.yearly}}/year)',
+              'None',
+              'All premium templates included',
+            ],
           ],
         },
         links: [
@@ -591,7 +601,11 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
           caption: 'WhatsApp Business catalog compared with your own online store',
           columns: ['Point', 'WhatsApp Business catalog', 'Own online store'],
           rows: [
-            ['Cost to start', 'Free app', 'Subscription; Make E Shop has a {{trial}}-day free trial'],
+            [
+              'Cost to start',
+              'Free app',
+              'Subscription; Make E Shop has a {{trial}}-day free trial',
+            ],
             ['Checkout', 'In chat, by hand', 'Cart and checkout, any time of day'],
             [
               'Payments',

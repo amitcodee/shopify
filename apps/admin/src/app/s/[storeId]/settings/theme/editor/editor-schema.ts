@@ -81,6 +81,7 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
       { type: 'select', key: 'headerStyle', label: 'Layout', options: HEADER_OPTIONS },
       { type: 'toggle', key: 'stickyHeader', label: 'Stay visible while scrolling' },
       { type: 'toggle', key: 'showHeaderMenu', label: 'Show menu links' },
+      { type: 'toggle', key: 'showShopMenu', label: 'Show the automatic “Shop” dropdown' },
       { type: 'toggle', key: 'showHeaderSearch', label: 'Show search' },
       {
         type: 'select',

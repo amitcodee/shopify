@@ -6,7 +6,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MenuLink } from '@/components/content';
-import { AccountIcon, ArrowRightIcon, CloseIcon, MenuIcon, SearchIcon } from './icons';
+import {
+  AccountIcon,
+  ArrowRightIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  MenuIcon,
+  SearchIcon,
+} from './icons';
 import { useDrawer } from './use-drawer';
 
 /**
@@ -35,7 +42,11 @@ export function MobileMenu({
   }, [pathname, close]);
 
   // Collections the main menu already links to are not listed twice.
-  const linked = new Set(links.map((link) => link.href));
+  const linked = new Set(
+    links
+      .flatMap((link) => [link, ...link.children.flatMap((c) => [c, ...c.children])])
+      .map((link) => link.href),
+  );
   const extraCollections = collections.filter((c) => !linked.has(`/collections/${c.handle}`));
   const row =
     'flex items-center justify-between border-b border-zinc-200 py-3.5 text-base text-zinc-900';
@@ -91,13 +102,17 @@ export function MobileMenu({
                   </form>
                   {links.length > 0 ? (
                     <nav aria-label="Menu links" className="mt-4">
-                      {links.map((link) => (
-                        <MenuLink
-                          key={`${link.title}-${link.href}`}
-                          link={link}
-                          className={`${row} font-medium`}
-                        />
-                      ))}
+                      {links.map((link) =>
+                        link.children.length > 0 ? (
+                          <MenuGroup key={`${link.title}-${link.href}`} link={link} />
+                        ) : (
+                          <MenuLink
+                            key={`${link.title}-${link.href}`}
+                            link={link}
+                            className={`${row} font-medium`}
+                          />
+                        ),
+                      )}
                     </nav>
                   ) : null}
                   {extraCollections.length > 0 ? (
@@ -137,5 +152,45 @@ export function MobileMenu({
           )
         : null}
     </>
+  );
+}
+
+/** A main-menu link with a dropdown, as an expandable group in the phone menu. */
+function MenuGroup({ link }: { link: ResolvedLink }) {
+  const sub = 'block py-2.5 text-[0.9375rem] text-zinc-700';
+  return (
+    <details className="group border-b border-zinc-200">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-base font-medium text-zinc-900 [&::-webkit-details-marker]:hidden">
+        {link.title}
+        <ChevronDownIcon className="text-zinc-400 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pb-3 pl-3">
+        {link.children.map((child) =>
+          child.children.length > 0 ? (
+            <div key={`${child.title}-${child.href}`} className="mt-2">
+              <MenuLink
+                link={child}
+                className="block py-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase"
+              />
+              {child.children.map((leaf) => (
+                <MenuLink
+                  key={`${leaf.title}-${leaf.href}`}
+                  link={leaf}
+                  className={`${sub} pl-2`}
+                />
+              ))}
+            </div>
+          ) : (
+            <MenuLink key={`${child.title}-${child.href}`} link={child} className={sub} />
+          ),
+        )}
+        {link.href ? (
+          <MenuLink
+            link={{ title: 'View all', href: link.href, external: link.external }}
+            className={`${sub} font-medium text-zinc-900`}
+          />
+        ) : null}
+      </div>
+    </details>
   );
 }

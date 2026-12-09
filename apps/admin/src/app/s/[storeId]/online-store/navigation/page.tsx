@@ -8,18 +8,19 @@ import {
   POLICY_TITLES,
   type ProductListItem,
 } from '@repo/contracts';
-import { ActionForm, InlineInput, InlineSelect, SubmitButton } from '@/components/form';
+import { ActionForm, SubmitButton } from '@/components/form';
 import { Card } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
 import { ConfirmButton } from '../../confirm-button';
 import { resetMenuAction, saveMenuAction } from '../actions';
+import { type BuilderNode, MenuBuilder } from './menu-builder';
 
 const MENU_INFO: Record<Menu['handle'], { title: string; description: string }> = {
   main: {
     title: 'Main menu',
     description:
-      'Links in the storefront header. Until you save it, the header shows “Shop all” and your collections.',
+      'Links in the storefront header, with dropdowns and mega menus. Until you save it, the header shows “Shop all” and your collections.',
   },
   footer: {
     title: 'Footer menu',
@@ -27,10 +28,6 @@ const MENU_INFO: Record<Menu['handle'], { title: string; description: string }> 
       'Links in the storefront footer. Published policies are always listed after these.',
   },
 };
-
-/** Empty rows offered below the saved items (a menu holds at most 20 links). */
-const SPARE_ROWS = 3;
-const MAX_ITEMS = 20;
 
 function targetValue(link: MenuLink): string {
   switch (link.type) {
@@ -43,6 +40,20 @@ function targetValue(link: MenuLink): string {
     default:
       return link.type;
   }
+}
+
+/** A saved menu item as a builder row (destination select value plus custom URL). */
+function toNode(item: {
+  title: string;
+  link: MenuLink;
+  children?: { title: string; link: MenuLink; children?: { title: string; link: MenuLink }[] }[];
+}): BuilderNode {
+  return {
+    title: item.title,
+    target: targetValue(item.link),
+    url: item.link.type === 'url' ? item.link.url : '',
+    children: (item.children ?? []).map(toNode),
+  };
 }
 
 export default async function NavigationPage({ params }: { params: Promise<{ storeId: string }> }) {
@@ -66,6 +77,7 @@ export default async function NavigationPage({ params }: { params: Promise<{ sto
         { value: 'search', label: 'Search' },
         { value: 'blog', label: 'Blog' },
         { value: 'url', label: 'Custom URL…' },
+        { value: 'none', label: 'No link (only opens its dropdown)' },
       ],
     },
     {
@@ -86,63 +98,31 @@ export default async function NavigationPage({ params }: { params: Promise<{ sto
   return (
     <div className="space-y-6">
       {menus.map((menu) => {
-        const rows = Math.min(MAX_ITEMS, menu.items.length + SPARE_ROWS);
         const info = MENU_INFO[menu.handle];
         return (
           <Card key={menu.handle} title={info.title} description={info.description}>
             <ActionForm
-              action={saveMenuAction.bind(null, storeId, menu.handle, rows)}
+              action={saveMenuAction.bind(null, storeId, menu.handle)}
               className="space-y-3"
             >
-              {/* Remount the inputs (not the form, which holds the result message) after a save. */}
-              <fieldset key={JSON.stringify(menu.items)} disabled={!canWrite} className="space-y-2">
+              {/* Remount the builder (not the form, which holds the result message) after a save. */}
+              <fieldset key={JSON.stringify(menu.items)} disabled={!canWrite}>
                 <legend className="sr-only">{info.title} links</legend>
-                <div className="hidden grid-cols-[4rem_1fr_1fr_1fr] gap-2 text-xs font-medium text-slate-500 sm:grid">
-                  <span>Order</span>
-                  <span>Label</span>
-                  <span>Links to</span>
-                  <span>Custom URL</span>
-                </div>
-                {Array.from({ length: rows }, (_, i) => {
-                  const item = menu.items[i];
-                  const link = item?.link;
-                  return (
-                    <div key={i} className="grid gap-2 sm:grid-cols-[4rem_1fr_1fr_1fr]">
-                      <InlineInput
-                        name={`position-${i}`}
-                        label={`Order of link ${i + 1}`}
-                        type="number"
-                        min={1}
-                        max={99}
-                        defaultValue={i + 1}
-                      />
-                      <InlineInput
-                        name={`title-${i}`}
-                        label={`Label of link ${i + 1}`}
-                        defaultValue={item?.title ?? ''}
-                        maxLength={60}
-                        placeholder="Label (empty to remove)"
-                      />
-                      <InlineSelect
-                        name={`target-${i}`}
-                        label={`Destination of link ${i + 1}`}
-                        defaultValue={link ? targetValue(link) : 'home'}
-                        groups={targets.map((g) => ({ label: g.group, options: g.options }))}
-                      />
-                      <InlineInput
-                        name={`url-${i}`}
-                        label={`Custom URL of link ${i + 1}`}
-                        defaultValue={link?.type === 'url' ? link.url : ''}
-                        maxLength={500}
-                        placeholder="/path or https://…"
-                      />
-                    </div>
-                  );
-                })}
+                <MenuBuilder
+                  initial={menu.items.map(toNode)}
+                  targets={targets.map((g) => ({ label: g.group, options: g.options }))}
+                  collections={collections
+                    .filter((c) => c.published)
+                    .map((c) => ({ title: c.title, handle: c.handle }))}
+                  allowDropdowns={menu.handle === 'main'}
+                  disabled={!canWrite}
+                />
               </fieldset>
               <p className="text-xs text-slate-500">
-                Links to hidden collections, draft products or unpublished pages are not shown. Save
-                to add more rows (up to {MAX_ITEMS}).
+                {menu.handle === 'main'
+                  ? 'Drag rows to reorder. Use › to put a link in the dropdown of the link above; a dropdown link with links of its own becomes a column of a mega menu. '
+                  : 'Drag rows to reorder. '}
+                Links to hidden collections, draft products or unpublished pages are not shown.
               </p>
               {canWrite ? (
                 <SubmitButton variant="secondary">Save {info.title.toLowerCase()}</SubmitButton>

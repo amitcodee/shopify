@@ -141,6 +141,8 @@ export const themeSettingsSchema = z.strictObject({
   showAnnouncement: z.boolean().default(true),
   /** The header's menu links (desktop row and the mobile menu button). */
   showHeaderMenu: z.boolean().default(true),
+  /** The automatic "Shop" dropdown of collections (when the menu has no dropdowns of its own). */
+  showShopMenu: z.boolean().default(true),
   /** The header's search box and search icon. */
   showHeaderSearch: z.boolean().default(true),
   heroTitle: z.string().trim().max(80).default(''),

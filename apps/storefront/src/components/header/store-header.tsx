@@ -5,6 +5,7 @@ import { MenuLink } from '@/components/content';
 import { CurrencySwitcher } from '@/components/currency-switcher';
 import { CartLink } from './cart-link';
 import { AccountIcon, SearchIcon } from './icons';
+import { MenuDropdown } from './menu-dropdown';
 import { MobileMenu } from './mobile-menu';
 import { SearchBox } from './search-box';
 import { ShopMenu } from './shop-menu';
@@ -58,14 +59,18 @@ export function StoreHeader({
   const linkClass = `nav-link py-1 text-zinc-700 hover:text-zinc-950 ${c.link}`;
   // The "Shop" dropdown only earns its place when the menu does not already list every collection.
   const menuHrefs = new Set(shop.menus.main.map((link) => link.href));
+  // A menu with dropdowns of its own replaces the automatic one.
+  const hasDropdowns = shop.menus.main.some((link) => link.children.length > 0);
   const showShopMenu =
+    s.showShopMenu &&
+    !hasDropdowns &&
     shop.collections.length > 0 &&
     shop.collections.some((col) => !menuHrefs.has(`/collections/${col.handle}`));
 
   return (
     <StickyHeader sticky={s.stickyHeader} className="store-header">
       <div
-        className={`store-container flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-6 ${c.row}`}
+        className={`store-container relative flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-6 ${c.row}`}
       >
         {s.showHeaderMenu ? (
           <MobileMenu shopName={shop.name} links={shop.menus.main} collections={shop.collections} />
@@ -99,9 +104,17 @@ export function StoreHeader({
             {showShopMenu ? (
               <ShopMenu collections={shop.collections} linkClassName={linkClass} />
             ) : null}
-            {shop.menus.main.map((link) => (
-              <MenuLink key={`${link.title}-${link.href}`} link={link} className={linkClass} />
-            ))}
+            {shop.menus.main.map((link) =>
+              link.children.length > 0 ? (
+                <MenuDropdown
+                  key={`${link.title}-${link.href}`}
+                  link={link}
+                  linkClassName={linkClass}
+                />
+              ) : (
+                <MenuLink key={`${link.title}-${link.href}`} link={link} className={linkClass} />
+              ),
+            )}
           </nav>
         ) : null}
         {s.showHeaderSearch ? (
