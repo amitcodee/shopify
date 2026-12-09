@@ -134,6 +134,8 @@ export function MenuBuilder({
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
+  /** A row just added: its label field takes the focus. */
+  const [focusId, setFocusId] = useState<string | null>(null);
   const listId = useId();
   const maxDepth = allowDropdowns ? MAX_DEPTH : 0;
   const topCount = rows.filter((r) => r.depth === 0).length;
@@ -183,6 +185,7 @@ export function MenuBuilder({
   function add(depth: number, at: number, row?: Partial<Row>) {
     const next: Row = { id: newId(), depth, title: '', target: 'home', url: '', ...row };
     setRows((rs) => normalize([...rs.slice(0, at), next, ...rs.slice(at)]));
+    setFocusId(next.id);
     setNotice('');
   }
 
@@ -216,6 +219,19 @@ export function MenuBuilder({
       return moveBlock(rs, index, subtreeEnd(rs, end));
     });
   }
+
+  /** A dropdown of the merchant's own links: a heading with no link, and its first link. */
+  function addDropdown() {
+    const heading: Row = { id: newId(), depth: 0, title: '', target: 'none', url: '' };
+    const first: Row = { id: newId(), depth: 1, title: '', target: 'home', url: '' };
+    setRows((rs) => normalize([...rs, heading, first]));
+    setFocusId(heading.id);
+    setNotice('Name the dropdown, then choose where each link goes. Use “Sub-link” for more.');
+  }
+
+  const hasCollectionsDropdown = rows.some(
+    (r) => r.depth > 0 && r.target.startsWith('collection:'),
+  );
 
   function addCollectionsDropdown() {
     if (collections.length === 0) return;
@@ -324,10 +340,17 @@ export function MenuBuilder({
                     </button>
                     <input
                       aria-label="Label"
+                      autoFocus={row.id === focusId}
                       value={row.title}
                       maxLength={60}
                       disabled={disabled}
-                      placeholder={row.depth === 0 ? 'Label, e.g. Women' : 'Label'}
+                      placeholder={
+                        row.depth === 0
+                          ? isHeading
+                            ? 'Dropdown name, e.g. Help'
+                            : 'Label, e.g. Women'
+                          : 'Label, e.g. Contact us'
+                      }
                       onChange={(e) => update(index, { title: e.target.value })}
                       className={`${inputClass} sm:w-44 sm:flex-none ${row.depth === 0 ? 'font-medium' : ''}`}
                     />
@@ -377,18 +400,20 @@ export function MenuBuilder({
                               disabled={!canIndent}
                               onClick={() => indent(index, 1)}
                             />
-                            <IconButton
-                              label={
+                            <button
+                              type="button"
+                              title={
                                 row.depth === 0
-                                  ? 'Add a dropdown link'
-                                  : 'Add a link in this column'
+                                  ? `Add a link to the dropdown of “${row.title || 'this link'}”`
+                                  : `Add a link under “${row.title || 'this link'}” (a mega-menu column)`
                               }
-                              icon="plus"
                               disabled={!canAddChild}
-                              onClick={() =>
-                                add(row.depth + 1, subtreeEnd(rows, index), { title: '' })
-                              }
-                            />
+                              onClick={() => add(row.depth + 1, subtreeEnd(rows, index))}
+                              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50 disabled:pointer-events-none disabled:opacity-30"
+                            >
+                              <Icon name="plus" className="h-3.5 w-3.5" />
+                              {row.depth === 0 ? 'Sub-link' : 'Column link'}
+                            </button>
                           </>
                         ) : null}
                         <IconButton label="Remove" icon="trash" onClick={() => remove(index)} />
@@ -425,7 +450,18 @@ export function MenuBuilder({
             <Icon name="plus" className="h-4 w-4" />
             Add link
           </button>
-          {allowDropdowns && collections.length > 0 ? (
+          {allowDropdowns ? (
+            <button
+              type="button"
+              disabled={topCount >= MENU_MAX_ITEMS}
+              onClick={addDropdown}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-dashed border-indigo-400 px-3 text-sm font-medium text-indigo-700 hover:border-indigo-700 hover:bg-indigo-50 disabled:opacity-40"
+            >
+              <Icon name="plus" className="h-4 w-4" />
+              Add dropdown
+            </button>
+          ) : null}
+          {allowDropdowns && collections.length > 0 && !hasCollectionsDropdown ? (
             <button
               type="button"
               disabled={topCount >= MENU_MAX_ITEMS}

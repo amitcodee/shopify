@@ -120,7 +120,7 @@ export default async function NavigationPage({ params }: { params: Promise<{ sto
               </fieldset>
               <p className="text-xs text-slate-500">
                 {menu.handle === 'main'
-                  ? 'Drag rows to reorder. Use › to put a link in the dropdown of the link above; a dropdown link with links of its own becomes a column of a mega menu. '
+                  ? 'Drag rows to reorder. “Add dropdown” makes a menu of your own links (pages, products, policies, any URL); “Sub-link” adds one more, and › moves the row into the dropdown above. A dropdown link with links of its own becomes a column of a mega menu. '
                   : 'Drag rows to reorder. '}
                 Links to hidden collections, draft products or unpublished pages are not shown.
               </p>
