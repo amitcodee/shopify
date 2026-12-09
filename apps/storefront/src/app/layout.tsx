@@ -220,7 +220,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           Skip to content
         </a>
-        {shop.theme.settings.announcement ? (
+        {shop.theme.settings.announcement && shop.theme.settings.showAnnouncement ? (
           <p
             data-section="announcement"
             className="store-announcement bg-accent px-4 py-2.5 text-center text-xs font-medium tracking-[0.06em] text-accent-contrast sm:text-[0.8125rem]"

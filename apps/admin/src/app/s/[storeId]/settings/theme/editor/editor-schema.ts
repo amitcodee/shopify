@@ -63,13 +63,14 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
   announcement: {
     label: 'Announcement bar',
     icon: 'info',
+    visibility: 'showAnnouncement',
     fields: [
       {
         type: 'text',
         key: 'announcement',
         label: 'Message',
         max: 120,
-        placeholder: 'Leave empty to hide the bar',
+        placeholder: 'e.g. Free delivery this week',
       },
     ],
   },
@@ -79,6 +80,8 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
     fields: [
       { type: 'select', key: 'headerStyle', label: 'Layout', options: HEADER_OPTIONS },
       { type: 'toggle', key: 'stickyHeader', label: 'Stay visible while scrolling' },
+      { type: 'toggle', key: 'showHeaderMenu', label: 'Show menu links' },
+      { type: 'toggle', key: 'showHeaderSearch', label: 'Show search' },
       {
         type: 'select',
         key: 'cartStyle',
@@ -90,6 +93,7 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
   hero: {
     label: 'Hero',
     icon: 'image',
+    visibility: 'showHero',
     fields: [
       { type: 'heroLayout', label: 'Hero layout' },
       { type: 'text', key: 'heroTitle', label: 'Heading', max: 80, placeholder: 'Your store name' },

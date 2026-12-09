@@ -136,6 +136,13 @@ export const themeSettingsSchema = z.strictObject({
   motion: z.enum(THEME_MOTIONS).default('subtle'),
   footerStyle: z.enum(THEME_FOOTER_STYLES).default('simple'),
   showCollections: z.boolean().default(true),
+  /** Section on/off switches for the parts every page or the home page starts with. */
+  showHero: z.boolean().default(true),
+  showAnnouncement: z.boolean().default(true),
+  /** The header's menu links (desktop row and the mobile menu button). */
+  showHeaderMenu: z.boolean().default(true),
+  /** The header's search box and search icon. */
+  showHeaderSearch: z.boolean().default(true),
   heroTitle: z.string().trim().max(80).default(''),
   heroSubtitle: z.string().trim().max(200).default(''),
   heroCta: z.string().trim().max(30).default(''),

@@ -67,7 +67,9 @@ export function StoreHeader({
       <div
         className={`store-container flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-6 ${c.row}`}
       >
-        <MobileMenu shopName={shop.name} links={shop.menus.main} collections={shop.collections} />
+        {s.showHeaderMenu ? (
+          <MobileMenu shopName={shop.name} links={shop.menus.main} collections={shop.collections} />
+        ) : null}
         <Link
           href="/"
           className={`store-logo order-1 min-w-0 flex-1 truncate text-brand md:flex-none ${c.logo}`}
@@ -89,28 +91,32 @@ export function StoreHeader({
             shop.name
           )}
         </Link>
-        <nav
-          aria-label="Main"
-          className={`order-4 hidden flex-wrap items-center gap-x-6 gap-y-1 md:flex ${c.nav}`}
-        >
-          {showShopMenu ? (
-            <ShopMenu collections={shop.collections} linkClassName={linkClass} />
-          ) : null}
-          {shop.menus.main.map((link) => (
-            <MenuLink key={`${link.title}-${link.href}`} link={link} className={linkClass} />
-          ))}
-        </nav>
-        <form action="/search" role="search" className={`relative hidden md:flex ${c.search}`}>
-          <label htmlFor="site-search" className="sr-only">
-            Search products
-          </label>
-          <SearchIcon
-            width="16"
-            height="16"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-          />
-          <SearchBox className="header-search h-10 w-full rounded-[var(--store-button-radius)] border border-transparent bg-zinc-100 py-2 pr-3 pl-9 text-sm placeholder:text-zinc-500" />
-        </form>
+        {s.showHeaderMenu ? (
+          <nav
+            aria-label="Main"
+            className={`order-4 hidden flex-wrap items-center gap-x-6 gap-y-1 md:flex ${c.nav}`}
+          >
+            {showShopMenu ? (
+              <ShopMenu collections={shop.collections} linkClassName={linkClass} />
+            ) : null}
+            {shop.menus.main.map((link) => (
+              <MenuLink key={`${link.title}-${link.href}`} link={link} className={linkClass} />
+            ))}
+          </nav>
+        ) : null}
+        {s.showHeaderSearch ? (
+          <form action="/search" role="search" className={`relative hidden md:flex ${c.search}`}>
+            <label htmlFor="site-search" className="sr-only">
+              Search products
+            </label>
+            <SearchIcon
+              width="16"
+              height="16"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
+            />
+            <SearchBox className="header-search h-10 w-full rounded-[var(--store-button-radius)] border border-transparent bg-zinc-100 py-2 pr-3 pl-9 text-sm placeholder:text-zinc-500" />
+          </form>
+        ) : null}
         <div
           className={`order-2 ml-auto flex shrink-0 items-center gap-0.5 md:ml-0 md:gap-1 ${c.actions}`}
         >
@@ -123,13 +129,15 @@ export function StoreHeader({
               />
             </div>
           ) : null}
-          <Link
-            href="/search"
-            className="header-icon inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-800 hover:bg-zinc-100 md:hidden"
-          >
-            <SearchIcon width="21" height="21" />
-            <span className="sr-only">Search</span>
-          </Link>
+          {s.showHeaderSearch ? (
+            <Link
+              href="/search"
+              className="header-icon inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-800 hover:bg-zinc-100 md:hidden"
+            >
+              <SearchIcon width="21" height="21" />
+              <span className="sr-only">Search</span>
+            </Link>
+          ) : null}
           <Link
             href="/account"
             className="header-icon hidden h-10 w-10 items-center justify-center rounded-full text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 md:inline-flex"

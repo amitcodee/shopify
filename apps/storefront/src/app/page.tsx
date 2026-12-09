@@ -210,26 +210,28 @@ export default async function HomePage() {
 
   return (
     <>
-      <SectionFrame id="hero" design={settings.sectionStyles.hero} theme={settings}>
-        <Hero
-          style={heroStyle}
-          shopName={shop.name}
-          title={settings.heroTitle || shop.name}
-          subtitle={settings.heroSubtitle || 'Discover our latest products.'}
-          cta={settings.heroCta || 'Shop now'}
-          ctaHref={settings.heroLink || undefined}
-          image={heroImage}
-          extras={heroExtras}
-          tiles={features
-            .filter((f) => f.total !== 0)
-            .map((f) => ({
-              label: f.title,
-              href: `/collections/${f.handle}`,
-              image: f.imageUrl,
-              imageSrcSet: f.imageSrcSet,
-            }))}
-        />
-      </SectionFrame>
+      {settings.showHero ? (
+        <SectionFrame id="hero" design={settings.sectionStyles.hero} theme={settings}>
+          <Hero
+            style={heroStyle}
+            shopName={shop.name}
+            title={settings.heroTitle || shop.name}
+            subtitle={settings.heroSubtitle || 'Discover our latest products.'}
+            cta={settings.heroCta || 'Shop now'}
+            ctaHref={settings.heroLink || undefined}
+            image={heroImage}
+            extras={heroExtras}
+            tiles={features
+              .filter((f) => f.total !== 0)
+              .map((f) => ({
+                label: f.title,
+                href: `/collections/${f.handle}`,
+                image: f.imageUrl,
+                imageSrcSet: f.imageSrcSet,
+              }))}
+          />
+        </SectionFrame>
+      ) : null}
       {homeSlots(settings).map((slot) =>
         slot.kind === 'block' ? (
           <SectionFrame key={slot.id} id={slot.id} design={slot.block.design} theme={settings}>
