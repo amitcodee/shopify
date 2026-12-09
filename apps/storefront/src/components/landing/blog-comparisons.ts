@@ -350,13 +350,13 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
     slug: 'best-ecommerce-platform-india-2027',
     title: 'Best Ecommerce Platforms in India for 2027: An Honest Guide',
     description:
-      'Compare the best ecommerce platforms for Indian sellers in 2027: Make E Shop, Shopify, WooCommerce, Dukaan, Instamojo and Wix. Features, pricing, India-specific support and which suits your business.',
+      'Compare the best ecommerce website builders for Indian sellers in 2027: Make E Shop, Shopify, Zoho Commerce, WooCommerce, Dukaan, Instamojo and Wix. Features, costs, India-specific support and which suits your business.',
     category: 'Platform comparison',
     photo: 'team-planning',
     publishedAt: RELEASE_DATE,
-    updatedAt: RELEASE_DATE,
+    updatedAt: '2026-12-09T18:00:00+05:30',
     summary:
-      'Indian sellers choosing an ecommerce platform in 2027 have more options than ever, but the right choice still depends on the same core questions: how much technical work do you want to manage, what is your realistic budget for the first year, how important is India-specific payment and shipping support, and what does your store need to do in two years that it does not do today. This guide compares six platforms honestly  --  including their weaknesses  --  so you can make an informed decision.',
+      'Indian sellers choosing an ecommerce platform in 2027 have more options than ever, but the right choice still depends on the same core questions: how much technical work do you want to manage, what is your realistic budget for the first year, how important is India-specific payment and shipping support, and what does your store need to do in two years that it does not do today. This guide compares seven platforms honestly  --  including their weaknesses  --  so you can make an informed decision.',
     takeaways: [
       'India-specific payment and shipping support varies significantly across platforms  --  do not assume all platforms handle UPI, COD and Indian courier integrations equally well.',
       'Total cost of ownership matters more than the monthly subscription fee  --  include hosting, plugins, developer time and transaction fees in your comparison.',
@@ -368,15 +368,15 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: '1. How to think about choosing an ecommerce platform',
         paragraphs: [
           'The most expensive mistake Indian sellers make when choosing an ecommerce platform is optimising for the wrong thing. Many choose based on monthly price (the cheapest option) or brand recognition (the one they have heard of) without evaluating what actually matters for their business: total cost including developer time, support for Indian payment methods, shipping carrier integrations, and whether the platform can support their catalog size and product complexity.',
-          'For most Indian SMBs selling physical products to Indian consumers, the most important factors are: reliable UPI and card checkout that works on 4G connections across India, COD support with pincode-level control, integration with Indian courier aggregators for rate calculation and label printing, GST-compliant invoicing, and responsive support that understands Indian business requirements.',
-          'Global platforms like Shopify and WooCommerce are powerful but were not built with India-first requirements. They support Indian payment gateways through integrations but those integrations are add-ons, not core features. India-built platforms like Make E Shop and Dukaan treat these requirements as first principles.',
+          'For most Indian SMBs selling physical products to Indian consumers, the most important factors are: reliable UPI and card checkout that works on 4G connections across India, cash on delivery with controls against fake orders, a clear way to ship to Indian pincodes (built-in zones or a courier aggregator such as Shiprocket), GST-compliant invoicing, and responsive support that understands Indian business requirements.',
+          'Global platforms like Shopify and WooCommerce are powerful but were not built with India-first requirements. They support Indian payment gateways through integrations but those integrations are add-ons, not core features. India-built platforms like Make E Shop, Zoho Commerce, Dukaan and Instamojo treat Indian payments and GST as core requirements, though each covers them differently.',
         ],
       },
       {
         id: 'platform-overview-table',
-        title: '2. Six platforms compared at a glance',
+        title: '2. Seven platforms compared at a glance',
         paragraphs: [
-          'The table below compares six ecommerce platforms commonly used by Indian sellers. Shopify is included because it has significant mindshare in India despite being a global platform built primarily for Western markets. Instamojo is included as a popular option for digital products and simple physical product stores.',
+          'The table below compares seven ecommerce platforms commonly used by Indian sellers. Shopify is included because it has significant mindshare in India despite being a global platform built primarily for Western markets. Instamojo is included as a popular option for digital products and simple physical product stores, and Zoho Commerce for businesses that already run on Zoho apps.',
           'Ratings are qualitative (Excellent / Good / Limited / Poor / Not available) based on the depth of support for Indian-specific requirements, not just feature presence. A feature that requires three third-party plugins and developer configuration to work in India is rated differently from one that works out of the box.',
           'Pricing is estimated for a small to medium Indian store. Actual costs depend on your plan choice, transaction volume and add-ons. Verify current pricing directly with each platform.',
         ],
@@ -395,9 +395,17 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
               'Make E Shop',
               'Yes',
               'Low',
-              'Excellent  --  built in',
-              '12,000  -  36,000',
+              'Excellent  --  your own gateway + COD controls',
+              '7,990  -  9,990 (yearly plans, incl. taxes)',
               'Indian SMBs wanting a complete hosted store',
+            ],
+            [
+              'Zoho Commerce',
+              'Yes (Indian company)',
+              'Low',
+              'Good',
+              'Check zoho.com/commerce',
+              'Businesses already using Zoho Books or Inventory',
             ],
             [
               'Dukaan',
@@ -448,7 +456,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           "Shopify is an excellent ecommerce platform and powers some of India's largest D2C brands. It has a mature app ecosystem, excellent documentation and global reach. For a seller who plans to sell internationally or needs a feature set that only Shopify's extensive app store provides, it is a legitimate choice.",
           "For a small Indian seller focused on the domestic market, Shopify's costs are higher than India-built alternatives and its India-specific features are thinner. Indian payment gateways work through apps rather than native integrations. Shipping integrations with Indian courier aggregators are third-party apps. COD configuration, GST invoice formats and regional shipping rules require finding and paying for the right combination of apps. Customer support for India-specific questions goes through global channels.",
-          "Shopify's base pricing starts at USD 29/month (approximately INR 2,400/month at current rates), plus transaction fees if you do not use Shopify Payments  --  which is not available in India. You must use a third-party gateway (Razorpay, PayU etc.) and pay Shopify's external transaction fee on top of the gateway fee. These transaction fees are removed only on higher Shopify plans. Calculate the actual per-order cost before comparing to India-built platforms.",
+          "Shopify's base pricing starts at USD 29/month (approximately INR 2,400/month at current rates), plus transaction fees if you do not use Shopify Payments  --  which is not available in India. You must use a third-party gateway (Razorpay, PayU etc.) and pay Shopify's external transaction fee on top of the gateway fee. That fee is lower on higher Shopify plans; check Shopify's current pricing page. Calculate the actual per-order cost before comparing to India-built platforms.",
         ],
       },
       {
@@ -473,8 +481,8 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         id: 'recommendation',
         title: '6. Our recommendation for most Indian sellers',
         paragraphs: [
-          'For the majority of Indian sellers building an online store to sell physical products to Indian consumers in 2027, Make E Shop is our recommendation as the starting point. It is built specifically for the Indian market, includes UPI, COD and shipping integrations without plugin configuration, keeps total costs predictable on a subscription model, and provides a storefront quality appropriate for a professional brand.',
-          "If you need a store live today and have a very simple catalog, Dukaan's speed of setup is a genuine advantage for getting your first orders. If you plan to sell internationally from day one or need a specific feature only available in Shopify's app store, Shopify is worth the higher cost. If you have a WordPress site and a trusted developer, WooCommerce gives you maximum flexibility.",
+          'For the majority of Indian sellers building an online store to sell physical products to Indian consumers in 2027, Make E Shop is our recommendation as the starting point. It is built specifically for the Indian market: checkout connects to your own Indian gateway (Razorpay, PayU, Cashfree, PhonePe, Paytm) for UPI and cards, cash on delivery has built-in limits, GST tax invoices come from your orders, and shipping zones cover rates by price or weight. Costs stay predictable on a rupee subscription, and the storefront templates look like a professional brand. It does not yet connect to courier aggregators, so you book shipments in your courier’s own panel and add the tracking number to the order.',
+          "If you need a store live today and have a very simple catalog, Dukaan's speed of setup is a genuine advantage for getting your first orders. If you plan to sell internationally from day one or need a specific feature only available in Shopify's app store, Shopify is worth the higher cost. If your accounts and stock already live in Zoho Books or Zoho Inventory, Zoho Commerce keeps everything in one suite. If you have a WordPress site and a trusted developer, WooCommerce gives you maximum flexibility.",
           'Whatever platform you choose, the most important thing is to start. A live store with real products and a working checkout, however imperfect, is worth more than a perfect plan that is not yet live. Use a free trial, build your actual store (not a demo with placeholder products), test the checkout on a real phone on a 4G connection, and make a decision based on your direct experience.',
         ],
       },
@@ -490,7 +498,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Do Indian ecommerce platforms support GST invoicing?',
-        a: 'Make E Shop includes GST-compliant invoice generation. Dukaan supports GST invoicing. Shopify and WooCommerce require third-party apps or plugins for GST-formatted invoices. Instamojo supports GST for its payment links. When evaluating any platform, test the invoice format against your GST requirements before committing.',
+        a: 'Make E Shop includes GST-compliant invoice generation. Zoho Commerce handles GST through Zoho’s own billing apps. Dukaan supports GST invoicing. Shopify and WooCommerce require third-party apps or plugins for GST-formatted invoices. Instamojo supports GST for its payment links. When evaluating any platform, test the invoice format against your GST requirements before committing.',
       },
       {
         q: 'What is the best ecommerce platform for a fashion brand in India?',
@@ -502,9 +510,10 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
       },
     ],
     related: [
+      'zoho-commerce-vs-makeeshop',
+      'create-ecommerce-website-without-coding',
       'start-online-store-india',
       'online-store-cost-india',
-      'ecommerce-business-plan-india',
     ],
     cta: { label: 'Start your free trial', href: '/pricing' },
   },
@@ -512,88 +521,135 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
     slug: 'shopify-vs-makeeshop-india',
     title: 'Shopify vs Make E Shop: Which Is Better for Indian Sellers in 2027?',
     description:
-      'An honest comparison of Shopify and Make E Shop for Indian ecommerce. Pricing in INR, payment gateways, shipping integrations, Hindi support and total cost for small businesses.',
+      'An honest comparison of Shopify and Make E Shop for Indian ecommerce: rupee pricing, Indian payment gateways, cash on delivery, GST invoices, shipping, apps and total cost for a small business.',
     category: 'Platform comparison',
     photo: 'laptop-shop-counter',
     publishedAt: RELEASE_DATE,
-    updatedAt: RELEASE_DATE,
+    updatedAt: '2026-12-09T18:00:00+05:30',
     summary:
-      'Shopify is the global market leader with a massive app ecosystem, but its pricing is in USD, Indian payment gateway options require third-party apps, and COD workflows need extra setup. Make E Shop is built for India from scratch with Razorpay, UPI, INR pricing, GST invoicing and local shipping partners included at no extra cost. This comparison helps you decide based on your budget, technical needs and target market.',
+      'Shopify is the global market leader with a huge app store, and it suits brands that sell internationally or need very specialised apps. Make E Shop is a hosted ecommerce platform built for Indian sellers: prices in rupees including taxes, checkout through your own Indian gateway (Razorpay, PayU, Cashfree, PhonePe, Paytm), cash on delivery with built-in limits and GST tax invoices from your orders. For a small business selling mainly within India, Make E Shop usually costs less and needs fewer add-ons; for global selling or a deep app ecosystem, Shopify is worth its higher cost.',
     takeaways: [
-      'Shopify plans start at $39/month (approx Rs 3,300) plus transaction fees unless you use Shopify Payments, which has limited availability in India.',
-      'Make E Shop plans are priced in INR with Razorpay and UPI included, so there are no hidden gateway costs.',
-      'Shopify has 8,000+ apps but many essential India features (GST invoicing, Shiprocket, Delhivery) require paid plugins.',
-      'Make E Shop includes Indian shipping partners, COD verification, and GST-compliant invoicing out of the box.',
-      'If you sell primarily to Indian customers, Make E Shop saves significant monthly costs. If you need a global storefront with advanced apps, Shopify may justify the premium.',
+      'Make E Shop Standard is ₹799/month (₹99/month for the first 3 months) and Pro is ₹999/month, both including taxes, with a 7-day free trial.',
+      'Shopify Payments is not available in India, so Shopify stores here use a third-party gateway and Shopify adds its own transaction fee on top on most plans.',
+      'Make E Shop includes Indian gateways, cash on delivery controls and GST invoices; on Shopify, Indian GST invoices and courier tools usually come from apps.',
+      'Shopify has thousands of apps and a global theme market; Make E Shop has a focused built-in feature set and no third-party app store.',
+      'Neither choice is permanent: products move between them through a CSV file.',
     ],
     sections: [
       {
-        id: 'pricing',
-        title: 'Pricing comparison in Indian rupees',
+        id: 'short-answer',
+        title: 'What is the short answer: Shopify or Make E Shop?',
         paragraphs: [
-          'Shopify Basic costs $39/month billed in USD. With currency conversion and bank charges, Indian sellers typically pay Rs 3,300-3,500 per month before any apps. Add a payment gateway plugin (Rs 500-1,500/month), a shipping plugin (Rs 500-2,000/month) and a GST invoicing app (Rs 300-800/month) and you are looking at Rs 5,000-8,000 monthly.',
-          'Make E Shop pricing is in INR and includes Razorpay integration, UPI support, Shiprocket/Delhivery connectors and GST invoicing. The comparable plan costs significantly less per month with no hidden plugin expenses.',
+          'Choose Make E Shop if you sell physical products mainly to customers in India and want one admin for products, orders, payments, cash on delivery, stock and GST invoices, priced in rupees. Choose Shopify if you sell internationally from day one, need an app that only exists in the Shopify App Store, or already have a team or agency that works on Shopify.',
+          'Both are hosted platforms, so neither asks you to manage servers, security or updates. The difference is focus and cost: Shopify is a global platform that reaches India through apps and third-party gateways, while Make E Shop treats Indian payments, cash on delivery and GST as part of the core product.',
+        ],
+        links: [{ label: 'Shopify alternative for India', href: '/shopify-alternative-india' }],
+      },
+      {
+        id: 'pricing',
+        title: 'How much do Shopify and Make E Shop cost in India?',
+        paragraphs: [
+          'Make E Shop prices are in Indian rupees and include taxes. Standard costs ₹99/month for the first 3 months, then ₹799/month, or ₹7,990 paid yearly; it has a 2.5% platform fee only on sales through built-in payments, and no platform fee on sales through your own gateway or cash on delivery. Pro costs ₹999/month or ₹9,990 yearly, has no platform fee on sales and includes premium templates. Your gateway’s own processing charges are separate on every platform.',
+          'Shopify shows Indian prices on its own pricing page, and they change from time to time, so check shopify.com for the current plan cost. Because Shopify Payments is not offered in India, you connect a gateway such as Razorpay or PayU, and Shopify charges an additional transaction fee on each order on most plans, on top of the gateway’s charge. Add any paid apps you need for GST invoices, courier booking or cash on delivery checks.',
+          'The fair comparison is a realistic first year: subscription, paid apps or premium templates, the Shopify transaction fee if it applies, gateway charges and your own time.',
         ],
         table: {
-          caption: 'Monthly cost comparison for a typical Indian store',
+          caption: 'Shopify vs Make E Shop costs (check each pricing page for current figures)',
           columns: ['Cost item', 'Shopify', 'Make E Shop'],
           rows: [
-            ['Base plan', 'Rs 3,300-3,500', 'Rs 999-1,999'],
-            ['Payment gateway app', 'Rs 500-1,500', 'Included'],
-            ['Shipping integration', 'Rs 500-2,000', 'Included'],
-            ['GST invoicing', 'Rs 300-800', 'Included'],
-            ['Estimated total', 'Rs 5,000-8,000', 'Rs 999-1,999'],
+            [
+              'Plan price',
+              'See shopify.com pricing for India',
+              '₹799/month Standard, ₹999/month Pro, incl. taxes',
+            ],
+            [
+              'Extra fee per order with an Indian gateway',
+              'Yes on most plans (Shopify Payments not in India)',
+              'None on your own gateway or cash on delivery',
+            ],
+            ['GST tax invoices', 'Usually an app', 'Built in'],
+            [
+              'Cash on delivery limits',
+              'Basic COD built in; checks usually an app',
+              'Order limit, per-phone cap, optional email confirmation',
+            ],
+            ['Gateway processing charges', 'Paid to your gateway', 'Paid to your gateway'],
           ],
         },
+        links: [{ label: 'Make E Shop pricing', href: '/pricing' }],
       },
       {
         id: 'payments',
-        title: 'Payment gateways and UPI',
+        title: 'Which handles UPI, cards and cash on delivery better?',
         paragraphs: [
-          'Shopify Payments is not fully available in India for all business types. Most Indian Shopify sellers use Razorpay or PayU through third-party apps that add monthly fees and sometimes per-transaction surcharges on top of gateway charges.',
-          'Make E Shop has Razorpay and UPI built into the platform. You connect your Razorpay account in settings, and all major payment methods — UPI, cards, net banking, wallets — work immediately with no extra plugins or surcharges from the platform side.',
+          'On Make E Shop you connect your own gateway: Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal. You paste the API keys from your gateway dashboard, they are checked with the gateway, and money settles to your own account. Shoppers pay by UPI, cards, net banking or wallets on the gateway’s secure hosted page.',
+          'Cash on delivery is built in with an order limit, a cap on open cash orders per phone number and an optional email confirmation step that cancels unconfirmed cash orders after 12 hours and releases their stock. On Shopify, Indian gateways are available through their own integrations and cash on delivery is a manual payment method; stricter COD checks usually come from apps.',
+        ],
+        links: [
+          { label: 'Set up payments (guide)', href: '/guides/set-up-payments' },
+          { label: 'Cash on delivery checklist', href: '/blog/cod-orders-rto-checklist' },
         ],
       },
       {
         id: 'shipping',
-        title: 'Shipping and COD support',
+        title: 'How does shipping work on each platform?',
         paragraphs: [
-          'Shopify requires apps like Shiprocket or iThink Logistics to connect with Indian couriers. These apps work well but add Rs 500-2,000/month to your costs. COD order verification (confirming the buyer will accept delivery) typically needs yet another app or manual WhatsApp follow-up.',
-          'Make E Shop integrates directly with Shiprocket, Delhivery and other Indian logistics partners. COD verification workflows are built in, reducing return-to-origin rates that eat into margins for Indian ecommerce businesses.',
+          'Make E Shop has shipping zones with rates by price, weight or order subtotal. It does not yet connect to courier aggregators such as Shiprocket or Delhivery: you book the shipment in your courier’s own panel, then mark the order fulfilled with the carrier and tracking number, and the customer gets the update by email.',
+          'Shopify has a wider set of shipping apps, including Indian courier aggregators that book shipments and print labels from the Shopify admin. If you ship hundreds of parcels a day and want label printing inside the store admin, that is a real Shopify advantage today.',
         ],
+        links: [{ label: 'Shipping and taxes (guide)', href: '/guides/shipping-and-taxes' }],
+      },
+      {
+        id: 'gst',
+        title: 'Which is better for GST invoices?',
+        paragraphs: [
+          'Make E Shop issues a numbered GST tax invoice for paid or shipped orders once you add your GSTIN, legal name and registered address. It applies CGST and SGST inside your state and IGST across states, prints HSN codes per variant, issues credit notes for refunds and helps prepare GSTR-1 and GSTR-3B data. Preparation is not automatic filing, so review it with your accountant.',
+          'Shopify’s built-in invoices are not designed around Indian GST formats, so most Indian Shopify sellers install a GST invoice app. Place a test order on each platform and compare the invoice you would actually send.',
+        ],
+        links: [{ label: 'GST invoicing features', href: '/features/gst-invoicing' }],
       },
       {
         id: 'ecosystem',
-        title: 'App ecosystem and customisation',
+        title: 'Apps, themes and customisation',
         paragraphs: [
-          "Shopify\\'s biggest advantage is its app store with over 8,000 apps covering every possible feature. If you need advanced loyalty programs, complex subscription billing, or multi-currency storefronts for international selling, Shopify\\'s ecosystem is unmatched.",
-          'Make E Shop has a focused set of built-in features and a growing app ecosystem. For most Indian small businesses selling domestically, the built-in features cover 90% of needs without the app management overhead and monthly costs that accumulate on Shopify.',
+          'Shopify’s biggest strength is its ecosystem: thousands of apps, a large theme market and many agencies and developers. Advanced loyalty, subscriptions, multi-currency international stores and custom code are easier there.',
+          'Make E Shop has no third-party app store. Its features are built in: online store with 15 free templates and a theme editor, checkout, orders, returns, inventory, purchase orders, discounts, gift cards, reviews, staff roles and a developer API with webhooks on Pro. Templates are changed through settings rather than code, which is less flexible but hard to break.',
         ],
+        links: [{ label: 'All features', href: '/features' }],
       },
       {
         id: 'verdict',
         title: 'Which should you choose?',
         paragraphs: [
-          'Choose Shopify if you sell internationally, need advanced apps that only exist in the Shopify ecosystem, or already have a team comfortable with the platform. The higher cost is justified when you actively use the global features.',
-          'Choose Make E Shop if your primary market is India, you want predictable INR pricing, and you prefer Indian payment and shipping integrations that work without extra plugins. The savings add up quickly for small and medium businesses.',
+          'Choose Make E Shop if your market is India, you want predictable rupee pricing, your own Indian gateway without an extra platform fee, cash on delivery controls and GST invoices in one place.',
+          'Choose Shopify if you sell internationally, need specialised apps, want courier label printing inside the admin today, or have an agency that builds on Shopify. Whichever you pick, use the free trial to build your real catalogue and place a test order on your phone before deciding.',
         ],
       },
     ],
     faqs: [
       {
         q: 'Is Make E Shop a copy of Shopify?',
-        a: 'No. Make E Shop is an independent platform built specifically for the Indian market. While the core concept of a hosted ecommerce platform is similar, the payment integrations, shipping partners, pricing structure and feature priorities are designed for Indian sellers and buyers.',
+        a: 'No. Make E Shop is an independent platform for Indian sellers. Like Shopify it is a hosted store builder, but its pricing, payment gateways, cash on delivery controls and GST invoicing are designed for India. It is not affiliated with Shopify.',
       },
       {
-        q: 'Can I migrate from Shopify to Make E Shop?',
-        a: 'Yes. You can export your Shopify products as a CSV file and import them into Make E Shop. Customer data, order history and reviews need manual migration or a migration tool. Plan for 1-2 weeks of parallel operation to ensure nothing is lost.',
+        q: 'Can I move from Shopify to Make E Shop?',
+        a: 'Yes. Export your products from Shopify as a CSV and import the file into Make E Shop, which reads Shopify-style columns with one row per variant. Images are added on each product afterwards, and customer accounts and past orders are not imported, so keep your Shopify exports for records.',
       },
       {
-        q: 'Does Shopify support GST invoicing natively?',
-        a: 'Shopify does not include GST-compliant invoicing out of the box for Indian businesses. You need a third-party app like GST Invoice India or a manual invoicing process. Make E Shop includes GST invoicing as a built-in feature.',
+        q: 'Does Shopify support GST invoicing in India?',
+        a: 'Shopify does not issue Indian GST tax invoices out of the box; most Indian sellers use a GST invoice app. Make E Shop includes GST tax invoices with CGST, SGST, IGST and HSN codes.',
+      },
+      {
+        q: 'Is Make E Shop cheaper than Shopify?',
+        a: 'For most small Indian stores, yes: Make E Shop is ₹799/month on Standard (₹99/month for the first 3 months) or ₹999/month on Pro, including taxes, with no extra fee on your own gateway. Compare with Shopify’s current India pricing plus its transaction fee and any apps you need.',
+      },
+      {
+        q: 'Does Make E Shop connect to Shiprocket?',
+        a: 'Not yet. Make E Shop has shipping zones and rates, and you add the carrier and tracking number when you fulfil an order. Shipments are booked in your courier or aggregator’s own panel.',
       },
     ],
     related: [
+      'zoho-commerce-vs-makeeshop',
       'woocommerce-vs-makeeshop-india',
       'best-ecommerce-platform-india-2027',
       'online-store-cost-india',

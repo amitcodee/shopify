@@ -178,6 +178,10 @@ export const INDIA_FAQS = [
     a: 'Make E Shop is a hosted ecommerce website builder for Indian businesses. You can create a branded online store, add products, connect a supported payment gateway, offer cash on delivery and manage inventory and orders from one admin. MakeeShop and makeeshop.in refer to the same platform.',
   },
   {
+    q: 'How can I build an online shop in India without coding?',
+    a: 'Use a hosted, no-code ecommerce website builder such as Make E Shop. Sign up and start the 7-day free trial, pick one of the free store templates, add products with photos, prices and variants, connect your own payment gateway (Razorpay, PayU, Cashfree, PhonePe or Paytm) for UPI and cards, turn on cash on delivery, set shipping zones and GST details, then place a test order on your phone and launch on a makeeshop.in address or your own domain. Plans are ₹799 or ₹999 a month including taxes.',
+  },
+  {
     q: 'Is Make E Shop a Shopify alternative for India?',
     a: 'Yes. Make E Shop is an option for Indian merchants comparing hosted store builders. Compare the plan price, payment fees, templates, GST workflow and integrations you actually need. You can move product data using a Shopify-style CSV; store design, customer accounts and order history are not automatically migrated.',
   },

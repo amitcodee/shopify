@@ -878,4 +878,167 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
     ],
     cta: { label: 'Build your own store', href: '/pricing' },
   },
+  {
+    slug: 'zoho-commerce-vs-makeeshop',
+    title: 'Zoho Commerce vs Make E Shop: Which Online Store Builder Fits You?',
+    description:
+      'Zoho Commerce vs Make E Shop for Indian sellers: store builder, Indian payment gateways, cash on delivery, GST invoices, inventory, shipping, pricing and who each one suits.',
+    category: 'Platform comparison',
+    photo: 'boutique-interior',
+    publishedAt: RELEASE_DATE,
+    updatedAt: RELEASE_DATE,
+    summary:
+      'Zoho Commerce is the online store builder in the Zoho suite, so it fits businesses that already run their accounts, stock or customers on Zoho Books, Zoho Inventory or Zoho CRM. Make E Shop is a standalone hosted ecommerce platform for Indian sellers that includes the store, checkout through your own Indian gateway, cash on delivery limits, inventory and GST tax invoices in one admin, at ₹799 or ₹999 a month including taxes. If you live in Zoho already, Zoho Commerce keeps everything connected; if you want one simple store admin without a wider software suite, Make E Shop is the more direct fit.',
+    takeaways: [
+      'Zoho Commerce is strongest when your business already uses other Zoho apps, because orders and stock flow into the same suite.',
+      'Make E Shop is a single store admin: storefront, checkout, cash on delivery controls, stock, returns and GST invoices without connecting other apps.',
+      'Both are no-code, hosted store builders that support Indian payment gateways; compare the plans that include the features you actually need.',
+      'Zoho Commerce has a drag-and-drop page builder; Make E Shop uses templates changed through settings, which is less free-form but harder to break.',
+    ],
+    sections: [
+      {
+        id: 'zoho-vs-makeeshop-short-answer',
+        title: 'What is the short answer: Zoho Commerce or Make E Shop?',
+        paragraphs: [
+          'Choose Zoho Commerce if your business already runs on Zoho, for example accounts in Zoho Books, stock in Zoho Inventory or leads in Zoho CRM. The store then becomes one more part of a suite you know, and your team keeps working in familiar screens.',
+          'Choose Make E Shop if you want a complete online store in one admin without adopting a wider software suite. You sign up, pick one of 15 free templates, add products and get a store on a makeeshop.in subdomain or your own domain. Checkout connects to your own Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal account, cash on delivery has built-in limits, and GST tax invoices are generated from your orders.',
+          'Both are Indian-friendly, hosted and need no coding. The real question is whether you want an ecommerce module inside a business suite, or a store builder that does the selling side on its own.',
+        ],
+      },
+      {
+        id: 'store-building',
+        title: 'How do the store builders compare?',
+        paragraphs: [
+          'Zoho Commerce includes a drag-and-drop website builder with themes, so you can place sections and elements on a page visually. That gives more layout freedom, and it also means more care is needed to keep every page tidy on mobile.',
+          'Make E Shop starts from a template for your industry. You change colours, typography, page structure, homepage content and sections from the theme editor, and you can preview any template on your own products before applying it. Templates are validated design choices, so a change cannot break checkout and nobody can add scripts to your pages.',
+        ],
+        links: [
+          { label: 'Browse Make E Shop templates', href: '/templates' },
+          { label: 'Online store features', href: '/features/online-store' },
+        ],
+      },
+      {
+        id: 'payments-and-cod',
+        title: 'Which handles Indian payments and cash on delivery better?',
+        paragraphs: [
+          'Zoho Commerce supports several payment gateways used in India; check Zoho’s current list for the gateways and payment methods available to your business. Make E Shop lets you connect your own gateway: Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe or PayPal. Keys are checked with the gateway when you save them, money settles to your own account, and shoppers pay by UPI, cards, net banking or wallets on the gateway’s secure page.',
+          'For cash on delivery, Make E Shop has an order value limit, a cap on open cash orders per phone number and an optional email confirmation that cancels unconfirmed cash orders after 12 hours and releases their stock. These checks help keep fake COD orders and returned parcels down.',
+        ],
+        links: [
+          { label: 'Set up payments (guide)', href: '/guides/set-up-payments' },
+          { label: 'Payments features', href: '/features/payments' },
+        ],
+      },
+      {
+        id: 'gst-inventory-shipping',
+        title: 'GST invoices, inventory and shipping',
+        paragraphs: [
+          'Zoho’s strength is the wider suite: Zoho Books for accounting and GST returns, Zoho Inventory for stock across channels. If you already pay for those, connecting the store to them is the main reason to pick Zoho Commerce.',
+          'Make E Shop keeps these inside the store admin. It issues numbered GST tax invoices with CGST, SGST or IGST and HSN codes, credit notes for refunds, and prepares GSTR-1 and GSTR-3B data for your accountant to review. Stock is tracked per variant and per location, with purchase orders, suppliers, transfers and a history of every change.',
+          'For shipping, Make E Shop has zones with rates by price, weight or subtotal. It does not yet connect to courier aggregators, so shipments are booked in your courier’s panel and the tracking number is added to the order. Zoho Commerce offers shipping integrations, including Indian aggregators; check which ones are available on your plan.',
+        ],
+        table: {
+          caption:
+            'Zoho Commerce vs Make E Shop at a glance (check each platform for current details)',
+          columns: ['Question', 'Zoho Commerce', 'Make E Shop'],
+          rows: [
+            [
+              'What it is',
+              'Store builder inside the Zoho business suite',
+              'Standalone hosted store for Indian sellers',
+            ],
+            [
+              'Page design',
+              'Drag-and-drop builder with themes',
+              '15 free templates, theme editor, no code',
+            ],
+            [
+              'Indian gateways',
+              'Several; check Zoho’s current list',
+              'Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe, PayPal',
+            ],
+            [
+              'Cash on delivery controls',
+              'Check current options',
+              'Order limit, per-phone cap, optional email confirmation',
+            ],
+            [
+              'GST',
+              'Through Zoho Books and Zoho’s billing tools',
+              'Tax invoices, credit notes, GSTR-1/3B preparation built in',
+            ],
+            [
+              'Courier aggregators',
+              'Shipping integrations available',
+              'Not yet; add tracking numbers manually',
+            ],
+            [
+              'Pricing',
+              'See zoho.com/commerce',
+              '₹799/month Standard, ₹999/month Pro, incl. taxes',
+            ],
+          ],
+        },
+        links: [{ label: 'GST invoicing features', href: '/features/gst-invoicing' }],
+      },
+      {
+        id: 'cost',
+        title: 'How should you compare the cost?',
+        paragraphs: [
+          'Make E Shop Standard costs ₹99/month for the first 3 months, then ₹799/month or ₹7,990 a year; Pro costs ₹999/month or ₹9,990 a year. Prices include taxes and both plans have a 7-day free trial. Sales through your own gateway or cash on delivery carry no platform fee.',
+          'For Zoho Commerce, open its pricing page and pick the plan with the features you need, then add any other Zoho apps you would pay for, such as Books or Inventory. If you already pay for those apps, Zoho Commerce may cost you less in practice; if you do not, compare the full bundle.',
+        ],
+        checklist: [
+          'Use the plan on each platform that includes payments and the features you need.',
+          'Add other apps or modules you would pay for alongside the store.',
+          'Count gateway charges separately; they apply on both.',
+          'Check whether prices are shown before or after GST.',
+        ],
+        links: [
+          { label: 'Make E Shop pricing', href: '/pricing' },
+          { label: 'Zoho Commerce official site', href: 'https://www.zoho.com/commerce/' },
+        ],
+      },
+      {
+        id: 'who-should-choose',
+        title: 'Who should choose which?',
+        paragraphs: [
+          'Zoho Commerce suits businesses that already use Zoho apps, want drag-and-drop page design, or need courier label printing inside the store admin today.',
+          'Make E Shop suits product sellers who want a simple, complete store in one admin, rupee pricing including taxes, their own Indian gateway without a platform fee, cash on delivery controls and GST invoices without setting up an accounting suite. Try both free trials with your real products and place a test order on your phone before you decide.',
+        ],
+        links: [
+          {
+            label: 'Best ecommerce platforms in India',
+            href: '/blog/best-ecommerce-platform-india-2027',
+          },
+          { label: 'Moving from another platform', href: '/switch' },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is Zoho Commerce good for Indian sellers?',
+        a: 'Yes, especially for businesses already using Zoho Books, Zoho Inventory or Zoho CRM, because the store connects to the same suite. Check its current payment gateways, shipping integrations and plan pricing before you start.',
+      },
+      {
+        q: 'Is Make E Shop an Indian alternative to Zoho Commerce?',
+        a: 'Yes. Make E Shop is a hosted ecommerce platform for Indian businesses with Indian payment gateways, cash on delivery limits, inventory and GST tax invoices built in, priced at ₹799 or ₹999 a month including taxes with a 7-day free trial.',
+      },
+      {
+        q: 'Can I build an online store without coding on either platform?',
+        a: 'Yes. Both are no-code store builders. Zoho Commerce uses a drag-and-drop editor; Make E Shop uses ready templates customised through settings.',
+      },
+      {
+        q: 'Can I move my products from Zoho Commerce to Make E Shop?',
+        a: 'Yes, if you export your products as a CSV. Make E Shop imports Shopify-style columns with one row per variant, so you may need to rename columns first. Images are added on each product afterwards, and customers and past orders are not imported.',
+      },
+    ],
+    related: [
+      'best-ecommerce-platform-india-2027',
+      'shopify-vs-makeeshop-india',
+      'wix-vs-makeeshop-india',
+      'create-ecommerce-website-without-coding',
+    ],
+    cta: { label: 'See plans and start your free trial', href: '/pricing' },
+  },
 ];
