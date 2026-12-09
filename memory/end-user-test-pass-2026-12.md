@@ -1,11 +1,11 @@
 ---
 name: end-user-test-pass-2026-12
-description: 2026-12-09 end-user test pass of the live "test" store; bugs fixed in local commits 0d1a7f3..7b42788 (not pushed)
+description: 2026-12-09 end-user test pass of the live "test" store; bugs fixed in commits 0d1a7f3..d4ba9bf, deployed 2026-12-09
 metadata:
   type: project
 ---
 
-On 2026-12-09 the user asked for a deep end-user test of their live test store and fixes. Fixed in local master (not pushed or deployed when written):
+On 2026-12-09 the user asked for a deep end-user test of their live test store and fixes. Fixed in local master (pushed and deployed 2026-12-09, d4ba9bf):
 - Store password loop: `/password` page redirected to `/` unconditionally, so locked stores looped. Now it shows the form when locked.
 - Applying a template left a stale theme-editor draft; the draft is now synced on apply.
 - Hero was stuck: the editor's "Homepage layout" set `preset`, which the storefront ignores. Replaced with a `heroLayout` setting (paid layouts gated like templates).
