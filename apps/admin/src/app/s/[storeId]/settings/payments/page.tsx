@@ -203,7 +203,10 @@ export default async function PaymentsPage({
         ) : null}
       </Card>
 
-      <Card title={`Last ${summary.days} days`} description={`${summary.paidOrders} paid orders`}>
+      <Card
+        title={`Last ${summary.days} days`}
+        description={`${summary.paidOrders} paid ${summary.paidOrders === 1 ? 'order' : 'orders'}`}
+      >
         <dl className="grid gap-4 sm:grid-cols-5">
           {(
             [

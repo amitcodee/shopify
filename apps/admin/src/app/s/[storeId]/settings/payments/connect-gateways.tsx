@@ -4,6 +4,8 @@ import { GatewayLogo } from '@/components/payment-logos';
 import { connectPaymentsAction } from './actions';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
+/** Business types written in capitals (LLP, NGO). */
+const ACRONYMS = new Set(['llp', 'ngo', 'huf']);
 
 const DESCRIPTIONS: Record<GatewayInfo['provider'], string> = {
   mock: 'Simulated payments and onboarding for development. No money moves.',
@@ -83,7 +85,9 @@ export function ConnectGateways({
                   defaultValue="proprietorship"
                   options={RAZORPAY_BUSINESS_TYPES.map((t) => ({
                     value: t,
-                    label: t.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase()),
+                    label: ACRONYMS.has(t)
+                      ? t.toUpperCase()
+                      : t.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase()),
                   }))}
                 />
                 <Field name="business.contactName" label="Contact name" required />

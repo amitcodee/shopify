@@ -1,5 +1,6 @@
 import { type Discount, formatMoney } from '@repo/contracts';
 import { notFound } from 'next/navigation';
+import { CodeField } from '@/components/code-field';
 import { ActionForm, Field, SelectField, SubmitButton } from '@/components/form';
 import { Badge, Card, EmptyState, formatDateTime, PageHeader, Table, Td } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -118,7 +119,13 @@ export default async function DiscountsPage({ params }: { params: Promise<{ stor
             action={createDiscountAction.bind(null, storeId, store.currency)}
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1"
           >
-            <Field name="code" label="Code" required placeholder="SUMMER20" />
+            <CodeField
+              name="code"
+              label="Code"
+              required
+              placeholder="SUMMER20"
+              hint="Type your own or generate one."
+            />
             <SelectField
               name="type"
               label="Type"
