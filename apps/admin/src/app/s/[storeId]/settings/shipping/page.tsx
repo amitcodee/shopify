@@ -10,7 +10,18 @@ import {
   createZoneAction,
   deleteRateAction,
   deleteZoneAction,
+  quickShippingAction,
 } from '../commerce-actions';
+
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+/** "IN" -> "India" (the code itself when unknown). */
+function regionName(code: string): string {
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 export default async function ShippingPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -62,11 +73,42 @@ export default async function ShippingPage({ params }: { params: Promise<{ store
           No shipping zones yet: customers currently get free standard shipping everywhere.
         </Alert>
       ) : null}
+      {zones.length === 0 && canEdit ? (
+        <Card
+          title="Quick setup"
+          description={`One rate for ${store.currency === 'INR' ? 'all of India' : 'every country'}, with free shipping above an order value if you like. You can change it any time.`}
+        >
+          <ActionForm
+            action={quickShippingAction.bind(null, storeId, store.currency)}
+            className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          >
+            <Field
+              name="price"
+              label={`Shipping charge (${store.currency})`}
+              required
+              inputMode="decimal"
+              defaultValue={store.currency === 'INR' ? '49' : '5'}
+            />
+            <Field
+              name="freeOver"
+              label="Free shipping on orders from (optional)"
+              inputMode="decimal"
+              defaultValue={store.currency === 'INR' ? '499' : ''}
+              hint="Leave empty to always charge."
+            />
+            <SubmitButton>Set up shipping</SubmitButton>
+          </ActionForm>
+        </Card>
+      ) : null}
       {zones.map((zone) => (
         <Card
           key={zone.id}
           title={zone.name}
-          description={zone.countries.includes('*') ? 'Rest of world' : zone.countries.join(', ')}
+          description={
+            zone.countries.includes('*')
+              ? 'Rest of world'
+              : zone.countries.map((c) => regionName(c)).join(', ')
+          }
           actions={
             canEdit ? (
               <div className="flex items-center gap-2">

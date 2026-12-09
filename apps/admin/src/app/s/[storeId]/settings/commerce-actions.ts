@@ -5,6 +5,7 @@ import {
   findThemeTemplate,
   parseMoney,
   type Theme,
+  type ShippingZone,
   type ThemeDraft,
 } from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
@@ -240,6 +241,66 @@ export async function addRateAction(
   }
   revalidatePath(settingsPath(storeId, 'shipping'));
   return { success: 'Rate added.' };
+}
+
+/**
+ * One-click shipping for a new store: a domestic zone (India for rupee stores, everywhere
+ * otherwise) with one paid rate and, optionally, free shipping from an order value.
+ */
+export async function quickShippingAction(
+  storeId: string,
+  currency: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const price = money(formData, 'price', currency);
+  const freeOver = money(formData, 'freeOver', currency);
+  if (price === null || price === undefined || freeOver === undefined) {
+    return { error: 'Enter valid amounts (e.g. 49).' };
+  }
+  if (freeOver !== null && freeOver <= 0) {
+    return { error: 'Free shipping needs an order value above zero, or leave it empty.' };
+  }
+  const domestic = currency === 'INR';
+  const name = domestic ? 'India' : 'Everywhere';
+  try {
+    const zones = await api<ShippingZone[]>(`/admin/stores/${storeId}/shipping-zones`, {
+      method: 'POST',
+      body: { name, countries: [domestic ? 'IN' : '*'] },
+    });
+    const zone = zones.filter((z) => z.name === name && z.rates.length === 0).at(-1);
+    if (!zone)
+      return { error: 'The zone was created, but rates could not be added. Add them below.' };
+    const base = `/admin/stores/${storeId}/shipping-zones/${zone.id}/rates`;
+    await api(base, {
+      method: 'POST',
+      body: {
+        name: 'Standard shipping',
+        price,
+        minSubtotal: null,
+        maxSubtotal: freeOver !== null && price > 0 ? freeOver - 1 : null,
+        minWeightGrams: null,
+        maxWeightGrams: null,
+      },
+    });
+    if (freeOver !== null && price > 0) {
+      await api(base, {
+        method: 'POST',
+        body: {
+          name: 'Free shipping',
+          price: 0,
+          minSubtotal: freeOver,
+          maxSubtotal: null,
+          minWeightGrams: null,
+          maxWeightGrams: null,
+        },
+      });
+    }
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath(settingsPath(storeId, 'shipping'));
+  return { success: 'Shipping is set up. Shoppers see these rates at checkout.' };
 }
 
 export async function deleteZoneAction(storeId: string, zoneId: string): Promise<void> {
