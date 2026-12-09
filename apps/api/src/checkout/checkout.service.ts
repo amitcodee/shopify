@@ -152,8 +152,20 @@ export class CheckoutService {
         giftCard: quote.giftCard,
         giftCardError: quote.giftCardError,
         amountDue: quote.amountDue,
+        shipsTo: await this.shipsTo(tx, shop.id),
       };
     });
+  }
+
+  /** Countries named by the store's shipping zones, or null when it ships everywhere. */
+  private async shipsTo(tx: TenantTx, storeId: string): Promise<string[] | null> {
+    const zones = await tx.shippingZone.findMany({
+      where: { storeId },
+      select: { countries: true },
+    });
+    const countries = zones.flatMap((z) => z.countries);
+    if (zones.length === 0 || countries.includes('*')) return null;
+    return [...new Set(countries)].sort();
   }
 
   /**

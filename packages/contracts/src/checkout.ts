@@ -78,6 +78,8 @@ export const checkoutPreviewSchema = checkoutTotalsSchema.extend({
     .nullable(),
   /** Message when the entered gift card cannot be used. */
   giftCardError: z.string().nullable(),
+  /** Countries the store delivers to (from its shipping zones); null when it ships everywhere. */
+  shipsTo: z.array(z.string()).nullable().default(null),
   /** What the payment provider charges: total minus the gift card. */
   amountDue: z.number().int(),
 });

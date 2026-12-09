@@ -12,16 +12,40 @@ const INDIAN_STATES = GST_STATES.map((s) => ({ value: s.aliases[0] ?? s.code, na
   (a, b) => a.name.localeCompare(b.name),
 );
 
-const COUNTRIES: [string, string][] = [
-  ['US', 'United States'],
-  ['GB', 'United Kingdom'],
-  ['CA', 'Canada'],
-  ['AU', 'Australia'],
-  ['DE', 'Germany'],
-  ['FR', 'France'],
-  ['IN', 'India'],
-  ['JP', 'Japan'],
+/** Common destinations, offered when the store ships everywhere. */
+const COMMON_COUNTRIES = [
+  'IN',
+  'US',
+  'GB',
+  'AE',
+  'CA',
+  'AU',
+  'SG',
+  'DE',
+  'FR',
+  'JP',
+  'NP',
+  'BD',
+  'LK',
 ];
+
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+function countryName(code: string): string {
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** The countries to offer: where the store ships, with the default one first. */
+function countryOptions(shipsTo: string[] | null, first: string): [string, string][] {
+  const codes = shipsTo && shipsTo.length > 0 ? shipsTo : COMMON_COUNTRIES;
+  const list = [...new Set([first, ...codes])].filter((c) => /^[A-Z]{2}$/.test(c));
+  const [head, ...rest] = list.map((c): [string, string] => [c, countryName(c)]);
+  rest.sort((a, b) => a[1].localeCompare(b[1]));
+  return head ? [head, ...rest] : rest;
+}
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -67,16 +91,19 @@ function LockIcon() {
 
 export function CheckoutForm({
   initial,
+  initialCountry,
   idempotencyKey,
   email,
 }: {
   initial: CheckoutPreview;
+  initialCountry: string;
   idempotencyKey: string;
   email: string | null;
 }) {
   const [state, formAction] = useActionState(placeOrderAction, undefined);
   const [preview, setPreview] = useState(initial);
-  const [country, setCountry] = useState('US');
+  const [country, setCountry] = useState(initialCountry);
+  const countries = countryOptions(initial.shipsTo, initialCountry);
   const [wantsCod, setWantsCod] = useState(false);
   const [region, setRegion] = useState('');
   const [shippingRateId, setShippingRateId] = useState(initial.selectedShippingRateId ?? '');
@@ -221,7 +248,7 @@ export function CheckoutForm({
               />
             )}
             <TextField
-              label="Postal code"
+              label={country === 'IN' ? 'PIN code' : 'Postal code'}
               name="postalCode"
               autoComplete="postal-code"
               required
@@ -249,7 +276,7 @@ export function CheckoutForm({
                 }}
                 className="field"
               >
-                {COUNTRIES.map(([code, name]) => (
+                {countries.map(([code, name]) => (
                   <option key={code} value={code}>
                     {name}
                   </option>

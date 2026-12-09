@@ -18,11 +18,16 @@ export default async function CheckoutPage({
   const [cart, shop] = await Promise.all([getCart(), getShop()]);
   if (!cart || cart.lines.length === 0) redirect('/cart');
 
-  const preview = await sf<CheckoutPreview>('/checkout/preview', {
-    method: 'POST',
-    cartToken: await getCartToken(),
-    body: { country: 'US' },
-  });
+  const cartToken = await getCartToken();
+  const previewFor = (country: string) =>
+    sf<CheckoutPreview>('/checkout/preview', { method: 'POST', cartToken, body: { country } });
+  // Start on the store's own market: India for rupee stores, else the first country it ships to.
+  let country = shop?.baseCurrency === 'INR' ? 'IN' : 'US';
+  let preview = await previewFor(country);
+  if (preview.shipsTo && preview.shipsTo.length > 0 && !preview.shipsTo.includes(country)) {
+    country = preview.shipsTo[0]!;
+    preview = await previewFor(country);
+  }
 
   let email: string | null = null;
   const customerToken = await getCustomerToken();
@@ -51,7 +56,12 @@ export default async function CheckoutPage({
             : 'Payment was cancelled. Your cart is still here.'}
         </p>
       ) : null}
-      <CheckoutForm initial={preview} idempotencyKey={randomUUID()} email={email} />
+      <CheckoutForm
+        initial={preview}
+        initialCountry={country}
+        idempotencyKey={randomUUID()}
+        email={email}
+      />
       {shop && shop.policies.length > 0 ? (
         <nav
           aria-label="Store policies"
