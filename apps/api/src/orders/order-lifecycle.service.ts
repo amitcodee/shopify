@@ -718,6 +718,9 @@ export class OrderLifecycle {
         recoveryStatus: 'SKIPPED',
       },
     });
+    // The order is placed: empty the cart so the shopper does not order the same items twice
+    // while the confirmation email is on its way.
+    if (order.cartId) await tx.cart.deleteMany({ where: { id: order.cartId, storeId } });
     const store = await tx.store.findUniqueOrThrow({ where: { id: storeId } });
     const primary = await tx.domain.findFirst({
       where: { storeId, isPrimary: true, verifiedAt: { not: null } },

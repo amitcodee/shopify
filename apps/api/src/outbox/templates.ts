@@ -268,7 +268,8 @@ export function merchantNewOrderEmail(
       `<p style="margin:0 0 4px;font-size:13px;color:${MUTED}">New order · ${items} item${items === 1 ? '' : 's'}</p>${heading(`Order #${order.orderNumber} · ${escapeHtml(total)}`)}${
         who ? `<p style="margin:0;color:#374151">From ${escapeHtml(who)}</p>` : ''
       }${button('Open order in admin', adminUrl, order.brand)}${lineHtml(order)}${totalsHtml(order)}${detailsHtml(order)}`,
-      order.brand,
+      // The merchant is the support contact, so no "write to us" line in their own copy.
+      order.brand ? { ...order.brand, supportEmail: undefined } : undefined,
       `New order #${order.orderNumber} · ${total}`,
     ),
   };
