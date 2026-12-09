@@ -4,6 +4,8 @@ import { AppShell } from '@/components/app-shell';
 import { Icon } from '@/components/icons';
 import type { NavItem } from '@/components/shell-nav';
 import { Badge, buttonClass } from '@/components/ui';
+import { NotificationsBell } from '@/components/notifications-bell';
+import { loadNotifications } from '@/lib/notifications';
 import { getCurrentUser } from '@/lib/session';
 
 const ITEMS: NavItem[] = [
@@ -27,19 +29,33 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   if (user.platformRole !== 'SUPER_ADMIN' && user.platformRole !== 'SUPPORT') notFound();
   // The API refuses every platform route until staff turn on 2FA; say so instead of failing.
   const needs2fa = user.platformTwoFactorRequired === true && !user.twoFactorEnabled;
+  const notifications = needs2fa ? null : await loadNotifications('platform');
+  const badges: Record<string, number | undefined> = {
+    '/platform/stores': notifications?.counts.stores,
+    '/platform/users': notifications?.counts.users,
+    '/platform/support': notifications?.counts.tickets,
+    '/platform/orders': notifications?.counts.orders,
+    '/platform/customers': notifications?.counts.customers,
+  };
+  const nav = ITEMS.map((item) => ({ ...item, badge: badges[item.href] }));
   return (
     <AppShell
       user={user}
       homeHref="/platform"
-      nav={ITEMS}
+      nav={nav}
       permissions="all"
       navLabel="Platform"
       actions={
-        <span className="hidden sm:inline-flex">
-          <Badge tone={user.platformRole === 'SUPER_ADMIN' ? 'green' : 'blue'}>
-            {user.platformRole === 'SUPER_ADMIN' ? 'Super admin' : 'Support'}
-          </Badge>
-        </span>
+        <>
+          {needs2fa ? null : (
+            <NotificationsBell scope="platform" base="/platform" initial={notifications} />
+          )}
+          <span className="hidden sm:inline-flex">
+            <Badge tone={user.platformRole === 'SUPER_ADMIN' ? 'green' : 'blue'}>
+              {user.platformRole === 'SUPER_ADMIN' ? 'Super admin' : 'Support'}
+            </Badge>
+          </span>
+        </>
       }
     >
       {needs2fa ? <TwoFactorRequired /> : children}

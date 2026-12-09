@@ -17,6 +17,8 @@ export interface NavItem {
   group?: string;
   /** Sub-pages shown indented under the item while it is open. */
   children?: NavItem[];
+  /** A count of new items (e.g. orders since the list was last opened); hidden when 0. */
+  badge?: number;
 }
 
 /** Name of the cookie that remembers a collapsed desktop sidebar (read by the server shell). */
@@ -92,6 +94,17 @@ function NavRow({
         />
       ) : null}
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      {item.badge ? (
+        <>
+          <span
+            aria-hidden
+            className="grid h-5 min-w-5 place-items-center rounded-full bg-indigo-600 px-1.5 text-[11px] leading-none font-semibold text-white tabular-nums"
+          >
+            {item.badge > 99 ? '99+' : item.badge}
+          </span>
+          <span className="sr-only">, {item.badge} new</span>
+        </>
+      ) : null}
       {trailing}
     </Link>
   );

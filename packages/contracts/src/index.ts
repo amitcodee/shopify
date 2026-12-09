@@ -11,6 +11,7 @@ export * from './staff.js';
 export * from './stores.js';
 export * from './storefront.js';
 export * from './analytics.js';
+export * from './notifications.js';
 export * from './checkout.js';
 export * from './customers.js';
 export * from './orders.js';

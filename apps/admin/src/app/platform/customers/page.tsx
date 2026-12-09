@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import { formatMoney, type PlatformCustomerPage } from '@repo/contracts';
 import Link from 'next/link';
 import {
@@ -42,6 +43,7 @@ export default async function PlatformCustomersPage({
 
   return (
     <>
+      <MarkSeen scope="platform" list="customers" />
       <PageHeader
         title="Customers"
         description="Shoppers of every store, read-only. Each store's customers are separate: the same email in two stores is two customers."

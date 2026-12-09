@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import type { SupportStaff, SupportTicketPage } from '@repo/contracts';
 import Link from 'next/link';
 import {
@@ -61,6 +62,7 @@ export default async function PlatformSupportPage({
 
   return (
     <>
+      <MarkSeen scope={'platform'} list="tickets" />
       <PageHeader
         title="Support tickets"
         description="Questions from merchants. Highest priority first, then the longest waiting."

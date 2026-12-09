@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import { type AdminCustomer, formatMoney, type Paginated } from '@repo/contracts';
 import Link from 'next/link';
 import {
@@ -31,6 +32,7 @@ export default async function CustomersPage({
 
   return (
     <>
+      <MarkSeen scope={storeId} list="customers" />
       <PageHeader
         title="Customers"
         description="People who ordered from you or created an account on your store. Open one to see their orders, addresses and email preferences."

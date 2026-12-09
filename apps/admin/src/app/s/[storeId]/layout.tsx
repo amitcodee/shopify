@@ -5,7 +5,9 @@ import { Icon } from '@/components/icons';
 import { AppShell } from '@/components/app-shell';
 import { Alert, buttonClass, formatDateTime } from '@/components/ui';
 import { endSupportAccessAction } from '@/app/platform/actions';
+import { NotificationsBell } from '@/components/notifications-bell';
 import { api } from '@/lib/api';
+import { loadNotifications } from '@/lib/notifications';
 import { getCurrentUser, getStore } from '@/lib/session';
 import { storefrontUrlFor } from '@/lib/storefront';
 import type { NavItem } from '@/components/shell-nav';
@@ -19,10 +21,11 @@ export default async function StoreLayout({
   params: Promise<{ storeId: string }>;
 }) {
   const { storeId } = await params;
-  const [user, store, notice] = await Promise.all([
+  const [user, store, notice, notifications] = await Promise.all([
     getCurrentUser(),
     getStore(storeId),
     api<{ adminNotice: string; supportEmail: string }>('/auth/platform-notice'),
+    loadNotifications(storeId),
   ]);
   const base = `/s/${store.id}`;
   const storefrontUrl = storefrontUrlFor(store.subdomain);
@@ -32,6 +35,7 @@ export default async function StoreLayout({
       label: 'Orders',
       icon: 'orders',
       href: `${base}/orders`,
+      badge: notifications?.counts.orders,
       permission: 'orders:read',
       children: [
         { label: 'All orders', href: `${base}/orders` },
@@ -58,6 +62,7 @@ export default async function StoreLayout({
       label: 'Customers',
       icon: 'customers',
       href: `${base}/customers`,
+      badge: notifications?.counts.customers,
       permission: 'customers:read',
       children: [
         { label: 'All customers', href: `${base}/customers` },
@@ -242,7 +247,12 @@ export default async function StoreLayout({
         nav={items}
         permissions={store.permissions}
         navLabel="Store"
-        actions={<CommandPaletteButton />}
+        actions={
+          <>
+            <NotificationsBell scope={store.id} base={base} initial={notifications} />
+            <CommandPaletteButton />
+          </>
+        }
         sidebarTop={switcher}
         sidebarFooter={
           <a

@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import { formatMoney, type OrderListItem, type Paginated } from '@repo/contracts';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
@@ -45,6 +46,7 @@ export default async function OrdersPage({
 
   return (
     <>
+      <MarkSeen scope={storeId} list="orders" />
       <PageHeader
         title="Orders"
         description="Every order placed in your store. Open one to mark it shipped, refund it or print a packing slip."

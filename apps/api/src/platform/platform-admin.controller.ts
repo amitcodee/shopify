@@ -20,6 +20,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   paginationQuerySchema,
   planInputSchema,
+  platformNotificationsQuerySchema,
   platformPaymentQuerySchema,
   type PlatformSettings,
   platformSettingsSchema,
@@ -88,6 +89,15 @@ export class PlatformAdminController {
   @Get('overview')
   overview() {
     return this.platform.overview();
+  }
+
+  /** New stores, users and support tickets since the admin last opened those lists. */
+  @Get('notifications')
+  notifications(
+    @Query(new ZodPipe(platformNotificationsQuerySchema))
+    query: z.output<typeof platformNotificationsQuerySchema>,
+  ) {
+    return this.platform.notifications(query);
   }
 
   @Get('system')

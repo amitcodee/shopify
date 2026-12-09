@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import { formatMoney, type PlatformOrderPage } from '@repo/contracts';
 import Link from 'next/link';
 import {
@@ -48,6 +49,7 @@ export default async function PlatformOrdersPage({
 
   return (
     <>
+      <MarkSeen scope="platform" list="orders" />
       <PageHeader
         title="Orders"
         description="Orders across every store, read-only. Checkouts still waiting for payment are hidden unless you pick that status."

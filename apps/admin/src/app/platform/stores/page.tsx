@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import type {
   CurrentUser,
   Paginated,
@@ -278,6 +279,7 @@ export default async function PlatformStoresPage({
 
   return (
     <>
+      <MarkSeen scope={'platform'} list="stores" />
       <PageHeader
         title="Store management"
         actions={

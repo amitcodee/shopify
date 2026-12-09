@@ -24,7 +24,13 @@ import type {
   platformStoreQuerySchema,
   setStorePlanInputSchema,
 } from '@repo/contracts';
-import { onboardingAnswersSchema } from '@repo/contracts';
+import {
+  type AdminNotification,
+  formatMoney,
+  NOTIFICATION_WINDOW_MS,
+  type Notifications,
+  onboardingAnswersSchema,
+} from '@repo/contracts';
 import { Prisma, type PrismaClient } from '@repo/db';
 import type { z } from 'zod';
 import type { AuthUser, RequestMeta } from '../common/request.js';
@@ -129,6 +135,137 @@ export class PlatformAdminService {
         ipAddress: meta.ipAddress,
       },
     });
+  }
+
+  /** New stores, users and support tickets since the admin last opened each list. */
+  async notifications(query: {
+    orders?: string;
+    customers?: string;
+    stores?: string;
+    users?: string;
+    tickets?: string;
+  }): Promise<Notifications> {
+    const window = new Date(Date.now() - NOTIFICATION_WINDOW_MS);
+    const since = (iso?: string) => {
+      const at = iso ? new Date(iso) : window;
+      return at > window ? at : window;
+    };
+    const recentWhere = { createdAt: { gt: window } };
+    const take = 10;
+    const placed = { status: { not: 'PENDING_PAYMENT' as const } };
+    const [
+      orders,
+      customers,
+      stores,
+      users,
+      tickets,
+      recentOrders,
+      recentCustomers,
+      recentStores,
+      recentUsers,
+      recentTickets,
+    ] = await Promise.all([
+      this.db.order.count({ where: { ...placed, createdAt: { gt: since(query.orders) } } }),
+      this.db.customer.count({ where: { createdAt: { gt: since(query.customers) } } }),
+      this.db.store.count({ where: { createdAt: { gt: since(query.stores) } } }),
+      this.db.user.count({ where: { createdAt: { gt: since(query.users) } } }),
+      this.db.supportTicket.count({ where: { createdAt: { gt: since(query.tickets) } } }),
+      this.db.order.findMany({
+        where: { ...placed, ...recentWhere },
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: {
+          id: true,
+          number: true,
+          total: true,
+          currency: true,
+          storeId: true,
+          createdAt: true,
+          store: { select: { name: true } },
+        },
+      }),
+      this.db.customer.findMany({
+        where: recentWhere,
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          storeId: true,
+          createdAt: true,
+          store: { select: { name: true } },
+        },
+      }),
+      this.db.store.findMany({
+        where: recentWhere,
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: { id: true, name: true, subdomain: true, createdAt: true },
+      }),
+      this.db.user.findMany({
+        where: recentWhere,
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: { id: true, name: true, email: true, createdAt: true },
+      }),
+      this.db.supportTicket.findMany({
+        where: recentWhere,
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: {
+          id: true,
+          number: true,
+          subject: true,
+          storeId: true,
+          createdAt: true,
+          store: { select: { name: true } },
+        },
+      }),
+    ]);
+    const recent: AdminNotification[] = [
+      ...recentOrders.map((o) => ({
+        kind: 'order' as const,
+        id: o.id,
+        title: `New order #${o.number} · ${o.store.name}`,
+        detail: formatMoney(o.total, o.currency, 'en-IN'),
+        storeId: o.storeId,
+        at: o.createdAt.toISOString(),
+      })),
+      ...recentCustomers.map((c) => ({
+        kind: 'customer' as const,
+        id: c.id,
+        title: `New customer: ${c.name || c.email}`,
+        detail: `${c.email} · ${c.store.name}`,
+        storeId: c.storeId,
+        at: c.createdAt.toISOString(),
+      })),
+      ...recentStores.map((st) => ({
+        kind: 'store' as const,
+        id: st.id,
+        title: `New store: ${st.name}`,
+        detail: st.subdomain,
+        at: st.createdAt.toISOString(),
+      })),
+      ...recentUsers.map((u) => ({
+        kind: 'user' as const,
+        id: u.id,
+        title: `New user: ${u.name}`,
+        detail: u.email,
+        at: u.createdAt.toISOString(),
+      })),
+      ...recentTickets.map((t) => ({
+        kind: 'ticket' as const,
+        id: t.id,
+        title: `Support ticket #${t.number}: ${t.subject}`,
+        detail: t.store.name,
+        storeId: t.storeId,
+        at: t.createdAt.toISOString(),
+      })),
+    ]
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, take);
+    return { counts: { orders, customers, stores, users, tickets }, recent };
   }
 
   async overview(): Promise<PlatformOverview> {

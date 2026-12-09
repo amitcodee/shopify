@@ -1,3 +1,4 @@
+import { MarkSeen } from '@/components/notifications-bell';
 import type { Paginated, PlatformUser } from '@repo/contracts';
 import Link from 'next/link';
 import {
@@ -29,6 +30,7 @@ export default async function PlatformUsersPage({
 
   return (
     <>
+      <MarkSeen scope={'platform'} list="users" />
       <PageHeader title="Users" />
       <form action="/platform/users" className="mb-4">
         <label htmlFor="user-search" className="sr-only">
