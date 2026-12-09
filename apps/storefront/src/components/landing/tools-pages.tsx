@@ -76,8 +76,9 @@ export function ToolsHub() {
             <Eyebrow>Free tools</Eyebrow>
             <h1 className={`mt-5 text-mk-fg ${display}`}>Free tools for online sellers</h1>
             <p className={`mt-6 text-mk-muted ${lead}`}>
-              GST, profit margin, courier weight and discount calculators, plus return, shipping and
-              privacy policy generators. Free, no sign-up, and nothing you type is sent anywhere.
+              GST, profit margin, courier weight and discount calculators, a GST invoice maker, a
+              UPI QR code generator, and return, shipping and privacy policy generators. Free, no
+              sign-up, and nothing you type is sent anywhere.
             </p>
           </div>
         </div>

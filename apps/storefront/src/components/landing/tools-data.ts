@@ -11,7 +11,9 @@ export type ToolSlug =
   | 'discount-calculator'
   | 'return-policy-generator'
   | 'shipping-policy-generator'
-  | 'privacy-policy-generator';
+  | 'privacy-policy-generator'
+  | 'gst-invoice-generator'
+  | 'upi-qr-code-generator';
 
 export interface Tool {
   slug: ToolSlug;
@@ -220,6 +222,130 @@ export const TOOLS: Tool[] = [
       { label: 'Run a discount in your store', href: '/guides/run-a-discount' },
       { label: 'What is a discount code?', href: '/glossary/discount-code' },
       { label: 'Profit margin calculator', href: '/tools/profit-margin-calculator' },
+    ],
+  },
+  {
+    slug: 'gst-invoice-generator',
+    name: 'GST invoice generator',
+    heading: 'Free GST invoice generator',
+    seoTitle: 'Free GST Invoice Generator: Make a GST Bill Online (PDF)',
+    description:
+      'Make a GST tax invoice online in India: GSTIN check, HSN codes, CGST/SGST or IGST worked out, amount in words. Print or save as PDF. Free, no sign-up.',
+    answer:
+      'Enter your business and GSTIN, the customer, the place of supply and the items with HSN codes and GST rates. The invoice works out the taxable value, CGST and SGST for a sale within your state or IGST for another state, the HSN summary and the total in words, and you can print it or save it as a PDF.',
+    sections: {
+      method: 'What a GST invoice must show',
+      example: 'When this invoice is not enough',
+    },
+    formula: [
+      { label: 'Supplier', value: 'Your name, address and GSTIN.' },
+      {
+        label: 'Invoice number and date',
+        value:
+          'A unique number in sequence for the financial year, up to 16 characters (letters, digits, - and /).',
+      },
+      {
+        label: 'Customer',
+        value:
+          'Name, address and GSTIN if registered. For unregistered buyers, name and address are needed when the invoice is ₹50,000 or more.',
+      },
+      {
+        label: 'Place of supply',
+        value: 'The state of delivery. Same state as yours: CGST + SGST. Another state: IGST.',
+      },
+      {
+        label: 'Items',
+        value: 'Description, HSN or SAC code, quantity, taxable value, GST rate and tax amount.',
+      },
+      {
+        label: 'HSN digits',
+        value:
+          '4 digits on B2B invoices if your turnover is up to ₹5 crore; 6 digits on all invoices above ₹5 crore.',
+      },
+      { label: 'Signature', value: 'Signed or digitally signed by you or an authorised person.' },
+    ],
+    example:
+      'Businesses with aggregate turnover above ₹5 crore must issue e-invoices for B2B sales: the invoice is reported to the Invoice Registration Portal and gets an IRN and QR code, which this tool does not do. Composition dealers issue a bill of supply, not a tax invoice. For everyone else, this invoice has the fields a GST tax invoice needs.',
+    steps: [
+      'Enter your business name, GSTIN (your state is read from it) and address.',
+      'Add the customer, their GSTIN for B2B sales, and the delivery state.',
+      'Add each item with its HSN code, quantity, price and GST rate.',
+      'Check the preview and click Print / Save as PDF.',
+    ],
+    faqs: [
+      {
+        q: 'When do I charge IGST instead of CGST and SGST?',
+        a: 'When the place of supply (usually the delivery state) is different from your state, charge IGST. Within your own state, split the same rate into CGST and SGST.',
+      },
+      {
+        q: 'Is a GST invoice valid without a signature?',
+        a: 'A tax invoice should be signed or digitally signed by the supplier or an authorised person. Sign the printed copy, or add a digital signature to the PDF.',
+      },
+      {
+        q: 'Can I make invoices automatically for every order?',
+        a: 'Yes, an online store can. Make E Shop issues a numbered GST invoice for each order with the right CGST, SGST or IGST and prepares GSTR-1 data for your accountant.',
+      },
+      {
+        q: 'Is my data saved?',
+        a: 'No. The invoice is built in your browser and nothing you type is sent anywhere. Save the PDF to keep a copy.',
+      },
+    ],
+    links: [
+      { label: 'GST invoicing for online stores', href: '/blog/gst-invoicing-ecommerce-guide' },
+      { label: 'What is an HSN code?', href: '/glossary/hsn-code' },
+      { label: 'GST calculator', href: '/tools/gst-calculator' },
+    ],
+  },
+  {
+    slug: 'upi-qr-code-generator',
+    name: 'UPI QR code generator',
+    heading: 'UPI QR code generator',
+    seoTitle: 'Free UPI QR Code Generator (with Amount) for Your Shop',
+    description:
+      'Create a UPI QR code from your UPI ID, with an optional fixed amount and note. Works with Google Pay, PhonePe, Paytm and BHIM. Download as PNG or SVG.',
+    answer:
+      'Type your UPI ID and the name customers should see, and optionally an amount and a note such as an order number. You get a QR code any UPI app can scan to pay you, to download as a PNG for WhatsApp or as an SVG to print on a counter stand or invoice.',
+    sections: { method: 'What is inside the QR code', example: 'Good to know' },
+    formula: [
+      { label: 'UPI link', value: 'upi://pay?pa=<UPI ID>&pn=<name>&am=<amount>&cu=INR&tn=<note>' },
+      { label: 'pa', value: 'Your UPI ID (payee address), e.g. asha@okhdfcbank.' },
+      { label: 'pn', value: 'The name shown to the payer before they pay.' },
+      {
+        label: 'am',
+        value: 'A fixed amount in rupees. Leave it out to let the payer type the amount.',
+      },
+      { label: 'tn', value: 'A note, such as an order or invoice number.' },
+    ],
+    example:
+      'Anyone can make a QR code that points to any UPI ID, so payers should always check the name their UPI app shows before paying, and you should test your code with a small payment before printing it. If you take many payments, a business or merchant UPI account from your bank or payment app gives you settlement reports and fewer limits than a personal account.',
+    steps: [
+      'Enter your UPI ID and the name you want payers to see.',
+      'Add an amount for a fixed payment (an order or invoice), or leave it blank for a counter QR.',
+      'Scan the code with your own phone and check the name.',
+      'Download it as PNG to share, or SVG to print.',
+    ],
+    faqs: [
+      {
+        q: 'Which apps can scan this QR code?',
+        a: 'Any UPI app, including Google Pay, PhonePe, Paytm, BHIM and bank apps, because it uses the standard UPI payment link.',
+      },
+      {
+        q: 'Is a UPI QR code free?',
+        a: 'Making the QR code is free. UPI payments from a bank account to a merchant are generally free for the payer; check your bank’s or app’s terms for your account type.',
+      },
+      {
+        q: 'How do I know a customer has paid?',
+        a: 'Check the payment in your UPI app or bank statement before handing over goods. A screenshot from the payer is not proof of payment.',
+      },
+      {
+        q: 'Can my online store take UPI automatically?',
+        a: 'Yes. Connect a payment gateway such as Razorpay, PayU or Cashfree to your store and UPI payments are confirmed against each order automatically.',
+      },
+    ],
+    links: [
+      { label: 'What is UPI?', href: '/glossary/upi' },
+      { label: 'Set up payments in your store', href: '/guides/set-up-payments' },
+      { label: 'GST invoice generator', href: '/tools/gst-invoice-generator' },
     ],
   },
   {

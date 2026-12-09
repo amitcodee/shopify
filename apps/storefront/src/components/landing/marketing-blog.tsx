@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- marketing routes use full page loads in the root-host router. */
+import { articleToolLinks } from './article-tools';
 import type { ReactNode } from 'react';
 import { BRAND } from '@repo/contracts';
 import {
@@ -154,6 +155,7 @@ export function MarketingBlogIndex() {
 }
 
 export function MarketingBlogArticle({ article }: { article: MarketingArticle }) {
+  const toolLinks = articleToolLinks(article);
   const diagram = ARTICLE_DIAGRAMS[article.slug];
   const origin = siteUrl();
   const path = `/blog/${article.slug}`;
@@ -367,6 +369,40 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                     </details>
                   ))}
                 </div>
+              </section>
+            ) : null}
+
+            {toolLinks.tools.length || toolLinks.templates ? (
+              <section
+                aria-labelledby="free-tools"
+                className="mt-14 rounded-2xl bg-mk-subtle p-6 ring-1 ring-mk-line sm:p-8"
+              >
+                <h2 id="free-tools" className="text-lg font-semibold text-mk-fg">
+                  {toolLinks.tools.length ? 'Free tools for this' : 'Store designs for this'}
+                </h2>
+                <ul className="mt-4 space-y-4">
+                  {toolLinks.tools.map((tool) => (
+                    <li key={tool.href}>
+                      <a href={tool.href} className="font-semibold text-mk-accent hover:underline">
+                        {tool.label} →
+                      </a>
+                      <p className="mt-1 text-sm leading-6 text-mk-muted">{tool.description}</p>
+                    </li>
+                  ))}
+                  {toolLinks.templates ? (
+                    <li>
+                      <a
+                        href={toolLinks.templates.href}
+                        className="font-semibold text-mk-accent hover:underline"
+                      >
+                        {toolLinks.templates.label} →
+                      </a>
+                      <p className="mt-1 text-sm leading-6 text-mk-muted">
+                        Free and premium designs made for this kind of store. Preview any of them.
+                      </p>
+                    </li>
+                  ) : null}
+                </ul>
               </section>
             ) : null}
 

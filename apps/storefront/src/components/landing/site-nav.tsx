@@ -139,7 +139,7 @@ function resourceCards(links: MarketingLinks): NavCard[] {
     },
     {
       title: 'Free tools',
-      body: 'GST and margin calculators, and return, shipping and privacy policy generators.',
+      body: 'GST calculator and invoice maker, UPI QR codes and store policy generators.',
       href: '/tools',
       icon: 'file',
     },

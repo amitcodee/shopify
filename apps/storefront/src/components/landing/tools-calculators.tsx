@@ -1,6 +1,8 @@
 'use client';
 
 import { type ReactNode, useId, useState } from 'react';
+import { GstInvoiceGenerator } from './invoice-generator';
+import { UpiQrGenerator } from './upi-qr-generator';
 import {
   PrivacyPolicyGenerator,
   ReturnPolicyGenerator,
@@ -447,6 +449,8 @@ const CALCULATORS: Record<ToolSlug, () => ReactNode> = {
   'return-policy-generator': ReturnPolicyGenerator,
   'shipping-policy-generator': ShippingPolicyGenerator,
   'privacy-policy-generator': PrivacyPolicyGenerator,
+  'gst-invoice-generator': GstInvoiceGenerator,
+  'upi-qr-code-generator': UpiQrGenerator,
 };
 
 /** The interactive calculator for a tool page. */

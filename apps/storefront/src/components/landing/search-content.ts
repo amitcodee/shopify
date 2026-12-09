@@ -85,7 +85,7 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
   '/tools': {
     title: 'Free Tools for Online Sellers: GST Calculator & Policy Generators',
     description:
-      'Free tools for Indian online sellers: GST, profit margin, courier weight and discount calculators, plus return, shipping and privacy policy generators.',
+      'Free tools for Indian sellers: GST calculator and invoice generator, UPI QR codes, margin and courier weight calculators, and store policy generators.',
     label: 'Free tools',
     type: 'CollectionPage',
   },

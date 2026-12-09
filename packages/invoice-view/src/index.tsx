@@ -51,9 +51,11 @@ export function TaxInvoiceDocument({ invoice }: { invoice: OrderInvoice }) {
             <span className="font-mono font-semibold">{invoice.number}</span>
           </Meta>
           <Meta label="Invoice date">{date(invoice.issuedAt)}</Meta>
-          <Meta label="Order">
-            #{d.orderNumber} · {date(d.orderDate)}
-          </Meta>
+          {d.orderNumber > 0 ? (
+            <Meta label="Order">
+              #{d.orderNumber} · {date(d.orderDate)}
+            </Meta>
+          ) : null}
           <Meta label="Place of supply">
             {d.placeOfSupply.name}
             {d.placeOfSupply.code ? ` (${d.placeOfSupply.code})` : ''}
