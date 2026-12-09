@@ -19,9 +19,19 @@ RUN pnpm turbo run build \
  && pnpm --filter @repo/api --prod deploy --legacy /out/api
 
 # Applies database migrations (run once per release, before starting new app versions).
-FROM build AS migrate
-WORKDIR /repo/packages/db
-CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+# Only the Prisma CLI, its config and the migrations: ~300 MB instead of the ~3.8 GB build
+# stage, which every deploy left on the server's disk. The CLI version comes from
+# packages/db/package.json so it always matches the client the apps use.
+FROM node:24-bookworm-slim AS migrate
+WORKDIR /db
+COPY packages/db/package.json /tmp/db-package.json
+RUN echo '{"private":true,"type":"module"}' > package.json \
+ && npm install --no-audit --no-fund --loglevel=error \
+      "prisma@$(node -p "require('/tmp/db-package.json').devDependencies.prisma")" \
+ && npm cache clean --force && rm /tmp/db-package.json
+COPY packages/db/prisma.config.ts ./
+COPY packages/db/prisma ./prisma
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 FROM node:24-bookworm-slim AS api
 ENV NODE_ENV=production
