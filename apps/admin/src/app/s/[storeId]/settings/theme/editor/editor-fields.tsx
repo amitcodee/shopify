@@ -1,10 +1,21 @@
 'use client';
 
-import type { Theme, ThemeSettings } from '@repo/contracts';
+import {
+  isPaidHeroLayout,
+  RETIRED_STYLES,
+  THEME_STYLES,
+  type Theme,
+  type ThemeSettings,
+} from '@repo/contracts';
 import { useParams } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
+import { createContext, useContext, useId, useRef, useState } from 'react';
 import { uploadThemeAssetAction } from './actions';
-import { COLUMNS, type EditorField, PRESETS } from './editor-schema';
+import { COLUMNS, type EditorField } from './editor-schema';
+
+/** Paid design styles this store may use (bought, in its plan, or already live). */
+export const OwnedStylesContext = createContext<ReadonlySet<string>>(new Set());
+
+const styleLabel = (id: string) => THEME_STYLES.find((s) => s.id === id)?.label ?? id;
 
 const control =
   'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs ' +
@@ -122,25 +133,8 @@ export function FieldControl({
     </label>
   );
 
-  if (field.type === 'preset') {
-    return (
-      <div>
-        {label}
-        <select
-          id={id}
-          className={control}
-          value={theme.preset}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...theme, preset: e.target.value as Theme['preset'] })}
-        >
-          {PRESETS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </div>
-    );
+  if (field.type === 'heroLayout') {
+    return <HeroLayoutSelect id={id} label={label} theme={theme} set={set} disabled={disabled} />;
   }
 
   if (field.type === 'columns') {
@@ -330,6 +324,85 @@ export function ImageField({
       ) : help ? (
         <p className="mt-1.5 text-xs text-slate-500">{help}</p>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Hero layout: any design style's hero over the current template. Free layouts can be picked
+ * straight away; paid ones are listed (so merchants know they exist) but need buying in Themes.
+ */
+function HeroLayoutSelect({
+  id,
+  label,
+  theme,
+  set,
+  disabled,
+}: {
+  id: string;
+  label: React.ReactNode;
+  theme: Theme;
+  set: <K extends keyof ThemeSettings>(key: K, value: ThemeSettings[K]) => void;
+  disabled: boolean;
+}) {
+  const owned = useContext(OwnedStylesContext);
+  const s = theme.settings;
+  const templateStyle = s.template.split('-').pop() ?? '';
+  const candidates = THEME_STYLES.map((style) => style.id).filter(
+    (styleId) => styleId !== templateStyle,
+  );
+  const usable = (styleId: string) => !isPaidHeroLayout(s.template, styleId) || owned.has(styleId);
+  const classic = candidates.filter(
+    (styleId) => (RETIRED_STYLES as readonly string[]).includes(styleId) && usable(styleId),
+  );
+  const yours = candidates.filter(
+    (styleId) => !(RETIRED_STYLES as readonly string[]).includes(styleId) && usable(styleId),
+  );
+  const locked = candidates.filter(
+    (styleId) => !(RETIRED_STYLES as readonly string[]).includes(styleId) && !usable(styleId),
+  );
+  return (
+    <div>
+      {label}
+      <select
+        id={id}
+        className={control}
+        value={s.heroLayout}
+        disabled={disabled}
+        onChange={(e) => set('heroLayout', e.target.value)}
+      >
+        <option value="">
+          Template default{templateStyle ? ` (${styleLabel(templateStyle)})` : ''}
+        </option>
+        {yours.length > 0 ? (
+          <optgroup label="Your designs">
+            {yours.map((styleId) => (
+              <option key={styleId} value={styleId}>
+                {styleLabel(styleId)}
+              </option>
+            ))}
+          </optgroup>
+        ) : null}
+        <optgroup label="Free layouts">
+          {classic.map((styleId) => (
+            <option key={styleId} value={styleId}>
+              {styleLabel(styleId)}
+            </option>
+          ))}
+        </optgroup>
+        {locked.length > 0 ? (
+          <optgroup label="Paid designs (buy in Themes to use)">
+            {locked.map((styleId) => (
+              <option key={styleId} value={styleId} disabled>
+                {styleLabel(styleId)}
+              </option>
+            ))}
+          </optgroup>
+        ) : null}
+      </select>
+      <p className="mt-1 text-xs text-slate-500">
+        Changes only the top banner&apos;s arrangement. Colours and fonts stay with your template.
+      </p>
     </div>
   );
 }

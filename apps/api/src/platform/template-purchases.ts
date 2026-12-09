@@ -19,6 +19,7 @@ import {
   PREMIUM_STYLES,
   type PremiumStyleId,
   type PremiumTemplate,
+  heroLayoutTemplateRef,
   premiumStyleOf,
   type PurchaseTemplateResult,
   purchaseTemplateInputSchema,
@@ -147,6 +148,18 @@ export class TemplatePurchasesService {
       select: { id: true },
     });
     if (!paid) throw new TemplateNotOwnedException(styleById(styleId)?.label ?? styleId);
+  }
+
+  /** Checks the template and, when one is picked, the hero layout's style (both may be paid). */
+  async assertCanUse(
+    storeId: string,
+    settings: { template: string; heroLayout: string },
+  ): Promise<void> {
+    await this.assertCanApply(storeId, settings.template);
+    const heroRef = heroLayoutTemplateRef(settings);
+    if (heroRef && premiumStyleOf(heroRef) !== premiumStyleOf(settings.template)) {
+      await this.assertCanApply(storeId, heroRef);
+    }
   }
 
   async start(

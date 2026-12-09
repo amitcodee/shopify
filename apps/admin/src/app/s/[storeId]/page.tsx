@@ -14,6 +14,7 @@ import {
   type PaymentsOverview,
   type ProductListItem,
   type StaffList,
+  type StorefrontAccess,
   type StoreOverview as StoreCard,
   type Theme,
 } from '@repo/contracts';
@@ -134,6 +135,7 @@ export default async function StoreOverview({
     customers,
     staff,
     overview,
+    access,
   ] = await Promise.all([
     can('analytics:read')
       ? api<Analytics>(`/admin/stores/${storeId}/analytics`, { query: { days } })
@@ -174,6 +176,9 @@ export default async function StoreOverview({
       : null,
     can('settings:read') ? api<StaffList>(`/admin/stores/${storeId}/staff`) : null,
     can('settings:read') ? api<StoreCard[]>('/admin/stores/overview') : null,
+    can('settings:read')
+      ? api<StorefrontAccess>(`/admin/stores/${storeId}/storefront-access`).catch(() => null)
+      : null,
   ]);
   const live = theme ? parseTheme(theme.preset, theme.settings) : null;
   const template = live ? findThemeTemplate(live.settings.template) : undefined;
@@ -317,6 +322,19 @@ export default async function StoreOverview({
       />
 
       <div className="space-y-4">
+        {access?.enabled ? (
+          <Alert tone="warning">
+            <strong>Your store is password protected.</strong> Shoppers see a password page and
+            cannot place orders.{' '}
+            <Link
+              href={`${base}/online-store/password`}
+              className="font-semibold underline underline-offset-2"
+            >
+              Open your store
+            </Link>{' '}
+            when you are ready to launch.
+          </Alert>
+        ) : null}
         {analytics && tests > 0 ? (
           <Alert tone="info">
             {tests === analytics.orderCount

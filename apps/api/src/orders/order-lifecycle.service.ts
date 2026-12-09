@@ -8,7 +8,9 @@ import { type BundleSnapshot, parseBundleSnapshot } from './line-extras.js';
 import { GiftCardLedger } from '../gift-cards/gift-card-ledger.js';
 import { WebhookEmitter } from '../webhooks/webhooks.service.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { formatMoney, parseLineProperties } from '@repo/contracts';
+import { addressSchema, formatMoney, parseLineProperties, parseTheme } from '@repo/contracts';
+import { MediaUrls } from '../storage/storage.module.js';
+import type { EmailBrand } from '../outbox/templates.js';
 import {
   codConfirmationEmail,
   disputeEmail,
@@ -22,6 +24,16 @@ import { StoreUrls } from './store-urls.js';
 import { TaxInvoiceIssuer } from './tax-invoices.js';
 
 type OrderWithLines = Prisma.OrderGetPayload<{ include: { lines: true } }>;
+
+const COUNTRY_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
+/** "IN" -> "India" for addresses in emails (the code itself when unknown). */
+function countryName(code: string): string {
+  try {
+    return COUNTRY_NAMES.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 export interface PaidOutcome {
   amount: number;
@@ -68,6 +80,7 @@ export class OrderLifecycle {
     private readonly webhooks: WebhookEmitter,
     @Inject(PLATFORM_DB) private readonly platformDb: PrismaClient,
     private readonly invoices: TaxInvoiceIssuer,
+    private readonly media: MediaUrls,
   ) {}
 
   /**
@@ -707,7 +720,10 @@ export class OrderLifecycle {
       tx,
       storeId,
       codConfirmationEmail(order.email, {
-        ...this.emailData(store.name, order),
+        ...(await this.withLineImages(tx, order, {
+          ...this.emailData(store.name, order),
+          brand: this.emailBrand(store, origin),
+        })),
         confirmUrl: `${origin}/orders/confirm/${this.urls.codConfirmationToken(order.id)}`,
         hours: COD_CONFIRMATION_HOURS,
       }),
@@ -920,6 +936,8 @@ export class OrderLifecycle {
   }
 
   emailData(storeName: string, order: OrderWithLines, statusUrl?: string): OrderEmailData {
+    const address = addressSchema.safeParse(order.shippingAddress);
+    const a = address.success ? address.data : null;
     return {
       storeName,
       orderNumber: order.number,
@@ -933,6 +951,81 @@ export class OrderLifecycle {
         properties: parseLineProperties(l.properties),
       })),
       statusUrl,
+      subtotal: order.subtotal,
+      discountTotal: order.discountTotal,
+      discountCode: order.discountCode,
+      shippingTotal: order.lines.some((l) => l.requiresShipping) ? order.shippingTotal : undefined,
+      shippingMethod: order.shippingMethod,
+      taxTotal: order.taxTotal,
+      taxesIncluded: order.taxesIncluded,
+      giftCardAmount: order.giftCardAmount,
+      shippingAddress: a
+        ? [
+            a.name,
+            a.line1,
+            a.line2,
+            [a.city, a.region, a.postalCode].filter(Boolean).join(', '),
+            countryName(a.country),
+            a.phone ? `Phone: ${a.phone}` : undefined,
+          ].filter((x): x is string => Boolean(x))
+        : undefined,
+      paymentLabel:
+        order.paymentProvider === CASH_ON_DELIVERY
+          ? 'Cash on delivery'
+          : order.total === 0
+            ? 'No payment needed'
+            : 'Paid online',
+      customerName: a?.name,
+      customerEmail: order.email,
+      placedAt: order.createdAt,
+    };
+  }
+
+  /** Store logo, colour and links for emails. */
+  emailBrand(
+    store: { themePreset: string; themeSettings: unknown; contactEmail: string },
+    storeUrl: string,
+  ): EmailBrand {
+    const { settings } = parseTheme(store.themePreset, store.themeSettings);
+    return {
+      color: settings.brandColor,
+      logoUrl: settings.logoUrl || undefined,
+      storeUrl,
+      supportEmail: store.contactEmail,
+    };
+  }
+
+  /** Adds a small photo per line (the product's first image) to email data. */
+  async withLineImages(
+    tx: TenantTx,
+    order: OrderWithLines,
+    data: OrderEmailData,
+  ): Promise<OrderEmailData> {
+    const productIds = [
+      ...new Set(order.lines.map((l) => l.productId).filter((id): id is string => !!id)),
+    ];
+    if (productIds.length === 0) return data;
+    const images = await tx.productImage.findMany({
+      where: { productId: { in: productIds } },
+      orderBy: [{ productId: 'asc' }, { position: 'asc' }],
+      select: { productId: true, storageKey: true, renditionWidths: true },
+    });
+    const first = new Map<string, string>();
+    for (const img of images) {
+      if (first.has(img.productId)) continue;
+      // The smallest stored rendition that still looks sharp at 56 px on retina screens.
+      const width = [...img.renditionWidths].sort((x, y) => x - y).find((w) => w >= 112);
+      const key = width
+        ? `${img.storageKey.replace(/\.webp$/, '')}_w${width}.webp`
+        : img.storageKey;
+      first.set(img.productId, this.media.url(key));
+    }
+    return {
+      ...data,
+      lines: data.lines.map((line, i) => {
+        const productId = order.lines[i]?.productId;
+        return { ...line, imageUrl: productId ? (first.get(productId) ?? null) : null };
+      }),
     };
   }
 
@@ -945,8 +1038,12 @@ export class OrderLifecycle {
     const primary = await tx.domain.findFirst({
       where: { storeId, isPrimary: true, verifiedAt: { not: null } },
     });
-    const statusUrl = `${this.urls.storefrontOrigin(store.subdomain, primary?.hostname)}/orders/${this.urls.orderAccessToken(order.id)}`;
-    const data = this.emailData(store.name, order, statusUrl);
+    const origin = this.urls.storefrontOrigin(store.subdomain, primary?.hostname);
+    const statusUrl = `${origin}/orders/${this.urls.orderAccessToken(order.id)}`;
+    const data = await this.withLineImages(tx, order, {
+      ...this.emailData(store.name, order, statusUrl),
+      brand: this.emailBrand(store, origin),
+    });
     await this.outbox.enqueueEmail(tx, storeId, orderConfirmationEmail(order.email, data));
     await this.outbox.enqueueEmail(
       tx,

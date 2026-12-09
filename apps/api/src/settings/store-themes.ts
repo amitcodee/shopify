@@ -254,7 +254,7 @@ export class StoreThemesService {
   async publish(storeId: string, themeId: string, actor: AuthUser, meta: RequestMeta) {
     const row = await this.tenantDb.run(storeId, (tx) => this.find(tx, storeId, themeId));
     const theme = parseTheme(row.preset, row.settings);
-    await this.templates.assertCanApply(storeId, theme.settings.template);
+    await this.templates.assertCanUse(storeId, theme.settings);
     await this.tenantDb.run(storeId, async (tx) => {
       await tx.store.update({
         where: { id: storeId },

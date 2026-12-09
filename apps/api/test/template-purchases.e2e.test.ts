@@ -24,6 +24,31 @@ describe('Premium templates: development provider', () => {
     await ctx?.close();
   });
 
+  it('gates paid hero layouts like templates; free layouts always apply', async () => {
+    const m = await merchantWithStore(ctx);
+    const admin = `/api/v1/admin/stores/${m.store.id}`;
+    const base = themeFor('fashion-slideshow');
+    const withHero = (heroLayout: string) => ({
+      ...base,
+      settings: { ...base.settings, heroLayout },
+    });
+    // Retired styles (classic, split …) are free hero layouts; the template's own style too.
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(withHero('classic')).expect(200);
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(withHero('slideshow')).expect(200);
+    // A paid style's hero needs buying, on the live theme and on publishing a draft.
+    const refused = await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send(withHero('atelier'))
+      .expect(402);
+    expect(refused.body.code).toBe('template_not_owned');
+    await ctx.http().put(`${admin}/theme/draft`).set(m.auth).send(withHero('atelier')).expect(200);
+    await ctx.http().post(`${admin}/theme/draft/publish`).set(m.auth).expect(402);
+    // Garbage is rejected by the schema.
+    await ctx.http().put(`${admin}/theme`).set(m.auth).send(withHero('Bad-Id!')).expect(400);
+  });
+
   it('blocks applying a premium template until it is bought, then allows it', async () => {
     const m = await merchantWithStore(ctx);
     const admin = `/api/v1/admin/stores/${m.store.id}`;

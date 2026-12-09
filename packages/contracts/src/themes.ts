@@ -2303,6 +2303,39 @@ export function premiumStyleOf(templateId: string): PremiumStyleId | null {
   return style ? style.id : null;
 }
 
+/** Industry part of a `settings.template` value (e.g. "fashion" for "fashion-glow"). */
+function templateIndustry(template: string): string {
+  const cut = template.lastIndexOf('-');
+  return cut > 0 ? template.slice(0, cut) : '';
+}
+
+/** The design style whose hero the storefront shows: the picked hero layout, else the template's. */
+export function heroStyleOf(settings: Pick<ThemeSettings, 'template' | 'heroLayout'>): string {
+  if (settings.heroLayout && THEME_STYLES.some((s) => s.id === settings.heroLayout)) {
+    return settings.heroLayout;
+  }
+  return settings.template.split('-').pop() ?? '';
+}
+
+/**
+ * The template id whose ownership a picked hero layout needs (the same style in the store's
+ * industry), or null when no hero layout is picked. Pass it to the same check as templates.
+ */
+export function heroLayoutTemplateRef(
+  settings: Pick<ThemeSettings, 'template' | 'heroLayout'>,
+): string | null {
+  if (!settings.heroLayout) return null;
+  const industry = templateIndustry(settings.template) || THEME_INDUSTRIES[0]!.id;
+  return `${industry}-${settings.heroLayout}`;
+}
+
+/** Whether a hero layout costs money for a store on `template` (before ownership is checked). */
+export function isPaidHeroLayout(template: string, styleId: string): boolean {
+  if (!styleId) return false;
+  const industry = templateIndustry(template) || THEME_INDUSTRIES[0]!.id;
+  return premiumStyleOf(`${industry}-${styleId}`) !== null;
+}
+
 /** The template a new store in this industry starts with. */
 export function defaultTemplateFor(industry: string): ThemeTemplate | undefined {
   const first = (FEATURED as Record<string, readonly string[] | undefined>)[industry]?.[0];
@@ -2329,6 +2362,8 @@ const DESIGN_FIELDS = [
   'density',
   'footerStyle',
   'sectionStyles',
+  // A new template brings its own hero; a hero layout picked for the old one is dropped.
+  'heroLayout',
 ] as const satisfies readonly (keyof ThemeSettings)[];
 
 /** Template copy used only where the merchant has not written their own. */

@@ -39,6 +39,7 @@ import {
   OrderLifecycle,
 } from './order-lifecycle.service.js';
 import { toReturnDto } from './return-rules.js';
+import { StoreUrls } from './store-urls.js';
 
 const detailInclude = {
   lines: true,
@@ -107,6 +108,7 @@ export class OrdersService {
     private readonly webhooks: WebhookEmitter,
     @Inject(PAYMENT_PROVIDERS) private readonly providers: Map<string, PaymentProvider>,
     private readonly storeGateways: StoreGatewaysService,
+    private readonly urls: StoreUrls,
   ) {}
 
   async list(storeId: string, query: OrderListQuery): Promise<Paginated<OrderListItem>> {
@@ -487,6 +489,10 @@ export class OrdersService {
       });
       if (input.notifyCustomer) {
         const shop = await tx.store.findUniqueOrThrow({ where: { id: store.id } });
+        const primary = await tx.domain.findFirst({
+          where: { storeId: store.id, isPrimary: true, verifiedAt: { not: null } },
+        });
+        const origin = this.urls.storefrontOrigin(shop.subdomain, primary?.hostname);
         await this.outbox.enqueueEmail(
           tx,
           store.id,
@@ -496,6 +502,8 @@ export class OrdersService {
             trackingCompany: input.trackingCompany,
             trackingNumber: input.trackingNumber,
             trackingUrl: input.trackingUrl,
+            statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
+            brand: this.lifecycle.emailBrand(shop, origin),
           }),
         );
       }

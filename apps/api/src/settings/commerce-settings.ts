@@ -507,7 +507,7 @@ export class CommerceSettingsController {
     @Body(new ZodPipe(themeInputSchema)) body: Theme,
     @ReqMeta() meta: RequestMeta,
   ): Promise<Theme> {
-    await this.templates.assertCanApply(store.id, body.settings.template);
+    await this.templates.assertCanUse(store.id, body.settings);
     return this.settings.saveTheme(store.id, body, user, meta);
   }
 

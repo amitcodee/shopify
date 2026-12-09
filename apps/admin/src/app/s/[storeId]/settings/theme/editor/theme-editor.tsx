@@ -32,7 +32,7 @@ import {
   saveDraftAction,
 } from './actions';
 import { BlockSettings, DesignSettings } from './block-settings';
-import { FieldControl } from './editor-fields';
+import { FieldControl, OwnedStylesContext } from './editor-fields';
 import {
   AI_IDEAS,
   BLOCK_CATEGORIES,
@@ -70,6 +70,7 @@ export function ThemeEditor({
   aiOwnModel = false,
   canEdit,
   exitHref,
+  ownedStyles = [],
 }: {
   storeId: string;
   storeName: string;
@@ -85,7 +86,10 @@ export function ThemeEditor({
   aiOwnModel?: boolean;
   canEdit: boolean;
   exitHref: string;
+  /** Paid design styles this store may use, for the hero layout list. */
+  ownedStyles?: string[];
 }) {
+  const owned = useMemo(() => new Set(ownedStyles), [ownedStyles]);
   const [theme, setTheme] = useState<Theme>(draft ?? live);
   const [published, setPublished] = useState<Theme>(live);
   const [hasDraft, setHasDraft] = useState(draft !== null);
@@ -337,409 +341,413 @@ export function ThemeEditor({
   const dirty = hasDraft && !same(theme, published);
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-slate-100 text-slate-900">
-      {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-2 sm:gap-3 sm:px-3">
-        <Link
-          href={exitHref}
-          className="flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          aria-label="Exit the theme editor"
-        >
-          <Icon name="chevronLeft" className="h-5 w-5" />
-        </Link>
-        <span className="h-6 w-px bg-slate-200" aria-hidden />
-        <nav aria-label="Editor panels" className="flex items-center gap-1">
-          {(
-            [
-              ['sections', 'layers', 'Sections'],
-              ['theme', 'palette', 'Theme settings'],
-              ['apps', 'apps', 'Apps'],
-            ] as [Panel, IconName, string][]
-          ).map(([id, icon, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={panel === id}
-              title={label}
-              onClick={() => setPanel(id)}
-              className={`flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition ${
-                panel === id ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <Icon name={icon} className="h-[18px] w-[18px]" />
-              <span className="hidden xl:inline">{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="mx-auto flex min-w-0 items-center gap-2 text-sm">
-          <span className="hidden truncate font-semibold md:inline">
-            {editing ? editing.name : template ? template.name : 'Custom theme'}
-          </span>
-          {editing ? (
-            <span
-              title="Every change is saved into this theme. Publish to put it on your store."
-              className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800"
-            >
-              My theme
-            </span>
-          ) : dirty ? (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-              Unpublished changes
-            </span>
-          ) : (
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-              Live
-            </span>
-          )}
-          <label className="sr-only" htmlFor="preview-page">
-            Preview page
-          </label>
-          <select
-            id="preview-page"
-            value={page}
-            onChange={(e) => setPage(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white py-1.5 pr-8 pl-2.5 text-sm"
+    <OwnedStylesContext.Provider value={owned}>
+      <div className="fixed inset-0 z-[70] flex flex-col bg-slate-100 text-slate-900">
+        {/* Top bar */}
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-2 sm:gap-3 sm:px-3">
+          <Link
+            href={exitHref}
+            className="flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            aria-label="Exit the theme editor"
           >
-            {PREVIEW_PAGES.map((p) => (
-              <option key={p.path} value={p.path}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <SaveStatus status={status} />
-          <div
-            className="hidden items-center rounded-lg bg-slate-100 p-0.5 md:flex"
-            role="group"
-            aria-label="Preview size"
-          >
+            <Icon name="chevronLeft" className="h-5 w-5" />
+          </Link>
+          <span className="h-6 w-px bg-slate-200" aria-hidden />
+          <nav aria-label="Editor panels" className="flex items-center gap-1">
             {(
               [
-                ['desktop', 'desktop', 'Desktop'],
-                ['mobile', 'mobile', 'Mobile'],
-              ] as [Device, IconName, string][]
+                ['sections', 'layers', 'Sections'],
+                ['theme', 'palette', 'Theme settings'],
+                ['apps', 'apps', 'Apps'],
+              ] as [Panel, IconName, string][]
             ).map(([id, icon, label]) => (
               <button
                 key={id}
                 type="button"
-                aria-pressed={device === id}
+                aria-pressed={panel === id}
                 title={label}
-                onClick={() => setDevice(id)}
-                className={`flex size-8 items-center justify-center rounded-md ${
-                  device === id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                onClick={() => setPanel(id)}
+                className={`flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition ${
+                  panel === id
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <Icon name={icon} />
-                <span className="sr-only">{label}</span>
+                <Icon name={icon} className="h-[18px] w-[18px]" />
+                <span className="hidden xl:inline">{label}</span>
               </button>
             ))}
-          </div>
-          <IconButton label="Undo" icon="undo" disabled={past.length === 0} onClick={undo} />
-          <IconButton label="Redo" icon="redo" disabled={future.length === 0} onClick={redo} />
-          {canEdit && hasDraft ? (
-            confirmDiscard ? (
-              <span className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={discard}
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-500"
-                >
-                  {editing ? 'Close theme' : 'Discard changes'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDiscard(false)}
-                  className="rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
-                >
-                  Keep
-                </button>
+          </nav>
+
+          <div className="mx-auto flex min-w-0 items-center gap-2 text-sm">
+            <span className="hidden truncate font-semibold md:inline">
+              {editing ? editing.name : template ? template.name : 'Custom theme'}
+            </span>
+            {editing ? (
+              <span
+                title="Every change is saved into this theme. Publish to put it on your store."
+                className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800"
+              >
+                My theme
+              </span>
+            ) : dirty ? (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                Unpublished changes
               </span>
             ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmDiscard(true)}
-                title={editing ? 'Stop editing; your changes stay saved in My themes' : undefined}
-                className="hidden rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 lg:block"
-              >
-                {editing ? 'Close' : 'Discard'}
-              </button>
-            )
-          ) : null}
-          {canEdit ? (
-            <button
-              type="button"
-              onClick={publish}
-              disabled={!hasDraft || publishing || status.kind === 'saving'}
-              className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-40"
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                Live
+              </span>
+            )}
+            <label className="sr-only" htmlFor="preview-page">
+              Preview page
+            </label>
+            <select
+              id="preview-page"
+              value={page}
+              onChange={(e) => setPage(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white py-1.5 pr-8 pl-2.5 text-sm"
             >
-              {publishing ? 'Publishing…' : editing ? 'Publish theme' : 'Publish'}
-            </button>
-          ) : null}
-        </div>
-      </header>
-
-      <div className="flex min-h-0 flex-1">
-        {/* Left panel */}
-        <aside className="w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white">
-          {panel === 'sections' ? (
-            <SectionsPanel
-              theme={theme}
-              selected={selected}
-              onSelect={setSelected}
-              onChange={change}
-              onInsert={insertBlock}
-              canEdit={canEdit}
-            />
-          ) : null}
-          {panel === 'theme' ? (
-            <div className="p-4">
-              <h2 className="text-sm font-semibold">Theme settings</h2>
-              <div className="mt-3 divide-y divide-slate-100">
-                {THEME_GROUPS.map((group, i) => (
-                  <details key={group.title} open={i === 0} className="group py-3">
-                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
-                      {group.title}
-                      <Icon
-                        name="chevronDown"
-                        className="h-4 w-4 text-slate-400 transition group-open:rotate-180"
-                      />
-                    </summary>
-                    <div className="mt-3 space-y-3">
-                      {group.fields.map((field, j) => (
-                        <FieldControl
-                          key={`${group.title}-${j}`}
-                          field={field}
-                          theme={theme}
-                          onChange={change}
-                          disabled={!canEdit}
-                        />
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </div>
-              <Link
-                href={`${exitHref}?tab=templates`}
-                className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
-              >
-                Start from another template
-                <Icon name="arrowRight" />
-              </Link>
-            </div>
-          ) : null}
-          {panel === 'apps' ? (
-            <div className="p-4">
-              <h2 className="text-sm font-semibold">Apps</h2>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                Turning an app on or off applies to your live store right away.
-              </p>
-              <ul className="mt-4 space-y-2">
-                {STORE_APP_CATALOG.map((app) => (
-                  <li key={app.id} className="rounded-lg border border-slate-200 p-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">{app.name}</p>
-                        <p className="mt-0.5 text-xs leading-5 text-slate-500">{app.tagline}</p>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={apps[app.id].enabled}
-                        aria-label={`${app.name}: ${apps[app.id].enabled ? 'on' : 'off'}`}
-                        disabled={!canEdit}
-                        onClick={() => toggleApp(app.id)}
-                        className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-                          apps[app.id].enabled ? 'bg-indigo-600' : 'bg-slate-300'
-                        }`}
-                      >
-                        <span
-                          className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                            apps[app.id].enabled ? 'translate-x-4' : ''
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={`/s/${storeId}/apps`}
-                className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
-              >
-                Configure apps
-                <Icon name="arrowRight" />
-              </Link>
-            </div>
-          ) : null}
-        </aside>
-
-        {/* Preview */}
-        <main className="relative flex min-w-0 flex-1 flex-col items-center overflow-hidden p-3">
-          <div
-            className={`relative h-full overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_-15px_rgb(15_23_42/0.35)] ring-1 ring-slate-900/10 transition-[width] duration-300 ${
-              device === 'mobile' ? 'w-[390px]' : 'w-full'
-            }`}
-          >
-            <iframe
-              ref={frame}
-              key={token}
-              src={src}
-              title={`Preview of ${storeName}`}
-              className="h-full w-full"
-              onLoad={() => {
-                if (selected) post({ source: 'cp-editor', type: 'select', section: selected });
-              }}
-            />
+              {PREVIEW_PAGES.map((p) => (
+                <option key={p.path} value={p.path}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
           </div>
-          {canEdit && aiEnabled ? (
-            <AiBar
-              rich={aiOwnModel}
-              onAsk={async (prompt, images, url) => {
-                const form = new FormData();
-                form.set('payload', JSON.stringify({ prompt, theme, url }));
-                for (const image of images) form.append('images', image);
-                const result = await askAiAction(storeId, form);
-                if (!result.ok) return result.error;
-                if (result.data.changed.length === 0) {
-                  setNotice({ text: result.data.summary || 'Nothing needed changing.' });
-                  return null;
-                }
-                const before = theme;
-                change(result.data.theme);
-                setNotice({ text: result.data.summary, undo: before });
-                return null;
-              }}
-            />
-          ) : canEdit ? (
-            <a
-              href={`/s/${storeId}/apps#aiDesign`}
-              className="absolute bottom-6 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-slate-700 shadow-[0_12px_40px_-12px_rgb(15_23_42/0.45)] ring-1 ring-slate-900/10 backdrop-blur hover:text-indigo-700"
-            >
-              <Icon name="sparkles" className="h-4 w-4 text-indigo-600" />
-              Design with AI: turn on AI design in Apps
-            </a>
-          ) : null}
-          {notice ? (
+
+          <div className="flex items-center gap-1">
+            <SaveStatus status={status} />
             <div
-              role="status"
-              className="absolute top-6 left-1/2 z-10 flex max-w-lg -translate-x-1/2 items-start gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl"
+              className="hidden items-center rounded-lg bg-slate-100 p-0.5 md:flex"
+              role="group"
+              aria-label="Preview size"
             >
-              <Icon name="sparkles" className="mt-0.5 h-4 w-4 text-indigo-300" />
-              <p className="flex-1 leading-6">{notice.text}</p>
-              {notice.undo ? (
+              {(
+                [
+                  ['desktop', 'desktop', 'Desktop'],
+                  ['mobile', 'mobile', 'Mobile'],
+                ] as [Device, IconName, string][]
+              ).map(([id, icon, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={device === id}
+                  title={label}
+                  onClick={() => setDevice(id)}
+                  className={`flex size-8 items-center justify-center rounded-md ${
+                    device === id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                  }`}
+                >
+                  <Icon name={icon} />
+                  <span className="sr-only">{label}</span>
+                </button>
+              ))}
+            </div>
+            <IconButton label="Undo" icon="undo" disabled={past.length === 0} onClick={undo} />
+            <IconButton label="Redo" icon="redo" disabled={future.length === 0} onClick={redo} />
+            {canEdit && hasDraft ? (
+              confirmDiscard ? (
+                <span className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={discard}
+                    className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-500"
+                  >
+                    {editing ? 'Close theme' : 'Discard changes'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDiscard(false)}
+                    className="rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+                  >
+                    Keep
+                  </button>
+                </span>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    change(notice.undo as Theme);
-                    setNotice(null);
-                  }}
-                  className="font-semibold text-indigo-300 hover:text-white"
+                  onClick={() => setConfirmDiscard(true)}
+                  title={editing ? 'Stop editing; your changes stay saved in My themes' : undefined}
+                  className="hidden rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 lg:block"
                 >
-                  Undo
+                  {editing ? 'Close' : 'Discard'}
                 </button>
-              ) : null}
+              )
+            ) : null}
+            {canEdit ? (
               <button
                 type="button"
-                onClick={() => setNotice(null)}
-                aria-label="Dismiss"
-                className="text-slate-400 hover:text-white"
+                onClick={publish}
+                disabled={!hasDraft || publishing || status.kind === 'saving'}
+                className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-40"
               >
-                <Icon name="close" />
+                {publishing ? 'Publishing…' : editing ? 'Publish theme' : 'Publish'}
               </button>
-            </div>
-          ) : null}
-        </main>
+            ) : null}
+          </div>
+        </header>
 
-        {/* Section settings */}
-        {selectedBlock ? (
-          <aside
-            aria-label={`${BLOCK_DEFS[selectedBlock.type].label} block settings`}
-            className="w-80 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
-          >
-            <div className="flex items-center gap-1 border-b border-slate-100 px-3 py-2.5">
-              <Icon
-                name={BLOCK_DEFS[selectedBlock.type].icon}
-                className="ml-1 h-4 w-4 text-slate-500"
+        <div className="flex min-h-0 flex-1">
+          {/* Left panel */}
+          <aside className="w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white">
+            {panel === 'sections' ? (
+              <SectionsPanel
+                theme={theme}
+                selected={selected}
+                onSelect={setSelected}
+                onChange={change}
+                onInsert={insertBlock}
+                canEdit={canEdit}
               />
-              <h2 className="ml-1 flex-1 text-sm font-semibold">
-                {BLOCK_DEFS[selectedBlock.type].label}
-              </h2>
-              {canEdit ? (
-                <>
-                  <ToolButton
-                    label="Move up"
-                    icon="arrowUp"
-                    onClick={() => moveSlot(selectedBlock.id as BlockId, -1)}
-                  />
-                  <ToolButton
-                    label="Move down"
-                    icon="arrowDown"
-                    onClick={() => moveSlot(selectedBlock.id as BlockId, 1)}
-                  />
-                  <ToolButton
-                    label="Duplicate"
-                    icon="layers"
-                    onClick={() => duplicateBlock(selectedBlock)}
-                  />
-                  <ToolButton
-                    label="Delete block"
-                    icon="trash"
-                    danger
-                    onClick={() => removeBlock(selectedBlock)}
-                  />
-                </>
-              ) : null}
-              <ToolButton
-                label="Close block settings"
-                icon="close"
-                onClick={() => setSelected(null)}
+            ) : null}
+            {panel === 'theme' ? (
+              <div className="p-4">
+                <h2 className="text-sm font-semibold">Theme settings</h2>
+                <div className="mt-3 divide-y divide-slate-100">
+                  {THEME_GROUPS.map((group, i) => (
+                    <details key={group.title} open={i === 0} className="group py-3">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+                        {group.title}
+                        <Icon
+                          name="chevronDown"
+                          className="h-4 w-4 text-slate-400 transition group-open:rotate-180"
+                        />
+                      </summary>
+                      <div className="mt-3 space-y-3">
+                        {group.fields.map((field, j) => (
+                          <FieldControl
+                            key={`${group.title}-${j}`}
+                            field={field}
+                            theme={theme}
+                            onChange={change}
+                            disabled={!canEdit}
+                          />
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+                <Link
+                  href={`${exitHref}?tab=templates`}
+                  className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
+                >
+                  Start from another template
+                  <Icon name="arrowRight" />
+                </Link>
+              </div>
+            ) : null}
+            {panel === 'apps' ? (
+              <div className="p-4">
+                <h2 className="text-sm font-semibold">Apps</h2>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Turning an app on or off applies to your live store right away.
+                </p>
+                <ul className="mt-4 space-y-2">
+                  {STORE_APP_CATALOG.map((app) => (
+                    <li key={app.id} className="rounded-lg border border-slate-200 p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">{app.name}</p>
+                          <p className="mt-0.5 text-xs leading-5 text-slate-500">{app.tagline}</p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={apps[app.id].enabled}
+                          aria-label={`${app.name}: ${apps[app.id].enabled ? 'on' : 'off'}`}
+                          disabled={!canEdit}
+                          onClick={() => toggleApp(app.id)}
+                          className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+                            apps[app.id].enabled ? 'bg-indigo-600' : 'bg-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                              apps[app.id].enabled ? 'translate-x-4' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={`/s/${storeId}/apps`}
+                  className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
+                >
+                  Configure apps
+                  <Icon name="arrowRight" />
+                </Link>
+              </div>
+            ) : null}
+          </aside>
+
+          {/* Preview */}
+          <main className="relative flex min-w-0 flex-1 flex-col items-center overflow-hidden p-3">
+            <div
+              className={`relative h-full overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_-15px_rgb(15_23_42/0.35)] ring-1 ring-slate-900/10 transition-[width] duration-300 ${
+                device === 'mobile' ? 'w-[390px]' : 'w-full'
+              }`}
+            >
+              <iframe
+                ref={frame}
+                key={token}
+                src={src}
+                title={`Preview of ${storeName}`}
+                className="h-full w-full"
+                onLoad={() => {
+                  if (selected) post({ source: 'cp-editor', type: 'select', section: selected });
+                }}
               />
             </div>
-            <BlockSettings
-              key={selectedBlock.id}
-              block={selectedBlock}
-              onChange={updateBlock}
-              onApplyAll={(design) => change(styleEverywhere(theme, design))}
-              disabled={!canEdit}
-              colors={{
-                brand: theme.settings.brandColor,
-                accent: theme.settings.accentColor,
-                surface: theme.settings.surfaceColor,
-              }}
-            />
-          </aside>
-        ) : selectedSection ? (
-          <aside
-            aria-label={`${SECTIONS[selectedSection].label} settings`}
-            className="w-80 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
-          >
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-              <Icon name={SECTIONS[selectedSection].icon} className="h-4 w-4 text-slate-500" />
-              <h2 className="flex-1 text-sm font-semibold">{SECTIONS[selectedSection].label}</h2>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label="Close section settings"
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+            {canEdit && aiEnabled ? (
+              <AiBar
+                rich={aiOwnModel}
+                onAsk={async (prompt, images, url) => {
+                  const form = new FormData();
+                  form.set('payload', JSON.stringify({ prompt, theme, url }));
+                  for (const image of images) form.append('images', image);
+                  const result = await askAiAction(storeId, form);
+                  if (!result.ok) return result.error;
+                  if (result.data.changed.length === 0) {
+                    setNotice({ text: result.data.summary || 'Nothing needed changing.' });
+                    return null;
+                  }
+                  const before = theme;
+                  change(result.data.theme);
+                  setNotice({ text: result.data.summary, undo: before });
+                  return null;
+                }}
+              />
+            ) : canEdit ? (
+              <a
+                href={`/s/${storeId}/apps#aiDesign`}
+                className="absolute bottom-6 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-slate-700 shadow-[0_12px_40px_-12px_rgb(15_23_42/0.45)] ring-1 ring-slate-900/10 backdrop-blur hover:text-indigo-700"
               >
-                <Icon name="close" />
-              </button>
-            </div>
-            <SectionSettings
-              key={selectedSection}
-              id={selectedSection}
-              storeId={storeId}
-              theme={theme}
-              onChange={change}
-              canEdit={canEdit}
-            />
-          </aside>
-        ) : null}
+                <Icon name="sparkles" className="h-4 w-4 text-indigo-600" />
+                Design with AI: turn on AI design in Apps
+              </a>
+            ) : null}
+            {notice ? (
+              <div
+                role="status"
+                className="absolute top-6 left-1/2 z-10 flex max-w-lg -translate-x-1/2 items-start gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl"
+              >
+                <Icon name="sparkles" className="mt-0.5 h-4 w-4 text-indigo-300" />
+                <p className="flex-1 leading-6">{notice.text}</p>
+                {notice.undo ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      change(notice.undo as Theme);
+                      setNotice(null);
+                    }}
+                    className="font-semibold text-indigo-300 hover:text-white"
+                  >
+                    Undo
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setNotice(null)}
+                  aria-label="Dismiss"
+                  className="text-slate-400 hover:text-white"
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
+            ) : null}
+          </main>
+
+          {/* Section settings */}
+          {selectedBlock ? (
+            <aside
+              aria-label={`${BLOCK_DEFS[selectedBlock.type].label} block settings`}
+              className="w-80 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
+            >
+              <div className="flex items-center gap-1 border-b border-slate-100 px-3 py-2.5">
+                <Icon
+                  name={BLOCK_DEFS[selectedBlock.type].icon}
+                  className="ml-1 h-4 w-4 text-slate-500"
+                />
+                <h2 className="ml-1 flex-1 text-sm font-semibold">
+                  {BLOCK_DEFS[selectedBlock.type].label}
+                </h2>
+                {canEdit ? (
+                  <>
+                    <ToolButton
+                      label="Move up"
+                      icon="arrowUp"
+                      onClick={() => moveSlot(selectedBlock.id as BlockId, -1)}
+                    />
+                    <ToolButton
+                      label="Move down"
+                      icon="arrowDown"
+                      onClick={() => moveSlot(selectedBlock.id as BlockId, 1)}
+                    />
+                    <ToolButton
+                      label="Duplicate"
+                      icon="layers"
+                      onClick={() => duplicateBlock(selectedBlock)}
+                    />
+                    <ToolButton
+                      label="Delete block"
+                      icon="trash"
+                      danger
+                      onClick={() => removeBlock(selectedBlock)}
+                    />
+                  </>
+                ) : null}
+                <ToolButton
+                  label="Close block settings"
+                  icon="close"
+                  onClick={() => setSelected(null)}
+                />
+              </div>
+              <BlockSettings
+                key={selectedBlock.id}
+                block={selectedBlock}
+                onChange={updateBlock}
+                onApplyAll={(design) => change(styleEverywhere(theme, design))}
+                disabled={!canEdit}
+                colors={{
+                  brand: theme.settings.brandColor,
+                  accent: theme.settings.accentColor,
+                  surface: theme.settings.surfaceColor,
+                }}
+              />
+            </aside>
+          ) : selectedSection ? (
+            <aside
+              aria-label={`${SECTIONS[selectedSection].label} settings`}
+              className="w-80 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
+            >
+              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
+                <Icon name={SECTIONS[selectedSection].icon} className="h-4 w-4 text-slate-500" />
+                <h2 className="flex-1 text-sm font-semibold">{SECTIONS[selectedSection].label}</h2>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  aria-label="Close section settings"
+                  className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
+              <SectionSettings
+                key={selectedSection}
+                id={selectedSection}
+                storeId={storeId}
+                theme={theme}
+                onChange={change}
+                canEdit={canEdit}
+              />
+            </aside>
+          ) : null}
+        </div>
       </div>
-    </div>
+    </OwnedStylesContext.Provider>
   );
 }
 

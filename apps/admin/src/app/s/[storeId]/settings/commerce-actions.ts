@@ -1,6 +1,12 @@
 'use server';
 
-import { applyThemeTemplate, findThemeTemplate, parseMoney, type Theme } from '@repo/contracts';
+import {
+  applyThemeTemplate,
+  findThemeTemplate,
+  parseMoney,
+  type Theme,
+  type ThemeDraft,
+} from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
 import { api, ApiError } from '@/lib/api';
 import { type FormState, optionalString, requiredString, toFormState } from '@/lib/form';
@@ -112,11 +118,24 @@ export async function applyTemplateAction(
       method: 'PUT',
       body: applyThemeTemplate(template, current.settings),
     });
+    // An open draft of the live design follows too: otherwise the editor keeps showing the old
+    // design and publishing it would quietly bring the old template back. Its own text stays.
+    // A draft of a saved theme from the library is a different theme and is left alone.
+    const { draft } = await api<{ draft: ThemeDraft | null }>(
+      `/admin/stores/${storeId}/theme/draft`,
+    );
+    if (draft && !draft.theme) {
+      await api(`/admin/stores/${storeId}/theme/draft`, {
+        method: 'PUT',
+        body: applyThemeTemplate(template, draft.settings),
+      });
+    }
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     return { error: `“${template.name}” could not be applied: ${error.message}` };
   }
   revalidatePath(settingsPath(storeId, 'theme'));
+  revalidatePath(settingsPath(storeId, 'theme/editor'));
   return { success: `“${template.name}” applied. Your storefront updates within 30 seconds.` };
 }
 

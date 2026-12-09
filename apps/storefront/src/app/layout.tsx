@@ -145,16 +145,46 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     return (
       <html lang="en">
         <body
-          className="flex min-h-screen items-center justify-center antialiased"
+          className="flex min-h-screen items-center justify-center bg-zinc-50 antialiased"
           style={themeStyle(shop.theme)}
           {...themeAttributes(shop.theme)}
         >
-          <main className="w-full max-w-sm px-6 py-24 text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-brand">{shop.name}</h1>
-            <p className="mt-3 text-zinc-600">{shop.passwordMessage || 'Opening soon.'}</p>
-            <div className="mt-8">
-              <PasswordForm />
+          <main className="w-full max-w-md px-5 py-16">
+            <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-sm sm:p-10">
+              {shop.theme.settings.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={shop.theme.settings.logoUrl}
+                  alt={shop.name}
+                  className="mx-auto h-12 w-auto max-w-[200px] object-contain"
+                />
+              ) : (
+                <h1 className="text-3xl font-bold tracking-tight text-brand">{shop.name}</h1>
+              )}
+              <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden className="h-3.5 w-3.5">
+                  <path
+                    fillRule="evenodd"
+                    d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Opening soon
+              </span>
+              <p className="mt-4 text-zinc-600">
+                {shop.passwordMessage || 'We are getting ready. Enter the password to look around.'}
+              </p>
+              <div className="mt-8">
+                <PasswordForm />
+              </div>
             </div>
+            <p className="mt-6 text-center text-xs text-zinc-500">
+              Are you the store owner?{' '}
+              <a href={adminOrigin} className="font-medium text-zinc-700 underline">
+                Log in to your admin
+              </a>{' '}
+              to see the password or open the store.
+            </p>
           </main>
         </body>
       </html>

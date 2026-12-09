@@ -1,5 +1,7 @@
 import {
+  heroStyleOf,
   homeSlots,
+  type ThemeStyleId,
   templateMediaFolder,
   type HomeSection,
   type Paginated,
@@ -53,6 +55,8 @@ export default async function HomePage() {
   }
   const { preset, settings } = shop.theme;
   const style = themeStyleId(shop.theme);
+  // The hero can use another style's composition (Theme editor → Hero → Hero layout).
+  const heroStyle = (settings.heroLayout ? heroStyleOf(settings) : style) as ThemeStyleId;
   const pageSize = settings.gridColumns === 5 ? 10 : settings.gridColumns === 3 ? 9 : 8;
   // Collection cards use up to six collections; carousels the first three.
   const collections = shop.collections.slice(
@@ -208,7 +212,7 @@ export default async function HomePage() {
     <>
       <SectionFrame id="hero" design={settings.sectionStyles.hero} theme={settings}>
         <Hero
-          style={style}
+          style={heroStyle}
           shopName={shop.name}
           title={settings.heroTitle || shop.name}
           subtitle={settings.heroSubtitle || 'Discover our latest products.'}

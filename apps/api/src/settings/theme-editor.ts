@@ -406,7 +406,7 @@ export class ThemeEditorController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<Theme> {
     const draft = await this.editor.getDraft(store.id);
-    if (draft) await this.templates.assertCanApply(store.id, draft.settings.template);
+    if (draft) await this.templates.assertCanUse(store.id, draft.settings);
     return this.editor.publishDraft(store.id, user, meta);
   }
 

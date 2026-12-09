@@ -139,6 +139,16 @@ export const themeSettingsSchema = z.strictObject({
   heroTitle: z.string().trim().max(80).default(''),
   heroSubtitle: z.string().trim().max(200).default(''),
   heroCta: z.string().trim().max(30).default(''),
+  /**
+   * Hero composition: a design style id (see THEME_STYLES) whose hero replaces the template's
+   * own; empty keeps the template's hero. Paid styles need owning, like templates.
+   */
+  heroLayout: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(/^[a-z]*$/, 'Pick a hero layout from the list')
+    .default(''),
   /** Hero photo uploaded in the editor; replaces the product photo the hero shows otherwise. */
   heroImageUrl: imageUrl,
   /** Where the hero button goes. */

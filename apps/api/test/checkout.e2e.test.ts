@@ -205,9 +205,13 @@ describe('Checkout, payments & orders', () => {
     await sf('get', '/cart', { cart }).expect(404);
 
     expect(await outbox.processBatch()).toBe(2);
-    const subjects = mailbox.sent.map((m) => m.subject).sort();
+    const subjects = mailbox.sent.map((m) => m.subject);
+    expect(subjects).toHaveLength(2);
     expect(subjects).toEqual(
-      [`Order #1001 confirmed`, expect.stringContaining('New order #1001')].sort(),
+      expect.arrayContaining([
+        expect.stringMatching(/^Order #1001 confirmed/),
+        expect.stringContaining('New order #1001'),
+      ]),
     );
     const confirmation = mailbox.sent.find((m) => m.to === 'ada@example.com');
     expect(confirmation?.text).toContain('/orders/');

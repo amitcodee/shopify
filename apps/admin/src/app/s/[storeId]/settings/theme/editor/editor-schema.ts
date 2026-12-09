@@ -12,7 +12,6 @@ import {
   HEADING_CASE_OPTIONS,
   IMAGE_RATIO_OPTIONS,
   MOTION_OPTIONS,
-  PRESET_OPTIONS,
   RADIUS_OPTIONS,
 } from '@/lib/theme-options';
 
@@ -48,7 +47,7 @@ export type EditorField =
       /** Hidden unless this setting is filled in (e.g. logo sizes need a logo). */
       requires?: 'logoUrl';
     }
-  | { type: 'preset'; label: string };
+  | { type: 'heroLayout'; label: string };
 
 export interface EditorSection {
   label: string;
@@ -92,7 +91,7 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
     label: 'Hero',
     icon: 'image',
     fields: [
-      { type: 'preset', label: 'Homepage layout' },
+      { type: 'heroLayout', label: 'Hero layout' },
       { type: 'text', key: 'heroTitle', label: 'Heading', max: 80, placeholder: 'Your store name' },
       { type: 'textarea', key: 'heroSubtitle', label: 'Text', max: 200 },
       {
@@ -268,7 +267,7 @@ export const THEME_GROUPS: { title: string; fields: EditorField[] }[] = [
   {
     title: 'Layout',
     fields: [
-      { type: 'preset', label: 'Homepage layout' },
+      { type: 'heroLayout', label: 'Hero layout' },
       {
         type: 'select',
         key: 'pageWidth',
@@ -297,7 +296,6 @@ export const THEME_GROUPS: { title: string; fields: EditorField[] }[] = [
   },
 ];
 
-export const PRESETS = PRESET_OPTIONS;
 export const COLUMNS = COLUMN_OPTIONS;
 
 /** Pages the preview can show. */

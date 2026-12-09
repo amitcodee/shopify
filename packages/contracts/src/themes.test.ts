@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { themeInputSchema } from './settings.js';
 import {
   applyThemeTemplate,
+  heroStyleOf,
+  isPaidHeroLayout,
   defaultTemplateFor,
   findThemeTemplate,
   THEME_INDUSTRIES,
@@ -63,6 +65,22 @@ describe('theme templates', () => {
       );
       expect(contrast(brandColor, backgroundColor), `${t.id} brand`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('hero layout: overrides the template hero, resets on a new template, knows paid styles', () => {
+    const template = findThemeTemplate('fashion-slideshow')!;
+    expect(heroStyleOf(template.settings)).toBe('slideshow');
+    expect(heroStyleOf({ ...template.settings, heroLayout: 'classic' })).toBe('classic');
+    // Unknown ids fall back to the template's own hero.
+    expect(heroStyleOf({ ...template.settings, heroLayout: 'nope' })).toBe('slideshow');
+    const applied = applyThemeTemplate(findThemeTemplate('beauty-arch')!, {
+      ...template.settings,
+      heroLayout: 'classic',
+    });
+    expect(applied.settings.heroLayout).toBe('');
+    expect(isPaidHeroLayout('fashion-slideshow', 'classic')).toBe(false);
+    expect(isPaidHeroLayout('fashion-slideshow', 'atelier')).toBe(true);
+    expect(isPaidHeroLayout('fashion-slideshow', '')).toBe(false);
   });
 
   it('applying a template keeps the merchant’s own words', () => {

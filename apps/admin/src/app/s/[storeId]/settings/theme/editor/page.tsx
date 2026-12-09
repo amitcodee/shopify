@@ -1,6 +1,7 @@
 import {
   parseStoreApps,
   parseTheme,
+  type PremiumTemplate,
   type StoreApps,
   type Theme,
   type ThemeDraft,
@@ -23,7 +24,7 @@ export default async function ThemeEditorPage({
   const store = await getStore(storeId);
   const canEdit = store.permissions.includes('themes:write');
   const base = `/admin/stores/${storeId}`;
-  const [live, { draft }, apps, ai, token] = await Promise.all([
+  const [live, { draft }, apps, ai, token, premium] = await Promise.all([
     api<Theme>(`${base}/theme`),
     api<{ draft: ThemeDraft | null }>(`${base}/theme/draft`),
     api<StoreApps>(`${base}/apps`),
@@ -31,6 +32,7 @@ export default async function ThemeEditorPage({
     canEdit
       ? api<ThemePreviewToken>(`${base}/theme/preview-token`, { method: 'POST' })
       : Promise.resolve({ token: '', expiresAt: '' }),
+    api<PremiumTemplate[]>(`${base}/premium-templates`).catch(() => [] as PremiumTemplate[]),
   ]);
   return (
     <ThemeEditor
@@ -46,6 +48,7 @@ export default async function ThemeEditorPage({
       aiOwnModel={ai.ownModel}
       canEdit={canEdit}
       exitHref={`/s/${storeId}/settings/theme`}
+      ownedStyles={premium.filter((p) => p.owned).map((p) => p.styleId)}
     />
   );
 }
