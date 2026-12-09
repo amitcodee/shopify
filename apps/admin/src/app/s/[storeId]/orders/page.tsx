@@ -100,36 +100,69 @@ export default async function OrdersPage({
         />
       ) : (
         <>
-          <Table
-            head={['Order', 'Date', 'Customer', 'Payment', 'Fulfillment', 'Items', 'Total']}
-            numeric={[5, 6]}
-          >
+          {/* Phones: one card per order, nothing to scroll sideways. */}
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-card sm:hidden">
             {orders.items.map((o) => (
-              <tr key={o.id}>
-                <Td className="whitespace-nowrap">
-                  <Link
-                    href={`${base}/${o.id}`}
-                    className="font-semibold text-slate-900 hover:text-indigo-600"
-                  >
-                    #{o.number}
-                  </Link>{' '}
-                  <OrderStatusBadge status={o.status} />
-                </Td>
-                <Td className="whitespace-nowrap text-slate-500">{formatDateTime(o.createdAt)}</Td>
-                <Td className="max-w-[220px] truncate">{o.customerName ?? o.email}</Td>
-                <Td>
-                  <FinancialBadge status={o.financialStatus} />
-                </Td>
-                <Td>
-                  <FulfillmentBadge status={o.fulfillmentStatus} />
-                </Td>
-                <Td numeric>{o.itemCount}</Td>
-                <Td numeric className="font-medium text-slate-900">
-                  {formatMoney(o.total, o.currency)}
-                </Td>
-              </tr>
+              <li key={o.id}>
+                <Link
+                  href={`${base}/${o.id}`}
+                  className="block space-y-1.5 px-4 py-3 active:bg-slate-50"
+                >
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="font-semibold text-slate-900">#{o.number}</span>
+                    <span className="font-medium text-slate-900 tabular-nums">
+                      {formatMoney(o.total, o.currency)}
+                    </span>
+                  </span>
+                  <span className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="truncate text-slate-700">{o.customerName ?? o.email}</span>
+                    <span className="shrink-0 text-xs text-slate-500">
+                      {formatDateTime(o.createdAt)}
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap gap-1.5">
+                    <OrderStatusBadge status={o.status} />
+                    <FinancialBadge status={o.financialStatus} />
+                    <FulfillmentBadge status={o.fulfillmentStatus} />
+                  </span>
+                </Link>
+              </li>
             ))}
-          </Table>
+          </ul>
+          <div className="hidden sm:block">
+            <Table
+              head={['Order', 'Date', 'Customer', 'Payment', 'Fulfillment', 'Items', 'Total']}
+              numeric={[5, 6]}
+            >
+              {orders.items.map((o) => (
+                <tr key={o.id}>
+                  <Td className="whitespace-nowrap">
+                    <Link
+                      href={`${base}/${o.id}`}
+                      className="font-semibold text-slate-900 hover:text-indigo-600"
+                    >
+                      #{o.number}
+                    </Link>{' '}
+                    <OrderStatusBadge status={o.status} />
+                  </Td>
+                  <Td className="whitespace-nowrap text-slate-500">
+                    {formatDateTime(o.createdAt)}
+                  </Td>
+                  <Td className="max-w-[220px] truncate">{o.customerName ?? o.email}</Td>
+                  <Td>
+                    <FinancialBadge status={o.financialStatus} />
+                  </Td>
+                  <Td>
+                    <FulfillmentBadge status={o.fulfillmentStatus} />
+                  </Td>
+                  <Td numeric>{o.itemCount}</Td>
+                  <Td numeric className="font-medium text-slate-900">
+                    {formatMoney(o.total, o.currency)}
+                  </Td>
+                </tr>
+              ))}
+            </Table>
+          </div>
           <Pagination
             page={orders.page}
             pageSize={orders.pageSize}

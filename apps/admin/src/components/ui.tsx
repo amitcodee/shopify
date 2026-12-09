@@ -379,12 +379,15 @@ export function Table({
   head,
   children,
   numeric = [],
+  phoneHidden = [],
   bare,
 }: {
   head: ReactNode[];
   children: ReactNode;
   /** Column indexes holding numbers: right-aligned with tabular figures. */
   numeric?: number[];
+  /** Column indexes left out on phones (give their cells `<Td phoneHidden>` too). */
+  phoneHidden?: number[];
   /** No outer frame, for tables placed inside a <Card flush>. */
   bare?: boolean;
 }) {
@@ -406,7 +409,7 @@ export function Table({
                 scope="col"
                 className={`px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-slate-600 first:pl-5 last:pr-5 ${
                   numeric.includes(index) ? 'text-right' : 'text-left'
-                }`}
+                } ${phoneHidden.includes(index) ? 'max-sm:hidden' : ''}`}
               >
                 {cell}
               </th>
@@ -425,16 +428,19 @@ export function Td({
   children,
   className,
   numeric,
+  phoneHidden,
 }: {
   children: ReactNode;
   className?: string;
   numeric?: boolean;
+  /** Left out on phones (match the Table's `phoneHidden`). */
+  phoneHidden?: boolean;
 }) {
   return (
     <td
       className={`px-4 py-3 align-middle text-slate-700 first:pl-5 last:pr-5 ${
         numeric ? 'text-right whitespace-nowrap tabular-nums' : ''
-      } ${className ?? ''}`}
+      } ${phoneHidden ? 'max-sm:hidden' : ''} ${className ?? ''}`}
     >
       {children}
     </td>

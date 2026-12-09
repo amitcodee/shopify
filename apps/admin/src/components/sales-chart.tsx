@@ -119,25 +119,28 @@ export function SalesChart({ days, currency }: { days: Day[]; currency: string }
           </span>
         </div>
       </div>
-      <table className="sr-only">
-        <caption>Daily sales</caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Sales</th>
-            <th scope="col">Orders</th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((d) => (
-            <tr key={d.date}>
-              <td>{d.date}</td>
-              <td>{formatMoney(d.sales, currency)}</td>
-              <td>{d.orders}</td>
+      {/* Tables ignore the 1px sr-only size: hide a wrapper instead. */}
+      <div className="sr-only">
+        <table>
+          <caption>Daily sales</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Sales</th>
+              <th scope="col">Orders</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {days.map((d) => (
+              <tr key={d.date}>
+                <td>{d.date}</td>
+                <td>{formatMoney(d.sales, currency)}</td>
+                <td>{d.orders}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

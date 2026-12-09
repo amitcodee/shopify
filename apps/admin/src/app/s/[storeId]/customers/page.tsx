@@ -60,10 +60,14 @@ export default async function CustomersPage({
         />
       ) : (
         <>
-          <Table head={['Customer', 'Account', 'Orders', 'Spent', 'Since']} numeric={[2, 3]}>
+          <Table
+            head={['Customer', 'Account', 'Orders', 'Spent', 'Since']}
+            numeric={[2, 3]}
+            phoneHidden={[1, 2, 4]}
+          >
             {customers.items.map((c) => (
               <tr key={c.id}>
-                <Td>
+                <Td className="max-sm:max-w-[13rem]">
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden
@@ -74,7 +78,7 @@ export default async function CustomersPage({
                     <div className="min-w-0">
                       <Link
                         href={`${base}/${c.id}`}
-                        className="font-medium text-slate-900 hover:text-indigo-600"
+                        className="block truncate font-medium text-slate-900 hover:text-indigo-600"
                       >
                         {c.name ?? c.email}
                       </Link>
@@ -82,12 +86,18 @@ export default async function CustomersPage({
                     </div>
                   </div>
                 </Td>
-                <Td>{c.hasAccount ? <Badge tone="green">Account</Badge> : <Badge>Guest</Badge>}</Td>
-                <Td numeric>{c.ordersCount}</Td>
+                <Td phoneHidden>
+                  {c.hasAccount ? <Badge tone="green">Account</Badge> : <Badge>Guest</Badge>}
+                </Td>
+                <Td numeric phoneHidden>
+                  {c.ordersCount}
+                </Td>
                 <Td numeric className="font-medium text-slate-900">
                   {formatMoney(c.totalSpent, store.currency)}
                 </Td>
-                <Td className="whitespace-nowrap text-slate-500">{formatDateTime(c.createdAt)}</Td>
+                <Td phoneHidden className="whitespace-nowrap text-slate-500">
+                  {formatDateTime(c.createdAt)}
+                </Td>
               </tr>
             ))}
           </Table>

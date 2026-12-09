@@ -232,27 +232,30 @@ export function SalesTrend({
           ) : null}
         </div>
       </div>
-      <table className="sr-only">
-        <caption>Daily sales, this period and the one before</caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Sales</th>
-            <th scope="col">Previous period</th>
-            <th scope="col">Orders</th>
-          </tr>
-        </thead>
-        <tbody>
-          {current.map((d, i) => (
-            <tr key={d.date}>
-              <td>{d.date}</td>
-              <td>{formatMoney(d.sales, currency)}</td>
-              <td>{formatMoney(before(i)?.sales ?? 0, currency)}</td>
-              <td>{d.orders}</td>
+      {/* Tables ignore the 1px sr-only size: hide a wrapper instead. */}
+      <div className="sr-only">
+        <table>
+          <caption>Daily sales, this period and the one before</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Sales</th>
+              <th scope="col">Previous period</th>
+              <th scope="col">Orders</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {current.map((d, i) => (
+              <tr key={d.date}>
+                <td>{d.date}</td>
+                <td>{formatMoney(d.sales, currency)}</td>
+                <td>{formatMoney(before(i)?.sales ?? 0, currency)}</td>
+                <td>{d.orders}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

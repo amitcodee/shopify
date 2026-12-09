@@ -164,6 +164,7 @@ export function ProductsTable({
             'Variants',
           ]}
           numeric={[4, 5]}
+          phoneHidden={[2, 3, 4, 5]}
         >
           {items.map((p) => {
             const isSelected = chosen.includes(p.id);
@@ -183,7 +184,7 @@ export function ProductsTable({
                     <Thumbnail src={p.thumbnailUrl ?? p.imageUrl} />
                   </span>
                 </Td>
-                <Td className="min-w-48">
+                <Td className="sm:min-w-48">
                   <Link
                     href={`${base}/${p.id}`}
                     className="font-medium text-slate-900 hover:text-indigo-600"
@@ -202,8 +203,21 @@ export function ProductsTable({
                         .join(' · ')}
                     </p>
                   ) : null}
+                  {/* Phones: the hidden columns' essentials, under the title. */}
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 sm:hidden">
+                    <Badge tone={statusTone(p.status)}>
+                      {p.status.charAt(0) + p.status.slice(1).toLowerCase()}
+                    </Badge>
+                    <span className="font-medium text-slate-700">
+                      {formatMoney(p.minPrice, currency)}
+                      {p.minPrice === p.maxPrice ? '' : '+'}
+                    </span>
+                    <span className={p.totalInventory <= 0 ? 'text-red-600' : ''}>
+                      {p.totalInventory} in stock
+                    </span>
+                  </p>
                 </Td>
-                <Td>
+                <Td phoneHidden>
                   <span className="flex flex-wrap items-center gap-1">
                     <Badge tone={statusTone(p.status)}>
                       {p.status.charAt(0) + p.status.slice(1).toLowerCase()}
@@ -215,15 +229,20 @@ export function ProductsTable({
                     ) : null}
                   </span>
                 </Td>
-                <Td className={`whitespace-nowrap ${p.totalInventory <= 0 ? 'text-red-600' : ''}`}>
+                <Td
+                  phoneHidden
+                  className={`whitespace-nowrap ${p.totalInventory <= 0 ? 'text-red-600' : ''}`}
+                >
                   {p.totalInventory} in stock
                 </Td>
-                <Td numeric>
+                <Td numeric phoneHidden>
                   {p.minPrice === p.maxPrice
                     ? formatMoney(p.minPrice, currency)
                     : `${formatMoney(p.minPrice, currency)} – ${formatMoney(p.maxPrice, currency)}`}
                 </Td>
-                <Td numeric>{p.variantCount}</Td>
+                <Td numeric phoneHidden>
+                  {p.variantCount}
+                </Td>
               </tr>
             );
           })}

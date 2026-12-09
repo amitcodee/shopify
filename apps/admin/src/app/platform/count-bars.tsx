@@ -80,25 +80,28 @@ export function CountBars({
           30 days before
         </span>
       </figcaption>
-      <table className="sr-only">
-        <caption>Daily {label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Day</th>
-            <th scope="col">Last 30 days</th>
-            <th scope="col">Same day, 30 days before</th>
-          </tr>
-        </thead>
-        <tbody>
-          {current.map((d, i) => (
-            <tr key={d.date}>
-              <th scope="row">{fmt(d.date)}</th>
-              <td>{d.count}</td>
-              <td>{previous[i]?.count ?? 0}</td>
+      {/* Tables ignore the 1px sr-only size: hide a wrapper instead. */}
+      <div className="sr-only">
+        <table>
+          <caption>Daily {label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Last 30 days</th>
+              <th scope="col">Same day, 30 days before</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {current.map((d, i) => (
+              <tr key={d.date}>
+                <th scope="row">{fmt(d.date)}</th>
+                <td>{d.count}</td>
+                <td>{previous[i]?.count ?? 0}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
