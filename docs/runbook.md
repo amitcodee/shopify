@@ -22,6 +22,20 @@
   existing database unless `-Replace` is given (destructive: drops the target first).
 - **Production:** use the managed database's point-in-time recovery plus a nightly logical dump
   copied off-site (different account/region). Keep 30 daily + 12 monthly.
+- **Coolify deploy (what runs today):** the `backup` service writes `shop-*.dump` to the
+  `backups` volume daily and on every deploy (kept 14 days). The `offsite` service copies those
+  dumps and mirrors the `media` volume to an S3-compatible bucket every 6 hours, under
+  `<OFFSITE_PREFIX>/db/` and `<OFFSITE_PREFIX>/media/` (default prefix `makeeshop`). Set in
+  Coolify: `OFFSITE_S3_BUCKET`, `OFFSITE_S3_ENDPOINT` (e.g. `https://s3.us-east-005.backblazeb2.com`),
+  `OFFSITE_S3_REGION` (e.g. `us-east-005`), `OFFSITE_S3_ACCESS_KEY_ID`, `OFFSITE_S3_SECRET_ACCESS_KEY`
+  (an application key limited to that one bucket). Without them the service only logs
+  "offsite backup disabled". Retention is the bucket's lifecycle rules: `makeeshop/db/` hidden
+  after 30 days and deleted a day later; `makeeshop/media/` old versions deleted after 30 days.
+  Check: the service log says `offsite ok: <time>` and its health check turns unhealthy after
+  13 hours without a successful upload.
+- **Restore from the bucket:** download the newest `makeeshop/db/shop-*.dump` (B2: Browse Files),
+  then restore it into a scratch database first with `restore-db.ps1` or `pg_restore`; media files
+  go back into the `media` volume with the same relative paths.
 - **Drill (monthly):** restore the latest dump into a scratch database, compare row counts of
   `Store`, `Product`, `Order`, `AuditLog`, `_prisma_migrations` and the number of tables with forced
   RLS, then drop the scratch database. Last drill: 2026-10-19 — counts matched exactly
