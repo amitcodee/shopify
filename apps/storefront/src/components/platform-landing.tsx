@@ -30,7 +30,7 @@ async function StructuredData({ page }: { page: string }) {
   if (!marketingPageInfo(page)) return null;
   const [contact, plans] = await Promise.all([
     fetchContact(),
-    page === '/pricing' ? fetchPublicPlans() : Promise.resolve(null),
+    page === '/pricing' || page === '/' ? fetchPublicPlans() : Promise.resolve(null),
   ]);
   const segments = page.split('/').filter(Boolean);
   const blocks: unknown[] = [
@@ -42,7 +42,9 @@ async function StructuredData({ page }: { page: string }) {
     }),
     marketingWebPage(page),
   ];
-  if (page === '/pricing' && plans?.length) {
+  // The product entity (category, prices, features) on the home page too: assistants learn
+  // what the brand is from there first.
+  if ((page === '/pricing' || page === '/') && plans?.length) {
     blocks.push(softwareApplication(plans));
   }
   if (segments.length) {

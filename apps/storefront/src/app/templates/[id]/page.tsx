@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { marketingMetadata } from '@/lib/seo';
+import { marketingMetadata, siteUrl } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { TemplateDetail } from '@/components/landing/template-detail';
 import { findTemplateIndustry } from '@/components/landing/template-industries';
@@ -16,9 +16,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const metadata = marketingMetadata('/templates/' + id);
   // Single designs are near-identical across ~500 pages: keep them for visitors but let search
   // engines index the industry hubs (`/templates/fashion`) instead.
-  return findTemplateIndustry(id)
-    ? metadata
-    : { ...metadata, robots: { index: false, follow: true } };
+  if (!findTemplateIndustry(id)) return { ...metadata, robots: { index: false, follow: true } };
+  return {
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      types: { 'text/markdown': `${siteUrl()}/templates/${id}/index.md` },
+    },
+  };
 }
 
 /** An industry hub (`/templates/fashion`) or one template (root host only). Unknown ids 404. */

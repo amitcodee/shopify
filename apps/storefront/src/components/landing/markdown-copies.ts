@@ -1,4 +1,6 @@
-import { BRAND } from '@repo/contracts';
+import { BRAND, THEME_TEMPLATES } from '@repo/contracts';
+import type { TemplateIndustryCopy } from './template-industries';
+import type { Tool } from './tools-data';
 import { findGlossaryTerm, type GlossaryTerm, termQuestion } from './glossary-data';
 import type { Guide } from './guides-data';
 import { guideExtras } from './guides-seo';
@@ -62,6 +64,54 @@ export function glossaryMarkdown(term: GlossaryTerm, origin: string): string {
       .filter((t) => !!t)
       .map((t) => `- [${t.term}](${origin}/glossary/${t.slug}/index.md)`)
       .join('\n'),
+  ];
+  return `${lines.join('\n\n')}\n`;
+}
+
+export function toolMarkdown(tool: Tool, origin: string): string {
+  const url = `${origin}/tools/${tool.slug}`;
+  const abs = (href: string) => (href.startsWith('http') ? href : `${origin}${href}`);
+  const lines = [
+    `# ${tool.heading}`,
+    `> ${tool.description}`,
+    `A free tool from [${BRAND.name}](${origin}/about). It runs in the browser at ${url}; nothing typed into it is sent anywhere.`,
+    tool.answer,
+    `## ${tool.sections?.method ?? 'How it is worked out'}`,
+    tool.formula.map((f) => `- **${f.label}:** ${f.value}`).join('\n'),
+    `## ${tool.sections?.example ?? 'Example'}`,
+    tool.example,
+    '## How to use it',
+    tool.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+    '## Questions',
+    ...tool.faqs.flatMap((f) => [`### ${f.q}`, f.a]),
+    '## Learn more',
+    tool.links.map((l) => `- [${l.label}](${abs(l.href)})`).join('\n'),
+  ];
+  return `${lines.join('\n\n')}\n`;
+}
+
+const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`;
+
+export function templateIndustryMarkdown(copy: TemplateIndustryCopy, origin: string): string {
+  const url = `${origin}/templates/${copy.id}`;
+  const designs = THEME_TEMPLATES.filter((t) => t.industry === copy.id);
+  const free = designs.filter((t) => !t.premium);
+  const prices = designs.flatMap((t) => (t.premium ? [t.premium.price] : []));
+  const lines = [
+    `# ${copy.heading}`,
+    `> ${copy.description}`,
+    `From [${BRAND.name}](${origin}/about) · Source: ${url}`,
+    copy.intro,
+    `${designs.length} designs: ${free.length} free (${free.map((t) => t.name).join(', ')})${
+      prices.length ? `, the rest from ${rupees(Math.min(...prices))} one-time` : ''
+    }. Every design works on phones and can be changed (colours, fonts, sections) without code. Paid designs are included in the Pro plan.`,
+    '## What the store gets',
+    copy.needs.map((n) => `- **${n.title}:** ${n.body}`).join('\n'),
+    '## Questions',
+    ...copy.faqs.flatMap((f) => [`### ${f.q}`, f.a]),
+    ...(copy.guide
+      ? ['## Read next', `- [${copy.guide.label}](${origin}/blog/${copy.guide.slug}/index.md)`]
+      : []),
   ];
   return `${lines.join('\n\n')}\n`;
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import { STORE_FEATURE_LINES } from '@/components/landing/llms-facts';
 import { BRAND } from '@repo/contracts';
 import type { Metadata } from 'next';
 import { marketingPageInfo } from '@/components/landing/search-content';
@@ -147,6 +148,7 @@ export function softwareApplication(
     url,
     description: BRAND.description,
     publisher: { '@id': `${url}/#organization` },
+    featureList: STORE_FEATURE_LINES.map((line) => line.replace(/^- /, '')),
     offers: plans.flatMap((p) => [
       {
         '@type': 'Offer',
