@@ -188,6 +188,43 @@ export function CheckoutForm({
             <Step n={2} />
             Shipping address
           </h2>
+          {countries.length === 1 ? (
+            // One destination: no choice to make, just say where it ships.
+            <p className="text-sm text-zinc-600">
+              <input type="hidden" name="country" value={country} />
+              Shipping to <span className="font-medium text-zinc-900">{countries[0]![1]}</span>
+            </p>
+          ) : (
+            <div>
+              <label htmlFor="country" className="field-label">
+                Country
+              </label>
+              <select
+                id="country"
+                name="country"
+                autoComplete="country"
+                value={country}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setCountry(next);
+                  // A typed region rarely matches the state list (and vice versa): start over.
+                  if ((next === 'IN') !== (country === 'IN')) {
+                    setRegion('');
+                    refresh({ country: next, region: '' });
+                  } else {
+                    refresh({ country: next });
+                  }
+                }}
+                className="field"
+              >
+                {countries.map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <TextField label="Full name" name="name" autoComplete="name" required error={err.name} />
           <TextField
             label="Address"
@@ -249,40 +286,13 @@ export function CheckoutForm({
             )}
             <TextField
               label={country === 'IN' ? 'PIN code' : 'Postal code'}
+              inputMode={country === 'IN' ? 'numeric' : undefined}
+              maxLength={country === 'IN' ? 6 : undefined}
               name="postalCode"
               autoComplete="postal-code"
               required
               error={err.postalCode}
             />
-            <div>
-              <label htmlFor="country" className="field-label">
-                Country
-              </label>
-              <select
-                id="country"
-                name="country"
-                autoComplete="country"
-                value={country}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setCountry(next);
-                  // A typed region rarely matches the state list (and vice versa): start over.
-                  if ((next === 'IN') !== (country === 'IN')) {
-                    setRegion('');
-                    refresh({ country: next, region: '' });
-                  } else {
-                    refresh({ country: next });
-                  }
-                }}
-                className="field"
-              >
-                {countries.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
           <TextField
             label={preview.phoneRequired || cod ? 'Phone' : 'Phone (optional)'}

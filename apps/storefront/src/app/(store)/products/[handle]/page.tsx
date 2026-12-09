@@ -89,13 +89,14 @@ export async function generateMetadata({
 async function getRelated(product: StorefrontProduct) {
   const [tagged, latest] = await Promise.all([
     product.tags[0]
-      ? sf<ProductCardPage>('/products', { query: { q: product.tags[0], pageSize: 5 } })
+      ? sf<ProductCardPage>('/products', { query: { q: product.tags[0], pageSize: 8 } })
       : null,
-    sf<ProductCardPage>('/products', { query: { pageSize: 5 } }),
+    sf<ProductCardPage>('/products', { query: { pageSize: 8 } }),
   ]);
   const seen = new Set([product.id]);
+  // Suggest only what the shopper can buy now.
   return [...(tagged?.items ?? []), ...latest.items]
-    .filter((p) => !seen.has(p.id) && seen.add(p.id))
+    .filter((p) => p.available && !seen.has(p.id) && seen.add(p.id))
     .slice(0, 4);
 }
 
