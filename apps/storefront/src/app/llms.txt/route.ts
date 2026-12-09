@@ -7,6 +7,7 @@ import {
 } from '@repo/contracts';
 import { notFound } from 'next/navigation';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
+import { GLOSSARY } from '@/components/landing/glossary-data';
 import { GUIDES } from '@/components/landing/guides-data';
 import { guideExtras } from '@/components/landing/guides-seo';
 import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
@@ -87,6 +88,9 @@ ${FEATURE_AREAS.map((f) => `- [${f.name}](${url}/features/${f.slug})`).join('\n'
 ## Guides
 ${GUIDES.map((g) => `- [${guideExtras(g.slug)?.seoTitle ?? g.title}](${url}/guides/${g.slug}/index.md): ${guideExtras(g.slug)?.seoDescription ?? g.summary}`).join('\n')}
 
+## Glossary
+${GLOSSARY.map((t) => `- [${t.term}](${url}/glossary/${t.slug}/index.md): ${t.definition}`).join('\n')}
+
 ## Articles
 ${MARKETING_ARTICLES.map((article) => `- [${article.title}](${url}/blog/${article.slug}/index.md): ${article.description}`).join('\n')}
 - [All articles](${url}/blog) · [RSS feed](${url}/blog/feed.xml)
@@ -99,6 +103,7 @@ ${INDIA_FAQS.map((faq) => `### ${faq.q}\n${faq.a}`).join('\n\n')}
 - [XML sitemap](${url}/sitemap.xml)
 - [RSS feed](${url}/blog/feed.xml)
 - [This navigation file](${url}/llms.txt)
+- [Full text of guides and glossary](${url}/llms-full.txt)
 
 Plan prices and feature availability can change. Use the live pricing and product pages for current terms. This file is a navigation aid, not a ranking or citation guarantee.
 `;

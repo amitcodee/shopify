@@ -33,6 +33,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: 'Resources',
     links: [
       { label: 'Guides', href: '/guides' },
+      { label: 'Ecommerce glossary', href: '/glossary' },
       { label: 'Blog & ecommerce insights', href: '/blog' },
       { label: 'FAQ', href: '/pricing#faq' },
       { label: 'API docs', href: apiDocsUrl, external: true },

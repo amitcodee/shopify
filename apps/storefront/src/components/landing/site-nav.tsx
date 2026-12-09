@@ -138,6 +138,12 @@ function resourceCards(links: MarketingLinks): NavCard[] {
       icon: 'file',
     },
     {
+      title: 'Ecommerce glossary',
+      body: 'UPI, COD, RTO, GSTIN and more, explained in one line each.',
+      href: '/glossary',
+      icon: 'file',
+    },
+    {
       title: 'Security',
       body: 'How stores, payments and accounts are protected.',
       href: '/security',

@@ -1,6 +1,7 @@
 import { type StorefrontSitemap, THEME_TEMPLATES } from '@repo/contracts';
 import type { MetadataRoute } from 'next';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
+import { GLOSSARY } from '@/components/landing/glossary-data';
 import { GUIDES } from '@/components/landing/guides-data';
 import { LEGAL_DOCS } from '@/components/landing/legal-data';
 import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
@@ -20,6 +21,7 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     ...FEATURE_AREAS.map((f) => `/features/${f.slug}`),
     ...THEME_TEMPLATES.map((t) => `/templates/${t.id}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
+    ...GLOSSARY.map((t) => `/glossary/${t.slug}`),
     ...LEGAL_DOCS.map((d) => `/legal/${d.slug}`),
   ];
   // Only editorial articles have reliable content dates; never use request-time lastmod.

@@ -368,6 +368,7 @@ test('all marketing 404 boundaries provide useful paths and stay out of the inde
     '/features/domains',
     '/features/not-a-feature',
     '/guides/not-a-guide',
+    '/glossary/not-a-term',
     '/legal/not-a-policy',
     '/templates/not-a-template',
   ];
@@ -485,4 +486,71 @@ test('marketing pages have no WCAG 2.2 AA violations', async ({ browser }) => {
     }
   }
   expect(found).toEqual([]);
+});
+
+test('the glossary answers terms in one line, with matching schema, Markdown and discovery links', async ({
+  page,
+  request,
+}) => {
+  const hub = await page.goto('/glossary');
+  expect(hub?.status()).toBe(200);
+  await expect(page.locator('h1')).toHaveCount(1);
+  const termLinks = await page
+    .locator('dl dt a')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
+  expect(termLinks.length).toBeGreaterThan(30);
+  const hubLd = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.flatMap((node) => {
+      const data = JSON.parse(node.textContent ?? '{}');
+      return Array.isArray(data) ? data : (data['@graph'] ?? [data]);
+    }),
+  );
+  const set = hubLd.find((item) => item['@type'] === 'DefinedTermSet');
+  expect(set.hasDefinedTerm).toHaveLength(termLinks.length);
+
+  const response = await page.goto('/glossary/rto');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('h1')).toHaveText('What is RTO?');
+  await expect(page).toHaveTitle(/^What is RTO\? Meaning for Online Sellers in India/);
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+  expect(new URL(canonical!).pathname).toBe('/glossary/rto');
+  const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.flatMap((node) => {
+      const data = JSON.parse(node.textContent ?? '{}');
+      return Array.isArray(data) ? data : (data['@graph'] ?? [data]);
+    }),
+  );
+  const term = ld.find((item) => item['@type'] === 'DefinedTerm');
+  expect(term.name).toBe('RTO (Return to Origin)');
+  const definition = await page.locator('article p').first().innerText();
+  expect(definition).toContain(term.description);
+  expect(ld.some((item) => item['@type'] === 'BreadcrumbList')).toBe(true);
+  expect(ld.find((item) => item['@type'] === 'FAQPage').mainEntity[0].name).toBe('What is RTO?');
+  // Every link on the term page resolves.
+  for (const href of await page
+    .locator('article a[href^="/"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!))) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+
+  const markdownHref = await page
+    .locator('link[rel="alternate"][type="text/markdown"]')
+    .getAttribute('href');
+  const markdown = await request.get(new URL(markdownHref!).pathname);
+  expect(markdown.headers()['content-type']).toContain('text/markdown');
+  const md = await markdown.text();
+  expect(md).toContain('# What is RTO?');
+  expect(md).toContain(term.description);
+
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/glossary/rto</loc>');
+  const llms = await (await request.get('/llms.txt')).text();
+  expect(llms).toContain('/glossary/rto/index.md');
+  expect(llms).toContain('/llms-full.txt');
+  const full = await request.get('/llms-full.txt');
+  expect(full.status()).toBe(200);
+  const fullText = await full.text();
+  expect(fullText).toContain('What is RTO?');
+  expect(fullText).toContain('Set Up Online Payments');
+  expect((await request.get('/glossary/not-a-term/index.md')).status()).toBe(404);
 });

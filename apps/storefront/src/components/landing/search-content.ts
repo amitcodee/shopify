@@ -2,6 +2,7 @@ import { BRAND, findThemeTemplate } from '@repo/contracts';
 import { findMarketingArticle } from './blog-data';
 import { findFeatureArea } from './features-data';
 import { guideExtras } from './guides-seo';
+import { findGlossaryTerm, termQuestion } from './glossary-data';
 import { findGuide } from './guides-data';
 import { findLegalDoc } from './legal-data';
 
@@ -78,6 +79,13 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
     label: 'Guides',
     type: 'CollectionPage',
   },
+  '/glossary': {
+    title: 'Ecommerce Glossary: UPI, COD, RTO, GST and More Explained',
+    description:
+      'Plain-English definitions of the ecommerce terms Indian sellers meet: payment gateways, UPI, COD, RTO, GSTIN, HSN codes, SKUs, chargebacks, AEO and more.',
+    label: 'Glossary',
+    type: 'CollectionPage',
+  },
   '/about': {
     title: 'About Make E Shop',
     description:
@@ -110,6 +118,20 @@ export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
     return article
       ? { title: article.title, description: article.description, label: article.title }
       : undefined;
+  }
+  const glossary = /^\/glossary\/([^/]+)$/.exec(normalized);
+  if (glossary) {
+    const term = findGlossaryTerm(glossary[1]!);
+    if (!term) return undefined;
+    const description =
+      term.definition.length > 158
+        ? `${term.definition.slice(0, term.definition.lastIndexOf(' ', 154)).replace(/[,;:]$/, '')}…`
+        : term.definition;
+    return {
+      title: `${termQuestion(term)} Meaning for Online Sellers in India`,
+      description,
+      label: term.term,
+    };
   }
   const match = /^\/(features|guides|templates|legal)\/([^/]+)$/.exec(normalized);
   if (!match) return undefined;
