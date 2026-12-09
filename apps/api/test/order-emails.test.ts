@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanDisplayName, fromAddress } from '../src/email/email.js';
 import {
+  codConfirmationEmail,
   merchantNewOrderEmail,
   type OrderEmailData,
   orderConfirmationEmail,
@@ -37,6 +38,25 @@ const order: OrderEmailData = {
 };
 
 describe('order emails', () => {
+  it('gift cards: shows what is left to pay after the card', () => {
+    const cod = { ...order, total: 100000, giftCardAmount: 40000 };
+    const mail = codConfirmationEmail('asha@example.com', {
+      ...cod,
+      confirmUrl: 'https://chai.example.com/orders/confirm/t',
+      hours: 12,
+    });
+    expect(mail.text).toContain('You will pay ₹600.00 in cash');
+    expect(mail.text).toContain('To pay on delivery: ₹600.00');
+    const paid = orderConfirmationEmail('asha@example.com', {
+      ...order,
+      total: 100000,
+      giftCardAmount: 100000,
+      paymentLabel: 'Paid with gift card',
+    });
+    expect(paid.text).toContain('Gift card: -₹1,000.00');
+    expect(paid.text).toContain('Amount paid: ₹0.00');
+  });
+
   it('confirmation: greets by first name, shows totals, address and a branded button', () => {
     const mail = orderConfirmationEmail('asha@example.com', order);
     expect(mail.subject).toBe('Order #1042 confirmed — Chai <Co>');

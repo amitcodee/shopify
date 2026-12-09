@@ -169,6 +169,15 @@ function totalRow(label: string, value: string, strong = false): string {
 }
 
 /** Subtotal, discount, shipping, tax, gift card and total. */
+/** What the shopper pays after any gift card. */
+function amountDue(order: OrderEmailData): number {
+  return Math.max(0, order.total - (order.giftCardAmount ?? 0));
+}
+
+function dueLabel(order: OrderEmailData): string {
+  return order.paymentLabel === 'Cash on delivery' ? 'To pay on delivery' : 'Amount paid';
+}
+
 function totalsHtml(order: OrderEmailData): string {
   const m = (v: number) => escapeHtml(formatMoney(v, order.currency));
   const rows: string[] = [];
@@ -186,8 +195,11 @@ function totalsHtml(order: OrderEmailData): string {
   if (order.taxTotal) {
     rows.push(totalRow(order.taxesIncluded ? 'Taxes (included)' : 'Taxes', m(order.taxTotal)));
   }
-  if (order.giftCardAmount) rows.push(totalRow('Gift card', `−${m(order.giftCardAmount)}`));
   rows.push(totalRow('Total', m(order.total), true));
+  if (order.giftCardAmount) {
+    rows.push(totalRow('Gift card', `−${m(order.giftCardAmount)}`));
+    rows.push(totalRow(dueLabel(order), m(amountDue(order)), true));
+  }
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px">${rows.join('')}</table>`;
 }
 
@@ -222,8 +234,11 @@ function summaryText(order: OrderEmailData): string {
     parts.push(`Shipping: ${order.shippingTotal === 0 ? 'Free' : m(order.shippingTotal)}`);
   if (order.taxTotal)
     parts.push(`${order.taxesIncluded ? 'Taxes (included)' : 'Taxes'}: ${m(order.taxTotal)}`);
-  if (order.giftCardAmount) parts.push(`Gift card: -${m(order.giftCardAmount)}`);
   parts.push(`Total: ${m(order.total)}`);
+  if (order.giftCardAmount) {
+    parts.push(`Gift card: -${m(order.giftCardAmount)}`);
+    parts.push(`${dueLabel(order)}: ${m(amountDue(order))}`);
+  }
   if (order.shippingAddress?.length)
     parts.push(`\nShipping to:\n${order.shippingAddress.join('\n')}`);
   if (order.paymentLabel) parts.push(`Payment: ${order.paymentLabel}`);
@@ -388,7 +403,7 @@ export function codConfirmationEmail(
   to: string,
   data: OrderEmailData & { confirmUrl: string; hours: number },
 ): EmailMessage {
-  const total = formatMoney(data.total, data.currency);
+  const total = formatMoney(amountDue(data), data.currency);
   return {
     to,
     fromName: data.storeName,
@@ -397,7 +412,7 @@ export function codConfirmationEmail(
     text: `Please confirm your order #${data.orderNumber} so we can ship it. You will pay ${total} in cash on delivery.
 
 ${lineText(data)}
-Total: ${total}
+To pay on delivery: ${total}
 
 Confirm your order: ${data.confirmUrl}
 

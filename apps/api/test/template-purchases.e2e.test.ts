@@ -49,6 +49,31 @@ describe('Premium templates: development provider', () => {
     await ctx.http().put(`${admin}/theme`).set(m.auth).send(withHero('Bad-Id!')).expect(400);
   });
 
+  it('keeps a live paid hero layout saveable (e.g. after a downgrade)', async () => {
+    const m = await merchantWithStore(ctx);
+    const admin = `/api/v1/admin/stores/${m.store.id}`;
+    const base = themeFor('fashion-slideshow');
+    const live = { ...base.settings, heroLayout: 'atelier' };
+    // Published while the plan still included paid styles.
+    await ctx.platform.store.update({
+      where: { id: m.store.id },
+      data: { themePreset: base.preset, themeSettings: live },
+    });
+    // Other edits still save; another paid hero layout still needs buying.
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send({ ...base, settings: { ...live, brandColor: '#123456' } })
+      .expect(200);
+    await ctx
+      .http()
+      .put(`${admin}/theme`)
+      .set(m.auth)
+      .send({ ...base, settings: { ...live, heroLayout: 'festive' } })
+      .expect(402);
+  });
+
   it('blocks applying a premium template until it is bought, then allows it', async () => {
     const m = await merchantWithStore(ctx);
     const admin = `/api/v1/admin/stores/${m.store.id}`;

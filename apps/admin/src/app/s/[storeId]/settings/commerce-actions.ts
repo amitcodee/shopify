@@ -119,9 +119,16 @@ export async function applyTemplateAction(
       method: 'PUT',
       body: applyThemeTemplate(template, current.settings),
     });
-    // An open draft of the live design follows too: otherwise the editor keeps showing the old
-    // design and publishing it would quietly bring the old template back. Its own text stays.
-    // A draft of a saved theme from the library is a different theme and is left alone.
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return { error: `“${template.name}” could not be applied: ${error.message}` };
+  }
+  // An open draft of the live design follows too: otherwise the editor keeps showing the old
+  // design and publishing it would quietly bring the old template back. Its own text stays.
+  // A draft of a saved theme from the library is a different theme and is left alone.
+  // The live store has already changed, so a failure here is reported, not treated as failure.
+  let draftNote = '';
+  try {
     const { draft } = await api<{ draft: ThemeDraft | null }>(
       `/admin/stores/${storeId}/theme/draft`,
     );
@@ -133,11 +140,14 @@ export async function applyTemplateAction(
     }
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
-    return { error: `“${template.name}” could not be applied: ${error.message}` };
+    draftNote =
+      ' Your unpublished editor changes still use the old design: discard them in the editor.';
   }
   revalidatePath(settingsPath(storeId, 'theme'));
   revalidatePath(settingsPath(storeId, 'theme/editor'));
-  return { success: `“${template.name}” applied. Your storefront updates within 30 seconds.` };
+  return {
+    success: `“${template.name}” applied. Your storefront updates within 30 seconds.${draftNote}`,
+  };
 }
 
 // Domains
@@ -261,6 +271,10 @@ export async function quickShippingAction(
   if (freeOver !== null && freeOver <= 0) {
     return { error: 'Free shipping needs an order value above zero, or leave it empty.' };
   }
+  // The API caps amounts at 100,000,000 minor units; check before creating anything.
+  if (price > 100_000_000 || (freeOver !== null && freeOver > 100_000_000)) {
+    return { error: 'That amount is too large.' };
+  }
   const domestic = currency === 'INR';
   const name = domestic ? 'India' : 'Everywhere';
   try {
@@ -272,29 +286,37 @@ export async function quickShippingAction(
     if (!zone)
       return { error: 'The zone was created, but rates could not be added. Add them below.' };
     const base = `/admin/stores/${storeId}/shipping-zones/${zone.id}/rates`;
-    await api(base, {
-      method: 'POST',
-      body: {
-        name: 'Standard shipping',
-        price,
-        minSubtotal: null,
-        maxSubtotal: freeOver !== null && price > 0 ? freeOver - 1 : null,
-        minWeightGrams: null,
-        maxWeightGrams: null,
-      },
-    });
-    if (freeOver !== null && price > 0) {
+    try {
       await api(base, {
         method: 'POST',
         body: {
-          name: 'Free shipping',
-          price: 0,
-          minSubtotal: freeOver,
-          maxSubtotal: null,
+          name: 'Standard shipping',
+          price,
+          minSubtotal: null,
+          maxSubtotal: freeOver !== null && price > 0 ? freeOver - 1 : null,
           minWeightGrams: null,
           maxWeightGrams: null,
         },
       });
+      if (freeOver !== null && price > 0) {
+        await api(base, {
+          method: 'POST',
+          body: {
+            name: 'Free shipping',
+            price: 0,
+            minSubtotal: freeOver,
+            maxSubtotal: null,
+            minWeightGrams: null,
+            maxWeightGrams: null,
+          },
+        });
+      }
+    } catch (error) {
+      // An empty zone would leave shoppers there with no way to check out: undo it.
+      await api(`/admin/stores/${storeId}/shipping-zones/${zone.id}`, { method: 'DELETE' }).catch(
+        () => undefined,
+      );
+      throw error;
     }
   } catch (error) {
     return toFormState(error, formData);

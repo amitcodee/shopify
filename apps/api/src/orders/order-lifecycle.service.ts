@@ -840,7 +840,11 @@ export class OrderLifecycle {
     await this.issueInvoice(tx, storeId, order.id);
     await this.issuePurchasedGiftCards(tx, storeId, order);
     await this.webhooks.emitOrder(tx, storeId, 'orders/paid', order.id);
-    await this.sendOrderEmails(tx, storeId, order);
+    // Paid by cash or bank transfer: the email should not say "Paid online".
+    await this.sendOrderEmails(tx, storeId, {
+      ...order,
+      paymentProvider: order.paymentProvider ?? MANUAL_PAYMENT,
+    });
   }
 
   /**
@@ -957,7 +961,8 @@ export class OrderLifecycle {
         title: l.title,
         variantTitle: l.variantTitle,
         quantity: l.quantity,
-        total: l.unitPrice * l.quantity - l.discountTotal,
+        // Before the order discount: the totals show it once, as its own row.
+        total: l.unitPrice * l.quantity,
         properties: parseLineProperties(l.properties),
       })),
       statusUrl,
@@ -982,9 +987,13 @@ export class OrderLifecycle {
       paymentLabel:
         order.paymentProvider === CASH_ON_DELIVERY
           ? 'Cash on delivery'
-          : order.total === 0
-            ? 'No payment needed'
-            : 'Paid online',
+          : order.total - order.giftCardAmount <= 0
+            ? order.giftCardAmount > 0
+              ? 'Paid with gift card'
+              : 'No payment needed'
+            : order.paymentProvider === MANUAL_PAYMENT
+              ? 'Paid'
+              : 'Paid online',
       customerName: a?.name,
       customerEmail: order.email,
       placedAt: order.createdAt,

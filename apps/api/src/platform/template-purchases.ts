@@ -157,9 +157,25 @@ export class TemplatePurchasesService {
   ): Promise<void> {
     await this.assertCanApply(storeId, settings.template);
     const heroRef = heroLayoutTemplateRef(settings);
-    if (heroRef && premiumStyleOf(heroRef) !== premiumStyleOf(settings.template)) {
-      await this.assertCanApply(storeId, heroRef);
-    }
+    if (!heroRef) return;
+    const heroStyle = premiumStyleOf(heroRef);
+    if (!heroStyle || heroStyle === premiumStyleOf(settings.template)) return;
+    // A paid hero layout already live stays usable (for example after a plan downgrade), so
+    // saving other changes is never blocked by it. Picking a new paid one still needs owning.
+    if ((await this.liveHeroStyle(storeId)) === heroStyle) return;
+    await this.assertCanApply(storeId, heroRef);
+  }
+
+  /** The paid style of the hero layout the live design uses, if any. */
+  private async liveHeroStyle(storeId: string): Promise<string | null> {
+    const store = await this.db.store.findUnique({
+      where: { id: storeId },
+      select: { themeSettings: true },
+    });
+    const live = store?.themeSettings as { template?: unknown; heroLayout?: unknown } | null;
+    if (typeof live?.template !== 'string' || typeof live.heroLayout !== 'string') return null;
+    const ref = heroLayoutTemplateRef({ template: live.template, heroLayout: live.heroLayout });
+    return ref ? premiumStyleOf(ref) : null;
   }
 
   async start(
