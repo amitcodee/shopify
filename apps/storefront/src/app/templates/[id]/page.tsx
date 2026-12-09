@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { marketingMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { TemplateDetail } from '@/components/landing/template-detail';
+import { findTemplateIndustry } from '@/components/landing/template-industries';
+import { TemplateIndustryPage } from '@/components/landing/template-industry-page';
 import { findThemeTemplate } from '@repo/contracts';
 import { requestHost } from '@/lib/api';
 import { isRootHost } from '@/lib/shop';
@@ -10,12 +12,22 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isRootHost(await requestHost())) return {};
-  return marketingMetadata('/templates/' + (await params).id);
+  const id = (await params).id;
+  const metadata = marketingMetadata('/templates/' + id);
+  // Single designs are near-identical across ~500 pages: keep them for visitors but let search
+  // engines index the industry hubs (`/templates/fashion`) instead.
+  return findTemplateIndustry(id)
+    ? metadata
+    : { ...metadata, robots: { index: false, follow: true } };
 }
 
-/** One template (root host only). Unknown ids are 404s. */
+/** An industry hub (`/templates/fashion`) or one template (root host only). Unknown ids 404. */
 export default async function Page({ params }: Props) {
-  const item = findThemeTemplate((await params).id);
-  if (!item || !isRootHost(await requestHost())) notFound();
+  if (!isRootHost(await requestHost())) notFound();
+  const id = (await params).id;
+  const industry = findTemplateIndustry(id);
+  if (industry) return <TemplateIndustryPage copy={industry} />;
+  const item = findThemeTemplate(id);
+  if (!item) notFound();
   return <TemplateDetail template={item} />;
 }

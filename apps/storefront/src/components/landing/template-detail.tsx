@@ -120,7 +120,7 @@ function Row({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading id={id} title={title} size="md" />
           <a
-            href={`/templates?industry=${template.industry}#catalog`}
+            href={`/templates/${template.industry}`}
             className={`group inline-flex items-center gap-1 text-sm ${textLink}`}
           >
             See all <Arrow />
@@ -187,7 +187,11 @@ export function TemplateDetail({ template }: { template: ThemeTemplate }) {
         />
         <div className={`${container} pt-10 sm:pt-14`}>
           <Breadcrumbs
-            items={[{ label: 'Templates', href: '/templates' }, { label: template.name }]}
+            items={[
+              { label: 'Templates', href: '/templates' },
+              { label: template.industryLabel, href: `/templates/${template.industry}` },
+              { label: template.name },
+            ]}
           />
           <div className="mt-8 grid items-end gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
             <div>

@@ -1,4 +1,5 @@
-import { type StorefrontSitemap, THEME_TEMPLATES } from '@repo/contracts';
+import { TEMPLATE_INDUSTRY_COPY } from '@/components/landing/template-industries';
+import type { StorefrontSitemap } from '@repo/contracts';
 import type { MetadataRoute } from 'next';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
 import { GLOSSARY } from '@/components/landing/glossary-data';
@@ -20,7 +21,8 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     ...Object.keys(MARKETING_PAGES),
     ...MARKETING_ARTICLES.map((article) => `/blog/${article.slug}`),
     ...FEATURE_AREAS.map((f) => `/features/${f.slug}`),
-    ...THEME_TEMPLATES.map((t) => `/templates/${t.id}`),
+    // Industry hubs only: single designs are noindex (near-duplicates).
+    ...TEMPLATE_INDUSTRY_COPY.map((c) => `/templates/${c.id}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...GLOSSARY.map((t) => `/glossary/${t.slug}`),
     ...TOOLS.map((t) => `/tools/${t.slug}`),
@@ -38,7 +40,8 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
       path === '/'
         ? 1
         : ['/pricing', '/templates', '/features', '/sell-online-india', '/tools'].includes(path) ||
-            path.startsWith('/tools/')
+            path.startsWith('/tools/') ||
+            path.startsWith('/templates/')
           ? 0.9
           : path.startsWith('/legal')
             ? 0.3

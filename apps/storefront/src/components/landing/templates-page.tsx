@@ -1,6 +1,7 @@
 import { TEMPLATE_LOOKS, THEME_INDUSTRIES } from '@repo/contracts';
 import { container, CtaBand } from './page-parts';
 import { TemplateGallery } from './template-gallery';
+import { TEMPLATE_INDUSTRY_COPY } from './template-industries';
 
 export type TemplatesQuery = Record<'price' | 'industry' | 'look' | 'sort' | 'page' | 'q', string>;
 
@@ -21,6 +22,20 @@ export function TemplatesPage({ query }: { query: TemplatesQuery }) {
             Store designs made for Indian businesses. Preview any of them free, then change colors,
             fonts and sections without code.
           </p>
+          <nav aria-label="Templates by store type" className="mt-8">
+            <ul className="flex flex-wrap gap-2">
+              {TEMPLATE_INDUSTRY_COPY.map((c) => (
+                <li key={c.id}>
+                  <a
+                    href={`/templates/${c.id}`}
+                    className="inline-flex h-9 items-center rounded-full px-4 text-sm text-mk-fg ring-1 ring-mk-line hover:bg-mk-surface-2"
+                  >
+                    {THEME_INDUSTRIES.find((i) => i.id === c.id)?.label ?? c.heading}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="mt-10 sm:mt-12">
             <TemplateGallery
               initial={{

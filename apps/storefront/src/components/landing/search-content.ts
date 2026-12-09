@@ -1,3 +1,4 @@
+import { findTemplateIndustry } from './template-industries';
 import { BRAND, findThemeTemplate } from '@repo/contracts';
 import { findMarketingArticle } from './blog-data';
 import { findFeatureArea } from './features-data';
@@ -177,6 +178,10 @@ export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
   if (group === 'legal') {
     const doc = findLegalDoc(slug);
     return doc && { title: doc.title, description: doc.summary, label: doc.title };
+  }
+  const industry = findTemplateIndustry(slug);
+  if (industry) {
+    return { title: industry.seoTitle, description: industry.description, label: industry.heading };
   }
   const template = findThemeTemplate(slug);
   return (

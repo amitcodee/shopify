@@ -1,3 +1,4 @@
+import { TEMPLATE_INDUSTRY_COPY } from '@/components/landing/template-industries';
 import {
   type BlogPostCard,
   BRAND,
@@ -93,6 +94,9 @@ ${GUIDES.map((g) => `- [${guideExtras(g.slug)?.seoTitle ?? g.title}](${url}/guid
 
 ## Free tools
 ${TOOLS.map((t) => `- [${t.heading}](${url}/tools/${t.slug}): ${t.description}`).join('\n')}
+
+## Store templates by industry
+${TEMPLATE_INDUSTRY_COPY.map((c) => `- [${c.heading}](${url}/templates/${c.id}): ${c.description}`).join('\n')}
 
 ## Glossary
 ${GLOSSARY.map((t) => `- [${t.term}](${url}/glossary/${t.slug}/index.md): ${t.definition}`).join('\n')}
