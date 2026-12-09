@@ -1,4 +1,4 @@
 - [Shopify clone progress](shopify-clone-progress.md) — 2026-12-07: settings redesign pushed (6961cfa, not yet deployed); Razorpay live payment works (Rs 10 charged 2026-12-08; Test plan hidden); AI apps + section design live (0bfb23e)
 - [Dev environment gotchas](shopify-dev-environment.md) — DB start, migrations, RLS backfills, ports (admin 3101), CRLF, one next dev per app, memory pressure
 - [User preferences](shopify-user-preferences.md) — Hinglish short asks, autonomy, premium quality, honest content, stock photos approved
-- [Production audit Dec 2026](production-audit-2026-12.md) — 2026-12-09: SEO pass live (a562af9 guides/articles/IndexNow; dae20bd glossary + llms-full.txt; GSC sitemap resubmitted); invoice PDFs; load test OK; disk cleaned to 74%
+- [Production audit Dec 2026](production-audit-2026-12.md) — 2026-12-09: SEO + AEO pass live (Zoho comparison, honest Shopify page, no-code FAQ; Bing sitemap submitted); offsite B2 backups; firewall; no courier integrations (never claim them)
