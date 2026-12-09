@@ -34,6 +34,8 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     links: [
       { label: 'Guides', href: '/guides' },
       { label: 'Ecommerce glossary', href: '/glossary' },
+      { label: 'Free GST calculator', href: '/tools/gst-calculator' },
+      { label: 'Free seller tools', href: '/tools' },
       { label: 'Blog & ecommerce insights', href: '/blog' },
       { label: 'FAQ', href: '/pricing#faq' },
       { label: 'API docs', href: apiDocsUrl, external: true },

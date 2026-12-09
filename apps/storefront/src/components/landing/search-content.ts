@@ -3,6 +3,7 @@ import { findMarketingArticle } from './blog-data';
 import { findFeatureArea } from './features-data';
 import { guideExtras } from './guides-seo';
 import { findGlossaryTerm, termQuestion } from './glossary-data';
+import { findTool } from './tools-data';
 import { findGuide } from './guides-data';
 import { findLegalDoc } from './legal-data';
 import { livePlanText } from './plan-facts';
@@ -80,6 +81,13 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
     label: 'Guides',
     type: 'CollectionPage',
   },
+  '/tools': {
+    title: 'Free Tools for Online Sellers: GST, Margin & Shipping Calculators',
+    description:
+      'Free calculators for Indian online sellers: GST (add or remove), profit margin with gateway fees, volumetric courier weight and discounts. No sign-up.',
+    label: 'Free tools',
+    type: 'CollectionPage',
+  },
   '/glossary': {
     title: 'Ecommerce Glossary: UPI, COD, RTO, GST and More Explained',
     description:
@@ -118,6 +126,13 @@ export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
     const article = findMarketingArticle(blogArticle[1]!);
     return article
       ? { title: article.title, description: article.description, label: article.title }
+      : undefined;
+  }
+  const tool = /^\/tools\/([^/]+)$/.exec(normalized);
+  if (tool) {
+    const found = findTool(tool[1]!);
+    return found
+      ? { title: found.seoTitle, description: found.description, label: found.name }
       : undefined;
   }
   const glossary = /^\/glossary\/([^/]+)$/.exec(normalized);

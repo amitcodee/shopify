@@ -175,6 +175,7 @@ export const SECTIONS: Record<SectionId, EditorSection> = {
     icon: 'menu',
     fields: [
       { type: 'select', key: 'footerStyle', label: 'Style', options: FOOTER_OPTIONS },
+      { type: 'toggle', key: 'showPoweredBy', label: 'Show “Powered by Make E Shop”' },
       {
         type: 'text',
         key: 'socialInstagram',

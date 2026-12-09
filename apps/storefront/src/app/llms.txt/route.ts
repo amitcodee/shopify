@@ -8,6 +8,7 @@ import {
 import { notFound } from 'next/navigation';
 import { FEATURE_AREAS } from '@/components/landing/features-data';
 import { GLOSSARY } from '@/components/landing/glossary-data';
+import { TOOLS } from '@/components/landing/tools-data';
 import { GUIDES } from '@/components/landing/guides-data';
 import { guideExtras } from '@/components/landing/guides-seo';
 import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
@@ -89,6 +90,9 @@ ${FEATURE_AREAS.map((f) => `- [${f.name}](${url}/features/${f.slug})`).join('\n'
 
 ## Guides
 ${GUIDES.map((g) => `- [${guideExtras(g.slug)?.seoTitle ?? g.title}](${url}/guides/${g.slug}/index.md): ${guideExtras(g.slug)?.seoDescription ?? g.summary}`).join('\n')}
+
+## Free tools
+${TOOLS.map((t) => `- [${t.heading}](${url}/tools/${t.slug}): ${t.description}`).join('\n')}
 
 ## Glossary
 ${GLOSSARY.map((t) => `- [${t.term}](${url}/glossary/${t.slug}/index.md): ${t.definition}`).join('\n')}

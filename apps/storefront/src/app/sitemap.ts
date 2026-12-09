@@ -6,6 +6,7 @@ import { GUIDES } from '@/components/landing/guides-data';
 import { LEGAL_DOCS } from '@/components/landing/legal-data';
 import { MARKETING_ARTICLES } from '@/components/landing/blog-data';
 import { MARKETING_PAGES } from '@/components/landing/search-content';
+import { TOOLS } from '@/components/landing/tools-data';
 import { requestHost, sf } from '@/lib/api';
 import { getShop, isRootHost, storeOrigin } from '@/lib/shop';
 import { siteUrl } from '@/lib/seo';
@@ -22,6 +23,7 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     ...THEME_TEMPLATES.map((t) => `/templates/${t.id}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...GLOSSARY.map((t) => `/glossary/${t.slug}`),
+    ...TOOLS.map((t) => `/tools/${t.slug}`),
     ...LEGAL_DOCS.map((d) => `/legal/${d.slug}`),
   ];
   // Only editorial articles have reliable content dates; never use request-time lastmod.
@@ -35,7 +37,8 @@ function platformSitemap(origin: string): MetadataRoute.Sitemap {
     priority:
       path === '/'
         ? 1
-        : ['/pricing', '/templates', '/features', '/sell-online-india'].includes(path)
+        : ['/pricing', '/templates', '/features', '/sell-online-india', '/tools'].includes(path) ||
+            path.startsWith('/tools/')
           ? 0.9
           : path.startsWith('/legal')
             ? 0.3

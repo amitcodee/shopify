@@ -143,6 +143,8 @@ export const themeSettingsSchema = z.strictObject({
   showHeaderMenu: z.boolean().default(true),
   /** The automatic "Shop" dropdown of collections (when the menu has no dropdowns of its own). */
   showShopMenu: z.boolean().default(true),
+  /** The small “Powered by Make E Shop” credit in the footer. */
+  showPoweredBy: z.boolean().default(true),
   /** The header's search box and search icon. */
   showHeaderSearch: z.boolean().default(true),
   heroTitle: z.string().trim().max(80).default(''),

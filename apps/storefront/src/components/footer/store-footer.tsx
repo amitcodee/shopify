@@ -1,8 +1,9 @@
-import type { Shop } from '@repo/contracts';
+import { BRAND, type Shop } from '@repo/contracts';
 import Link from 'next/link';
 import { CookieSettingsButton } from '@/components/apps/store-cookie-notice';
 import { MenuLink } from '@/components/content';
 import { ArrowUpIcon } from '@/components/header/icons';
+import { siteUrl } from '@/lib/seo';
 import { SocialLinks } from './social-links';
 
 /** Store footer in the theme's footer style: "simple" (one centered block), "columns" or "dark". */
@@ -10,6 +11,12 @@ export function StoreFooter({ shop }: { shop: Shop }) {
   const s = shop.theme.settings;
   const style = s.footerStyle;
   const year = new Date().getFullYear();
+  // A small credit linking to the platform; merchants can hide it in the theme editor (Footer).
+  const poweredBy = s.showPoweredBy ? (
+    <a href={siteUrl()} className="hover:text-zinc-900 hover:underline">
+      Powered by {BRAND.name}
+    </a>
+  ) : null;
   const email = (
     <a
       href={`mailto:${shop.contactEmail}`}
@@ -71,6 +78,7 @@ export function StoreFooter({ shop }: { shop: Shop }) {
           <p>
             © {year} {shop.name} · {email}
           </p>
+          {poweredBy}
           {currencyNote ? <p className="text-xs">{currencyNote}</p> : null}
           {backToTop}
         </div>
@@ -164,6 +172,7 @@ export function StoreFooter({ shop }: { shop: Shop }) {
               © {year} {shop.name}
             </span>
             {currencyNote}
+            {poweredBy}
           </p>
           {backToTop}
         </div>

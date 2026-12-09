@@ -138,6 +138,12 @@ function resourceCards(links: MarketingLinks): NavCard[] {
       icon: 'file',
     },
     {
+      title: 'Free tools',
+      body: 'GST, profit margin, courier weight and discount calculators.',
+      href: '/tools',
+      icon: 'file',
+    },
+    {
       title: 'Ecommerce glossary',
       body: 'UPI, COD, RTO, GSTIN and more, explained in one line each.',
       href: '/glossary',
