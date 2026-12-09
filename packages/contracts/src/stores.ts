@@ -123,7 +123,20 @@ export const updateStoreInputSchema = z.strictObject({
   name: z.string().trim().min(1).max(100).optional(),
   contactEmail: emailSchema.optional(),
   currency: currencyCodeSchema.optional(),
-  timezone: z.string().trim().min(1).max(64).optional(),
+  timezone: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Pick a time zone from the list')
+    .optional(),
   abandonedCheckoutDelayHours: abandonedCheckoutDelaySchema.optional(),
 });
 export type UpdateStoreInput = z.infer<typeof updateStoreInputSchema>;

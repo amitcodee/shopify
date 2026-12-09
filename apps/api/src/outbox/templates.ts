@@ -15,6 +15,8 @@ export interface EmailBrand {
   storeUrl?: string;
   /** Where shoppers can write with questions. */
   supportEmail?: string;
+  /** Store time zone for dates (IANA name). */
+  timeZone?: string;
 }
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -75,6 +77,16 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">
 <tr><td style="background:#ffffff;border-radius:14px;border:1px solid #e5e7eb;padding:32px 28px;font-family:${FONT};font-size:15px;line-height:1.6;color:#111827">${bodyHtml}</td></tr>
 <tr><td style="padding:20px 8px;font-family:${FONT};font-size:12px;line-height:1.6;color:${MUTED}">${support}This email was sent by ${storeUrl ? `<a href="${escapeHtml(storeUrl)}" style="color:${MUTED}">${name}</a>` : name}.</td></tr>
 </table></td></tr></table></body></html>`;
+}
+
+/** "9 Dec 2026" in the store's time zone (falls back to UTC for unknown zones). */
+function formatDay(date: Date, timeZone: string | undefined): string {
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+  try {
+    return date.toLocaleDateString('en-IN', { ...options, timeZone });
+  } catch {
+    return date.toLocaleDateString('en-IN', options);
+  }
 }
 
 function heading(text: string): string {
@@ -188,13 +200,7 @@ function detailsHtml(order: OrderEmailData): string {
     );
   }
   if (order.paymentLabel || order.placedAt) {
-    const placed = order.placedAt
-      ? order.placedAt.toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })
-      : '';
+    const placed = order.placedAt ? formatDay(order.placedAt, order.brand?.timeZone) : '';
     cells.push(
       `<td valign="top" width="50%"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:${MUTED};margin-bottom:6px">Payment</div><div style="font-size:14px;color:#111827">${order.paymentLabel ? escapeHtml(order.paymentLabel) : ''}${placed ? `<br><span style="color:${MUTED}">Placed ${escapeHtml(placed)}</span>` : ''}</div></td>`,
     );
@@ -230,6 +236,8 @@ export function orderConfirmationEmail(to: string, order: OrderEmailData): Email
   const greeting = first ? `Thank you, ${escapeHtml(first)}!` : 'Thank you for your order!';
   return {
     to,
+    fromName: order.storeName,
+    replyTo: order.brand?.supportEmail,
     subject: `Order #${order.orderNumber} confirmed — ${order.storeName}`,
     text: `${first ? `Thank you, ${first}!` : 'Thanks for your order!'}\n\nWe've received order #${order.orderNumber} and are getting it ready. We'll email you again when it ships.\n\n${lineText(order)}\n\n${summaryText(order)}\n${order.statusUrl ? `\nView your order: ${order.statusUrl}\n` : ''}`,
     html: layout(
@@ -281,6 +289,8 @@ export function shippingConfirmationEmail(
   const tracking = [data.trackingCompany, data.trackingNumber].filter(Boolean).join(' ');
   return {
     to,
+    fromName: data.storeName,
+    replyTo: data.brand?.supportEmail,
     subject: `Order #${data.orderNumber} is on its way`,
     text: `Good news — your order #${data.orderNumber} has shipped.${tracking ? `\nTracking: ${tracking}` : ''}${data.trackingUrl ? `\n${data.trackingUrl}` : ''}`,
     html: layout(
@@ -309,6 +319,7 @@ export function refundEmail(
   const amount = formatMoney(data.amount, data.currency);
   return {
     to,
+    fromName: data.storeName,
     subject: `Refund for order #${data.orderNumber}`,
     text: `We've refunded ${amount} for order #${data.orderNumber}. It may take a few days to appear on your statement.`,
     html: layout(
@@ -324,6 +335,7 @@ export function orderCancelledEmail(
 ): EmailMessage {
   return {
     to,
+    fromName: data.storeName,
     subject: `Order #${data.orderNumber} was cancelled`,
     text: `Your order #${data.orderNumber} has been cancelled. If you were charged, a refund has been issued.`,
     html: layout(
@@ -346,6 +358,7 @@ export function customerLinkEmail(
     : 'Someone asked to reset your password. If it was you, choose a new one below.';
   return {
     to,
+    fromName: data.storeName,
     subject,
     text: `${intro}\n\n${data.url}\n\nThis link expires in 24 hours. If you did not request this, ignore this email.`,
     html: layout(
@@ -377,6 +390,8 @@ export function codConfirmationEmail(
   const total = formatMoney(data.total, data.currency);
   return {
     to,
+    fromName: data.storeName,
+    replyTo: data.brand?.supportEmail,
     subject: `Confirm your cash on delivery order #${data.orderNumber} — ${data.storeName}`,
     text: `Please confirm your order #${data.orderNumber} so we can ship it. You will pay ${total} in cash on delivery.
 
@@ -407,6 +422,7 @@ export function abandonedCheckoutEmail(
   const order = { ...data, orderNumber: 0, total: 0 };
   return {
     to,
+    fromName: data.storeName,
     subject: `You left something in your cart at ${data.storeName}`,
     text: `Your checkout wasn't completed, so we saved your items:
 
@@ -438,6 +454,7 @@ export function draftInvoiceEmail(
   const total = formatMoney(data.total, data.currency);
   return {
     to,
+    fromName: data.storeName,
     subject: `Invoice #D${data.number} from ${data.storeName}`,
     text: `${
       data.message
@@ -471,6 +488,7 @@ export function giftCardIssuedEmail(
   const expiry = data.expiresOn ? `It is valid until ${data.expiresOn}.` : 'It does not expire.';
   return {
     to,
+    fromName: data.storeName,
     subject: `Your ${value} gift card for ${data.storeName}`,
     text: `You have a ${value} gift card for ${data.storeName}.
 
@@ -491,6 +509,7 @@ export function returnUpdateEmail(
 ): EmailMessage {
   return {
     to,
+    fromName: data.storeName,
     subject: `[${data.storeName}] Return for order #${data.orderNumber}`,
     text: `${data.message}
 `,
@@ -510,6 +529,7 @@ export function reviewRequestEmail(
   const list = data.products.map((p) => `- ${p.title}: ${p.url}`).join('\n');
   return {
     to,
+    fromName: data.storeName,
     subject: `How was your order from ${data.storeName}?`,
     text: `Thanks again for your order #${data.orderNumber}. If you have a minute, tell other shoppers what you think:
 

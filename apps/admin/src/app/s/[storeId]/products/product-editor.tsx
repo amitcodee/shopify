@@ -247,7 +247,7 @@ export function ProductEditor({
   const [title, setTitle] = useState(product?.title ?? '');
   const [handle, setHandle] = useState(product?.handle ?? '');
   const [description, setDescription] = useState(product?.description ?? '');
-  const [status, setStatus] = useState(product?.status ?? 'DRAFT');
+  const [status, setStatus] = useState(product?.status ?? 'ACTIVE');
   const [vendor, setVendor] = useState(product?.vendor ?? '');
   const [productType, setProductType] = useState(product?.productType ?? '');
   const [tags, setTags] = useState<string[]>(product?.tags ?? []);
@@ -1450,7 +1450,7 @@ export function ProductEditor({
           <p className="mr-auto hidden text-[13px] text-slate-500 sm:block">
             {product
               ? 'Changes go live when saved.'
-              : 'New products start as drafts unless you set them to Active.'}
+              : 'New products go live in your store when saved. Set the status to Draft to hide one.'}
           </p>
           <button
             type="submit"

@@ -79,6 +79,8 @@ export class StoresService {
             subdomain: input.subdomain,
             contactEmail: input.contactEmail,
             currency: input.currency,
+            // Rupee stores are Indian: their orders and reports read in IST from day one.
+            ...(input.currency === 'INR' ? { timezone: 'Asia/Kolkata' } : {}),
             ...(input.onboarding ? { onboarding: input.onboarding } : {}),
             members: { create: { userId: user.id, role: 'OWNER' } },
           },

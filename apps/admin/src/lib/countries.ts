@@ -5,8 +5,36 @@ export interface CountryOption {
   name: string;
 }
 
-/** Placeholder and unknown regions that are not places a product can be made in. */
-const NOT_PLACES = new Set(['ZZ', 'XA', 'XB']);
+/**
+ * Codes that are not places a product can be made in: placeholders, groupings (EU, Eurozone,
+ * UN, Outlying Oceania) and withdrawn ISO codes that browsers still name after today's country
+ * (BU Burma, YU/CS Serbia, DD Germany, UK …), which listed some countries two or three times.
+ */
+const NOT_PLACES = new Set([
+  'ZZ',
+  'XA',
+  'XB',
+  'EU',
+  'EZ',
+  'UN',
+  'QO',
+  'AN',
+  'BU',
+  'CS',
+  'DD',
+  'DY',
+  'FX',
+  'HV',
+  'NH',
+  'RH',
+  'SU',
+  'TP',
+  'UK',
+  'VD',
+  'YD',
+  'YU',
+  'ZR',
+]);
 
 let cached: CountryOption[] | null = null;
 
@@ -18,6 +46,7 @@ export function countryOptions(): CountryOption[] {
   if (cached) return cached;
   const names = new Intl.DisplayNames(['en'], { type: 'region' });
   const result: CountryOption[] = [];
+  const seen = new Set<string>();
   for (let a = 65; a <= 90; a++) {
     for (let b = 65; b <= 90; b++) {
       const code = String.fromCharCode(a, b);
@@ -28,7 +57,10 @@ export function countryOptions(): CountryOption[] {
       } catch {
         name = undefined;
       }
-      if (name && name !== code) result.push({ code, name });
+      if (name && name !== code && !seen.has(name)) {
+        seen.add(name);
+        result.push({ code, name });
+      }
     }
   }
   cached = result.sort((x, y) => x.name.localeCompare(y.name, 'en'));

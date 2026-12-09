@@ -8,15 +8,11 @@ import { storefrontUrlFor } from '@/lib/storefront';
 import { closeStoreAction } from '../store-actions';
 import { updateStoreAction } from './actions';
 
+/** Common zones first (India on top), then every zone the runtime knows. */
+const COMMON_TIMEZONES = ['Asia/Kolkata', 'UTC', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London'];
 const TIMEZONES = [
-  'UTC',
-  'America/New_York',
-  'America/Los_Angeles',
-  'Europe/London',
-  'Europe/Berlin',
-  'Asia/Kolkata',
-  'Asia/Tokyo',
-  'Australia/Sydney',
+  ...COMMON_TIMEZONES,
+  ...Intl.supportedValuesOf('timeZone').filter((tz) => !COMMON_TIMEZONES.includes(tz)),
 ];
 
 /** One part of the settings form: what it is on the left, its fields on the right. */

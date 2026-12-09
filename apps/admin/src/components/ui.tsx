@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { cache, type ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
 
 // ── Buttons ────────────────────────────────────────────────────────────────────
@@ -521,8 +521,25 @@ export function DescriptionList({ items }: { items: { term: string; detail: Reac
   );
 }
 
-export function formatDateTime(value: string): string {
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(value),
-  );
+/**
+ * The time zone of the store being viewed, per request (set by getStore). Server rendering would
+ * otherwise use the server's own zone (UTC), so every order time was off for Indian stores.
+ */
+const requestTimeZone = cache((): { value?: string } => ({}));
+
+export function setRequestTimeZone(timeZone: string): void {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    requestTimeZone().value = timeZone;
+  } catch {
+    // Unknown zone names keep the default.
+  }
+}
+
+export function formatDateTime(value: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: timeZone ?? requestTimeZone().value,
+  }).format(new Date(value));
 }

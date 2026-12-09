@@ -17,6 +17,37 @@ export interface EmailMessage {
   text: string;
   html?: string;
   attachments?: EmailAttachment[];
+  /** Where replies go (e.g. the store's contact address); the sender's default otherwise. */
+  replyTo?: string;
+  /** Display name for the From header (e.g. the store's name); the address stays the platform's. */
+  fromName?: string;
+}
+
+/** A display name safe for a From header: no line breaks, quotes or angle brackets. */
+export function cleanDisplayName(name: string | undefined): string | undefined {
+  const clean = name
+    ?.replace(/[\r\n"<>\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+  return clean || undefined;
+}
+
+/** The bare address of a From value like `MakeeShop <support@example.com>`. */
+export function fromAddress(from: string): string {
+  const match = /<([^>]+)>/.exec(from);
+  return (match ? match[1]! : from).trim();
+}
+
+/** A plain email address (used to drop invalid Reply-To values). */
+function isAddress(value: string | undefined): value is string {
+  return Boolean(value && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value));
+}
+
+/** The From header for a message: the store's name in front of the platform's address. */
+function fromFor(defaultFrom: string, message: EmailMessage): string {
+  const name = cleanDisplayName(message.fromName);
+  return name ? `"${name}" <${fromAddress(defaultFrom)}>` : defaultFrom;
 }
 
 /** Port for sending email; swap the adapter (SMTP, SES, Postmark…) by configuration. */
@@ -76,8 +107,9 @@ export class PostmarkEmailSender implements EmailSender {
         'X-Postmark-Server-Token': this.serverToken,
       },
       body: JSON.stringify({
-        From: this.from,
+        From: fromFor(this.from, message),
         To: message.to,
+        ...(isAddress(message.replyTo) ? { ReplyTo: message.replyTo } : {}),
         Subject: message.subject,
         TextBody: message.text,
         HtmlBody: message.html,
@@ -136,9 +168,9 @@ export class SmtpEmailSender implements EmailSender {
 
   async send(message: EmailMessage): Promise<void> {
     await this.transport.sendMail({
-      from: this.from,
+      from: fromFor(this.from, message),
       to: message.to,
-      replyTo: this.replyTo,
+      replyTo: isAddress(message.replyTo) ? message.replyTo : this.replyTo,
       subject: message.subject,
       text: message.text,
       html: message.html,

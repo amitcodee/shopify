@@ -8,6 +8,7 @@ import {
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { setRequestTimeZone } from '@/components/ui';
 import { api, ApiError, SESSION_COOKIE } from './api';
 
 export async function setSessionCookie(token: string, expiresAt: string): Promise<void> {
@@ -53,7 +54,10 @@ export const getCurrentUser = cache(() => api<CurrentUser>('/auth/me'));
 /** The store the user is working in; 404 when they are not a member. */
 export const getStore = cache(async (storeId: string): Promise<StoreDetail> => {
   try {
-    return await api<StoreDetail>(`/admin/stores/${storeId}`);
+    const store = await api<StoreDetail>(`/admin/stores/${storeId}`);
+    // Dates on this request's pages show in the store's time zone.
+    setRequestTimeZone(store.timezone);
+    return store;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;

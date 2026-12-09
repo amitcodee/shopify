@@ -676,7 +676,12 @@ export class OrderLifecycle {
   }
 
   /** A cash-on-delivery order is confirmed right away and stays unpaid until the cash is in. */
-  async confirmCashOnDelivery(tx: TenantTx, storeId: string, order: OrderWithLines): Promise<void> {
+  async confirmCashOnDelivery(
+    tx: TenantTx,
+    storeId: string,
+    order: OrderWithLines,
+    byShopper = false,
+  ): Promise<void> {
     await tx.order.update({
       where: { id: order.id },
       data: { status: 'OPEN', expiresAt: null },
@@ -688,7 +693,9 @@ export class OrderLifecycle {
       storeId,
       order.id,
       'cod_confirmed',
-      'Cash on delivery: payment is due on delivery.',
+      byShopper
+        ? 'Customer confirmed the order by email. Cash on delivery: payment is due on delivery.'
+        : 'Cash on delivery: payment is due on delivery.',
     );
     await this.sendOrderEmails(tx, storeId, order);
   }
@@ -760,7 +767,7 @@ export class OrderLifecycle {
       data: { status: 'OPEN', expiresAt: null },
     });
     if (claimed.count === 0) return { orderId, alreadyConfirmed: true };
-    await this.confirmCashOnDelivery(tx, storeId, order);
+    await this.confirmCashOnDelivery(tx, storeId, order, true);
     return { orderId, alreadyConfirmed: false };
   }
 
@@ -983,7 +990,7 @@ export class OrderLifecycle {
 
   /** Store logo, colour and links for emails. */
   emailBrand(
-    store: { themePreset: string; themeSettings: unknown; contactEmail: string },
+    store: { themePreset: string; themeSettings: unknown; contactEmail: string; timezone: string },
     storeUrl: string,
   ): EmailBrand {
     const { settings } = parseTheme(store.themePreset, store.themeSettings);
@@ -992,6 +999,7 @@ export class OrderLifecycle {
       logoUrl: settings.logoUrl || undefined,
       storeUrl,
       supportEmail: store.contactEmail,
+      timeZone: store.timezone,
     };
   }
 
