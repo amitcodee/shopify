@@ -4,21 +4,30 @@ import type { FormState } from '@/lib/form';
 
 export function PageForm({
   page,
+  initial,
   action,
   canWrite,
 }: {
   page: Page | null;
+  /** Prefilled values for a new page (from a starter outline). */
+  initial?: Pick<Page, 'title' | 'handle' | 'body' | 'published'>;
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   canWrite: boolean;
 }) {
   return (
     <ActionForm action={action} className="max-w-2xl space-y-4">
       <fieldset disabled={!canWrite} className="space-y-4">
-        <Field name="title" label="Title" defaultValue={page?.title} required maxLength={200} />
+        <Field
+          name="title"
+          label="Title"
+          defaultValue={page?.title ?? initial?.title}
+          required
+          maxLength={200}
+        />
         <TextAreaField
           name="body"
           label="Content"
-          defaultValue={page?.body ?? ''}
+          defaultValue={page?.body ?? initial?.body ?? ''}
           rows={14}
           maxLength={50000}
           hint="Plain text. Leave a blank line between paragraphs."
@@ -26,13 +35,13 @@ export function PageForm({
         <Field
           name="handle"
           label="URL handle"
-          defaultValue={page?.handle}
+          defaultValue={page?.handle ?? initial?.handle}
           hint="Shown at /pages/<handle>. Leave empty to generate from the title."
         />
         <CheckboxField
           name="published"
           label="Visible on storefront"
-          defaultChecked={page?.published ?? true}
+          defaultChecked={page?.published ?? initial?.published ?? true}
         />
       </fieldset>
       {canWrite ? <SubmitButton>{page ? 'Save page' : 'Create page'}</SubmitButton> : null}
