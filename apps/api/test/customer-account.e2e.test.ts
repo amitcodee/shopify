@@ -172,4 +172,132 @@ describe('Customer account (profile, addresses, wishlist)', () => {
       (await sf('get', '/customers/me/wishlist', { customer }).expect(200)).body.productIds,
     ).toEqual([]);
   });
+
+  it('lets staff see addresses and wishlist, add and edit customers with notes and tags', async () => {
+    const { sf, customer, m, admin, email } = await setup();
+    await sf('post', '/customers/me/addresses', { customer }).send(home).expect(201);
+    const product = await ctx
+      .http()
+      .post(`${admin}/products`)
+      .set(m.auth)
+      .send({ title: 'Kurta', status: 'ACTIVE', variants: [{ price: 89900 }] })
+      .expect(201);
+    await sf('put', `/customers/me/wishlist/${product.body.id}`, { customer }).expect(204);
+
+    const list = await ctx.http().get(`${admin}/customers`).set(m.auth).expect(200);
+    const id = list.body.items[0].id as string;
+    const detail = await ctx.http().get(`${admin}/customers/${id}`).set(m.auth).expect(200);
+    expect(detail.body).toMatchObject({ note: null, tags: [] });
+    expect(detail.body.addresses).toHaveLength(1);
+    expect(detail.body.addresses[0]).toMatchObject({ city: 'Pune', isDefault: true });
+    expect(detail.body.wishlist).toEqual([
+      expect.objectContaining({ id: product.body.id, title: 'Kurta', handle: 'kurta' }),
+    ]);
+
+    // Edit: note and tags (normalised), phone normalised.
+    const edited = await ctx
+      .http()
+      .put(`${admin}/customers/${id}`)
+      .set(m.auth)
+      .send({
+        email,
+        name: 'Asha V',
+        phone: '9988776655',
+        note: 'Prefers evening delivery',
+        tags: 'VIP, wholesale , vip',
+        acceptsMarketing: true,
+      })
+      .expect(200);
+    expect(edited.body).toMatchObject({
+      name: 'Asha V',
+      phone: '+91 9988776655',
+      note: 'Prefers evening delivery',
+      tags: ['vip', 'wholesale'],
+      acceptsMarketing: true,
+    });
+
+    // Staff add a customer by hand; emails stay unique.
+    const added = await ctx
+      .http()
+      .post(`${admin}/customers`)
+      .set(m.auth)
+      .send({ email: 'Ravi@Example.com', name: 'Ravi', tags: ['wholesale'] })
+      .expect(201);
+    expect(added.body).toMatchObject({ email: 'ravi@example.com', hasAccount: false });
+    await ctx
+      .http()
+      .post(`${admin}/customers`)
+      .set(m.auth)
+      .send({ email: 'ravi@example.com' })
+      .expect(409);
+    await ctx
+      .http()
+      .put(`${admin}/customers/${added.body.id}`)
+      .set(m.auth)
+      .send({ email })
+      .expect(409);
+
+    // Filter by tag, and search finds tags too.
+    const vip = await ctx.http().get(`${admin}/customers?tag=vip`).set(m.auth).expect(200);
+    expect(vip.body.items.map((c: { id: string }) => c.id)).toEqual([id]);
+    const wholesale = await ctx
+      .http()
+      .get(`${admin}/customers?q=wholesale`)
+      .set(m.auth)
+      .expect(200);
+    expect(wholesale.body.total).toBe(2);
+
+    // A segment on a tag.
+    const preview = await ctx
+      .http()
+      .post(`${admin}/segments/preview`)
+      .set(m.auth)
+      .send({ conditions: [{ field: 'tag', value: 'VIP' }] })
+      .expect(200);
+    expect(preview.body.customerCount).toBe(1);
+  });
+
+  it('redacts the mobile number, addresses, wishlist, note and tags', async () => {
+    const { sf, customer, m, admin, email } = await setup();
+    await sf('post', '/customers/me/addresses', { customer }).send(home).expect(201);
+    const product = await ctx
+      .http()
+      .post(`${admin}/products`)
+      .set(m.auth)
+      .send({ title: 'Kurta', status: 'ACTIVE', variants: [{ price: 89900 }] })
+      .expect(201);
+    await sf('put', `/customers/me/wishlist/${product.body.id}`, { customer }).expect(204);
+    const id = (await ctx.http().get(`${admin}/customers`).set(m.auth).expect(200)).body.items[0]
+      .id as string;
+    await ctx
+      .http()
+      .put(`${admin}/customers/${id}`)
+      .set(m.auth)
+      .send({ email, note: 'Call first', tags: 'vip' })
+      .expect(200);
+
+    const exported = await ctx
+      .http()
+      .get(`${admin}/customers/${id}/export`)
+      .set(m.auth)
+      .expect(200);
+    expect(exported.body.customer.addresses).toHaveLength(1);
+    expect(exported.body.customer.wishlist).toHaveLength(1);
+
+    await ctx.http().post(`${admin}/customers/${id}/redact`).set(m.auth).expect(204);
+    const after = await ctx.http().get(`${admin}/customers/${id}`).set(m.auth).expect(200);
+    expect(after.body).toMatchObject({
+      phone: null,
+      note: null,
+      tags: [],
+      addresses: [],
+      wishlist: [],
+    });
+    await ctx
+      .http()
+      .put(`${admin}/customers/${id}`)
+      .set(m.auth)
+      .send({ email: 'new@example.com' })
+      .expect(409);
+  });
 });

@@ -40,6 +40,7 @@ interface MemberRow {
   email: string;
   name: string | null;
   phone: string | null;
+  tags: string[];
   has_account: boolean;
   accepts_marketing: boolean;
   orders_count: number;
@@ -76,6 +77,8 @@ function conditionSql(c: SegmentCondition): Prisma.Sql {
       return Prisma.sql`accepts_marketing = ${c.value}`;
     case 'hasAccount':
       return Prisma.sql`has_account = ${c.value}`;
+    case 'tag':
+      return Prisma.sql`${c.value} = ANY(tags)`;
   }
 }
 
@@ -89,7 +92,7 @@ function statsCte(storeId: string): Prisma.Sql {
   return Prisma.sql`
     WITH stats AS (
       SELECT c.id, c.email, c.name, c."createdAt" AS created_at,
-             c.phone,
+             c.phone, c.tags,
              c."passwordHash" IS NOT NULL AS has_account,
              c."acceptsMarketing" AS accepts_marketing,
              COUNT(o.id)::int AS orders_count,
@@ -206,6 +209,7 @@ export class SegmentsService {
           phone: r.phone,
           hasAccount: r.has_account,
           acceptsMarketing: r.accepts_marketing,
+          tags: r.tags,
           ordersCount: r.orders_count,
           totalSpent: r.total_spent,
           lastOrderAt: r.last_order_at?.toISOString() ?? null,

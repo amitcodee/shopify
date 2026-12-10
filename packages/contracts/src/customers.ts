@@ -104,22 +104,51 @@ export const adminCustomerSchema = z.object({
   phone: z.string().nullable(),
   hasAccount: z.boolean(),
   acceptsMarketing: z.boolean(),
+  tags: z.array(z.string()),
   ordersCount: z.number().int(),
   totalSpent: z.number().int(),
   createdAt: z.iso.datetime(),
 });
 export type AdminCustomer = z.infer<typeof adminCustomerSchema>;
-export const adminCustomerListSchema = paginated(adminCustomerSchema);
 
-export const adminCustomerDetailSchema = adminCustomerSchema.extend({
-  orders: z.array(orderListItemSchema),
-  /** When the customer turned off review request emails; only they can turn them back on. */
-  reviewEmailsOptOutAt: z.iso.datetime().nullable(),
+/** "VIP, wholesale" → ["vip", "wholesale"]: trimmed, lower-case, unique. */
+export function parseTags(value: string | readonly string[]): string[] {
+  const items = (typeof value === 'string' ? value.split(',') : [...value])
+    .map((t) => t.trim().toLowerCase().replace(/\s+/g, ' '))
+    .filter(Boolean);
+  return [...new Set(items)];
+}
+
+export const tagsInputSchema = z
+  .union([z.string(), z.array(z.string())])
+  .transform(parseTags)
+  .pipe(
+    z
+      .array(z.string().max(40, 'Tags are at most 40 characters.'))
+      .max(30, 'Up to 30 tags.'),
+  );
+
+/** POST /admin/stores/:id/customers (create) and PUT …/customers/:customerId (edit). */
+export const adminCustomerInputSchema = z.strictObject({
+  email: z.email('Enter a valid email address.').trim().toLowerCase().max(254),
+  name: z.string().trim().max(120).nullable().optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .nullable()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(customerPhoneSchema.nullable()),
+  note: z.string().trim().max(5000).nullable().optional(),
+  tags: tagsInputSchema.default([]),
+  acceptsMarketing: z.boolean().default(false),
 });
+export type AdminCustomerInput = z.input<typeof adminCustomerInputSchema>;
+export const adminCustomerListSchema = paginated(adminCustomerSchema);
 
 /** PUT /storefront/customers/me/review-emails */
 export const reviewEmailsInputSchema = z.strictObject({ enabled: z.boolean() });
-export type AdminCustomerDetail = z.infer<typeof adminCustomerDetailSchema>;
 
 /** PUT /storefront/customers/me */
 export const customerProfileInputSchema = z.strictObject({
@@ -179,3 +208,21 @@ export const customerWishlistSchema = z.object({
   items: z.array(productCardSchema),
 });
 export type CustomerWishlist = z.infer<typeof customerWishlistSchema>;
+
+export const adminCustomerDetailSchema = adminCustomerSchema.extend({
+  note: z.string().nullable(),
+  addresses: z.array(customerAddressSchema),
+  /** Products the customer saved (live ones). */
+  wishlist: z.array(
+    z.object({
+      id: z.uuid(),
+      title: z.string(),
+      handle: z.string(),
+      imageUrl: z.string().nullable(),
+    }),
+  ),
+  orders: z.array(orderListItemSchema),
+  /** When the customer turned off review request emails; only they can turn them back on. */
+  reviewEmailsOptOutAt: z.iso.datetime().nullable(),
+});
+export type AdminCustomerDetail = z.infer<typeof adminCustomerDetailSchema>;

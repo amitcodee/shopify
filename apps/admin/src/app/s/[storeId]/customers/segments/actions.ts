@@ -18,6 +18,11 @@ function conditions(formData: FormData, rows: number, currency: string): Segment
       result.push({ field, value: raw !== 'no' });
       continue;
     }
+    if (field === 'tag') {
+      if (!raw) throw new Error(`Condition ${i + 1}: enter the tag.`);
+      result.push({ field, value: raw.toLowerCase() });
+      continue;
+    }
     const value = field === 'totalSpent' ? parseMoney(raw, currency) : Number(raw);
     if (value === null || !Number.isInteger(value) || value < 0) {
       throw new Error(

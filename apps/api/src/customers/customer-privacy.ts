@@ -59,6 +59,10 @@ export class CustomerPrivacyService {
                 },
               }
             : { select: { id: true }, take: 0 },
+          addresses: { omit: { storeId: true, customerId: true } },
+          wishlist: {
+            select: { createdAt: true, product: { select: { id: true, title: true } } },
+          },
           reviews: {
             select: {
               productId: true,
@@ -166,11 +170,16 @@ export class CustomerPrivacyService {
       }
       await tx.customerSession.deleteMany({ where: { customerId, storeId: store.id } });
       await tx.customerToken.deleteMany({ where: { customerId, storeId: store.id } });
+      await tx.customerAddress.deleteMany({ where: { customerId, storeId: store.id } });
+      await tx.wishlistItem.deleteMany({ where: { customerId, storeId: store.id } });
       await tx.customer.update({
         where: { id: customerId },
         data: {
           email: anonymousEmail,
           name: null,
+          phone: null,
+          note: null,
+          tags: [],
           passwordHash: null,
           acceptsMarketing: false,
           disabledAt: new Date(),

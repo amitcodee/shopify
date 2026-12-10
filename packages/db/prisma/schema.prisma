@@ -665,6 +665,10 @@ model Customer {
   /// Null for guest customers (created at checkout without an account).
   passwordHash         String?
   acceptsMarketing     Boolean   @default(false)
+  /// Staff-only note about the customer (never shown to them).
+  note                 String?
+  /// Staff labels, lower-case (e.g. "vip", "wholesale").
+  tags                 String[]  @default([])
   /// Set when the customer turned off review request emails (Product reviews app).
   reviewEmailsOptOutAt DateTime?
   disabledAt           DateTime?

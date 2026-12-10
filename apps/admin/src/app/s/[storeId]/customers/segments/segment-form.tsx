@@ -43,13 +43,15 @@ export function SegmentForm({
             const c = segment?.conditions[i];
             const value = !c
               ? ''
-              : 'op' in c
-                ? c.field === 'totalSpent'
-                  ? minorToDecimalString(c.value, currency)
-                  : String(c.value)
-                : c.value
-                  ? 'yes'
-                  : 'no';
+              : c.field === 'tag'
+                ? c.value
+                : 'op' in c
+                  ? c.field === 'totalSpent'
+                    ? minorToDecimalString(c.value, currency)
+                    : String(c.value)
+                  : c.value
+                    ? 'yes'
+                    : 'no';
             return (
               <div key={i} className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr]">
                 <InlineSelect
@@ -68,14 +70,14 @@ export function SegmentForm({
                   name={`value-${i}`}
                   label={`Condition ${i + 1} value`}
                   defaultValue={value}
-                  placeholder="Number, amount, or yes/no"
+                  placeholder="Number, amount, yes/no or tag"
                 />
               </div>
             );
           })}
           <p className="text-xs text-slate-500">
-            Days count back from today. “Amount spent” is in {currency}. For yes/no fields the
-            comparison is ignored. Save to add more conditions (up to 10).
+            Days count back from today. “Amount spent” is in {currency}. For yes/no fields and tags
+            the comparison is ignored. Save to add more conditions (up to 10).
           </p>
         </div>
       </fieldset>

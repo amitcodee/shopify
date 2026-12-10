@@ -20,6 +20,11 @@ export const segmentConditionSchema = z.discriminatedUnion('field', [
   z.strictObject({ field: z.literal('createdDaysAgo'), op: compare, value: days }),
   z.strictObject({ field: z.literal('acceptsMarketing'), value: z.boolean() }),
   z.strictObject({ field: z.literal('hasAccount'), value: z.boolean() }),
+  /** Customers carrying this staff tag. */
+  z.strictObject({
+    field: z.literal('tag'),
+    value: z.string().trim().toLowerCase().min(1).max(40),
+  }),
 ]);
 export type SegmentCondition = z.infer<typeof segmentConditionSchema>;
 
@@ -30,6 +35,7 @@ export const SEGMENT_FIELDS: Record<SegmentCondition['field'], string> = {
   createdDaysAgo: 'Days since signing up',
   acceptsMarketing: 'Accepts email marketing',
   hasAccount: 'Has an account',
+  tag: 'Has tag',
 };
 
 export const segmentInputSchema = z.strictObject({
@@ -64,6 +70,7 @@ export function describeCondition(
   if (c.field === 'acceptsMarketing' || c.field === 'hasAccount') {
     return `${label}: ${c.value ? 'yes' : 'no'}`;
   }
+  if (c.field === 'tag') return `${label}: ${c.value}`;
   const symbol = { gte: '≥', lte: '≤', eq: '=' }[c.op];
   return `${label} ${symbol} ${c.field === 'totalSpent' ? formatAmount(c.value) : c.value}`;
 }
