@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { CheckoutPreview, CustomerAccount } from '@repo/contracts';
+import type { CheckoutPreview, CustomerAccount, CustomerAddress } from '@repo/contracts';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CheckoutSteps } from '@/components/checkout-steps';
@@ -30,10 +30,22 @@ export default async function CheckoutPage({
   }
 
   let email: string | null = null;
+  let contact: { name: string; phone: string } | null = null;
+  let savedAddresses: CustomerAddress[] = [];
   const customerToken = await getCustomerToken();
   if (customerToken) {
     try {
-      email = (await sf<CustomerAccount>('/customers/me', { customerToken })).email;
+      const [account, addresses] = await Promise.all([
+        sf<CustomerAccount>('/customers/me', { customerToken }),
+        sf<CustomerAddress[]>('/customers/me/addresses', { customerToken }),
+      ]);
+      email = account.email;
+      contact = { name: account.name ?? '', phone: account.phone ?? '' };
+      // Only addresses this store ships to can be picked.
+      savedAddresses = addresses.filter(
+        (a) =>
+          !preview.shipsTo || preview.shipsTo.length === 0 || preview.shipsTo.includes(a.country),
+      );
     } catch (error) {
       if (!(error instanceof StorefrontApiError)) throw error;
     }
@@ -61,6 +73,8 @@ export default async function CheckoutPage({
         initialCountry={country}
         idempotencyKey={randomUUID()}
         email={email}
+        contact={contact}
+        savedAddresses={savedAddresses}
       />
       {shop && shop.policies.length > 0 ? (
         <nav

@@ -1,16 +1,26 @@
 'use client';
 
-import { type CheckoutPreview, formatMoney, GST_STATES } from '@repo/contracts';
-import { useActionState, useState, useTransition } from 'react';
+import {
+  type CheckoutPreview,
+  type CustomerAddress,
+  formatMoney,
+  INDIAN_STATE_OPTIONS,
+  indianStateName,
+  indianStateValue,
+} from '@repo/contracts';
+import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import { FollowRedirect } from '@/components/follow-redirect';
 import { Notice, Submit, TextField } from '@/components/form';
 import { srcSetFor } from '@/lib/images';
 import { placeOrderAction, previewAction } from './actions';
 
 /** Indian states and union territories, stored by their short code (MH, KA, DL…). */
-const INDIAN_STATES = GST_STATES.map((s) => ({ value: s.aliases[0] ?? s.code, name: s.name })).sort(
-  (a, b) => a.name.localeCompare(b.name),
-);
+const INDIAN_STATES = INDIAN_STATE_OPTIONS;
+
+/** A saved address's state as the checkout field holds it (Indian states by short code). */
+function savedRegion(a: CustomerAddress): string {
+  return a.country === 'IN' ? indianStateValue(a.region) : (a.region ?? '');
+}
 
 /** Common destinations, offered when the store ships everywhere. */
 const COMMON_COUNTRIES = [
@@ -94,18 +104,26 @@ export function CheckoutForm({
   initialCountry,
   idempotencyKey,
   email,
+  contact = null,
+  savedAddresses = [],
 }: {
   initial: CheckoutPreview;
   initialCountry: string;
   idempotencyKey: string;
   email: string | null;
+  /** The signed-in shopper's name and mobile, to start a new address with. */
+  contact?: { name: string; phone: string } | null;
+  savedAddresses?: CustomerAddress[];
 }) {
   const [state, formAction] = useActionState(placeOrderAction, undefined);
   const [preview, setPreview] = useState(initial);
-  const [country, setCountry] = useState(initialCountry);
+  const firstSaved = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0] ?? null;
+  const [country, setCountry] = useState(firstSaved?.country ?? initialCountry);
   const countries = countryOptions(initial.shipsTo, initialCountry);
   const [wantsCod, setWantsCod] = useState(false);
-  const [region, setRegion] = useState('');
+  /** The saved address in use, or null for a new one typed in. */
+  const [picked, setPicked] = useState<CustomerAddress | null>(firstSaved);
+  const [region, setRegion] = useState(firstSaved ? savedRegion(firstSaved) : '');
   const [shippingRateId, setShippingRateId] = useState(initial.selectedShippingRateId ?? '');
   const [discountCode, setDiscountCode] = useState('');
   const [giftCardCode, setGiftCardCode] = useState('');
@@ -113,6 +131,7 @@ export function CheckoutForm({
   const [appliedGiftCard, setAppliedGiftCard] = useState('');
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
   const money = (n: number) => formatMoney(n, preview.currency);
   // Cash when the shopper picks it, or when it is the only way this store can take the order.
   const cod = preview.cashOnDelivery && (wantsCod || !preview.acceptingPayments);
@@ -145,6 +164,27 @@ export function CheckoutForm({
       }
     });
   }
+
+  /** Fills the address fields from a saved address (or clears them for a new one). */
+  function pick(address: CustomerAddress | null) {
+    setPicked(address);
+    if (!address) return;
+    const nextRegion = savedRegion(address);
+    setCountry(address.country);
+    setRegion(nextRegion);
+    refresh({ country: address.country, region: nextRegion });
+  }
+
+  // Totals for the preselected saved address (its country and state set shipping and tax).
+  const pickedFirst = useRef(false);
+  useEffect(() => {
+    if (pickedFirst.current || !firstSaved) return;
+    pickedFirst.current = true;
+    refresh({ country: firstSaved.country, region: savedRegion(firstSaved) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fill = picked ?? (contact ? { name: contact.name, phone: contact.phone } : null);
 
   return (
     <form
@@ -188,119 +228,192 @@ export function CheckoutForm({
             <Step n={2} />
             Shipping address
           </h2>
-          {countries.length === 1 ? (
-            // One destination: no choice to make, just say where it ships.
-            <p className="text-sm text-zinc-600">
-              <input type="hidden" name="country" value={country} />
-              Shipping to <span className="font-medium text-zinc-900">{countries[0]![1]}</span>
-            </p>
-          ) : (
-            <div>
-              <label htmlFor="country" className="field-label">
-                Country
+          {savedAddresses.length > 0 ? (
+            <fieldset className="space-y-2.5">
+              <legend className="field-label">Deliver to</legend>
+              {savedAddresses.map((a) => (
+                <label
+                  key={a.id}
+                  className="flex cursor-pointer gap-3 rounded-[var(--field-radius)] border border-zinc-200 p-4 text-sm has-[:checked]:border-zinc-900 has-[:checked]:ring-1 has-[:checked]:ring-zinc-900"
+                >
+                  <input
+                    type="radio"
+                    name="savedAddress"
+                    value={a.id}
+                    checked={picked?.id === a.id}
+                    onChange={() => pick(a)}
+                    className="mt-0.5 size-4 accent-[var(--store-brand)]"
+                  />
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 font-medium text-zinc-900">
+                      {a.name}
+                      {a.label ? (
+                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-normal text-zinc-600">
+                          {a.label}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="mt-0.5 block text-zinc-600">
+                      {[a.line1, a.line2, a.city].filter(Boolean).join(', ')}
+                      {a.region
+                        ? `, ${a.country === 'IN' ? indianStateName(a.region) : a.region}`
+                        : ''}{' '}
+                      {a.postalCode} · {a.phone}
+                    </span>
+                  </span>
+                </label>
+              ))}
+              <label className="flex cursor-pointer items-center gap-3 rounded-[var(--field-radius)] border border-zinc-200 p-4 text-sm font-medium has-[:checked]:border-zinc-900 has-[:checked]:ring-1 has-[:checked]:ring-zinc-900">
+                <input
+                  type="radio"
+                  name="savedAddress"
+                  value=""
+                  checked={picked === null}
+                  onChange={() => pick(null)}
+                  className="size-4 accent-[var(--store-brand)]"
+                />
+                Use a new address
               </label>
-              <select
-                id="country"
-                name="country"
-                autoComplete="country"
-                value={country}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setCountry(next);
-                  // A typed region rarely matches the state list (and vice versa): start over.
-                  if ((next === 'IN') !== (country === 'IN')) {
-                    setRegion('');
-                    refresh({ country: next, region: '' });
-                  } else {
-                    refresh({ country: next });
-                  }
-                }}
-                className="field"
-              >
-                {countries.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <TextField label="Full name" name="name" autoComplete="name" required error={err.name} />
-          <TextField
-            label="Address"
-            name="line1"
-            autoComplete="address-line1"
-            required
-            error={err.line1}
-          />
-          <TextField
-            label="Apartment, suite, etc. (optional)"
-            name="line2"
-            autoComplete="address-line2"
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              label="City"
-              name="city"
-              autoComplete="address-level2"
-              required
-              error={err.city}
-            />
-            {country === 'IN' ? (
-              // Indian states by code: tax rates and GST invoices need the exact state.
+            </fieldset>
+          ) : null}
+          <div key={picked?.id ?? 'new'} className={picked ? 'hidden' : 'space-y-5'}>
+            {countries.length === 1 ? (
+              // One destination: no choice to make, just say where it ships.
+              <p className="text-sm text-zinc-600">
+                <input type="hidden" name="country" value={country} />
+                Shipping to <span className="font-medium text-zinc-900">{countries[0]![1]}</span>
+              </p>
+            ) : (
               <div>
-                <label htmlFor="region" className="field-label">
-                  State
+                <label htmlFor="country" className="field-label">
+                  Country
                 </label>
                 <select
-                  id="region"
-                  name="region"
-                  autoComplete="address-level1"
-                  required
-                  value={region}
+                  id="country"
+                  name="country"
+                  autoComplete="country"
+                  value={country}
                   onChange={(e) => {
-                    setRegion(e.target.value);
-                    refresh({ region: e.target.value });
+                    const next = e.target.value;
+                    setCountry(next);
+                    // A typed region rarely matches the state list (and vice versa): start over.
+                    if ((next === 'IN') !== (country === 'IN')) {
+                      setRegion('');
+                      refresh({ country: next, region: '' });
+                    } else {
+                      refresh({ country: next });
+                    }
                   }}
                   className="field"
                 >
-                  <option value="" disabled>
-                    Select a state
-                  </option>
-                  {INDIAN_STATES.map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.name}
+                  {countries.map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
                     </option>
                   ))}
                 </select>
               </div>
-            ) : (
-              <TextField
-                label="State / region"
-                name="region"
-                autoComplete="address-level1"
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                onBlur={() => refresh({ region })}
-              />
             )}
             <TextField
-              label={country === 'IN' ? 'PIN code' : 'Postal code'}
-              inputMode={country === 'IN' ? 'numeric' : undefined}
-              maxLength={country === 'IN' ? 6 : undefined}
-              name="postalCode"
-              autoComplete="postal-code"
+              label="Full name"
+              name="name"
+              autoComplete="name"
               required
-              error={err.postalCode}
+              defaultValue={fill?.name}
+              error={err.name}
             />
+            <TextField
+              label="Address"
+              name="line1"
+              autoComplete="address-line1"
+              required
+              defaultValue={picked?.line1}
+              error={err.line1}
+            />
+            <TextField
+              label="Apartment, suite, etc. (optional)"
+              name="line2"
+              autoComplete="address-line2"
+              defaultValue={picked?.line2 ?? undefined}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                label="City"
+                name="city"
+                autoComplete="address-level2"
+                required
+                defaultValue={picked?.city}
+                error={err.city}
+              />
+              {country === 'IN' ? (
+                // Indian states by code: tax rates and GST invoices need the exact state.
+                <div>
+                  <label htmlFor="region" className="field-label">
+                    State
+                  </label>
+                  <select
+                    id="region"
+                    name="region"
+                    autoComplete="address-level1"
+                    required
+                    value={region}
+                    onChange={(e) => {
+                      setRegion(e.target.value);
+                      refresh({ region: e.target.value });
+                    }}
+                    className="field"
+                  >
+                    <option value="" disabled>
+                      Select a state
+                    </option>
+                    {INDIAN_STATES.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <TextField
+                  label="State / region"
+                  name="region"
+                  autoComplete="address-level1"
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                  onBlur={() => refresh({ region })}
+                />
+              )}
+              <TextField
+                label={country === 'IN' ? 'PIN code' : 'Postal code'}
+                inputMode={country === 'IN' ? 'numeric' : undefined}
+                maxLength={country === 'IN' ? 6 : undefined}
+                name="postalCode"
+                autoComplete="postal-code"
+                required
+                defaultValue={picked?.postalCode}
+                error={err.postalCode}
+              />
+            </div>
+            <TextField
+              label={preview.phoneRequired || cod ? 'Phone' : 'Phone (optional)'}
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required={preview.phoneRequired || cod}
+              defaultValue={fill?.phone}
+            />
+            {contact && !picked ? (
+              <label className="flex items-center gap-2.5 text-sm text-zinc-700">
+                <input
+                  type="checkbox"
+                  name="saveAddress"
+                  defaultChecked
+                  className="size-4 accent-[var(--store-brand)]"
+                />
+                Save this address to my account
+              </label>
+            ) : null}
           </div>
-          <TextField
-            label={preview.phoneRequired || cod ? 'Phone' : 'Phone (optional)'}
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            required={preview.phoneRequired || cod}
-          />
           {country === 'IN' ? (
             <details
               className="rounded-[var(--field-radius)] border border-zinc-200 px-4 py-3 text-sm open:pb-4"

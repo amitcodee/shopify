@@ -81,6 +81,25 @@ export async function placeOrderAction(_: FormResult, formData: FormData): Promi
       fieldErrors,
     };
   }
+  // "Save this address to my account" (signed-in shoppers typing a new address). Best effort:
+  // the order is placed either way.
+  const customerToken = await getCustomerToken();
+  if (customerToken && formData.get('saveAddress') === 'on' && !field(formData, 'savedAddress')) {
+    await sf('/customers/me/addresses', {
+      method: 'POST',
+      customerToken,
+      body: {
+        name: field(formData, 'name') ?? '',
+        phone: field(formData, 'phone') ?? '',
+        line1: field(formData, 'line1') ?? '',
+        line2: field(formData, 'line2'),
+        city: field(formData, 'city') ?? '',
+        region: field(formData, 'region'),
+        postalCode: field(formData, 'postalCode') ?? '',
+        country: field(formData, 'country') ?? '',
+      },
+    }).catch(() => undefined);
+  }
   // Navigate in the browser (fresh request with the shopper's Host); see sameHostPath.
   return { redirectTo: await sameHostPath(result.paymentUrl) };
 }

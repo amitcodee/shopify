@@ -1,4 +1,4 @@
-import type { CustomerAddress } from '@repo/contracts';
+import { type CustomerAddress, indianStateName } from '@repo/contracts';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
 
@@ -11,7 +11,8 @@ export function AddressText({ address: a }: { address: CustomerAddress }) {
       {a.line2 ? `, ${a.line2}` : ''}
       <br />
       {a.city}
-      {a.region ? `, ${a.region}` : ''} {a.postalCode}
+      {a.region ? `, ${a.country === 'IN' ? indianStateName(a.region) : a.region}` : ''}{' '}
+      {a.postalCode}
       <br />
       {countryName.of(a.country) ?? a.country}
       <br />

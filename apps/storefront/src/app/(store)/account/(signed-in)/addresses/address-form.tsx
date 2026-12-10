@@ -1,50 +1,11 @@
 'use client';
 
-import type { CustomerAddress } from '@repo/contracts';
+import { type CustomerAddress, INDIAN_STATE_OPTIONS, indianStateValue } from '@repo/contracts';
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { FollowRedirect } from '@/components/follow-redirect';
 import { type FormResult, Notice, TextField } from '@/components/form';
 import { saveAddressAction } from '../actions';
-
-const STATES = [
-  'Andaman and Nicobar Islands',
-  'Andhra Pradesh',
-  'Arunachal Pradesh',
-  'Assam',
-  'Bihar',
-  'Chandigarh',
-  'Chhattisgarh',
-  'Dadra and Nagar Haveli and Daman and Diu',
-  'Delhi',
-  'Goa',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jammu and Kashmir',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Ladakh',
-  'Lakshadweep',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Manipur',
-  'Meghalaya',
-  'Mizoram',
-  'Nagaland',
-  'Odisha',
-  'Puducherry',
-  'Punjab',
-  'Rajasthan',
-  'Sikkim',
-  'Tamil Nadu',
-  'Telangana',
-  'Tripura',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-];
 
 const LABELS = ['Home', 'Work', 'Other'];
 
@@ -148,13 +109,15 @@ export function AddressForm({
               id="addr-region"
               name="region"
               required
-              defaultValue={v('region')}
+              defaultValue={indianStateValue(v('region'))}
               autoComplete="address-level1"
               className="field"
             >
               <option value="">Choose…</option>
-              {STATES.map((s) => (
-                <option key={s}>{s}</option>
+              {INDIAN_STATE_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.name}
+                </option>
               ))}
             </select>
             {err.region ? <p className="mt-1.5 text-xs text-red-700">{err.region}</p> : null}

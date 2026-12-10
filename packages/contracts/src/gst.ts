@@ -336,3 +336,19 @@ export function amountInWords(minor: number, currency: string): string {
   }
   return `${currency} ${numberInWords(major)}${fraction ? ` and ${fraction}/100` : ''} Only`;
 }
+
+/** Indian states and union territories for a picker, stored by short code (MH, KA, DL…). */
+export const INDIAN_STATE_OPTIONS: readonly { value: string; name: string }[] = GST_STATES.map(
+  (s) => ({ value: s.aliases[0] ?? s.code, name: s.name }),
+).sort((a, b) => a.name.localeCompare(b.name));
+
+/** The picker value (short code) for a typed state name or code, or '' when unknown. */
+export function indianStateValue(region: string | null | undefined): string {
+  const state = gstStateFor(region);
+  return state ? (state.aliases[0] ?? state.code) : '';
+}
+
+/** Full state name for a stored code or name; unknown values come back unchanged. */
+export function indianStateName(region: string | null | undefined): string {
+  return gstStateFor(region)?.name ?? region ?? '';
+}
