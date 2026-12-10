@@ -18,6 +18,8 @@ export function Returns({ order }: { order: PublicOrder }) {
     undefined,
   );
   const lines = order.lines.filter((l) => l.returnableQuantity > 0);
+  // Nothing to show or ask for (not delivered yet, cancelled, or past the return window).
+  if (order.returns.length === 0 && !(order.returnable && lines.length > 0)) return null;
   return (
     <section aria-labelledby="returns-heading" className="mt-10 space-y-4">
       <h2 id="returns-heading" className="text-lg font-semibold">

@@ -328,6 +328,46 @@ export function shippingConfirmationEmail(
   };
 }
 
+export function deliveryUpdateEmail(
+  to: string,
+  data: {
+    storeName: string;
+    orderNumber: number;
+    status: 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'IN_TRANSIT' | 'RETURNED';
+    statusUrl?: string;
+    brand?: EmailBrand;
+  },
+): EmailMessage {
+  const delivered = data.status === 'DELIVERED';
+  const subject = delivered
+    ? `Order #${data.orderNumber} was delivered`
+    : `Order #${data.orderNumber} is out for delivery`;
+  const title = delivered ? 'Your order was delivered' : 'Out for delivery today';
+  const body = delivered
+    ? 'Your order has been delivered. We hope you love it! If anything is wrong, reply to this email.'
+    : 'Your order is out for delivery and should reach you today. Please keep your phone handy.';
+  return {
+    to,
+    fromName: data.storeName,
+    replyTo: data.brand?.supportEmail,
+    subject,
+    text: `${body}${
+      data.statusUrl
+        ? `
+${data.statusUrl}`
+        : ''
+    }`,
+    html: layout(
+      data.storeName,
+      `<p style="margin:0 0 4px;font-size:13px;color:${MUTED}">Order #${data.orderNumber}</p>${heading(title)}<p style="margin:0;color:#374151">${body}</p>${
+        data.statusUrl ? button('View your order', data.statusUrl, data.brand) : ''
+      }`,
+      data.brand,
+      subject,
+    ),
+  };
+}
+
 export function refundEmail(
   to: string,
   data: { storeName: string; orderNumber: number; amount: number; currency: string },
@@ -357,6 +397,25 @@ export function orderCancelledEmail(
     html: layout(
       data.storeName,
       `<p style="margin:0 0 4px;font-size:13px;color:${MUTED}">Order #${data.orderNumber}</p>${heading('Your order was cancelled')}<p style="margin:0;color:#374151">Your order #${data.orderNumber} has been cancelled. If you were charged, a refund has been issued to your original payment method.</p>`,
+    ),
+  };
+}
+
+/** To the store: a shopper cancelled their own order before it shipped. */
+export function merchantOrderCancelledEmail(
+  to: string,
+  data: { storeName: string; orderNumber: number; adminUrl: string },
+): EmailMessage {
+  const subject = `Order #${data.orderNumber} was cancelled by the customer`;
+  return {
+    to,
+    fromName: data.storeName,
+    subject,
+    text: `The customer cancelled order #${data.orderNumber} before it shipped. Stock was put back.
+${data.adminUrl}`,
+    html: layout(
+      data.storeName,
+      `${heading(`Order #${data.orderNumber} was cancelled`)}<p style="margin:0;color:#374151">The customer cancelled this order before it shipped. Its items were put back in stock, so there is nothing to pack.</p>${button('View order', data.adminUrl)}`,
     ),
   };
 }

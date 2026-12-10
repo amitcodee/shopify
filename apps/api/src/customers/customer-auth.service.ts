@@ -213,6 +213,11 @@ export class CustomerAuthService {
               select: { title: true, quantity: true, productId: true, variantId: true },
               orderBy: { id: 'asc' },
             },
+            fulfillments: {
+              select: { deliveryStatus: true },
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+            },
           },
         });
         return Promise.all([
@@ -243,6 +248,7 @@ export class CustomerAuthService {
         financialStatus: o.financialStatus,
         fulfillmentStatus: o.fulfillmentStatus,
         cashOnDelivery: o.paymentProvider === 'cod',
+        deliveryStatus: o.fulfillments[0]?.deliveryStatus ?? null,
         itemCount: o.lines.reduce((n, l) => n + l.quantity, 0),
         titles: o.lines.slice(0, 3).map((l) => l.title),
         images: o.lines.slice(0, 4).flatMap((l) => {
@@ -283,7 +289,10 @@ export class CustomerAuthService {
       return order ? { order, images: await lineImageUrls(tx, this.media, order.lines) } : null;
     });
     if (!found) throw new NotFoundException('Order not found.');
-    return toPublicOrder(shop.name, found.order, found.images);
+    return {
+      ...toPublicOrder(shop.name, found.order, found.images),
+      statusPath: `/orders/${this.urls.orderAccessToken(found.order.id)}`,
+    };
   }
 
   private async createSession(

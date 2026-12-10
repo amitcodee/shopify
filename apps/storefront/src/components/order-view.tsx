@@ -1,4 +1,4 @@
-import { formatMoney, type PublicOrder } from '@repo/contracts';
+import { formatMoney, indianStateName, type PublicOrder } from '@repo/contracts';
 import { LineThumb } from '@/components/line-thumb';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -9,6 +9,14 @@ function statusLabel(order: PublicOrder): string {
   if (order.status === 'PENDING_PAYMENT') {
     return order.cashOnDelivery ? 'Waiting for your confirmation' : 'Awaiting payment';
   }
+  const latest = order.fulfillments.at(-1);
+  if (latest?.deliveryStatus === 'RETURNED') return 'Returned to the store';
+  if (latest?.deliveryStatus === 'DELIVERED') return 'Delivered';
+  if (latest?.deliveryStatus === 'OUT_FOR_DELIVERY') {
+    return order.cashOnDelivery && order.financialStatus === 'PENDING'
+      ? 'Out for delivery — keep the cash ready'
+      : 'Out for delivery';
+  }
   if (order.cashOnDelivery && order.financialStatus === 'PENDING') {
     return order.fulfillmentStatus === 'FULFILLED'
       ? 'Shipped — pay in cash on delivery'
@@ -17,7 +25,96 @@ function statusLabel(order: PublicOrder): string {
   return order.fulfillmentStatus === 'FULFILLED' ? 'Shipped' : 'Confirmed — preparing your order';
 }
 
-export function OrderView({ order }: { order: PublicOrder }) {
+const dateTime = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Asia/Kolkata',
+});
+
+type Step = { label: string; at?: string | null; done: boolean };
+
+/** Placed → Confirmed → Shipped → Out for delivery → Delivered, as far as the order has got. */
+function trackingSteps(order: PublicOrder): Step[] {
+  const latest = order.fulfillments.at(-1);
+  const stage = latest?.deliveryStatus;
+  const confirmed = order.status !== 'PENDING_PAYMENT';
+  const shipped = order.fulfillmentStatus === 'FULFILLED' || Boolean(latest);
+  const out = stage === 'OUT_FOR_DELIVERY' || stage === 'DELIVERED';
+  return [
+    { label: 'Order placed', at: order.createdAt, done: true },
+    { label: 'Confirmed', done: confirmed },
+    { label: 'Shipped', at: latest?.createdAt, done: shipped },
+    { label: 'Out for delivery', done: out },
+    { label: 'Delivered', at: latest?.deliveredAt, done: stage === 'DELIVERED' },
+  ];
+}
+
+function Timeline({ order }: { order: PublicOrder }) {
+  const steps = trackingSteps(order);
+  const current = steps.findLastIndex((s) => s.done);
+  return (
+    <ol className="mt-6 grid grid-cols-5 gap-1" aria-label="Order progress">
+      {steps.map((s, i) => (
+        <li
+          key={s.label}
+          className="relative text-center"
+          aria-current={i === current ? 'step' : undefined}
+        >
+          {i > 0 ? (
+            <span
+              aria-hidden="true"
+              className={`absolute top-[0.6rem] right-1/2 h-0.5 w-full ${s.done ? 'bg-[var(--store-brand,#18181b)]' : 'bg-zinc-200'}`}
+            />
+          ) : null}
+          <span
+            aria-hidden="true"
+            className={`relative mx-auto grid size-5 place-items-center rounded-full border-2 ${
+              s.done
+                ? 'border-[var(--store-brand,#18181b)] bg-[var(--store-brand,#18181b)] text-white'
+                : 'border-zinc-300 bg-white'
+            }`}
+          >
+            {s.done ? (
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.4}
+                className="size-3"
+              >
+                <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : null}
+          </span>
+          <span
+            className={`mt-2 block text-[11px] leading-tight sm:text-xs ${s.done ? 'font-medium text-zinc-900' : 'text-zinc-400'}`}
+          >
+            {s.label}
+            <span className="sr-only">{s.done ? ' (done)' : ' (not yet)'}</span>
+          </span>
+          {s.done && s.at ? (
+            <span className="mt-0.5 hidden text-[11px] text-zinc-500 sm:block">
+              {dateTime.format(new Date(s.at))}
+            </span>
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function OrderView({
+  order,
+  actions,
+}: {
+  order: PublicOrder;
+  /** Shopper actions shown under the status (cancel, invoice). */
+  actions?: React.ReactNode;
+}) {
+  const ended =
+    order.status === 'CANCELLED' || order.fulfillments.at(-1)?.deliveryStatus === 'RETURNED';
   const money = (n: number) => formatMoney(n, order.currency);
   const a = order.shippingAddress;
   return (
@@ -48,6 +145,11 @@ export function OrderView({ order }: { order: PublicOrder }) {
               Status
             </h2>
             <p className="mt-1.5 text-xl font-semibold">{statusLabel(order)}</p>
+            {order.status === 'CANCELLED' && order.cancelledAt ? (
+              <p className="mt-1 text-sm text-zinc-500">
+                Cancelled on {dateTime.format(new Date(order.cancelledAt))}
+              </p>
+            ) : null}
             {order.fulfillments.map((f) => (
               <p key={f.createdAt} className="mt-3 text-sm text-zinc-700">
                 Shipped {f.trackingCompany ? `with ${f.trackingCompany}` : ''}
@@ -69,6 +171,15 @@ export function OrderView({ order }: { order: PublicOrder }) {
             ))}
           </div>
         </section>
+        {!ended && order.status !== 'PENDING_PAYMENT' ? (
+          <section
+            aria-label="Tracking"
+            className="-mt-4 rounded-xl border border-zinc-200 px-3 py-5 sm:px-6"
+          >
+            <Timeline order={order} />
+          </section>
+        ) : null}
+        {actions ? <div className="-mt-2 flex flex-wrap items-center gap-3">{actions}</div> : null}
         <section aria-labelledby="ship-heading" className="border-t border-zinc-200 pt-8">
           <h2 id="ship-heading" className="eyebrow mb-3 text-zinc-500">
             Shipping to
@@ -85,7 +196,8 @@ export function OrderView({ order }: { order: PublicOrder }) {
             ) : null}
             <br />
             {a.city}
-            {a.region ? `, ${a.region}` : ''} {a.postalCode}
+            {a.region ? `, ${a.country === 'IN' ? indianStateName(a.region) : a.region}` : ''}{' '}
+            {a.postalCode}
             <br />
             {countryName.of(a.country) ?? a.country}
           </address>

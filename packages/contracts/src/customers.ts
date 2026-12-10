@@ -80,6 +80,10 @@ export const customerAccountSchema = z.object({
       financialStatus: financialStatusSchema,
       fulfillmentStatus: fulfillmentStatusSchema,
       cashOnDelivery: z.boolean(),
+      /** Where the latest shipment is, once shipped. */
+      deliveryStatus: z
+        .enum(['IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'RETURNED'])
+        .nullable(),
       itemCount: z.number().int(),
       /** First few line titles, for the order list. */
       titles: z.array(z.string()),

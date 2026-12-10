@@ -153,6 +153,17 @@ export class CheckoutController {
     return this.checkout.publicOrder(shop, token.slice(0, 200));
   }
 
+  @AllowLockedStore()
+  @Post('orders/:token/cancel')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  cancelOrder(
+    @CurrentShop() shop: ShopContext,
+    @Param('token') token: string,
+  ): Promise<PublicOrder> {
+    return this.checkout.shopperCancel(shop, { accessToken: token.slice(0, 200) });
+  }
+
   // ── Customer accounts ──────────────────────────────────────────────────────
 
   @Post('customers/register')
@@ -242,5 +253,17 @@ export class CheckoutController {
     @Param('number', ParseIntPipe) number: number,
   ): Promise<PublicOrder> {
     return this.customers.accountOrder(shop, customerToken(req), number);
+  }
+
+  @Post('customers/me/orders/:number/cancel')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async cancelMyOrder(
+    @CurrentShop() shop: ShopContext,
+    @Req() req: Request,
+    @Param('number', ParseIntPipe) number: number,
+  ): Promise<PublicOrder> {
+    const customer = await this.customers.requireCurrent(shop, customerToken(req));
+    return this.checkout.shopperCancel(shop, { customerId: customer.id, number });
   }
 }

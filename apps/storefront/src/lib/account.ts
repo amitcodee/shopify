@@ -30,10 +30,14 @@ export function orderStage(o: {
   status: string;
   financialStatus: string;
   fulfillmentStatus: string;
+  deliveryStatus?: string | null;
 }): { label: string; tone: 'green' | 'amber' | 'zinc' | 'red' | 'blue' } {
   if (o.status === 'CANCELLED') return { label: 'Cancelled', tone: 'red' };
   if (o.financialStatus === 'REFUNDED') return { label: 'Refunded', tone: 'zinc' };
-  if (o.fulfillmentStatus === 'FULFILLED') return { label: 'Shipped', tone: 'green' };
+  if (o.deliveryStatus === 'DELIVERED') return { label: 'Delivered', tone: 'green' };
+  if (o.deliveryStatus === 'RETURNED') return { label: 'Returned', tone: 'zinc' };
+  if (o.deliveryStatus === 'OUT_FOR_DELIVERY') return { label: 'Out for delivery', tone: 'blue' };
+  if (o.fulfillmentStatus === 'FULFILLED') return { label: 'Shipped', tone: 'blue' };
   return { label: 'Processing', tone: 'amber' };
 }
 

@@ -1256,18 +1256,30 @@ model Refund {
 }
 
 model Fulfillment {
-  id              String   @id @default(uuid(7)) @db.Uuid
-  storeId         String   @db.Uuid
-  orderId         String   @db.Uuid
-  trackingCompany String?
-  trackingNumber  String?
-  trackingUrl     String?
-  actorUserId     String?  @db.Uuid
-  createdAt       DateTime @default(now())
+  id                String         @id @default(uuid(7)) @db.Uuid
+  storeId           String         @db.Uuid
+  orderId           String         @db.Uuid
+  trackingCompany   String?
+  trackingNumber    String?
+  trackingUrl       String?
+  /// Where the parcel is, as the merchant (or later a courier sync) reports it.
+  deliveryStatus    DeliveryStatus @default(IN_TRANSIT)
+  deliveredAt       DateTime?
+  deliveryUpdatedAt DateTime?
+  actorUserId       String?        @db.Uuid
+  createdAt         DateTime       @default(now())
 
   order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
 
   @@index([orderId])
+}
+
+enum DeliveryStatus {
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  /// Returned to origin: the courier brought it back (refused, unreachable, COD not paid).
+  RETURNED
 }
 
 /// Append-only order timeline.

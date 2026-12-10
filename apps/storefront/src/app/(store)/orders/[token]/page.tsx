@@ -1,8 +1,10 @@
 import type { OrderInvoice, PublicOrder } from '@repo/contracts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CancelOrder } from '@/components/cancel-order';
 import { OrderView } from '@/components/order-view';
 import { isNotFound, sf } from '@/lib/api';
+import { cancelByLinkAction } from './actions';
 
 export const metadata = { title: 'Order status', robots: { index: false } };
 
@@ -65,7 +67,12 @@ export default async function OrderStatusPage({
           </Link>
         </p>
       ) : null}
-      <OrderView order={order} />
+      <OrderView
+        order={order}
+        actions={
+          order.canCancel ? <CancelOrder action={cancelByLinkAction.bind(null, token)} /> : null
+        }
+      />
     </>
   );
 }

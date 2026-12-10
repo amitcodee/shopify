@@ -541,6 +541,37 @@ export class CheckoutService {
     return toPublicOrder(shop.name, found.order, found.images);
   }
 
+  /** The shopper cancels an order found by its status-page token or their account. */
+  async shopperCancel(
+    shop: ShopContext,
+    where: { accessToken: string } | { customerId: string; number: number },
+  ): Promise<PublicOrder> {
+    const found = await this.tenantDb.run(shop.id, async (tx) => {
+      const order = await tx.order.findFirst({
+        where:
+          'accessToken' in where
+            ? { storeId: shop.id, accessTokenHash: hashToken(where.accessToken) }
+            : { storeId: shop.id, customerId: where.customerId, number: where.number },
+        include: publicOrderInclude,
+      });
+      if (!order) throw new NotFoundException('Order not found.');
+      if (!shopperCanCancel(order)) {
+        throw new ConflictException(
+          order.status === 'CANCELLED'
+            ? 'This order is already cancelled.'
+            : 'This order can no longer be cancelled here. Please contact the store.',
+        );
+      }
+      await this.lifecycle.cancelByShopper(tx, shop.id, order.id);
+      const updated = await tx.order.findUniqueOrThrow({
+        where: { id: order.id },
+        include: publicOrderInclude,
+      });
+      return { order: updated, images: await lineImageUrls(tx, this.media, updated.lines) };
+    });
+    return toPublicOrder(shop.name, found.order, found.images);
+  }
+
   async findMockPayment(shop: ShopContext, reference: string) {
     if (!this.providers.has('mock')) throw new NotFoundException();
     const payment = await this.tenantDb.run(shop.id, (tx) =>
@@ -877,8 +908,29 @@ export function toPublicOrder(
       trackingCompany: f.trackingCompany,
       trackingNumber: f.trackingNumber,
       trackingUrl: f.trackingUrl,
+      deliveryStatus: f.deliveryStatus,
+      deliveredAt: f.deliveredAt?.toISOString() ?? null,
       createdAt: f.createdAt.toISOString(),
     })),
     createdAt: order.createdAt.toISOString(),
+    cancelledAt: order.cancelledAt?.toISOString() ?? null,
+    canCancel: shopperCanCancel(order),
   };
+}
+
+/**
+ * A shopper may cancel their own order until it ships, as long as nothing was paid online
+ * (cash on delivery, or a checkout still waiting for payment). Paid orders need the store,
+ * which refunds them.
+ */
+export function shopperCanCancel(order: {
+  status: string;
+  fulfillmentStatus: string;
+  financialStatus: string;
+}): boolean {
+  return (
+    (order.status === 'OPEN' || order.status === 'PENDING_PAYMENT') &&
+    order.fulfillmentStatus === 'UNFULFILLED' &&
+    order.financialStatus === 'PENDING'
+  );
 }

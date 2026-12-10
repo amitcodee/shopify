@@ -16,6 +16,20 @@ export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export type FinancialStatus = z.infer<typeof financialStatusSchema>;
 export type FulfillmentStatus = z.infer<typeof fulfillmentStatusSchema>;
 
+export const deliveryStatusSchema = z.enum([
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'RETURNED',
+]);
+export type DeliveryStatus = z.infer<typeof deliveryStatusSchema>;
+
+/** POST /admin/stores/:id/orders/:orderId/fulfillments/:fulfillmentId/delivery */
+export const deliveryUpdateInputSchema = z.strictObject({
+  status: deliveryStatusSchema,
+  notifyCustomer: z.boolean().default(true),
+});
+
 const addressShape = z.object({
   name: z.string(),
   line1: z.string(),
@@ -140,6 +154,8 @@ export const orderDetailSchema = orderListItemSchema.extend({
       trackingCompany: z.string().nullable(),
       trackingNumber: z.string().nullable(),
       trackingUrl: z.string().nullable(),
+      deliveryStatus: deliveryStatusSchema,
+      deliveredAt: z.iso.datetime().nullable(),
       createdAt: z.iso.datetime(),
     }),
   ),
@@ -239,10 +255,17 @@ export const publicOrderSchema = z.object({
       trackingCompany: z.string().nullable(),
       trackingNumber: z.string().nullable(),
       trackingUrl: z.string().nullable(),
+      deliveryStatus: deliveryStatusSchema,
+      deliveredAt: z.iso.datetime().nullable(),
       createdAt: z.iso.datetime(),
     }),
   ),
   createdAt: z.iso.datetime(),
+  cancelledAt: z.iso.datetime().nullable().optional(),
+  /** The shopper may cancel it themselves (not shipped, nothing paid online). */
+  canCancel: z.boolean().optional(),
+  /** Order-status link path (account views use it for the invoice). */
+  statusPath: z.string().optional(),
 });
 export type PublicOrder = z.infer<typeof publicOrderSchema>;
 

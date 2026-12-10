@@ -34,3 +34,17 @@ export async function requestReturnAction(
   revalidatePath(`/account/orders/${number}`);
   return { success: 'Return requested. We will email you once the store has reviewed it.' };
 }
+
+export async function cancelOrderAction(number: number, _: FormResult): Promise<FormResult> {
+  try {
+    await sf(`/customers/me/orders/${number}/cancel`, {
+      method: 'POST',
+      customerToken: await getCustomerToken(),
+    });
+  } catch (error) {
+    if (error instanceof StorefrontApiError) return { error: error.message };
+    throw error;
+  }
+  revalidatePath('/account', 'layout');
+  return { success: 'Order cancelled.' };
+}

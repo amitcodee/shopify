@@ -9,6 +9,7 @@ import {
 import { type Dispute as DisputeDto, minorToDecimalString, toCsv } from '@repo/contracts';
 import type {
   cancelOrderInputSchema,
+  deliveryUpdateInputSchema,
   fulfillInputSchema,
   OrderDetail,
   OrderListItem,
@@ -24,6 +25,7 @@ import { TenantDb } from '../database/database.module.js';
 import { lineExtras } from './line-extras.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import {
+  deliveryUpdateEmail,
   orderCancelledEmail,
   refundEmail,
   shippingConfirmationEmail,
@@ -542,6 +544,74 @@ export class OrdersService {
     return this.get(store.id, orderId);
   }
 
+  /** The merchant reports where a shipment is: out for delivery, delivered or returned. */
+  async updateDelivery(
+    store: StoreContext,
+    orderId: string,
+    fulfillmentId: string,
+    input: z.output<typeof deliveryUpdateInputSchema>,
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<OrderDetail> {
+    await this.tenantDb.run(store.id, async (tx) => {
+      const order = await this.find(tx, store.id, orderId);
+      const fulfillment = await tx.fulfillment.findFirst({
+        where: { id: fulfillmentId, orderId, storeId: store.id },
+      });
+      if (!fulfillment) throw new NotFoundException('Shipment not found.');
+      if (fulfillment.deliveryStatus === input.status) return;
+      const now = new Date();
+      await tx.fulfillment.update({
+        where: { id: fulfillment.id },
+        data: {
+          deliveryStatus: input.status,
+          deliveredAt: input.status === 'DELIVERED' ? now : null,
+          deliveryUpdatedAt: now,
+        },
+      });
+      const label = DELIVERY_LABELS[input.status];
+      await this.lifecycle.event(
+        tx,
+        store.id,
+        orderId,
+        `delivery_${input.status.toLowerCase()}`,
+        `Shipment ${label.toLowerCase()}.`,
+        { actorUserId: actor.id },
+      );
+      await this.audit.record(tx, {
+        storeId: store.id,
+        actorUserId: actor.id,
+        action: 'order.delivery_updated',
+        entityType: 'order',
+        entityId: orderId,
+        data: { fulfillmentId, status: input.status },
+        meta,
+      });
+      if (
+        input.notifyCustomer &&
+        (input.status === 'OUT_FOR_DELIVERY' || input.status === 'DELIVERED')
+      ) {
+        const shop = await tx.store.findUniqueOrThrow({ where: { id: store.id } });
+        const primary = await tx.domain.findFirst({
+          where: { storeId: store.id, isPrimary: true, verifiedAt: { not: null } },
+        });
+        const origin = this.urls.storefrontOrigin(shop.subdomain, primary?.hostname);
+        await this.outbox.enqueueEmail(
+          tx,
+          store.id,
+          deliveryUpdateEmail(order.email, {
+            storeName: shop.name,
+            orderNumber: order.number,
+            status: input.status,
+            statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
+            brand: this.lifecycle.emailBrand(shop, origin),
+          }),
+        );
+      }
+    });
+    return this.get(store.id, orderId);
+  }
+
   async cancel(
     store: StoreContext,
     orderId: string,
@@ -552,7 +622,11 @@ export class OrdersService {
     const order = await this.get(store.id, orderId);
     if (order.status === 'CANCELLED')
       throw new ConflictException('This order is already cancelled.');
-    if (order.fulfillmentStatus === 'FULFILLED') {
+    // A shipment that came back (returned to origin) can still be cancelled and restocked.
+    const allReturned =
+      order.fulfillments.length > 0 &&
+      order.fulfillments.every((f) => f.deliveryStatus === 'RETURNED');
+    if (order.fulfillmentStatus === 'FULFILLED' && !allReturned) {
       throw new ConflictException('Fulfilled orders cannot be cancelled. Issue a refund instead.');
     }
     if (input.refund && order.refundableAmount > 0) {
@@ -655,6 +729,8 @@ export class OrdersService {
         trackingCompany: f.trackingCompany,
         trackingNumber: f.trackingNumber,
         trackingUrl: f.trackingUrl,
+        deliveryStatus: f.deliveryStatus,
+        deliveredAt: f.deliveredAt?.toISOString() ?? null,
         createdAt: f.createdAt.toISOString(),
       })),
       events: order.events.map((e) => ({
@@ -683,3 +759,10 @@ export function toDisputeDto(d: DisputeRow, orderNumber: number): DisputeDto {
     createdAt: d.createdAt.toISOString(),
   };
 }
+
+const DELIVERY_LABELS: Record<z.output<typeof deliveryUpdateInputSchema>['status'], string> = {
+  IN_TRANSIT: 'In transit',
+  OUT_FOR_DELIVERY: 'Out for delivery',
+  DELIVERED: 'Delivered',
+  RETURNED: 'Returned to origin',
+};

@@ -16,6 +16,8 @@ import {
   disputeEmail,
   giftCardIssuedEmail,
   merchantNewOrderEmail,
+  merchantOrderCancelledEmail,
+  orderCancelledEmail,
   orderConfirmationEmail,
   type OrderEmailData,
 } from '../outbox/templates.js';
@@ -1047,6 +1049,33 @@ export class OrderLifecycle {
         return { ...line, imageUrl: productId ? (first.get(productId) ?? null) : null };
       }),
     };
+  }
+
+  /**
+   * The shopper cancels their own order (not shipped, nothing paid online): stock goes back,
+   * the shopper gets the cancellation email and the store is told by email.
+   */
+  async cancelByShopper(tx: TenantTx, storeId: string, orderId: string): Promise<void> {
+    const order = await this.cancelInTx(tx, storeId, orderId, {
+      reason: 'customer',
+      restock: true,
+      actorUserId: null,
+    });
+    const store = await tx.store.findUniqueOrThrow({ where: { id: storeId } });
+    await this.outbox.enqueueEmail(
+      tx,
+      storeId,
+      orderCancelledEmail(order.email, { storeName: store.name, orderNumber: order.number }),
+    );
+    await this.outbox.enqueueEmail(
+      tx,
+      storeId,
+      merchantOrderCancelledEmail(store.contactEmail, {
+        storeName: store.name,
+        orderNumber: order.number,
+        adminUrl: this.urls.adminOrderUrl(storeId, order.id),
+      }),
+    );
   }
 
   private async sendOrderEmails(

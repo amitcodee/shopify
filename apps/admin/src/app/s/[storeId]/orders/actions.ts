@@ -30,6 +30,25 @@ export async function fulfillAction(
   return { success: 'Order fulfilled.' };
 }
 
+export async function deliveryAction(
+  storeId: string,
+  orderId: string,
+  fulfillmentId: string,
+  status: 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'RETURNED' | 'IN_TRANSIT',
+  _: FormState,
+): Promise<FormState> {
+  try {
+    await api(`/admin/stores/${storeId}/orders/${orderId}/fulfillments/${fulfillmentId}/delivery`, {
+      method: 'POST',
+      body: { status, notifyCustomer: true },
+    });
+  } catch (error) {
+    return toFormState(error);
+  }
+  revalidatePath(path(storeId, orderId));
+  return { success: 'Delivery status updated.' };
+}
+
 export async function refundAction(
   storeId: string,
   orderId: string,

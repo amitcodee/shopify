@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   cancelOrderInputSchema,
+  deliveryUpdateInputSchema,
   fulfillInputSchema,
   type OrderDetail,
   type OrderListItem,
@@ -86,6 +87,22 @@ export class OrdersController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<OrderDetail> {
     return this.orders.fulfill(store, orderId, body, user, meta);
+  }
+
+  @Post(':orderId/fulfillments/:fulfillmentId/delivery')
+  @HttpCode(200)
+  @RequirePermission('orders:write')
+  @ApiZodBody(deliveryUpdateInputSchema)
+  updateDelivery(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('orderId', UuidParam) orderId: string,
+    @Param('fulfillmentId', UuidParam) fulfillmentId: string,
+    @Body(new ZodPipe(deliveryUpdateInputSchema))
+    body: z.output<typeof deliveryUpdateInputSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<OrderDetail> {
+    return this.orders.updateDelivery(store, orderId, fulfillmentId, body, user, meta);
   }
 
   @Post(':orderId/cash-collected')

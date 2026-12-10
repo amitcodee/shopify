@@ -27,6 +27,7 @@ import { ConfirmButton } from '../../confirm-button';
 import { SmallAction } from '../../settings/small-action';
 import {
   cancelOrderAction,
+  deliveryAction,
   fulfillAction,
   recordCashAction,
   refundAction,
@@ -58,6 +59,10 @@ export default async function OrderPage({
   const canWrite = store.permissions.includes('orders:write');
   const sandboxPaid = order.payments.some((p) => p.provider === 'mock' && p.status === 'SUCCEEDED');
   const a = order.shippingAddress;
+  // A shipment the courier brought back can be cancelled and restocked.
+  const returnedToOrigin =
+    order.fulfillments.length > 0 &&
+    order.fulfillments.every((f) => f.deliveryStatus === 'RETURNED');
 
   return (
     <>
@@ -235,7 +240,11 @@ export default async function OrderPage({
                 action={fulfillAction.bind(null, storeId, orderId)}
                 className="grid gap-4 sm:grid-cols-3"
               >
-                <Field name="trackingCompany" label="Carrier" placeholder="UPS" />
+                <Field
+                  name="trackingCompany"
+                  label="Courier"
+                  placeholder="Delhivery, Blue Dart, India Post…"
+                />
                 <Field name="trackingNumber" label="Tracking number" />
                 <Field name="trackingUrl" label="Tracking URL" type="url" />
                 <div className="sm:col-span-3">
@@ -396,25 +405,59 @@ export default async function OrderPage({
           </Card>
           {order.fulfillments.length > 0 ? (
             <Card title="Shipments">
-              {order.fulfillments.map((f) => (
-                <p key={f.id} className="text-sm text-slate-700">
-                  {f.trackingCompany ?? 'Shipped'} {f.trackingNumber ?? ''}
-                  {f.trackingUrl ? (
-                    <>
-                      {' '}
-                      ·{' '}
-                      <a
-                        href={f.trackingUrl}
-                        className="text-indigo-600 underline"
-                        target="_blank"
-                        rel="noreferrer noopener"
-                      >
-                        track
-                      </a>
-                    </>
-                  ) : null}
+              <ul className="divide-y divide-slate-100">
+                {order.fulfillments.map((f) => {
+                  const d = DELIVERY[f.deliveryStatus];
+                  return (
+                    <li key={f.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge tone={d.tone}>{d.label}</Badge>
+                        <span className="text-xs text-slate-500">
+                          {f.deliveredAt
+                            ? `Delivered ${formatDateTime(f.deliveredAt)}`
+                            : `Shipped ${formatDateTime(f.createdAt)}`}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-700">
+                        {f.trackingCompany ?? 'Shipped'} {f.trackingNumber ?? ''}
+                        {f.trackingUrl ? (
+                          <>
+                            {' '}
+                            ·{' '}
+                            <a
+                              href={f.trackingUrl}
+                              className="text-indigo-600 underline"
+                              target="_blank"
+                              rel="noreferrer noopener"
+                            >
+                              track
+                            </a>
+                          </>
+                        ) : null}
+                      </p>
+                      {canWrite && order.status !== 'CANCELLED' ? (
+                        <div className="flex flex-wrap gap-x-4 gap-y-1">
+                          {d.next.map((n) => (
+                            <SmallAction
+                              key={n}
+                              label={DELIVERY[n].action}
+                              danger={n === 'RETURNED'}
+                              action={deliveryAction.bind(null, storeId, orderId, f.id, n)}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              {canWrite &&
+              order.fulfillments.some((f) => f.deliveryStatus === 'RETURNED') &&
+              order.status !== 'CANCELLED' ? (
+                <p className="mt-3 rounded-md bg-amber-50 p-2.5 text-xs text-amber-900">
+                  Returned to origin: cancel the order below to put the items back in stock.
                 </p>
-              ))}
+              ) : null}
             </Card>
           ) : null}
           <Card title="Payments">
@@ -456,7 +499,9 @@ export default async function OrderPage({
               </div>
             ) : null}
           </Card>
-          {canWrite && order.status !== 'CANCELLED' && order.fulfillmentStatus !== 'FULFILLED' ? (
+          {canWrite &&
+          order.status !== 'CANCELLED' &&
+          (order.fulfillmentStatus !== 'FULFILLED' || returnedToOrigin) ? (
             <Card title="Cancel order">
               <p className="mb-3 text-sm text-slate-600">
                 Refunds any payment and returns items to stock.
@@ -473,3 +518,41 @@ export default async function OrderPage({
     </>
   );
 }
+
+type DeliveryStatus = OrderDetail['fulfillments'][number]['deliveryStatus'];
+
+/** How each delivery stage reads, and where a shipment can go from there. */
+const DELIVERY: Record<
+  DeliveryStatus,
+  {
+    label: string;
+    action: string;
+    tone: 'blue' | 'yellow' | 'green' | 'gray' | 'red';
+    next: DeliveryStatus[];
+  }
+> = {
+  IN_TRANSIT: {
+    label: 'In transit',
+    action: 'Back to in transit',
+    tone: 'blue',
+    next: ['OUT_FOR_DELIVERY', 'DELIVERED', 'RETURNED'],
+  },
+  OUT_FOR_DELIVERY: {
+    label: 'Out for delivery',
+    action: 'Out for delivery',
+    tone: 'yellow',
+    next: ['DELIVERED', 'RETURNED'],
+  },
+  DELIVERED: {
+    label: 'Delivered',
+    action: 'Mark delivered',
+    tone: 'green',
+    next: ['IN_TRANSIT'],
+  },
+  RETURNED: {
+    label: 'Returned to origin (RTO)',
+    action: 'Returned to origin',
+    tone: 'red',
+    next: ['IN_TRANSIT'],
+  },
+};
