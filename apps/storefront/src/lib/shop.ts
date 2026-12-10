@@ -112,6 +112,13 @@ export async function getCustomerToken(): Promise<string | null> {
   return (await cookies()).get(CUSTOMER_COOKIE)?.value ?? null;
 }
 
+/** The signed-in shopper's saved product ids, or null when signed out (or the session ended). */
+export const getWishlistIds = cache(async (): Promise<string[] | null> => {
+  const customerToken = await getCustomerToken();
+  if (!customerToken) return null;
+  return sf<string[]>('/customers/me/wishlist/ids', { customerToken }).catch(() => null);
+});
+
 export async function setCustomerToken(token: string, expiresAt: string): Promise<void> {
   (await cookies()).set(CUSTOMER_COOKIE, token, {
     httpOnly: true,

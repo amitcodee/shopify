@@ -13,7 +13,15 @@ import { EditorBridge } from '@/components/editor-bridge';
 import { ScrollReveal } from '@/components/landing/scroll-reveal';
 import { MarketingAnalytics } from '@/components/landing/marketing-analytics';
 import { THEME_SCRIPT } from '@/components/landing/theme-script';
-import { getCart, getShop, getThemePreview, isEditorPreview, isRootHost } from '@/lib/shop';
+import {
+  getCart,
+  getShop,
+  getThemePreview,
+  getWishlistIds,
+  isEditorPreview,
+  isRootHost,
+} from '@/lib/shop';
+import { WishlistProvider } from '@/components/wishlist-context';
 import { themeAttributes, themeStyle } from '@/lib/theme';
 import { PasswordForm } from './(store)/password/password-form';
 import './globals.css';
@@ -198,10 +206,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     );
   }
 
-  const [cart, preview, editing] = await Promise.all([
+  const [cart, preview, editing, wishlistIds] = await Promise.all([
     shop.locked ? null : getCart(),
     getThemePreview(),
     isEditorPreview(),
+    shop.locked ? null : getWishlistIds(),
   ]);
   return (
     <html lang="en">
@@ -235,10 +244,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {shop.theme.settings.announcement}
           </p>
         ) : null}
-        <StoreHeader shop={shop} path={path} itemCount={cart?.itemCount ?? 0} />
-        <main id="main" className="store-main store-container flex-1">
-          {children}
-        </main>
+        <WishlistProvider initialIds={wishlistIds}>
+          <StoreHeader shop={shop} path={path} itemCount={cart?.itemCount ?? 0} />
+          <main id="main" className="store-main store-container flex-1">
+            {children}
+          </main>
+        </WishlistProvider>
         <StoreFooter shop={shop} />
         {shop.theme.settings.cartStyle === 'drawer' ? (
           <CartDrawer

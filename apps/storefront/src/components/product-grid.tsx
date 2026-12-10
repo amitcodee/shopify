@@ -2,6 +2,7 @@ import { formatMoney, type ProductCard, type ThemeSettings } from '@repo/contrac
 import Link from 'next/link';
 import { cardSizes, srcSetFor } from '@/lib/images';
 import { RatingSummary } from '@/components/product/stars';
+import { CardHeart } from '@/components/wishlist-context';
 
 export function Price({
   min,
@@ -113,30 +114,33 @@ export function ProductCardLink({
   }
   const style = CARDS[theme.cardStyle];
   return (
-    <Link href={href} className={`group block h-full ${style.card}`}>
-      <div className={`relative ${ratio} overflow-hidden bg-zinc-100 ${style.image}`}>
-        <CardImage product={p} sizes={sizes} eager={eager} />
-        <CardBadges product={p} />
-      </div>
-      <div className={`card-caption ${style.caption}`}>
-        <h3 className="card-title line-clamp-2 text-zinc-900 decoration-1 underline-offset-4 group-hover:underline">
-          {p.title}
-        </h3>
-        {p.rating ? (
-          <p className="mt-1">
-            <RatingSummary rating={p.rating} />
+    <div className="relative h-full">
+      <CardHeart productId={p.id} title={p.title} />
+      <Link href={href} className={`group block h-full ${style.card}`}>
+        <div className={`relative ${ratio} overflow-hidden bg-zinc-100 ${style.image}`}>
+          <CardImage product={p} sizes={sizes} eager={eager} />
+          <CardBadges product={p} />
+        </div>
+        <div className={`card-caption ${style.caption}`}>
+          <h3 className="card-title line-clamp-2 text-zinc-900 decoration-1 underline-offset-4 group-hover:underline">
+            {p.title}
+          </h3>
+          {p.rating ? (
+            <p className="mt-1">
+              <RatingSummary rating={p.rating} />
+            </p>
+          ) : null}
+          <p className="mt-1.5 text-zinc-900">
+            <Price
+              min={p.minPrice}
+              max={p.maxPrice}
+              compareAt={p.compareAtPrice}
+              currency={currency}
+            />
           </p>
-        ) : null}
-        <p className="mt-1.5 text-zinc-900">
-          <Price
-            min={p.minPrice}
-            max={p.maxPrice}
-            compareAt={p.compareAtPrice}
-            currency={currency}
-          />
-        </p>
-      </div>
-    </Link>
+        </div>
+      </Link>
+    </div>
   );
 }
 
@@ -298,27 +302,30 @@ function OverlayCard({
   eager: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      className={`group relative block overflow-hidden rounded-lg bg-zinc-100 ${ratio}`}
-    >
-      <CardImage product={p} sizes={sizes} eager={eager} />
-      <CardBadges product={p} />
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#000000e6] via-[#00000080] to-transparent px-3.5 pt-16 pb-3.5 text-[#ffffff] sm:px-4 sm:pb-4">
-        <h3 className="card-title line-clamp-2 underline-offset-4 group-hover:underline">
-          {p.title}
-        </h3>
-        <p className="mt-1">
-          <Price
-            min={p.minPrice}
-            max={p.maxPrice}
-            compareAt={p.compareAtPrice}
-            currency={currency}
-            inverse
-          />
-        </p>
-      </div>
-    </Link>
+    <div className="relative">
+      <CardHeart productId={p.id} title={p.title} />
+      <Link
+        href={href}
+        className={`group relative block overflow-hidden rounded-lg bg-zinc-100 ${ratio}`}
+      >
+        <CardImage product={p} sizes={sizes} eager={eager} />
+        <CardBadges product={p} />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#000000e6] via-[#00000080] to-transparent px-3.5 pt-16 pb-3.5 text-[#ffffff] sm:px-4 sm:pb-4">
+          <h3 className="card-title line-clamp-2 underline-offset-4 group-hover:underline">
+            {p.title}
+          </h3>
+          <p className="mt-1">
+            <Price
+              min={p.minPrice}
+              max={p.maxPrice}
+              compareAt={p.compareAtPrice}
+              currency={currency}
+              inverse
+            />
+          </p>
+        </div>
+      </Link>
+    </div>
   );
 }
 

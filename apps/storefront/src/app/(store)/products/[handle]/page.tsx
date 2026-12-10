@@ -19,7 +19,7 @@ import { initialVariant } from '@/components/product/variant-image';
 import { ProductGrid, RATIOS } from '@/components/product-grid';
 import { isNotFound, sf } from '@/lib/api';
 import { ShareButtons } from '@/components/apps/share-buttons';
-import { getCustomerToken, getShop, storeOrigin } from '@/lib/shop';
+import { getShop, storeOrigin } from '@/lib/shop';
 import { RatingSummary } from '@/components/product/stars';
 import { ProductReviewsSection } from './reviews';
 import { VariantPicker } from './variant-picker';
@@ -185,14 +185,10 @@ export default async function ProductPage({
     getShop(),
   ]);
   if (!product || !shop) notFound();
-  const customerToken = await getCustomerToken();
-  const [related, crumbCollection, origin, savedIds] = await Promise.all([
+  const [related, crumbCollection, origin] = await Promise.all([
     getRelated(product),
     getCrumbCollection(typeof rawCollection === 'string' ? rawCollection : undefined),
     storeOrigin(),
-    customerToken && !product.preview
-      ? sf<string[]>('/customers/me/wishlist/ids', { customerToken }).catch(() => [])
-      : Promise.resolve([] as string[]),
   ]);
   const settings = shop.theme.settings;
 
@@ -276,13 +272,7 @@ export default async function ProductPage({
             <h1 className="t-title min-w-0 text-3xl break-words text-zinc-900 sm:text-4xl lg:text-[2.75rem]">
               {product.title}
             </h1>
-            {product.preview ? null : (
-              <WishlistButton
-                productId={product.id}
-                handle={product.handle}
-                initialSaved={savedIds.includes(product.id)}
-              />
-            )}
+            {product.preview ? null : <WishlistButton productId={product.id} />}
           </div>
           {product.rating ? (
             <a href="#reviews" className="mt-3 inline-flex rounded hover:underline">

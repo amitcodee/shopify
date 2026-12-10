@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { MenuLink } from '@/components/content';
 import { CurrencySwitcher } from '@/components/currency-switcher';
+import { WishlistHeaderLink } from '@/components/wishlist-context';
 import { CartLink } from './cart-link';
 import { AccountIcon, SearchIcon } from './icons';
 import { MenuDropdown } from './menu-dropdown';
@@ -158,6 +159,7 @@ export function StoreHeader({
             <AccountIcon width="22" height="22" />
             <span className="sr-only">Account</span>
           </Link>
+          <WishlistHeaderLink />
           <CartLink count={itemCount} drawer={s.cartStyle === 'drawer'} />
         </div>
       </div>
