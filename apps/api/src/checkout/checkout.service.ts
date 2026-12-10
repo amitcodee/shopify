@@ -22,6 +22,11 @@ import {
   type ShippingOption,
   type LineProperty,
   parseLineProperties,
+  codAllowedAtPincode,
+  type DeliverySettings,
+  deliversToPincode,
+  normalizePincode,
+  readDeliverySettings,
 } from '@repo/contracts';
 import type { Prisma, TenantTx } from '@repo/db';
 import type { z } from 'zod';
@@ -151,7 +156,10 @@ export class CheckoutService {
         warnings: cart.warnings,
         acceptingPayments: await this.paymentAccounts.acceptingPayments(tx, shop.id),
         phoneRequired: (await this.storeGateways.active(tx, shop.id))?.info.requiresPhone ?? false,
-        cashOnDelivery: await this.codAvailable(tx, shop, quote),
+        cashOnDelivery: await this.codAvailable(tx, shop, quote, {
+          country: input.country,
+          postalCode: input.postalCode,
+        }),
         giftCard: quote.giftCard,
         giftCardError: quote.giftCardError,
         amountDue: quote.amountDue,
@@ -253,9 +261,22 @@ export class CheckoutService {
       if (quote.giftCardError) throw new BadRequestException(quote.giftCardError);
       // Paid orders need somewhere to settle: no stock is reserved for a store that cannot
       // take payments yet.
+      const delivery = await this.deliveryRules(tx, shop.id);
+      const pin =
+        input.shippingAddress.country === 'IN'
+          ? normalizePincode(input.shippingAddress.postalCode)
+          : null;
+      if (quote.requiresShipping && pin && !deliversToPincode(delivery, pin)) {
+        throw new BadRequestException('Sorry, we do not deliver to this PIN code yet.');
+      }
       const cod = input.paymentMethod === 'cod' && quote.amountDue > 0;
       if (cod && !(await this.codAvailable(tx, shop, quote))) {
         throw new BadRequestException('Cash on delivery is not available for this order.');
+      }
+      if (cod && pin && !codAllowedAtPincode(delivery, pin)) {
+        throw new BadRequestException(
+          'Cash on delivery is not available for this PIN code. Please pay online.',
+        );
       }
       if (cod && !input.shippingAddress.phone) {
         throw new BadRequestException('Enter a phone number for delivery.');
@@ -406,10 +427,25 @@ export class CheckoutService {
    * Cash can only change hands on a delivery, in the store's own currency. Gift cards are issued
    * on payment, so buying one in cash would need the code emailed before the money arrives.
    */
-  private async codAvailable(tx: TenantTx, shop: ShopContext, quote: Quote): Promise<boolean> {
+  private async deliveryRules(tx: TenantTx, storeId: string): Promise<DeliverySettings> {
+    const store = await tx.store.findUniqueOrThrow({
+      where: { id: storeId },
+      select: { deliverySettings: true },
+    });
+    return readDeliverySettings(store.deliverySettings);
+  }
+
+  private async codAvailable(
+    tx: TenantTx,
+    shop: ShopContext,
+    quote: Quote,
+    address?: { country?: string; postalCode?: string },
+  ): Promise<boolean> {
     if (quote.amountDue <= 0 || !quote.requiresShipping || shop.currency !== shop.baseCurrency) {
       return false;
     }
+    const pin = address?.country === 'IN' ? normalizePincode(address.postalCode) : null;
+    if (pin && !codAllowedAtPincode(await this.deliveryRules(tx, shop.id), pin)) return false;
     if (quote.lines.some((l) => l.isGiftCard)) return false;
     const store = await tx.store.findUniqueOrThrow({
       where: { id: shop.id },

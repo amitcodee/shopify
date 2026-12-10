@@ -8,6 +8,7 @@ import { getCartToken, getCustomerToken } from '@/lib/shop';
 export async function previewAction(input: {
   country?: string;
   region?: string;
+  postalCode?: string;
   shippingRateId?: string;
   discountCode?: string;
   giftCardCode?: string;
@@ -19,6 +20,7 @@ export async function previewAction(input: {
       body: {
         country: input.country || undefined,
         region: input.region || undefined,
+        postalCode: input.postalCode || undefined,
         shippingRateId: input.shippingRateId || undefined,
         discountCode: input.discountCode || undefined,
         giftCardCode: input.giftCardCode || undefined,

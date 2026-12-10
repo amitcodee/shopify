@@ -23,6 +23,7 @@ import { getCustomerToken, getShop, storeOrigin } from '@/lib/shop';
 import { RatingSummary } from '@/components/product/stars';
 import { ProductReviewsSection } from './reviews';
 import { VariantPicker } from './variant-picker';
+import { PincodeCheck } from '@/components/pincode-check';
 import { WishlistButton } from '@/components/wishlist-button';
 
 const getProduct = cache(
@@ -299,6 +300,7 @@ export default async function ProductPage({
               currency={shop.currency}
               taxesIncluded={shop.pricesIncludeTax}
             >
+              {shop.baseCurrency === 'INR' && !product.isGiftCard ? <PincodeCheck /> : null}
               <ul className="mt-6 grid grid-cols-2 gap-3 border-b border-zinc-200 pb-6 text-xs text-zinc-600 sm:text-sm">
                 {trust.map((item) => (
                   <li key={item.icon} className="flex items-center gap-2">

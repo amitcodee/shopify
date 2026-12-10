@@ -145,6 +145,8 @@ model Store {
   codMaxAmount                Int?
   /// Cash-on-delivery orders hold stock only until the shopper confirms them from their email.
   codRequireConfirmation      Boolean     @default(true)
+  /// Delivery estimate and PIN code rules (see @repo/contracts deliverySettingsSchema).
+  deliverySettings            Json        @default("{}")
   /// Set by billing when the trial ended unpaid or the subscription lapsed: the storefront is
   /// offline and the admin is limited to billing until the store pays.
   billingLocked               Boolean     @default(false)

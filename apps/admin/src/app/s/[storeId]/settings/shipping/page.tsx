@@ -1,5 +1,5 @@
-import { formatMoney, type ShippingZone } from '@repo/contracts';
-import { ActionForm, Field, SubmitButton } from '@/components/form';
+import { type DeliverySettings, formatMoney, type ShippingZone } from '@repo/contracts';
+import { ActionForm, Field, SelectField, SubmitButton, TextAreaField } from '@/components/form';
 import { SheetButton } from '@/components/sheet';
 import { Alert, Card } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -11,6 +11,7 @@ import {
   deleteRateAction,
   deleteZoneAction,
   quickShippingAction,
+  saveDeliveryAction,
 } from '../commerce-actions';
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -25,9 +26,10 @@ function regionName(code: string): string {
 
 export default async function ShippingPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
-  const [store, zones] = await Promise.all([
+  const [store, zones, delivery] = await Promise.all([
     getStore(storeId),
     api<ShippingZone[]>(`/admin/stores/${storeId}/shipping-zones`),
+    api<DeliverySettings>(`/admin/stores/${storeId}/delivery-settings`),
   ]);
   const canEdit = store.permissions.includes('settings:write');
   const money = (n: number) => formatMoney(n, store.currency);
@@ -185,6 +187,64 @@ export default async function ShippingPage({ params }: { params: Promise<{ store
           </ul>
         </Card>
       ))}
+
+      <Card
+        title="Delivery & PIN codes"
+        description="Shown on product pages as a PIN code check, and enforced at checkout for Indian addresses."
+      >
+        <ActionForm action={saveDeliveryAction.bind(null, storeId)} className="space-y-5">
+          <fieldset disabled={!canEdit} className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                name="minDays"
+                label="Fastest delivery (days)"
+                type="number"
+                min={0}
+                max={60}
+                defaultValue={delivery.minDays}
+                placeholder="2"
+              />
+              <Field
+                name="maxDays"
+                label="Slowest delivery (days)"
+                type="number"
+                min={0}
+                max={90}
+                defaultValue={delivery.maxDays}
+                placeholder="5"
+                hint="Leave both empty to hide the delivery estimate."
+              />
+            </div>
+            <SelectField
+              name="pincodeMode"
+              label="Where do you deliver?"
+              defaultValue={delivery.pincodeMode}
+              options={[
+                { value: 'ALL', label: 'All PIN codes' },
+                { value: 'ONLY', label: 'Only the PIN codes listed below' },
+                { value: 'EXCEPT', label: 'All PIN codes except those listed below' },
+              ]}
+            />
+            <TextAreaField
+              name="pincodes"
+              label="PIN codes"
+              rows={3}
+              defaultValue={delivery.pincodes.join(', ')}
+              placeholder="411001, 411002, 560"
+              hint="Separate with commas or new lines. A 3–5 digit prefix covers every PIN starting with it (560 = most of Bengaluru)."
+            />
+            <TextAreaField
+              name="codBlockedPincodes"
+              label="No cash on delivery at"
+              rows={2}
+              defaultValue={delivery.codBlockedPincodes.join(', ')}
+              placeholder="Areas with many returned COD parcels"
+              hint="Shoppers at these PIN codes must pay online."
+            />
+            {canEdit ? <SubmitButton>Save delivery settings</SubmitButton> : null}
+          </fieldset>
+        </ActionForm>
+      </Card>
     </div>
   );
 }

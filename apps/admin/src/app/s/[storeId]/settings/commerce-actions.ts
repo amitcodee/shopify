@@ -325,6 +325,29 @@ export async function quickShippingAction(
   return { success: 'Shipping is set up. Shoppers see these rates at checkout.' };
 }
 
+export async function saveDeliveryAction(
+  storeId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    await api(`/admin/stores/${storeId}/delivery-settings`, {
+      method: 'PUT',
+      body: {
+        minDays: integer(formData, 'minDays'),
+        maxDays: integer(formData, 'maxDays'),
+        pincodeMode: String(formData.get('pincodeMode') ?? 'ALL'),
+        pincodes: String(formData.get('pincodes') ?? ''),
+        codBlockedPincodes: String(formData.get('codBlockedPincodes') ?? ''),
+      },
+    });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath(settingsPath(storeId, 'shipping'));
+  return { success: 'Delivery settings saved.' };
+}
+
 export async function deleteZoneAction(storeId: string, zoneId: string): Promise<void> {
   await api(`/admin/stores/${storeId}/shipping-zones/${zoneId}`, { method: 'DELETE' });
   revalidatePath(settingsPath(storeId, 'shipping'));

@@ -28,6 +28,8 @@ export const checkoutPreviewInputSchema = z.strictObject({
     .regex(/^[A-Z]{2}$/)
     .optional(),
   region: z.string().trim().max(100).optional(),
+  /** Lets the preview say whether cash on delivery is offered at this PIN code. */
+  postalCode: z.string().trim().max(20).optional(),
   shippingRateId: z.string().max(64).optional(),
   discountCode: z.string().trim().max(50).optional(),
   giftCardCode: giftCardCodeInputSchema.optional(),

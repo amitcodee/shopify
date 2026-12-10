@@ -1,5 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type {
   ProductCard,
   ProductCardPage,
@@ -9,7 +15,16 @@ import type {
   StorefrontProductQuery,
   StorefrontSitemap,
 } from '@repo/contracts';
-import { parseCustomizations, ratingOf } from '@repo/contracts';
+import {
+  codAllowedAtPincode,
+  type DeliveryCheck,
+  deliversToPincode,
+  normalizePincode,
+  parseCustomizations,
+  ratingOf,
+  readDeliverySettings,
+  stateForPincode,
+} from '@repo/contracts';
 import { Prisma, type TenantTx } from '@repo/db';
 import { decryptSecret, verifyToken } from '../common/crypto.js';
 import { ENV, type Env, decryptionKeys } from '../config/env.js';
@@ -106,6 +121,34 @@ export class StorefrontCatalogService {
     private readonly onlineStore: OnlineStoreService,
     @Inject(ENV) private readonly env: Env,
   ) {}
+
+  /** "Do you deliver to 411001?" for the product page: delivery, cash on delivery, estimate. */
+  async deliveryCheck(shop: ShopContext, pincode: string): Promise<DeliveryCheck> {
+    const pin = normalizePincode(pincode);
+    if (!pin) throw new BadRequestException('Enter a valid 6-digit PIN code.');
+    const store = await this.tenantDb.run(shop.id, (tx) =>
+      tx.store.findUniqueOrThrow({
+        where: { id: shop.id },
+        select: { codEnabled: true, deliverySettings: true },
+      }),
+    );
+    const settings = readDeliverySettings(store.deliverySettings);
+    const delivers = deliversToPincode(settings, pin);
+    return {
+      pincode: pin,
+      delivers,
+      cashOnDelivery:
+        delivers &&
+        store.codEnabled &&
+        shop.currency === shop.baseCurrency &&
+        codAllowedAtPincode(settings, pin),
+      state: stateForPincode(pin),
+      estimate:
+        delivers && settings.minDays !== null && settings.maxDays !== null
+          ? { minDays: settings.minDays, maxDays: settings.maxDays }
+          : null,
+    };
+  }
 
   async shop(shop: ShopContext, locked = false): Promise<Shop> {
     return this.tenantDb.run(shop.id, async (tx) => {

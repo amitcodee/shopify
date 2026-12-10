@@ -39,6 +39,7 @@ export * from './theme-editor.js';
 export * from './customizations.js';
 export * from './suppliers.js';
 export * from './template-purchases.js';
+export * from './delivery.js';
 export * from './gst.js';
 export * from './gst-returns.js';
 export * from './reviews.js';

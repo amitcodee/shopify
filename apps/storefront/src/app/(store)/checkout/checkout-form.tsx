@@ -7,6 +7,7 @@ import {
   INDIAN_STATE_OPTIONS,
   indianStateName,
   indianStateValue,
+  stateForPincode,
 } from '@repo/contracts';
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import { FollowRedirect } from '@/components/follow-redirect';
@@ -124,6 +125,7 @@ export function CheckoutForm({
   /** The saved address in use, or null for a new one typed in. */
   const [picked, setPicked] = useState<CustomerAddress | null>(firstSaved);
   const [region, setRegion] = useState(firstSaved ? savedRegion(firstSaved) : '');
+  const [postalCode, setPostalCode] = useState(firstSaved?.postalCode ?? '');
   const [shippingRateId, setShippingRateId] = useState(initial.selectedShippingRateId ?? '');
   const [discountCode, setDiscountCode] = useState('');
   const [giftCardCode, setGiftCardCode] = useState('');
@@ -140,6 +142,7 @@ export function CheckoutForm({
   function refresh(next: {
     country?: string;
     region?: string;
+    postalCode?: string;
     shippingRateId?: string;
     discountCode?: string;
     giftCardCode?: string;
@@ -147,6 +150,7 @@ export function CheckoutForm({
     const input = {
       country,
       region,
+      postalCode,
       shippingRateId,
       discountCode,
       giftCardCode: appliedGiftCard,
@@ -168,11 +172,18 @@ export function CheckoutForm({
   /** Fills the address fields from a saved address (or clears them for a new one). */
   function pick(address: CustomerAddress | null) {
     setPicked(address);
-    if (!address) return;
+    if (!address) {
+      // A new address starts empty: its state and PIN come from what the shopper types.
+      setRegion('');
+      setPostalCode('');
+      refresh({ region: '', postalCode: '' });
+      return;
+    }
     const nextRegion = savedRegion(address);
     setCountry(address.country);
     setRegion(nextRegion);
-    refresh({ country: address.country, region: nextRegion });
+    setPostalCode(address.postalCode);
+    refresh({ country: address.country, region: nextRegion, postalCode: address.postalCode });
   }
 
   // Totals for the preselected saved address (its country and state set shipping and tax).
@@ -180,7 +191,11 @@ export function CheckoutForm({
   useEffect(() => {
     if (pickedFirst.current || !firstSaved) return;
     pickedFirst.current = true;
-    refresh({ country: firstSaved.country, region: savedRegion(firstSaved) });
+    refresh({
+      country: firstSaved.country,
+      region: savedRegion(firstSaved),
+      postalCode: firstSaved.postalCode,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -392,6 +407,16 @@ export function CheckoutForm({
                 required
                 defaultValue={picked?.postalCode}
                 error={err.postalCode}
+                onBlur={(e) => {
+                  const typed = e.target.value.trim();
+                  if (typed === postalCode) return;
+                  setPostalCode(typed);
+                  // An Indian PIN code tells us the state: fill it in if the shopper has not.
+                  const guess =
+                    country === 'IN' && !region ? indianStateValue(stateForPincode(typed)) : '';
+                  if (guess) setRegion(guess);
+                  refresh({ postalCode: typed, ...(guess ? { region: guess } : {}) });
+                }}
               />
             </div>
             <TextField

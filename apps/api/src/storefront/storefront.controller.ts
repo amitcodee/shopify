@@ -39,6 +39,7 @@ import {
   storefrontProductQuerySchema,
   storefrontPasswordInputSchema,
   updateCartLineInputSchema,
+  type DeliveryCheck,
 } from '@repo/contracts';
 import type { Request } from 'express';
 import { Throttle } from '@nestjs/throttler';
@@ -172,6 +173,15 @@ export class StorefrontController {
     @Param('kind', new ZodPipe(policyKindSchema)) kind: PolicyKind,
   ): Promise<Policy> {
     return this.onlineStore.storefrontPolicy(shop.id, kind);
+  }
+
+  @Get('delivery/:pincode')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  delivery(
+    @CurrentShop() shop: ShopContext,
+    @Param('pincode') pincode: string,
+  ): Promise<DeliveryCheck> {
+    return this.catalog.deliveryCheck(shop, pincode.slice(0, 12));
   }
 
   @Get('collections')

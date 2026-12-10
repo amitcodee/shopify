@@ -16,6 +16,9 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
+  type DeliverySettings,
+  deliverySettingsInputSchema,
+  readDeliverySettings,
   type Discount,
   discountInputSchema,
   parseTheme,
@@ -222,6 +225,32 @@ export class CommerceSettingsService {
     });
     this.resolver.invalidate();
     return currencies;
+  }
+
+  // Delivery estimate and PIN code rules
+  async getDelivery(storeId: string): Promise<DeliverySettings> {
+    const store = await this.tenantDb.run(storeId, (tx) =>
+      tx.store.findUniqueOrThrow({ where: { id: storeId }, select: { deliverySettings: true } }),
+    );
+    return readDeliverySettings(store.deliverySettings);
+  }
+
+  async saveDelivery(
+    storeId: string,
+    input: z.output<typeof deliverySettingsInputSchema>,
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<DeliverySettings> {
+    const settings = readDeliverySettings(input);
+    await this.tenantDb.run(storeId, async (tx) => {
+      await tx.store.update({ where: { id: storeId }, data: { deliverySettings: settings } });
+      await this.record(tx, storeId, actor, 'delivery.updated', storeId, meta, {
+        pincodeMode: settings.pincodeMode,
+        pincodes: settings.pincodes.length,
+        codBlockedPincodes: settings.codBlockedPincodes.length,
+      });
+    });
+    return settings;
   }
 
   // Shipping
@@ -547,6 +576,25 @@ export class CommerceSettingsController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<PresentmentCurrency[]> {
     return this.settings.saveCurrencies(store.id, body.currencies, user, meta);
+  }
+
+  @Get('delivery-settings')
+  @RequirePermission('settings:read')
+  delivery(@CurrentStore() store: StoreContext): Promise<DeliverySettings> {
+    return this.settings.getDelivery(store.id);
+  }
+
+  @Put('delivery-settings')
+  @RequirePermission('settings:write')
+  @ApiZodBody(deliverySettingsInputSchema)
+  saveDelivery(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodPipe(deliverySettingsInputSchema))
+    body: z.output<typeof deliverySettingsInputSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<DeliverySettings> {
+    return this.settings.saveDelivery(store.id, body, user, meta);
   }
 
   @Get('shipping-zones')
