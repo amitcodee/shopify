@@ -293,14 +293,15 @@ model Product {
   /// Generated from title, tags and description; see migration 20261103090000.
   searchVector   Unsupported("tsvector")? @default(dbgenerated("app_product_search_document(title, description, tags)"))
 
-  store       Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  options     ProductOption[]
-  variants    ProductVariant[]
-  images      ProductImage[]
-  collections CollectionProduct[]
-  metafields  ProductMetafield[]
-  reviews     ProductReview[]
-  supplier    Supplier?           @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  store        Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  options      ProductOption[]
+  variants     ProductVariant[]
+  images       ProductImage[]
+  collections  CollectionProduct[]
+  metafields   ProductMetafield[]
+  wishlistedBy WishlistItem[]
+  reviews      ProductReview[]
+  supplier     Supplier?           @relation(fields: [supplierId], references: [id], onDelete: SetNull)
 
   @@unique([storeId, id])
   @@unique([storeId, handle])
@@ -657,6 +658,8 @@ model Customer {
   storeId              String    @db.Uuid
   email                String
   name                 String?
+  /// Mobile number with country code, e.g. "+91 98765 43210" (asked at sign-up).
+  phone                String?
   /// Null for guest customers (created at checkout without an account).
   passwordHash         String?
   acceptsMarketing     Boolean   @default(false)
@@ -674,10 +677,51 @@ model Customer {
   giftCards   GiftCard[]
   reviews     ProductReview[]
   reviewVotes ProductReviewVote[]
+  addresses   CustomerAddress[]
+  wishlist    WishlistItem[]
 
   @@unique([storeId, id])
   @@unique([storeId, email])
   @@index([storeId, createdAt])
+}
+
+/// A shopper's saved delivery address (address book in the storefront account).
+model CustomerAddress {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  storeId    String   @db.Uuid
+  customerId String   @db.Uuid
+  /// Home, Work or the shopper's own label.
+  label      String?
+  name       String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  region     String?
+  postalCode String
+  country    String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer Customer @relation(fields: [storeId, customerId], references: [storeId, id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+/// A product the shopper saved to their wishlist.
+model WishlistItem {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  storeId    String   @db.Uuid
+  customerId String   @db.Uuid
+  productId  String   @db.Uuid
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [storeId, customerId], references: [storeId, id], onDelete: Cascade)
+  product  Product  @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
+
+  @@unique([customerId, productId])
+  @@index([productId])
 }
 
 model CustomerSession {

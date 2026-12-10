@@ -40,7 +40,9 @@ import {
   OrderLifecycle,
 } from '../orders/order-lifecycle.service.js';
 import { PlanLimits } from '../platform/plans.service.js';
+import { lineImageKey, lineImageUrls } from '../orders/line-images.js';
 import { StoreUrls } from '../orders/store-urls.js';
+import { MediaUrls } from '../storage/storage.module.js';
 import { applicationFee } from '../payments/connect-provider.js';
 import { PaymentAccountsService } from '../payments/payment-accounts.service.js';
 import { OWN_ACCOUNT } from '../payments/store-gateways/adapters.js';
@@ -115,6 +117,7 @@ export class CheckoutService {
     private readonly storeGateways: StoreGatewaysService,
     private readonly giftCards: GiftCardLedger,
     @Inject(PAYMENT_PROVIDERS) private readonly providers: Map<string, PaymentProvider>,
+    private readonly media: MediaUrls,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -476,6 +479,43 @@ export class CheckoutService {
     };
   }
 
+  /**
+   * What the cash-on-delivery confirmation page shows before the shopper clicks: the order, and
+   * whether it still waits for confirmation. Read-only, so email link scanners change nothing.
+   */
+  async codConfirmationPreview(
+    shop: ShopContext,
+    token: string,
+  ): Promise<{
+    state: 'pending' | 'confirmed' | 'expired';
+    expiresAt: string | null;
+    statusPath: string;
+    order: PublicOrder;
+  }> {
+    const orderId = this.urls.verifyCodConfirmationToken(token);
+    const order = orderId
+      ? await this.tenantDb.run(shop.id, (tx) =>
+          tx.order.findFirst({
+            where: { id: orderId, storeId: shop.id, paymentProvider: CASH_ON_DELIVERY },
+            include: publicOrderInclude,
+          }),
+        )
+      : null;
+    if (!order) throw new NotFoundException('This confirmation link is not valid.');
+    const pending =
+      order.status === 'PENDING_PAYMENT' && (!order.expiresAt || order.expiresAt > new Date());
+    return {
+      state: pending ? 'pending' : order.status === 'OPEN' ? 'confirmed' : 'expired',
+      expiresAt: pending && order.expiresAt ? order.expiresAt.toISOString() : null,
+      statusPath: `/orders/${this.urls.orderAccessToken(order.id)}`,
+      order: toPublicOrder(
+        shop.name,
+        order,
+        await this.tenantDb.run(shop.id, (tx) => lineImageUrls(tx, this.media, order.lines)),
+      ),
+    };
+  }
+
   async getMockPayment(shop: ShopContext, reference: string): Promise<MockPayment> {
     const payment = await this.findMockPayment(shop, reference);
     return {
@@ -490,14 +530,15 @@ export class CheckoutService {
   }
 
   async publicOrder(shop: ShopContext, token: string): Promise<PublicOrder> {
-    const order = await this.tenantDb.run(shop.id, (tx) =>
-      tx.order.findFirst({
+    const found = await this.tenantDb.run(shop.id, async (tx) => {
+      const order = await tx.order.findFirst({
         where: { storeId: shop.id, accessTokenHash: hashToken(token) },
         include: publicOrderInclude,
-      }),
-    );
-    if (!order) throw new NotFoundException('Order not found.');
-    return toPublicOrder(shop.name, order);
+      });
+      return order ? { order, images: await lineImageUrls(tx, this.media, order.lines) } : null;
+    });
+    if (!found) throw new NotFoundException('Order not found.');
+    return toPublicOrder(shop.name, found.order, found.images);
   }
 
   async findMockPayment(shop: ShopContext, reference: string) {
@@ -789,6 +830,7 @@ export const publicOrderInclude = {
 export function toPublicOrder(
   storeName: string,
   order: Prisma.OrderGetPayload<{ include: typeof publicOrderInclude }>,
+  images?: Map<string, string>,
 ): PublicOrder {
   const returned = returnedQuantities(order.returns);
   const titles = new Map(order.lines.map((l) => [l.id, l.title]));
@@ -800,6 +842,7 @@ export function toPublicOrder(
     unitPrice: l.unitPrice,
     total: l.unitPrice * l.quantity - l.discountTotal,
     properties: parseLineProperties(l.properties),
+    imageUrl: images?.get(lineImageKey(l)) ?? null,
     returnableQuantity: Math.max(0, l.quantity - (returned.get(l.id) ?? 0)),
   }));
   return {

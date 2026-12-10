@@ -582,7 +582,12 @@ describe('Checkout, payments & orders', () => {
     // SEC-01: registering a brand-new email gives no session and no usable password until the
     // emailed link is opened, so nobody can claim an address (and its future orders) they do not own.
     const squatted = await sf('post', '/customers/register')
-      .send({ name: 'Mallory', email: 'victim@example.com', password: 'mallory-password-1' })
+      .send({
+        name: 'Mallory',
+        email: 'victim@example.com',
+        password: 'mallory-password-1',
+        phone: '9876543210',
+      })
       .expect(201);
     expect(squatted.body).toEqual({ status: 'activation_sent' });
     await sf('post', '/customers/login')
@@ -614,7 +619,12 @@ describe('Checkout, payments & orders', () => {
 
     // Duplicate registration is refused; wrong password is generic.
     await sf('post', '/customers/register')
-      .send({ name: 'G', email: 'grace@example.com', password: 'another-password-1' })
+      .send({
+        name: 'G',
+        email: 'grace@example.com',
+        password: 'another-password-1',
+        phone: '9876543210',
+      })
       .expect(409);
     const bad = await sf('post', '/customers/login')
       .send({ email: 'grace@example.com', password: 'nope-nope-nope' })
@@ -654,7 +664,12 @@ describe('Checkout, payments & orders', () => {
     const guestCart = await cartWith(sf, variantId, 1);
     await checkout(sf, guestCart).expect(201); // creates guest ada@example.com
     const claim = await sf('post', '/customers/register')
-      .send({ name: 'Mallory', email: 'ada@example.com', password: 'mallory-password-1' })
+      .send({
+        name: 'Mallory',
+        email: 'ada@example.com',
+        password: 'mallory-password-1',
+        phone: '9876543210',
+      })
       .expect(201);
     expect(claim.body).toEqual({ status: 'activation_sent' });
     await sf('post', '/customers/login')

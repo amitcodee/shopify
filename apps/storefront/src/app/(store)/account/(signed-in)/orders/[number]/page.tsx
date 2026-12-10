@@ -6,6 +6,8 @@ import { sf, StorefrontApiError } from '@/lib/api';
 import { getCustomerToken } from '@/lib/shop';
 import { Returns } from './returns';
 
+export const metadata = { title: 'Order details', robots: { index: false, follow: false } };
+
 export default async function AccountOrderPage({
   params,
 }: {
@@ -25,8 +27,8 @@ export default async function AccountOrderPage({
   }
   return (
     <>
-      <Link href="/account" className="text-sm text-zinc-500 hover:underline">
-        ← Your account
+      <Link href="/account/orders" className="text-sm text-zinc-500 hover:underline">
+        ← My orders
       </Link>
       <h1 className="page-title t-title mt-2 mb-8">Order #{order.number}</h1>
       <OrderView order={order} />

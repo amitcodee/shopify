@@ -276,22 +276,7 @@ export class StorefrontCatalogService {
               LIMIT ${query.pageSize} OFFSET ${skip}`;
       const ids = pageRows.map((r) => r.id);
 
-      const details = await tx.$queryRaw<CardRow[]>`
-        SELECT p.id, p.title, p.handle, p."publishedAt" AS published_at,
-               p."reviewCount" AS review_count, p."ratingSum" AS rating_sum,
-               MIN(v.price)::int AS min_price,
-               MAX(v.price)::int AS max_price,
-               MAX(v."compareAtPrice")::int AS compare_at,
-               BOOL_OR(NOT v."trackInventory" OR v."allowBackorder" OR v."inventoryQuantity" > 0) AS available,
-               (SELECT i."storageKey" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position LIMIT 1) AS image_key,
-               (SELECT i.alt FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position LIMIT 1) AS image_alt,
-               (SELECT i."renditionWidths" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position LIMIT 1) AS image_widths,
-               (SELECT i."storageKey" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position OFFSET 1 LIMIT 1) AS second_image_key,
-               (SELECT i."renditionWidths" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position OFFSET 1 LIMIT 1) AS second_image_widths
-        FROM "Product" p
-        JOIN "ProductVariant" v ON v."productId" = p.id
-        WHERE p.id = ANY(${ids}::uuid[])
-        GROUP BY p.id`;
+      const details = await this.cardRows(tx, ids);
       const byId = new Map(details.map((r) => [r.id, r]));
       const rows = ids.flatMap((id) => byId.get(id) ?? []);
 
@@ -502,6 +487,48 @@ export class StorefrontCatalogService {
         update: { acceptsMarketing: true },
       }),
     );
+  }
+
+  /**
+   * Cards for the given product ids that are live in the storefront, in the order given
+   * (wishlist). Ids of hidden or deleted products are skipped.
+   */
+  async cards(shop: ShopContext, ids: string[]): Promise<ProductCard[]> {
+    if (ids.length === 0) return [];
+    return this.tenantDb.run(shop.id, async (tx) => {
+      const live = await tx.$queryRaw<{ id: string }[]>`
+        SELECT p.id FROM "Product" p
+        WHERE p."storeId" = ${shop.id}::uuid AND p.id = ANY(${ids}::uuid[]) AND ${LIVE_PRODUCT_SQL}`;
+      const liveIds = new Set(live.map((r) => r.id));
+      const rows = await this.cardRows(
+        tx,
+        ids.filter((id) => liveIds.has(id)),
+      );
+      const byId = new Map(rows.map((r) => [r.id, r]));
+      return ids.flatMap((id) => {
+        const row = byId.get(id);
+        return row ? [this.toCard(shop, row)] : [];
+      });
+    });
+  }
+
+  private cardRows(tx: TenantTx, ids: string[]): Promise<CardRow[]> {
+    return tx.$queryRaw<CardRow[]>`
+        SELECT p.id, p.title, p.handle, p."publishedAt" AS published_at,
+               p."reviewCount" AS review_count, p."ratingSum" AS rating_sum,
+               MIN(v.price)::int AS min_price,
+               MAX(v.price)::int AS max_price,
+               MAX(v."compareAtPrice")::int AS compare_at,
+               BOOL_OR(NOT v."trackInventory" OR v."allowBackorder" OR v."inventoryQuantity" > 0) AS available,
+               (SELECT i."storageKey" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position LIMIT 1) AS image_key,
+               (SELECT i.alt FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position LIMIT 1) AS image_alt,
+               (SELECT i."renditionWidths" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position LIMIT 1) AS image_widths,
+               (SELECT i."storageKey" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position OFFSET 1 LIMIT 1) AS second_image_key,
+               (SELECT i."renditionWidths" FROM "ProductImage" i WHERE i."productId" = p.id ORDER BY i.position OFFSET 1 LIMIT 1) AS second_image_widths
+        FROM "Product" p
+        JOIN "ProductVariant" v ON v."productId" = p.id
+        WHERE p.id = ANY(${ids}::uuid[])
+        GROUP BY p.id`;
   }
 
   private toCard(shop: ShopContext, r: CardRow): ProductCard {

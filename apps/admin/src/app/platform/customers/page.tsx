@@ -94,6 +94,11 @@ export default async function PlatformCustomersPage({
                         {c.email}
                       </span>
                     ) : null}
+                    {c.phone ? (
+                      <span className="block text-xs whitespace-nowrap text-slate-500">
+                        {c.phone}
+                      </span>
+                    ) : null}
                   </Td>
                   <Td>
                     <StoreCell store={c.store} />

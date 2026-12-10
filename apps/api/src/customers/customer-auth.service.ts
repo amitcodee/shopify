@@ -21,7 +21,9 @@ import { PasswordService } from '../auth/password.service.js';
 import { hashToken } from '../auth/session.service.js';
 import { publicOrderInclude, toPublicOrder } from '../checkout/checkout.service.js';
 import { TenantDb } from '../database/database.module.js';
+import { lineImageUrls } from '../orders/line-images.js';
 import { StoreUrls } from '../orders/store-urls.js';
+import { MediaUrls } from '../storage/storage.module.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { customerLinkEmail } from '../outbox/templates.js';
 import type { ShopContext } from '../storefront/store-resolver.js';
@@ -41,6 +43,7 @@ export class CustomerAuthService {
     private readonly passwords: PasswordService,
     private readonly outbox: OutboxService,
     private readonly urls: StoreUrls,
+    private readonly media: MediaUrls,
     @InjectThrottlerStorage() private readonly throttle: ThrottlerStorage,
   ) {}
 
@@ -58,6 +61,13 @@ export class CustomerAuthService {
       }
       if (existing) {
         // Guest checkout record: prove email ownership before attaching a password and orders.
+        // Name and phone fill only blanks: an unproven sign-up must not overwrite them.
+        if (!existing.name || !existing.phone) {
+          await tx.customer.update({
+            where: { id: existing.id },
+            data: { name: existing.name ?? input.name, phone: existing.phone ?? input.phone },
+          });
+        }
         await this.sendLink(tx, shop, host, existing, 'ACTIVATE');
         return { status: 'activation_sent' as const };
       }
@@ -69,6 +79,7 @@ export class CustomerAuthService {
           storeId: shop.id,
           email: input.email,
           name: input.name,
+          phone: input.phone,
           acceptsMarketing: input.acceptsMarketing,
         },
       });
@@ -190,23 +201,54 @@ export class CustomerAuthService {
 
   async account(shop: ShopContext, token: string | null): Promise<CustomerAccount> {
     const customer = await this.requireCurrent(shop, token);
-    const orders = await this.tenantDb.run(shop.id, (tx) =>
-      tx.order.findMany({
-        where: { storeId: shop.id, customerId: customer.id, status: { not: 'PENDING_PAYMENT' } },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-      }),
+    const [orders, addressCount, wishlistCount, images] = await this.tenantDb.run(
+      shop.id,
+      async (tx) => {
+        const rows = await tx.order.findMany({
+          where: { storeId: shop.id, customerId: customer.id, status: { not: 'PENDING_PAYMENT' } },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+          include: {
+            lines: {
+              select: { title: true, quantity: true, productId: true, variantId: true },
+              orderBy: { id: 'asc' },
+            },
+          },
+        });
+        return Promise.all([
+          rows,
+          tx.customerAddress.count({ where: { storeId: shop.id, customerId: customer.id } }),
+          tx.wishlistItem.count({ where: { storeId: shop.id, customerId: customer.id } }),
+          lineImageUrls(
+            tx,
+            this.media,
+            rows.flatMap((o) => o.lines.slice(0, 4)),
+          ),
+        ]);
+      },
     );
     return {
       id: customer.id,
       email: customer.email,
       name: customer.name,
+      phone: customer.phone,
+      acceptsMarketing: customer.acceptsMarketing,
+      createdAt: customer.createdAt.toISOString(),
       reviewEmails: customer.reviewEmailsOptOutAt === null,
+      addressCount,
+      wishlistCount,
       orders: orders.map((o) => ({
         number: o.number,
         status: o.status,
         financialStatus: o.financialStatus,
         fulfillmentStatus: o.fulfillmentStatus,
+        cashOnDelivery: o.paymentProvider === 'cod',
+        itemCount: o.lines.reduce((n, l) => n + l.quantity, 0),
+        titles: o.lines.slice(0, 3).map((l) => l.title),
+        images: o.lines.slice(0, 4).flatMap((l) => {
+          const url = images.get(`${l.productId ?? ''}:${l.variantId ?? ''}`);
+          return url ? [url] : [];
+        }),
         total: o.total,
         currency: o.currency,
         createdAt: o.createdAt.toISOString(),
@@ -233,14 +275,15 @@ export class CustomerAuthService {
     number: number,
   ): Promise<PublicOrder> {
     const customer = await this.requireCurrent(shop, token);
-    const order = await this.tenantDb.run(shop.id, (tx) =>
-      tx.order.findFirst({
+    const found = await this.tenantDb.run(shop.id, async (tx) => {
+      const order = await tx.order.findFirst({
         where: { storeId: shop.id, customerId: customer.id, number },
         include: publicOrderInclude,
-      }),
-    );
-    if (!order) throw new NotFoundException('Order not found.');
-    return toPublicOrder(shop.name, order);
+      });
+      return order ? { order, images: await lineImageUrls(tx, this.media, order.lines) } : null;
+    });
+    if (!found) throw new NotFoundException('Order not found.');
+    return toPublicOrder(shop.name, found.order, found.images);
   }
 
   private async createSession(

@@ -434,12 +434,20 @@ describe('Store gateways (merchant-owned keys)', () => {
     // A forged or wrong token is rejected; the real one confirms once.
     await sf('post', `/orders/confirm/${pending.id}.forged`).expect(404);
     const token = ctx.app.get(StoreUrls).codConfirmationToken(pending.id);
+    // The confirmation page can show the order first; looking changes nothing.
+    await sf('get', `/orders/confirm/${pending.id}.forged`).expect(404);
+    const preview = await sf('get', `/orders/confirm/${token}`).expect(200);
+    expect(preview.body).toMatchObject({ state: 'pending', order: { number: pending.number } });
+    expect(preview.body.order.lines[0]).toHaveProperty('imageUrl');
+    expect(preview.body.statusPath).toMatch(/^\/orders\//);
+    expect(await orderRow(pending.number)).toMatchObject({ status: 'PENDING_PAYMENT' });
     const confirmed = await sf('post', `/orders/confirm/${token}`).expect(200);
     expect(confirmed.body).toMatchObject({ orderNumber: pending.number, alreadyConfirmed: false });
     expect(await orderRow(pending.number)).toMatchObject({ status: 'OPEN', expiresAt: null });
     expect((await sf('post', `/orders/confirm/${token}`).expect(200)).body.alreadyConfirmed).toBe(
       true,
     );
+    expect((await sf('get', `/orders/confirm/${token}`).expect(200)).body.state).toBe('confirmed');
     expect(await usage()).toBe(1);
 
     // Unconfirmed orders expire and release their stock.

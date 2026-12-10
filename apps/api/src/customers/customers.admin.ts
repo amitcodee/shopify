@@ -39,6 +39,7 @@ export class AdminCustomersService {
       where.OR = [
         { email: { contains: query.q, mode: 'insensitive' } },
         { name: { contains: query.q, mode: 'insensitive' } },
+        { phone: { contains: query.q.trim() } },
       ];
     }
     return this.tenantDb.run(storeId, async (tx) => {
@@ -68,6 +69,7 @@ export class AdminCustomersService {
           id: c.id,
           email: c.email,
           name: c.name,
+          phone: c.phone,
           hasAccount: c.passwordHash !== null,
           acceptsMarketing: c.acceptsMarketing,
           ordersCount: byCustomer.get(c.id)?.orders ?? 0,
@@ -96,6 +98,7 @@ export class AdminCustomersService {
         id: customer.id,
         email: customer.email,
         name: customer.name,
+        phone: customer.phone,
         hasAccount: customer.passwordHash !== null,
         acceptsMarketing: customer.acceptsMarketing,
         ordersCount: paid.length,

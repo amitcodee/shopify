@@ -176,6 +176,7 @@ export const platformCustomerSchema = z.object({
   store: platformStoreRefSchema,
   email: z.string(),
   name: z.string().nullable(),
+  phone: z.string().nullable(),
   state: z.enum(['account', 'guest', 'disabled']),
   acceptsMarketing: z.boolean(),
   /** Paid orders (refunded ones included) and what the customer kept paying after refunds,

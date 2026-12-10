@@ -1,4 +1,5 @@
 import { formatMoney, type PublicOrder } from '@repo/contracts';
+import { LineThumb } from '@/components/line-thumb';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
 
@@ -97,19 +98,23 @@ export function OrderView({ order }: { order: PublicOrder }) {
         <h2 id="items-heading" className="text-lg font-semibold">
           Items
         </h2>
-        <ul className="mt-5 space-y-3 text-sm">
+        <ul className="mt-5 space-y-4 text-sm">
           {order.lines.map((l, i) => (
-            <li key={i} className="flex justify-between gap-4">
-              <span>
-                {l.title}
-                {l.variantTitle !== 'Default' ? ` · ${l.variantTitle}` : ''} × {l.quantity}
+            <li key={i} className="flex items-center gap-3.5">
+              <LineThumb src={l.imageUrl} quantity={l.quantity} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-zinc-900">{l.title}</span>
+                {l.variantTitle !== 'Default' ? (
+                  <span className="block text-zinc-500">{l.variantTitle}</span>
+                ) : null}
+                <span className="block text-zinc-500">Qty {l.quantity}</span>
                 {l.properties?.length ? (
-                  <span className="block text-sm text-zinc-500">
+                  <span className="block text-zinc-500">
                     {l.properties.map((p) => `${p.label}: ${p.value}`).join(' · ')}
                   </span>
                 ) : null}
               </span>
-              <span>{money(l.total)}</span>
+              <span className="shrink-0 tabular-nums">{money(l.total)}</span>
             </li>
           ))}
         </ul>

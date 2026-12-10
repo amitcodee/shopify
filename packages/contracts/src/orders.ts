@@ -218,6 +218,8 @@ export const publicOrderSchema = z.object({
       unitPrice: z.number().int(),
       total: z.number().int(),
       properties: z.array(linePropertySchema).optional(),
+      /** Product photo thumbnail, when the product still has one. */
+      imageUrl: z.string().nullable().optional(),
       /** Units that can still be returned (not in a pending or completed return). */
       returnableQuantity: z.number().int(),
     }),

@@ -43,18 +43,40 @@ export function LoginForm({ next }: { next?: string }) {
 export function RegisterForm() {
   const [state, action] = useActionState(registerAction, undefined);
   const err = state?.fieldErrors ?? {};
+  const v = state?.values;
+  if (state?.success) return <Notice result={state} />;
   return (
     <form action={action} className="space-y-5">
       <FollowRedirect to={state?.redirectTo} />
       <Notice result={state} />
-      <TextField label="Name" name="name" autoComplete="name" required error={err.name} />
+      <TextField
+        label="Full name"
+        name="name"
+        autoComplete="name"
+        required
+        defaultValue={v?.name}
+        error={err.name}
+      />
       <TextField
         label="Email"
         name="email"
         type="email"
         autoComplete="email"
         required
+        defaultValue={v?.email}
         error={err.email}
+      />
+      <TextField
+        label="Mobile number"
+        name="phone"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        required
+        placeholder="98765 43210"
+        defaultValue={v?.phone}
+        hint="For order and delivery updates. Include the country code if outside India."
+        error={err.phone}
       />
       <TextField
         label="Password"
@@ -75,6 +97,15 @@ export function RegisterForm() {
         Email me about news and offers
       </label>
       <Submit>Create account</Submit>
+      <p className="pt-1 text-center text-sm text-zinc-600">
+        Already have an account?{' '}
+        <Link
+          href="/account/login"
+          className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-current"
+        >
+          Sign in
+        </Link>
+      </p>
     </form>
   );
 }
@@ -119,16 +150,6 @@ export function SetPasswordForm({
         error={state?.fieldErrors?.password}
       />
       <Submit>{purpose === 'activate' ? 'Activate account' : 'Reset password'}</Submit>
-    </form>
-  );
-}
-
-export function LogoutButton() {
-  return (
-    <form action="/account/logout" method="post">
-      <button type="submit" className="btn btn-ghost min-h-10 px-4 py-2 text-sm">
-        Sign out
-      </button>
     </form>
   );
 }

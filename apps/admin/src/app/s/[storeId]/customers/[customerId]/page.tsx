@@ -76,6 +76,7 @@ export default async function CustomerPage({
           <DescriptionList
             items={[
               { term: 'Email', detail: customer.email },
+              { term: 'Mobile', detail: customer.phone ?? '—' },
               {
                 term: 'Account',
                 detail: customer.hasAccount ? (

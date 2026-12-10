@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Badge, buttonClass, inputClass } from '@/components/ui';
 import { api } from '@/lib/api';
+import { storefrontUrlFor } from '@/lib/storefront';
 
 /** Stores for the "Store" filter: the 100 newest (a link from a store page preselects any). */
 export async function storeOptions(selected?: string): Promise<{ id: string; name: string }[]> {
@@ -111,15 +112,36 @@ export function FilterSelect({
   );
 }
 
-/** The store a row belongs to, linking to its platform page. */
+/** The store a row belongs to: initial, name (to the store page) and its shop address. */
 export function StoreCell({ store }: { store: PlatformStoreRef }) {
+  const url = store.subdomain ? storefrontUrlFor(store.subdomain) : null;
   return (
-    <Link
-      href={`/platform/stores/${store.id}`}
-      className="block max-w-48 truncate font-medium text-slate-700 hover:text-slate-900 hover:underline"
-    >
-      {store.name}
-    </Link>
+    <div className="flex min-w-0 items-center gap-2.5">
+      <span
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-100"
+      >
+        {store.name.trim().charAt(0).toUpperCase() || '?'}
+      </span>
+      <div className="min-w-0">
+        <Link
+          href={`/platform/stores/${store.id}`}
+          className="block max-w-44 truncate font-medium text-slate-900 hover:underline"
+        >
+          {store.name}
+        </Link>
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="block max-w-44 truncate text-xs text-slate-500 hover:text-slate-700 hover:underline"
+          >
+            {new URL(url).host}
+          </a>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

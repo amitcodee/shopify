@@ -19,10 +19,11 @@ import { initialVariant } from '@/components/product/variant-image';
 import { ProductGrid, RATIOS } from '@/components/product-grid';
 import { isNotFound, sf } from '@/lib/api';
 import { ShareButtons } from '@/components/apps/share-buttons';
-import { getShop, storeOrigin } from '@/lib/shop';
+import { getCustomerToken, getShop, storeOrigin } from '@/lib/shop';
 import { RatingSummary } from '@/components/product/stars';
 import { ProductReviewsSection } from './reviews';
 import { VariantPicker } from './variant-picker';
+import { WishlistButton } from '@/components/wishlist-button';
 
 const getProduct = cache(
   async (handle: string, preview?: string): Promise<StorefrontProduct | null> => {
@@ -183,10 +184,14 @@ export default async function ProductPage({
     getShop(),
   ]);
   if (!product || !shop) notFound();
-  const [related, crumbCollection, origin] = await Promise.all([
+  const customerToken = await getCustomerToken();
+  const [related, crumbCollection, origin, savedIds] = await Promise.all([
     getRelated(product),
     getCrumbCollection(typeof rawCollection === 'string' ? rawCollection : undefined),
     storeOrigin(),
+    customerToken && !product.preview
+      ? sf<string[]>('/customers/me/wishlist/ids', { customerToken }).catch(() => [])
+      : Promise.resolve([] as string[]),
   ]);
   const settings = shop.theme.settings;
 
@@ -266,9 +271,18 @@ export default async function ProductPage({
         </div>
         <div className="min-w-0">
           {product.vendor ? <p className="eyebrow mb-2 text-zinc-500">{product.vendor}</p> : null}
-          <h1 className="t-title text-3xl break-words text-zinc-900 sm:text-4xl lg:text-[2.75rem]">
-            {product.title}
-          </h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="t-title min-w-0 text-3xl break-words text-zinc-900 sm:text-4xl lg:text-[2.75rem]">
+              {product.title}
+            </h1>
+            {product.preview ? null : (
+              <WishlistButton
+                productId={product.id}
+                handle={product.handle}
+                initialSaved={savedIds.includes(product.id)}
+              />
+            )}
+          </div>
           {product.rating ? (
             <a href="#reviews" className="mt-3 inline-flex rounded hover:underline">
               <RatingSummary rating={product.rating} className="size-4" text="text-sm" />

@@ -191,9 +191,11 @@ export function storefrontClient(ctx: TestContext, host: string) {
 export async function registerCustomer(
   ctx: TestContext,
   sf: ReturnType<typeof storefrontClient>,
-  input: { name: string; email: string; password: string },
+  input: { name: string; email: string; password: string; phone?: string },
 ): Promise<string> {
-  const registered = await sf('post', '/customers/register').send(input).expect(201);
+  const registered = await sf('post', '/customers/register')
+    .send({ phone: '9876543210', ...input })
+    .expect(201);
   expect(registered.body).toEqual({ status: 'activation_sent' });
   const app = ctx.app as INestApplication;
   const outbox = app.get(OutboxProcessor);

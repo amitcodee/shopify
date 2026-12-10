@@ -39,6 +39,7 @@ interface MemberRow {
   id: string;
   email: string;
   name: string | null;
+  phone: string | null;
   has_account: boolean;
   accepts_marketing: boolean;
   orders_count: number;
@@ -88,6 +89,7 @@ function statsCte(storeId: string): Prisma.Sql {
   return Prisma.sql`
     WITH stats AS (
       SELECT c.id, c.email, c.name, c."createdAt" AS created_at,
+             c.phone,
              c."passwordHash" IS NOT NULL AS has_account,
              c."acceptsMarketing" AS accepts_marketing,
              COUNT(o.id)::int AS orders_count,
@@ -201,6 +203,7 @@ export class SegmentsService {
           id: r.id,
           email: r.email,
           name: r.name,
+          phone: r.phone,
           hasAccount: r.has_account,
           acceptsMarketing: r.accepts_marketing,
           ordersCount: r.orders_count,

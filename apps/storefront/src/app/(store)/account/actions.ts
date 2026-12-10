@@ -50,12 +50,23 @@ export async function registerAction(_: FormResult, formData: FormData): Promise
       body: {
         name: str(formData, 'name'),
         email: str(formData, 'email'),
+        phone: str(formData, 'phone'),
         password: str(formData, 'password'),
         acceptsMarketing: formData.get('acceptsMarketing') === 'on',
       },
     });
   } catch (error) {
-    return toResult(error);
+    const failed = toResult(error);
+    return (
+      failed && {
+        ...failed,
+        values: {
+          name: str(formData, 'name'),
+          email: str(formData, 'email'),
+          phone: str(formData, 'phone'),
+        },
+      }
+    );
   }
   if (result.status === 'activation_sent') {
     // Same message for a new email and for one with past guest orders: it must not reveal which.
@@ -105,5 +116,5 @@ export async function setReviewEmailsAction(enabled: boolean): Promise<void> {
     customerToken: await getCustomerToken(),
     body: { enabled },
   });
-  revalidatePath('/account');
+  revalidatePath('/account', 'layout');
 }

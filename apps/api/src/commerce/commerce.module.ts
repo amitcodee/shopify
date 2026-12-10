@@ -8,6 +8,8 @@ import {
 import { CheckoutRecoveryService } from '../checkout/checkout-recovery.service.js';
 import { CheckoutController } from '../checkout/checkout.controller.js';
 import { CheckoutService } from '../checkout/checkout.service.js';
+import { CustomerAccountController } from '../customers/customer-account.controller.js';
+import { CustomerAccountService } from '../customers/customer-account.service.js';
 import { CustomerAuthService } from '../customers/customer-auth.service.js';
 import { AdminCustomersController, AdminCustomersService } from '../customers/customers.admin.js';
 import {
@@ -72,6 +74,7 @@ import { DeveloperModule } from '../webhooks/developer.js';
     StorefrontReviewEmailsController,
     StorefrontInvoicesController,
     AdminCustomersController,
+    CustomerAccountController,
     SegmentsController,
     CustomerPrivacyController,
     AnalyticsController,
@@ -80,6 +83,7 @@ import { DeveloperModule } from '../webhooks/developer.js';
     CheckoutService,
     CheckoutRecoveryService,
     CustomerAuthService,
+    CustomerAccountService,
     OrdersService,
     TaxInvoicesService,
     GstReturnsService,

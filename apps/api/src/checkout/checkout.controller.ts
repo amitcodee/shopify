@@ -126,7 +126,16 @@ export class CheckoutController {
     return this.checkout.getMockPayment(shop, reference);
   }
 
-  /** Link from the cash-on-delivery confirmation email. */
+  /** The order behind a cash-on-delivery confirmation link (read-only). */
+  @AllowLockedStore()
+  @Get('orders/confirm/:token')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  codConfirmation(@CurrentShop() shop: ShopContext, @Param('token') token: string) {
+    return this.checkout.codConfirmationPreview(shop, token.slice(0, 200));
+  }
+
+  /** Link from the cash-on-delivery confirmation email (works on password-protected stores). */
+  @AllowLockedStore()
   @Post('orders/confirm/:token')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })

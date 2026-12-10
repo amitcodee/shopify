@@ -295,6 +295,7 @@ export class PlatformCommerceService {
             OR: [
               { email: { contains: q, mode: 'insensitive' } },
               { name: { contains: q, mode: 'insensitive' } },
+              { phone: { contains: q } },
             ],
           }
         : {}),
@@ -307,6 +308,7 @@ export class PlatformCommerceService {
           storeId: true,
           email: true,
           name: true,
+          phone: true,
           passwordHash: true,
           disabledAt: true,
           acceptsMarketing: true,
@@ -352,6 +354,7 @@ export class PlatformCommerceService {
           store: PlatformCommerceService.ref(store, c.storeId),
           email: c.email,
           name: c.name,
+          phone: c.phone,
           state: c.disabledAt ? 'disabled' : c.passwordHash ? 'account' : 'guest',
           acceptsMarketing: c.acceptsMarketing,
           orders: sum?._count._all ?? 0,

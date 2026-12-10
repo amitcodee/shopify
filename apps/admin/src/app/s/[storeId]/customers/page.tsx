@@ -84,7 +84,10 @@ export default async function CustomersPage({
                       >
                         {c.name ?? c.email}
                       </Link>
-                      <p className="truncate text-xs text-slate-500">{c.email}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {c.email}
+                        {c.phone ? ` · ${c.phone}` : ''}
+                      </p>
                     </div>
                   </div>
                 </Td>
