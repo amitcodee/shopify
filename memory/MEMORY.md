@@ -1,4 +1,4 @@
-- [Shopify clone progress](shopify-clone-progress.md) — 2026-12-10: customer accounts (phone, addresses, wishlist), COD confirm fix; notifications, /tools, store SEO (deployed); Razorpay live
+- [Shopify clone progress](shopify-clone-progress.md) — 2026-12-10: gap-audit pass (orders bulk/tags, delivery status, PIN codes, customers admin; not pushed); customer accounts; notifications, /tools, store SEO (deployed); Razorpay live
 - [Dev environment gotchas](shopify-dev-environment.md) — DB start, migrations, RLS backfills, ports (admin 3101), CRLF, one next dev per app, memory pressure
 - [User preferences](shopify-user-preferences.md) — Hinglish short asks, autonomy, premium quality, honest content, stock photos approved
 - [Production audit Dec 2026](production-audit-2026-12.md) — 2026-12-10 (deployed): template hubs indexed, single designs noindex (keep it); policy generators in /tools; earlier SEO+AEO pass, B2 backups, firewall; no courier integrations (never claim them)
