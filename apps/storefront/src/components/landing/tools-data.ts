@@ -9,6 +9,7 @@ export type ToolSlug =
   | 'profit-margin-calculator'
   | 'volumetric-weight-calculator'
   | 'discount-calculator'
+  | 'rto-cost-calculator'
   | 'return-policy-generator'
   | 'shipping-policy-generator'
   | 'privacy-policy-generator'
@@ -126,7 +127,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Does it include returns (RTO)?',
-        a: 'Not directly. If, say, 1 in 10 cash-on-delivery orders comes back, add about a tenth of your two-way shipping cost to the shipping field.',
+        a: 'Not directly. If, say, 1 in 10 cash-on-delivery orders comes back, add about a tenth of your two-way shipping cost to the shipping field, or work out the exact figure with the RTO cost calculator.',
       },
     ],
     links: [
@@ -135,7 +136,7 @@ export const TOOLS: Tool[] = [
         label: 'Pricing strategy for online stores',
         href: '/blog/pricing-strategy-ecommerce-india',
       },
-      { label: 'What is RTO?', href: '/glossary/rto' },
+      { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'What is a payment gateway?', href: '/glossary/payment-gateway' },
     ],
   },
@@ -181,6 +182,67 @@ export const TOOLS: Tool[] = [
       },
       { label: 'Set up shipping rates in your store', href: '/guides/shipping-and-taxes' },
       { label: 'What is fulfilment?', href: '/glossary/fulfilment' },
+    ],
+  },
+  {
+    slug: 'rto-cost-calculator',
+    name: 'COD RTO cost calculator',
+    heading: 'COD RTO cost calculator: what returned parcels cost you',
+    seoTitle: 'RTO Cost Calculator: COD Return-to-Origin Loss per Month',
+    description:
+      'Work out what COD returns to origin (RTO) cost your store each month, the cost per delivered order, and how big a prepaid discount you can afford.',
+    answer:
+      'Every cash on delivery parcel that comes back unpaid costs you forward shipping, return shipping and packaging, and sometimes the product itself if it comes back damaged. Enter your monthly COD parcels, RTO rate and costs to see the monthly loss, what RTO adds to each delivered order, and the largest prepaid discount that still costs you less than a COD order.',
+    formula: [
+      { label: 'RTO parcels', value: 'COD parcels dispatched × RTO rate ÷ 100' },
+      {
+        label: 'Cost of one RTO',
+        value:
+          'forward shipping + return shipping + packaging + product cost × unsellable share ÷ 100',
+      },
+      { label: 'Monthly RTO loss', value: 'RTO parcels × cost of one RTO' },
+      { label: 'RTO cost per delivered order', value: 'monthly RTO loss ÷ COD parcels delivered' },
+      {
+        label: 'Break-even prepaid discount',
+        value:
+          'RTO rate × cost of one RTO + (1 − RTO rate) × COD fee − order value × gateway fee % × 1.18',
+      },
+    ],
+    example:
+      'An illustration, not a benchmark: 200 COD parcels a month with 20% RTO, ₹999 orders, ₹70 forward and ₹70 return shipping, ₹20 packaging, a ₹400 product of which 10% of returns cannot be resold, a ₹40 courier COD fee and a 2% gateway fee. 40 parcels come back at ₹200 each, a ₹8,000 monthly loss, or ₹50 on each of the 160 delivered orders. A COD order costs about ₹72 more than shipping alone, a prepaid one about ₹23.58 in gateway fees, so a prepaid discount of up to about ₹48 still leaves you better off.',
+    steps: [
+      'Enter how many COD parcels you dispatch in a month and the share that came back undelivered.',
+      'Enter your order value, forward and return shipping, and packaging per parcel.',
+      'Add the product cost and the share of returned parcels you cannot resell, plus your courier’s COD fee and your gateway fee.',
+      'Read the monthly loss and the break-even prepaid discount.',
+    ],
+    faqs: [
+      {
+        q: 'What is RTO in ecommerce?',
+        a: 'Return to origin: a parcel that could not be delivered and travels back to the seller. It is most common on cash on delivery orders, where the buyer has not paid anything up front.',
+      },
+      {
+        q: 'How do I find my RTO rate?',
+        a: 'Take the COD parcels you dispatched in one week or month, wait until all of them are delivered or back, and divide the returned ones by the dispatched ones. Do not count parcels still in transit.',
+      },
+      {
+        q: 'Who pays the return shipping on RTO?',
+        a: 'Usually the seller. Most courier and aggregator rate cards charge RTO freight, often close to the forward rate. Check your own rate card and use that number.',
+      },
+      {
+        q: 'Should I give a discount for prepaid orders?',
+        a: 'If the break-even discount here is above zero, a small prepaid discount or free shipping on prepaid orders can cost less than the RTO you avoid. Prepaid orders can still be returned after delivery, so keep the discount below the break-even.',
+      },
+      {
+        q: 'How can I reduce RTO on COD orders?',
+        a: 'Show the full payable amount before the order, confirm COD orders before dispatch, check addresses and phone numbers, turn COD off for PIN codes that often refuse, and follow up quickly on failed delivery attempts.',
+      },
+    ],
+    links: [
+      { label: 'COD orders: an RTO checklist', href: '/blog/cod-orders-rto-checklist' },
+      { label: 'What is RTO?', href: '/glossary/rto' },
+      { label: 'What is PIN code serviceability?', href: '/glossary/pin-code-serviceability' },
+      { label: 'Profit margin calculator', href: '/tools/profit-margin-calculator' },
     ],
   },
   {
@@ -478,7 +540,7 @@ export const TOOLS: Tool[] = [
         label: 'Choosing delivery partners in India',
         href: '/blog/delivery-partners-ecommerce-india',
       },
-      { label: 'What is RTO?', href: '/glossary/rto' },
+      { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'Volumetric weight calculator', href: '/tools/volumetric-weight-calculator' },
     ],
   },

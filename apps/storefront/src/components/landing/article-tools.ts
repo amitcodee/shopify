@@ -20,6 +20,7 @@ const TOOL_RULES: [Words, ToolSlug[]][] = [
     ['privacy', 'terms', 'legal', 'consumer', 'compliance'],
     ['privacy-policy-generator', 'return-policy-generator'],
   ],
+  [['rto', 'cod', 'cash'], ['rto-cost-calculator']],
   [
     ['ship*', 'deliver*', 'courier*', 'packag*', 'fulfil*', 'fulfill*', 'rto', 'cod', 'warehouse'],
     ['volumetric-weight-calculator', 'shipping-policy-generator'],

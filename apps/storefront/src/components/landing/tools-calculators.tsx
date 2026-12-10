@@ -383,6 +383,108 @@ function VolumetricCalculator() {
   );
 }
 
+function RtoCalculator() {
+  const [parcels, setParcels] = useState('200');
+  const [rate, setRate] = useState('20');
+  const [orderValue, setOrderValue] = useState('999');
+  const [forward, setForward] = useState('70');
+  const [back, setBack] = useState('70');
+  const [packaging, setPackaging] = useState('20');
+  const [productCost, setProductCost] = useState('400');
+  const [unsellable, setUnsellable] = useState('10');
+  const [codFee, setCodFee] = useState('40');
+  const [gatewayFee, setGatewayFee] = useState('2');
+  const n = num(parcels);
+  const r = num(rate) / 100;
+  const rtoParcels = n * r;
+  const delivered = n - rtoParcels;
+  const perRto =
+    num(forward) + num(back) + num(packaging) + (num(productCost) * num(unsellable)) / 100;
+  const monthly = rtoParcels * perRto;
+  const perDelivered = delivered > 0 ? monthly / delivered : NaN;
+  const codExtra = r * perRto + (1 - r) * num(codFee);
+  const prepaidCost = (num(orderValue) * num(gatewayFee) * 1.18) / 100;
+  const breakEven = codExtra - prepaidCost;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <NumberField label="COD parcels dispatched a month" value={parcels} onChange={setParcels} />
+        <NumberField
+          label="RTO rate"
+          value={rate}
+          onChange={setRate}
+          suffix="%"
+          hint="Returned undelivered ÷ dispatched"
+        />
+        <NumberField
+          label="Average order value"
+          value={orderValue}
+          onChange={setOrderValue}
+          suffix="₹"
+        />
+        <NumberField
+          label="Packaging per parcel"
+          value={packaging}
+          onChange={setPackaging}
+          suffix="₹"
+        />
+        <NumberField label="Forward shipping" value={forward} onChange={setForward} suffix="₹" />
+        <NumberField
+          label="Return (RTO) shipping"
+          value={back}
+          onChange={setBack}
+          suffix="₹"
+          hint="From your courier’s rate card"
+        />
+        <NumberField
+          label="Product cost"
+          value={productCost}
+          onChange={setProductCost}
+          suffix="₹"
+        />
+        <NumberField
+          label="Returns you cannot resell"
+          value={unsellable}
+          onChange={setUnsellable}
+          suffix="%"
+          hint="Damaged, opened or expired"
+        />
+        <NumberField
+          label="Courier COD fee per delivered parcel"
+          value={codFee}
+          onChange={setCodFee}
+          suffix="₹"
+        />
+        <NumberField
+          label="Gateway fee on prepaid orders"
+          value={gatewayFee}
+          onChange={setGatewayFee}
+          suffix="%"
+        />
+      </div>
+      <Results
+        rows={[
+          {
+            label: 'Parcels returned to origin',
+            value: Number.isFinite(rtoParcels) ? round2(rtoParcels).toLocaleString('en-IN') : '—',
+          },
+          { label: 'Cost of one RTO parcel', value: inr(round2(perRto)) },
+          { label: 'Monthly RTO loss', value: inr(round2(monthly)), strong: true },
+          { label: 'RTO cost per delivered COD order', value: inr(round2(perDelivered)) },
+          { label: 'Extra cost of a COD order (RTO + COD fee)', value: inr(round2(codExtra)) },
+          { label: 'Gateway cost of a prepaid order', value: inr(round2(prepaidCost)) },
+          {
+            label: 'Break-even prepaid discount',
+            value: breakEven > 0 ? inr(round2(breakEven)) : 'None: COD costs less here',
+            strong: true,
+          },
+        ]}
+        note="Estimates only, from the numbers you enter. Prepaid orders can still be returned after delivery, so keep any prepaid discount below the break-even."
+      />
+    </div>
+  );
+}
+
 function DiscountCalculator() {
   const [mode, setMode] = useState<'price' | 'percent'>('price');
   const [original, setOriginal] = useState('2499');
@@ -446,6 +548,7 @@ const CALCULATORS: Record<ToolSlug, () => ReactNode> = {
   'profit-margin-calculator': MarginCalculator,
   'volumetric-weight-calculator': VolumetricCalculator,
   'discount-calculator': DiscountCalculator,
+  'rto-cost-calculator': RtoCalculator,
   'return-policy-generator': ReturnPolicyGenerator,
   'shipping-policy-generator': ShippingPolicyGenerator,
   'privacy-policy-generator': PrivacyPolicyGenerator,

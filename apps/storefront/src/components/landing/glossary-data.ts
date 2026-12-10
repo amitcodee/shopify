@@ -116,6 +116,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ['rto', 'ndr', 'cod-remittance', 'pin-code-serviceability'],
     links: [
       { label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' },
+      { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'Set up payments (guide)', href: '/guides/set-up-payments' },
     ],
   },
@@ -206,7 +207,10 @@ export const GLOSSARY: GlossaryTerm[] = [
     inProduct:
       'In Make E Shop you mark a shipment “Returned to origin (RTO)” on the order, filter the order list by it, and cancel the order to put its stock back.',
     related: ['cash-on-delivery', 'ndr', 'fulfilment', 'pin-code-serviceability'],
-    links: [{ label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' }],
+    links: [
+      { label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' },
+      { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
+    ],
   },
   {
     slug: 'ndr',

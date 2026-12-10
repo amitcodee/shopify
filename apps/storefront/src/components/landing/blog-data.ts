@@ -375,7 +375,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
     category: 'Orders & delivery',
     photo: 'packing-orders',
     publishedAt: RELEASE_DATE,
-    updatedAt: RELEASE_DATE,
+    updatedAt: '2026-12-10T09:00:00+05:30',
     summary:
       'A COD process should make it easy for a genuine customer to receive the right parcel and pay the expected amount. Track why parcels return, improve the steps you control and measure the result consistently. No checkout setting can guarantee that return-to-origin deliveries disappear.',
     takeaways: [
@@ -398,14 +398,18 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           'Show the final payable amount, delivery charges and expected dispatch timing before the shopper confirms. Product photos, size information and what is included should match the parcel you will send. Surprises at the doorstep often begin with unclear expectations on the website.',
           'Make E Shop offers COD order limits and an optional email-confirmation flow. These controls can help organize order handling, but their value depends on your audience and operations. If customers rarely check email, consider how a confirmation requirement affects completed purchases as well as unwanted orders. Do not claim a reduction until your own records support it.',
+          'You can also list the PIN codes you deliver to and the ones where cash on delivery is off. Shoppers check their PIN code on the product page before ordering, and checkout refuses addresses you cannot serve. Base those lists on your own delivery records, not on guesses about an area: turning COD off for a whole PIN code also turns away good customers there. The lists are yours to keep up to date; they are not read from a courier.',
         ],
         checklist: [
-          'Confirm that the destination is serviceable.',
+          'Confirm that the destination is serviceable (a PIN code list does this at checkout).',
           'Check incomplete addresses using a respectful support process.',
           'Verify stock and pack the ordered variant.',
           'Make the amount due and dispatch expectations easy to find.',
         ],
-        links: [{ label: 'Explore checkout and COD controls', href: '/features/checkout' }],
+        links: [
+          { label: 'Explore checkout and COD controls', href: '/features/checkout' },
+          { label: 'What is PIN code serviceability?', href: '/glossary/pin-code-serviceability' },
+        ],
       },
       {
         id: 'delivery-follow-up',
@@ -413,6 +417,7 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           "Add the shipment tracking information when you fulfill the order. Tell the customer how to get help if delivery details need attention. Use the carrier's actual tracking events rather than promising an exact arrival time you cannot control.",
           'When a carrier reports a failed attempt, check the available reason promptly and use your normal support process to resolve an address or availability issue. Keep a record of the outcome. Repeated calls without useful information can frustrate customers; a clear message with the order reference and next step is easier to act on.',
+          'In Make E Shop you record the outcome on the order yourself: out for delivery, delivered or returned to origin (RTO). The customer sees the step on their order page, and you can filter the order list by delivery status and by COD or prepaid. That filter gives you the counts for the review sheet below without a separate spreadsheet.',
         ],
         links: [{ label: 'Fulfillment and refund guide', href: '/guides/fulfil-and-refund' }],
       },
@@ -422,6 +427,10 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
         paragraphs: [
           'Choose a shipment cohort, such as COD parcels dispatched during one week, and wait until those parcels have reached a final outcome. Divide the number returned to origin by the number dispatched in that cohort. Document the definition and use it every time. Do not compare a finished month with a week whose parcels are still travelling.',
           'For an invented example, 12 RTO parcels from 100 dispatched COD parcels gives a 12% RTO rate for that cohort. If 20 parcels are still in transit, the outcome is not complete and the final rate may change. This example explains arithmetic; it is not an industry benchmark or a result achieved by Make E Shop.',
+          'To put a rupee figure on the rate, add forward and return shipping, packaging and the share of returned stock you cannot resell. The same number tells you how large a prepaid discount you can afford before it costs more than the RTO it avoids.',
+        ],
+        links: [
+          { label: 'Work it out with the RTO cost calculator', href: '/tools/rto-cost-calculator' },
         ],
         table: {
           caption: 'A simple COD review sheet',
@@ -458,6 +467,10 @@ export const MARKETING_ARTICLES: MarketingArticle[] = [
       {
         q: 'Can COD confirmation eliminate RTO?',
         a: 'No. Confirmation is one process control. Address quality, product expectations, delivery operations and customer availability can still affect the outcome.',
+      },
+      {
+        q: 'Should I turn off COD for some PIN codes?',
+        a: 'Only where your own records show repeated refusals or failed deliveries there. A PIN code list is a blunt tool: it also turns away genuine buyers in that area, so review it every few months.',
       },
     ],
     related: [
