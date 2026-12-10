@@ -14,6 +14,7 @@ import {
 
 describe('Order tracking: shopper cancel and delivery status', () => {
   let ctx: TestContext;
+  let phoneSeq = 0;
 
   beforeAll(async () => {
     ctx = await createTestApp();
@@ -43,7 +44,7 @@ describe('Order tracking: shopper cancel and delivery status', () => {
       .send({
         title: 'Lamp',
         status: 'ACTIVE',
-        variants: [{ price: 50000, inventoryQuantity: 5, sku: 'LAMP' }],
+        variants: [{ price: 50000, inventoryQuantity: 10, sku: 'LAMP' }],
       })
       .expect(201);
     const sf = storefrontClient(ctx, `${store.subdomain}.localhost:3200`);
@@ -69,7 +70,8 @@ describe('Order tracking: shopper cancel and delivery status', () => {
             city: 'Pune',
             postalCode: '411001',
             country: 'IN',
-            phone: '9876543210',
+            // A fresh number per order (the store limits open cash orders per phone).
+            phone: `98${String(++phoneSeq).padStart(8, '0')}`,
           },
         })
         .expect(201);
@@ -89,7 +91,7 @@ describe('Order tracking: shopper cancel and delivery status', () => {
   it('lets the shopper cancel an unshipped cash-on-delivery order and puts the stock back', async () => {
     const { sf, customer, placeOrder, stock, store } = await codStore();
     const { row } = await placeOrder();
-    expect(await stock()).toBe(3);
+    expect(await stock()).toBe(8);
 
     const view = await sf('get', `/customers/me/orders/${row.number}`, { customer }).expect(200);
     expect(view.body).toMatchObject({ canCancel: true });
@@ -102,7 +104,7 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     }).expect(200);
     expect(cancelled.body).toMatchObject({ status: 'CANCELLED', canCancel: false });
     expect(cancelled.body.cancelledAt).toBeTruthy();
-    expect(await stock()).toBe(5);
+    expect(await stock()).toBe(10);
     await sf('post', `/customers/me/orders/${row.number}/cancel`, { customer }).expect(409);
 
     const events = await ctx.platform.orderEvent.findMany({
@@ -176,7 +178,7 @@ describe('Order tracking: shopper cancel and delivery status', () => {
       .set(auth)
       .send({ reason: 'CUSTOMER', restock: true, refund: false })
       .expect(201);
-    expect(await stock()).toBe(5);
+    expect(await stock()).toBe(10);
 
     // Unknown shipment, wrong status.
     await ctx
@@ -186,5 +188,99 @@ describe('Order tracking: shopper cancel and delivery status', () => {
       .send({ status: 'DELIVERED' })
       .expect(404);
     await ctx.http().post(delivery).set(auth).send({ status: 'LOST' }).expect(400);
+  });
+
+  it('filters orders, tags them, keeps staff notes and runs bulk actions', async () => {
+    const { auth, admin, placeOrder } = await codStore();
+    const a = await placeOrder();
+    const b = await placeOrder();
+    const c = await placeOrder();
+    const list = (query: string) =>
+      ctx.http().get(`${admin}/orders?${query}`).set(auth).expect(200);
+
+    // Cash on delivery shows on the list, and filters.
+    let page = await list('payment=cod');
+    expect(page.body.total).toBe(3);
+    expect(page.body.items[0]).toMatchObject({
+      cashOnDelivery: true,
+      deliveryStatus: null,
+      tags: [],
+    });
+    expect((await list('payment=prepaid')).body.total).toBe(0);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    expect((await list(`from=${today}&to=${today}`)).body.total).toBe(3);
+    expect((await list('to=2020-01-01')).body.total).toBe(0);
+    await ctx.http().get(`${admin}/orders?from=yesterday`).set(auth).expect(400);
+
+    // Tags and a staff note.
+    const tagged = await ctx
+      .http()
+      .put(`${admin}/orders/${a.row.id}/tags`)
+      .set(auth)
+      .send({ tags: 'Priority, gift' })
+      .expect(200);
+    expect(tagged.body.tags).toEqual(['priority', 'gift']);
+    const noted = await ctx
+      .http()
+      .post(`${admin}/orders/${a.row.id}/comments`)
+      .set(auth)
+      .send({ message: 'Customer called: deliver after 6 pm' })
+      .expect(201);
+    expect(noted.body.events.at(-1)).toMatchObject({
+      type: 'comment',
+      message: 'Customer called: deliver after 6 pm',
+    });
+    await ctx
+      .http()
+      .post(`${admin}/orders/${a.row.id}/comments`)
+      .set(auth)
+      .send({ message: '  ' })
+      .expect(400);
+    expect((await list('tag=priority')).body.items.map((o: { id: string }) => o.id)).toEqual([
+      a.row.id,
+    ]);
+    expect((await list('q=gift')).body.total).toBe(1);
+
+    // Bulk: fulfil two, then mark delivered (the unshipped one is skipped), then tag all.
+    const bulk = (body: object) =>
+      ctx.http().post(`${admin}/orders/bulk`).set(auth).send(body).expect(200);
+    let result = await bulk({ orderIds: [a.row.id, b.row.id], action: 'fulfill' });
+    expect(result.body).toEqual({ updated: 2, skipped: [] });
+    result = await bulk({ orderIds: [a.row.id, b.row.id], action: 'fulfill' });
+    expect(result.body.updated).toBe(0);
+    expect(result.body.skipped).toHaveLength(2);
+    result = await bulk({ orderIds: [a.row.id, b.row.id, c.row.id], action: 'deliver' });
+    expect(result.body).toEqual({
+      updated: 2,
+      skipped: [{ number: c.row.number, reason: 'Not shipped yet.' }],
+    });
+    expect((await list('delivery=DELIVERED')).body.total).toBe(2);
+    page = await list('delivery=DELIVERED');
+    expect(page.body.items[0].deliveryStatus).toBe('DELIVERED');
+
+    result = await bulk({
+      orderIds: [a.row.id, b.row.id, c.row.id],
+      action: 'addTag',
+      tag: 'Batch-1',
+    });
+    expect(result.body.updated).toBe(3);
+    expect((await list('tag=batch-1')).body.total).toBe(3);
+    await bulk({ orderIds: [a.row.id], action: 'removeTag', tag: 'batch-1' });
+    expect((await list('tag=batch-1')).body.total).toBe(2);
+    await ctx
+      .http()
+      .post(`${admin}/orders/bulk`)
+      .set(auth)
+      .send({ orderIds: [a.row.id], action: 'addTag' })
+      .expect(400);
+    // Another store's order ids are simply not found.
+    const other = await codStore();
+    result = await ctx
+      .http()
+      .post(`${other.admin}/orders/bulk`)
+      .set(other.auth)
+      .send({ orderIds: [a.row.id], action: 'addTag', tag: 'x' })
+      .expect(200);
+    expect(result.body).toEqual({ updated: 0, skipped: [] });
   });
 });

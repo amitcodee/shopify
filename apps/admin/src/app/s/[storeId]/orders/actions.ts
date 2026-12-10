@@ -1,8 +1,8 @@
 'use server';
 
-import { parseMoney } from '@repo/contracts';
+import { type OrderBulkResult, parseMoney } from '@repo/contracts';
 import { revalidatePath } from 'next/cache';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { type FormState, optionalString, toFormState } from '@/lib/form';
 
 const path = (storeId: string, orderId: string) => `/s/${storeId}/orders/${orderId}`;
@@ -115,4 +115,67 @@ export async function sandboxDisputeAction(
   }
   revalidatePath(path(storeId, orderId));
   return { success: 'Done.' };
+}
+
+export async function bulkOrdersAction(
+  storeId: string,
+  input: {
+    orderIds: string[];
+    action: 'fulfill' | 'deliver' | 'addTag' | 'removeTag';
+    tag: string;
+    notify: boolean;
+  },
+): Promise<{ ok?: OrderBulkResult; error?: string }> {
+  try {
+    const ok = await api<OrderBulkResult>(`/admin/stores/${storeId}/orders/bulk`, {
+      method: 'POST',
+      body: {
+        orderIds: input.orderIds,
+        action: input.action,
+        ...(input.tag.trim() ? { tag: input.tag.trim() } : {}),
+        notifyCustomer: input.notify,
+      },
+    });
+    revalidatePath(`/s/${storeId}/orders`);
+    return { ok };
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
+}
+
+export async function saveOrderTagsAction(
+  storeId: string,
+  orderId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    await api(`/admin/stores/${storeId}/orders/${orderId}/tags`, {
+      method: 'PUT',
+      body: { tags: String(formData.get('tags') ?? '') },
+    });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath(path(storeId, orderId));
+  return { success: 'Tags saved.' };
+}
+
+export async function addOrderCommentAction(
+  storeId: string,
+  orderId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    await api(`/admin/stores/${storeId}/orders/${orderId}/comments`, {
+      method: 'POST',
+      body: { message: String(formData.get('message') ?? '') },
+    });
+  } catch (error) {
+    return toFormState(error, formData);
+  }
+  revalidatePath(path(storeId, orderId));
+  return { success: 'Note added.' };
 }

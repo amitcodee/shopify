@@ -1,9 +1,23 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   cancelOrderInputSchema,
   deliveryUpdateInputSchema,
   fulfillInputSchema,
+  type OrderBulkResult,
+  orderBulkInputSchema,
+  orderCommentInputSchema,
+  orderTagsInputSchema,
   type OrderDetail,
   type OrderListItem,
   type OrderListQuery,
@@ -74,6 +88,44 @@ export class OrdersController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<OrderDetail> {
     return this.orders.refund(store, orderId, body, user, meta);
+  }
+
+  @Post('bulk')
+  @HttpCode(200)
+  @RequirePermission('orders:write')
+  @ApiZodBody(orderBulkInputSchema)
+  bulk(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodPipe(orderBulkInputSchema)) body: z.output<typeof orderBulkInputSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<OrderBulkResult> {
+    return this.orders.bulk(store, body, user, meta);
+  }
+
+  @Put(':orderId/tags')
+  @RequirePermission('orders:write')
+  @ApiZodBody(orderTagsInputSchema)
+  setTags(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('orderId', UuidParam) orderId: string,
+    @Body(new ZodPipe(orderTagsInputSchema)) body: z.output<typeof orderTagsInputSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<OrderDetail> {
+    return this.orders.setTags(store, orderId, body.tags, user, meta);
+  }
+
+  @Post(':orderId/comments')
+  @RequirePermission('orders:write')
+  @ApiZodBody(orderCommentInputSchema)
+  comment(
+    @CurrentStore() store: StoreContext,
+    @CurrentUser() user: AuthUser,
+    @Param('orderId', UuidParam) orderId: string,
+    @Body(new ZodPipe(orderCommentInputSchema)) body: z.output<typeof orderCommentInputSchema>,
+  ): Promise<OrderDetail> {
+    return this.orders.addComment(store, orderId, body.message, user);
   }
 
   @Post(':orderId/fulfillments')

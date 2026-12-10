@@ -7,7 +7,7 @@ import {
 } from '@repo/contracts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ActionForm, CheckboxField, Field, SubmitButton } from '@/components/form';
+import { ActionForm, CheckboxField, Field, SubmitButton, TextAreaField } from '@/components/form';
 import { DisputeSummary } from '@/components/disputes';
 import { Icon } from '@/components/icons';
 import {
@@ -26,8 +26,10 @@ import { getStore } from '@/lib/session';
 import { ConfirmButton } from '../../confirm-button';
 import { SmallAction } from '../../settings/small-action';
 import {
+  addOrderCommentAction,
   cancelOrderAction,
   deliveryAction,
+  saveOrderTagsAction,
   fulfillAction,
   recordCashAction,
   refundAction,
@@ -336,16 +338,69 @@ export default async function OrderPage({
                     }`}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-slate-800 [overflow-wrap:anywhere]">{e.message}</p>
+                    {e.type === 'comment' ? (
+                      <p className="rounded-lg bg-amber-50 px-3 py-2 whitespace-pre-line text-slate-800 ring-1 ring-amber-200 [overflow-wrap:anywhere]">
+                        <span className="mb-0.5 block text-xs font-semibold text-amber-800">
+                          Staff note
+                        </span>
+                        {e.message}
+                      </p>
+                    ) : (
+                      <p className="text-slate-800 [overflow-wrap:anywhere]">{e.message}</p>
+                    )}
                     <p className="mt-0.5 text-xs text-slate-500">{formatDateTime(e.createdAt)}</p>
                   </div>
                 </li>
               ))}
             </ol>
+            {canWrite ? (
+              <ActionForm
+                action={addOrderCommentAction.bind(null, storeId, orderId)}
+                className="mt-5 space-y-2 border-t border-slate-100 pt-4"
+              >
+                <TextAreaField
+                  name="message"
+                  label="Add a note"
+                  rows={2}
+                  maxLength={2000}
+                  hint="Only your staff see notes."
+                />
+                <SubmitButton size="sm">Add note</SubmitButton>
+              </ActionForm>
+            ) : null}
           </Card>
         </div>
 
         <div className="space-y-6">
+          <Card title="Tags">
+            {canWrite ? (
+              <ActionForm
+                action={saveOrderTagsAction.bind(null, storeId, orderId)}
+                className="space-y-2"
+              >
+                <Field
+                  name="tags"
+                  label="Order tags"
+                  defaultValue={order.tags.join(', ')}
+                  placeholder="priority, gift"
+                  hint="Separate with commas. Filter the order list by tag."
+                />
+                <SubmitButton size="sm" variant="secondary">
+                  Save tags
+                </SubmitButton>
+              </ActionForm>
+            ) : order.tags.length > 0 ? (
+              <p className="flex flex-wrap gap-1">
+                {order.tags.map((t) => (
+                  <Badge key={t} tone="indigo">
+                    {t}
+                  </Badge>
+                ))}
+              </p>
+            ) : (
+              <p className="text-sm text-slate-500">No tags.</p>
+            )}
+          </Card>
           <Card title="Customer">
             <div className="flex items-center gap-3">
               <span

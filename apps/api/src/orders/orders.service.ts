@@ -11,6 +11,8 @@ import type {
   cancelOrderInputSchema,
   deliveryUpdateInputSchema,
   fulfillInputSchema,
+  OrderBulkResult,
+  orderBulkInputSchema,
   OrderDetail,
   OrderListItem,
   OrderListQuery,
@@ -64,10 +66,19 @@ function committedRefunds(order: OrderWithDetail): number {
   return order.refunds.filter((r) => r.status !== 'FAILED').reduce((s, r) => s + r.amount, 0);
 }
 
+/** What the order list needs per row (lines for the item count, latest shipment's status). */
+export const LIST_INCLUDE = {
+  lines: { select: { quantity: true } },
+  customer: { select: { name: true } },
+  fulfillments: {
+    select: { deliveryStatus: true },
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+  },
+} satisfies Prisma.OrderInclude;
+
 export function toListItem(
-  order: Prisma.OrderGetPayload<{
-    include: { lines: { select: { quantity: true } }; customer: { select: { name: true } } };
-  }>,
+  order: Prisma.OrderGetPayload<{ include: typeof LIST_INCLUDE }>,
 ): OrderListItem {
   return {
     id: order.id,
@@ -80,8 +91,16 @@ export function toListItem(
     currency: order.currency,
     total: order.total,
     itemCount: order.lines.reduce((s, l) => s + l.quantity, 0),
+    cashOnDelivery: order.paymentProvider === CASH_ON_DELIVERY,
+    deliveryStatus: order.fulfillments[0]?.deliveryStatus ?? null,
+    tags: order.tags,
     createdAt: order.createdAt.toISOString(),
   };
+}
+
+/** Midnight in India for a YYYY-MM-DD day (the admin shows India time). */
+function istDayStart(day: string): Date {
+  return new Date(`${day}T00:00:00+05:30`);
 }
 
 function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInput {
@@ -89,12 +108,29 @@ function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInp
   if (query.status) where.status = query.status;
   if (query.financialStatus) where.financialStatus = query.financialStatus;
   if (query.fulfillmentStatus) where.fulfillmentStatus = query.fulfillmentStatus;
+  if (query.payment === 'cod') where.paymentProvider = CASH_ON_DELIVERY;
+  if (query.payment === 'prepaid') where.paymentProvider = { not: CASH_ON_DELIVERY };
+  if (query.delivery) {
+    // The latest shipment's status; IN_TRANSIT also covers a single shipment just created.
+    where.fulfillments = { some: { deliveryStatus: query.delivery } };
+  }
+  if (query.tag) where.tags = { has: query.tag };
+  if (query.from || query.to) {
+    where.createdAt = {
+      ...(query.from ? { gte: istDayStart(query.from) } : {}),
+      ...(query.to ? { lt: new Date(istDayStart(query.to).getTime() + 86_400_000) } : {}),
+    };
+  }
   if (query.q) {
     const asNumber = Number(query.q.replace(/^#/, ''));
-    where.OR = [
+    const search: Prisma.OrderWhereInput[] = [
       { email: { contains: query.q, mode: 'insensitive' } },
+      { customer: { name: { contains: query.q, mode: 'insensitive' } } },
+      { customer: { phone: { contains: query.q.replace(/\s+/g, '').slice(-10) } } },
+      { tags: { has: query.q.toLowerCase() } },
       ...(Number.isInteger(asNumber) && asNumber > 0 ? [{ number: asNumber }] : []),
     ];
+    where.AND = [{ OR: search }];
   }
   return where;
 }
@@ -119,7 +155,7 @@ export class OrdersService {
       Promise.all([
         tx.order.findMany({
           where,
-          include: { lines: { select: { quantity: true } }, customer: { select: { name: true } } },
+          include: LIST_INCLUDE,
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           skip: (query.page - 1) * query.pageSize,
           take: query.pageSize,
@@ -612,6 +648,124 @@ export class OrdersService {
     return this.get(store.id, orderId);
   }
 
+  async setTags(
+    store: StoreContext,
+    orderId: string,
+    tags: string[],
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<OrderDetail> {
+    await this.tenantDb.run(store.id, async (tx) => {
+      await this.find(tx, store.id, orderId);
+      await tx.order.update({ where: { id: orderId }, data: { tags } });
+      await this.audit.record(tx, {
+        storeId: store.id,
+        actorUserId: actor.id,
+        action: 'order.tagged',
+        entityType: 'order',
+        entityId: orderId,
+        data: { tags },
+        meta,
+      });
+    });
+    return this.get(store.id, orderId);
+  }
+
+  /** A staff note on the order's timeline (never shown to the customer). */
+  async addComment(
+    store: StoreContext,
+    orderId: string,
+    message: string,
+    actor: AuthUser,
+  ): Promise<OrderDetail> {
+    await this.tenantDb.run(store.id, async (tx) => {
+      await this.find(tx, store.id, orderId);
+      await this.lifecycle.event(tx, store.id, orderId, 'comment', message, {
+        actorUserId: actor.id,
+      });
+    });
+    return this.get(store.id, orderId);
+  }
+
+  /**
+   * One action over many orders. Each order is handled on its own: one that does not qualify
+   * (already shipped, not paid, nothing shipped yet) is skipped with the reason.
+   */
+  async bulk(
+    store: StoreContext,
+    input: z.output<typeof orderBulkInputSchema>,
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<OrderBulkResult> {
+    const orders = await this.tenantDb.run(store.id, (tx) =>
+      tx.order.findMany({
+        where: { storeId: store.id, id: { in: input.orderIds } },
+        select: {
+          id: true,
+          number: true,
+          tags: true,
+          fulfillments: { select: { id: true }, orderBy: { createdAt: 'desc' }, take: 1 },
+        },
+        orderBy: { number: 'asc' },
+      }),
+    );
+    const skipped: OrderBulkResult['skipped'] = [];
+    let updated = 0;
+    for (const order of orders) {
+      try {
+        switch (input.action) {
+          case 'fulfill':
+            await this.fulfill(
+              store,
+              order.id,
+              { notifyCustomer: input.notifyCustomer },
+              actor,
+              meta,
+            );
+            break;
+          case 'deliver': {
+            const shipment = order.fulfillments[0];
+            if (!shipment) {
+              skipped.push({ number: order.number, reason: 'Not shipped yet.' });
+              continue;
+            }
+            await this.updateDelivery(
+              store,
+              order.id,
+              shipment.id,
+              { status: 'DELIVERED', notifyCustomer: input.notifyCustomer },
+              actor,
+              meta,
+            );
+            break;
+          }
+          case 'addTag':
+          case 'removeTag': {
+            const tag = input.tag!;
+            const tags =
+              input.action === 'addTag'
+                ? [...new Set([...order.tags, tag])]
+                : order.tags.filter((t) => t !== tag);
+            if (tags.length > 30) {
+              skipped.push({ number: order.number, reason: 'Too many tags.' });
+              continue;
+            }
+            await this.setTags(store, order.id, tags, actor, meta);
+            break;
+          }
+        }
+        updated++;
+      } catch (error) {
+        if (error instanceof ConflictException || error instanceof BadRequestException) {
+          skipped.push({ number: order.number, reason: error.message });
+          continue;
+        }
+        throw error;
+      }
+    }
+    return { updated, skipped };
+  }
+
   async cancel(
     store: StoreContext,
     orderId: string,
@@ -677,7 +831,12 @@ export class OrdersService {
 
   private toDetail(order: OrderWithDetail): OrderDetail {
     return {
-      ...toListItem({ ...order, customer: order.customer ? { name: order.customer.name } : null }),
+      ...toListItem({
+        ...order,
+        customer: order.customer ? { name: order.customer.name } : null,
+        // The list shows the latest shipment; the detail loads them oldest first.
+        fulfillments: order.fulfillments.toReversed(),
+      }),
       subtotal: order.subtotal,
       discountTotal: order.discountTotal,
       shippingTotal: order.shippingTotal,

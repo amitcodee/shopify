@@ -855,6 +855,8 @@ model Order {
   status              OrderStatus       @default(PENDING_PAYMENT)
   financialStatus     FinancialStatus   @default(PENDING)
   fulfillmentStatus   FulfillmentStatus @default(UNFULFILLED)
+  /// Staff labels, lower-case (e.g. "priority", "gift").
+  tags                String[]          @default([])
   currency            String            @db.Char(3)
   subtotal            Int
   discountTotal       Int               @default(0)

@@ -29,7 +29,7 @@ import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { TenantDb } from '../database/database.module.js';
 import { lineImageUrls } from '../orders/line-images.js';
 import { MediaUrls } from '../storage/storage.module.js';
-import { toListItem } from '../orders/orders.service.js';
+import { LIST_INCLUDE, toListItem } from '../orders/orders.service.js';
 import { RequirePermission, StoreAccessGuard } from '../tenancy/store-access.guard.js';
 
 const customerQuerySchema = productListQuerySchema
@@ -107,7 +107,7 @@ export class AdminCustomersService {
       if (!customer) throw new NotFoundException('Customer not found.');
       const orders = await tx.order.findMany({
         where: { storeId, customerId },
-        include: { lines: true, customer: { select: { name: true } } },
+        include: LIST_INCLUDE,
         orderBy: { createdAt: 'desc' },
         take: 100,
       });

@@ -2,6 +2,16 @@ import { z } from 'zod';
 import { paginated } from './common.js';
 import { returnSchema, returnStatusSchema } from './returns.js';
 import { linePropertySchema } from './customizations.js';
+import { tagsInputSchema } from './tags.js';
+
+export const deliveryStatusSchema = z.enum([
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'RETURNED',
+]);
+export type DeliveryStatus = z.infer<typeof deliveryStatusSchema>;
+
 
 export const orderStatusSchema = z.enum(['PENDING_PAYMENT', 'OPEN', 'CANCELLED']);
 export const financialStatusSchema = z.enum([
@@ -15,14 +25,6 @@ export const fulfillmentStatusSchema = z.enum(['UNFULFILLED', 'FULFILLED']);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export type FinancialStatus = z.infer<typeof financialStatusSchema>;
 export type FulfillmentStatus = z.infer<typeof fulfillmentStatusSchema>;
-
-export const deliveryStatusSchema = z.enum([
-  'IN_TRANSIT',
-  'OUT_FOR_DELIVERY',
-  'DELIVERED',
-  'RETURNED',
-]);
-export type DeliveryStatus = z.infer<typeof deliveryStatusSchema>;
 
 /** POST /admin/stores/:id/orders/:orderId/fulfillments/:fulfillmentId/delivery */
 export const deliveryUpdateInputSchema = z.strictObject({
@@ -52,6 +54,11 @@ export const orderListItemSchema = z.object({
   currency: z.string(),
   total: z.number().int(),
   itemCount: z.number().int(),
+  /** Paid in cash on delivery: unpaid until the merchant records the cash. */
+  cashOnDelivery: z.boolean(),
+  /** Where the latest shipment is, once shipped. */
+  deliveryStatus: deliveryStatusSchema.nullable(),
+  tags: z.array(z.string()),
   createdAt: z.iso.datetime(),
 });
 export type OrderListItem = z.infer<typeof orderListItemSchema>;
@@ -62,10 +69,47 @@ export const orderListQuerySchema = z.strictObject({
   status: orderStatusSchema.optional(),
   financialStatus: financialStatusSchema.optional(),
   fulfillmentStatus: fulfillmentStatusSchema.optional(),
+  /** cod: cash on delivery; prepaid: paid (or to be paid) online. */
+  payment: z.enum(['cod', 'prepaid']).optional(),
+  delivery: deliveryStatusSchema.optional(),
+  tag: z.string().trim().toLowerCase().max(40).optional(),
+  /** Placed on or after / on or before this day (YYYY-MM-DD, India time). */
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
+
+/** PUT /admin/stores/:id/orders/:orderId/tags */
+export const orderTagsInputSchema = z.strictObject({ tags: tagsInputSchema });
+
+/** POST /admin/stores/:id/orders/:orderId/comments — a staff note on the timeline. */
+export const orderCommentInputSchema = z.strictObject({
+  message: z.string().trim().min(1, 'Write a note.').max(2000),
+});
+
+export const ORDER_BULK_ACTIONS = ['fulfill', 'deliver', 'addTag', 'removeTag'] as const;
+
+/** POST /admin/stores/:id/orders/bulk */
+export const orderBulkInputSchema = z
+  .strictObject({
+    orderIds: z.array(z.uuid()).min(1, 'Select at least one order.').max(100),
+    action: z.enum(ORDER_BULK_ACTIONS),
+    tag: z.string().trim().toLowerCase().max(40).optional(),
+    notifyCustomer: z.boolean().default(false),
+  })
+  .refine((v) => (v.action !== 'addTag' && v.action !== 'removeTag') || Boolean(v.tag), {
+    message: 'Enter a tag.',
+    path: ['tag'],
+  });
+
+export const orderBulkResultSchema = z.object({
+  updated: z.number().int(),
+  /** Orders the action did not apply to, and why. */
+  skipped: z.array(z.object({ number: z.number().int(), reason: z.string() })),
+});
+export type OrderBulkResult = z.infer<typeof orderBulkResultSchema>;
 
 export const orderLineSchema = z.object({
   id: z.uuid(),

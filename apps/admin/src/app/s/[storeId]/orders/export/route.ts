@@ -11,7 +11,18 @@ export async function GET(
   const view = ORDER_VIEWS.find((v) => v.key === search.get('view')) ?? ORDER_VIEWS[0];
   const { filename, csv } = await api<{ filename: string; csv: string }>(
     `/admin/stores/${storeId}/orders/export`,
-    { query: { ...view.query, q: search.get('q') ?? undefined } },
+    {
+      query: {
+        ...view.query,
+        q: search.get('q') ?? undefined,
+        ...Object.fromEntries(
+          ['payment', 'delivery', 'tag', 'from', 'to'].flatMap((k) => {
+            const v = search.get(k);
+            return v ? [[k, v]] : [];
+          }),
+        ),
+      },
+    },
   );
   return new Response(csv, {
     headers: {
