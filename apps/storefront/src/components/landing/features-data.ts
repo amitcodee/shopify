@@ -213,6 +213,21 @@ export const FEATURE_AREAS: FeatureArea[] = [
         title: 'Abandoned checkout emails',
         body: 'Shoppers who leave without paying get one reminder email with a link that rebuilds their cart.',
       },
+      {
+        icon: 'users',
+        title: 'Customer accounts',
+        body: 'Shoppers sign up with email and mobile number, then see their orders, delivery progress and invoices, and can cancel an unpaid order before it ships.',
+      },
+      {
+        icon: 'layout',
+        title: 'Saved addresses',
+        body: 'Signed-in shoppers keep several addresses, pick one at checkout and have their name and mobile filled in.',
+      },
+      {
+        icon: 'stack',
+        title: 'Wishlist',
+        body: 'A heart on every product saves it to the shopper’s wishlist, with a count in the store header.',
+      },
     ],
     showcase: {
       title: 'Totals you can trust',
@@ -267,7 +282,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       {
         icon: 'switch',
         title: 'Cash on delivery',
-        body: 'Offer COD with an order limit, and each phone number can hold only a few open cash orders. You can also require shoppers to confirm cash orders from their email; unconfirmed ones are cancelled and release their stock after 12 hours.',
+        body: 'Offer COD with an order limit, and each phone number can hold only a few open cash orders. You can also require shoppers to confirm cash orders from their email; unconfirmed ones are cancelled and release their stock after 12 hours. Turn COD off for chosen PIN codes, and shoppers see it on the product page before they order.',
       },
       {
         icon: 'code',
@@ -374,11 +389,12 @@ export const FEATURE_AREAS: FeatureArea[] = [
     slug: 'orders',
     name: 'Orders',
     icon: 'truck',
-    summary: 'Fulfilment with tracking, refunds, returns, draft orders and packing slips.',
+    summary:
+      'Fulfilment with tracking, delivery status, bulk actions, returns, refunds and packing slips.',
     eyebrow: 'Orders',
     headline: 'From paid to delivered, in one place',
     subhead:
-      'Fulfil with tracking numbers, print packing slips, handle returns and refunds, and create orders yourself for phone or wholesale customers.',
+      'Fulfil with tracking numbers, update delivery status, work through orders in bulk, handle returns and refunds, and create orders yourself for phone or wholesale customers.',
     capabilities: [
       {
         icon: 'truck',
@@ -388,7 +404,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       {
         icon: 'file',
         title: 'Packing slips',
-        body: 'Print a packing slip for any order straight from the order page.',
+        body: 'Print a packing slip from any order, or select many orders and print all their slips at once. Cash orders show the amount to collect.',
       },
       {
         icon: 'switch',
@@ -408,7 +424,22 @@ export const FEATURE_AREAS: FeatureArea[] = [
       {
         icon: 'stack',
         title: 'Order export',
-        body: 'Download your orders as CSV for accounting or analysis.',
+        body: 'Download your orders as CSV for accounting or analysis, using the same filters as the list.',
+      },
+      {
+        icon: 'rocket',
+        title: 'Delivery status',
+        body: 'Mark shipments out for delivery, delivered or returned to origin (RTO). Customers get an email and see the step on their order page. You update the status yourself; there is no courier connection yet.',
+      },
+      {
+        icon: 'globe',
+        title: 'PIN code delivery check',
+        body: 'Choose the PIN codes you deliver to (or the ones you don’t) and a delivery time. Shoppers check their PIN code on the product page, and checkout refuses addresses you cannot serve.',
+      },
+      {
+        icon: 'tag',
+        title: 'Filters, tags and bulk actions',
+        body: 'Filter by COD or prepaid, delivery status, tag or date. Tag orders, leave staff-only notes, and fulfil, mark delivered or tag many orders in one go.',
       },
     ],
     showcase: {

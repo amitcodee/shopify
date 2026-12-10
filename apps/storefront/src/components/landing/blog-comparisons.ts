@@ -86,7 +86,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: '6. Which should you choose?',
         paragraphs: [
           'Choose WooCommerce if you already have a WordPress site, have a developer relationship you trust, need deep customisation that hosted platforms do not offer, or are building something that is more web application than standard store. Budget honestly for the total cost including developer time before deciding that "free" makes it cheaper.',
-          'Choose Make E Shop if you want to launch quickly, keep your costs predictable, avoid server and plugin maintenance, and get Indian payment methods and shipping working without technical effort. The platform is built for the Indian market, which means features like COD pincode control, GST invoice generation and Indian courier integrations are first-class rather than afterthoughts bolted on with plugins.',
+          'Choose Make E Shop if you want to launch quickly, keep your costs predictable, avoid server and plugin maintenance, and get Indian payment methods and shipping working without technical effort. The platform is built for the Indian market, which means features like COD control by PIN code, GST invoice generation and UPI payment gateways are first-class rather than afterthoughts bolted on with plugins. There is no courier aggregator connection yet: you add the courier and tracking number to each shipment yourself.',
           "If you are genuinely unsure, start with the Make E Shop free trial. You can build and test your store without committing. If you later decide you need WooCommerce's flexibility, your product data can be exported. Starting simple and moving to complexity is easier than the reverse.",
         ],
       },
@@ -261,7 +261,7 @@ export const COMPARISON_ARTICLES: MarketingArticle[] = [
         title: '2. What Make E Shop is and who it is designed for',
         paragraphs: [
           'Make E Shop is a hosted ecommerce platform built for Indian sellers who want a complete, branded online store. The platform covers storefront design with template customisation, product management with variants and collections, order management with status tracking, multiple payment gateway integrations (Razorpay, PayU, Cashfree, PhonePe, Paytm), shipping integrations and customer management.',
-          'Make E Shop is designed for sellers who want their store to feel like a professional brand destination rather than a simple product listing page. The storefront templates are designed for Indian ecommerce aesthetics and customer expectations. Features like GST invoice generation, COD pincode control and Indian courier integrations are built in rather than added on.',
+          'Make E Shop is designed for sellers who want their store to feel like a professional brand destination rather than a simple product listing page. The storefront templates are designed for Indian ecommerce aesthetics and customer expectations. Features like GST invoice generation and COD control by PIN code are built in rather than added on. Shipping uses your own courier: you add the tracking number and delivery status to each order.',
           'The platform suits sellers with 10 to several hundred products who expect to grow their online business over the next 1 - 3 years and want a platform that grows with them without requiring a rebuild.',
         ],
       },

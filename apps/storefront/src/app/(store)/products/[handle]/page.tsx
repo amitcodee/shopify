@@ -212,8 +212,11 @@ export default async function ProductPage({
           worstRating: 1,
         }
       : undefined,
+    sku: product.variants.length === 1 ? (product.variants[0]?.sku ?? undefined) : undefined,
     offers: product.variants.map((v) => ({
       '@type': 'Offer',
+      url: productUrl,
+      seller: { '@type': 'Organization', name: shop.name, url: `${origin}/` },
       sku: v.sku ?? undefined,
       price: minorToDecimalString(v.price, shop.currency),
       priceCurrency: shop.currency,

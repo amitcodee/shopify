@@ -161,15 +161,16 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
     ],
   },
   'shipping-and-taxes': {
-    seoTitle: 'Set Up Shipping Rates, Tax Rates and GST Invoices',
+    seoTitle: 'Set Up Shipping Rates, PIN Code Delivery, Tax and GST Invoices',
     seoDescription:
-      'Create shipping zones and rates, add tax rates, choose GST-inclusive or exclusive prices and turn on GST invoices with CGST, SGST and IGST. Step by step.',
+      'Create shipping zones and rates, choose the PIN codes you deliver to and where COD is off, add tax rates and turn on GST invoices with CGST, SGST and IGST.',
     minutes: 20,
     flow: {
       title: 'Shipping and tax setup',
       steps: [
         { label: 'Shipping zone', detail: 'Countries as 2-letter codes' },
         { label: 'Shipping rates', detail: 'Standard, Express, order limits' },
+        { label: 'PIN codes', detail: 'Delivery area, COD off, delivery days' },
         { label: 'Tax rates', detail: 'Country, region and rate %' },
         { label: 'GST invoices', detail: 'GSTIN, legal name, address' },
         { label: 'Product GST slab', detail: 'Tax rate and HSN per product' },
@@ -188,7 +189,7 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
         alt: 'Settings, Taxes page explaining prices that include tax versus tax added at checkout, with GST invoices below',
         caption:
           'Settings → Taxes: choose whether your prices include GST (MRP) or tax is added at checkout, then set up GST invoices.',
-        afterStep: 3,
+        afterStep: 4,
       },
     ],
     faqs: [
@@ -199,6 +200,10 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
       {
         q: 'Can my prices include GST, like MRP?',
         a: 'Yes. On the Taxes page, tick “My prices include tax (GST-inclusive / MRP)”. Otherwise tax is added on top of the price at checkout.',
+      },
+      {
+        q: 'Can I deliver only to some PIN codes, or turn off COD for some?',
+        a: 'Yes. Under “Delivery & PIN codes” on the Shipping page, deliver to all PIN codes, only the listed ones, or all except the listed ones, and list PIN codes where cash on delivery is off. Shoppers check their PIN code on the product page, and checkout refuses addresses outside your area.',
       },
       {
         q: 'Does the store split CGST, SGST and IGST?',
@@ -323,15 +328,16 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
     ],
   },
   'fulfil-and-refund': {
-    seoTitle: 'How to Fulfil Orders, Add Tracking and Issue Refunds',
+    seoTitle: 'How to Fulfil Orders, Track Delivery and Issue Refunds',
     seoDescription:
-      'Print packing slips, mark orders fulfilled with tracking, refund full or partial amounts, restock items and process customer returns. Step by step with screenshots.',
+      'Print packing slips, fulfil orders one by one or in bulk, mark them out for delivery, delivered or RTO, refund full or partial amounts and process returns.',
     minutes: 10,
     flow: {
       title: 'An order’s life after payment',
       steps: [
         { label: 'Unfulfilled view', detail: 'Print the packing slip' },
-        { label: 'Mark as fulfilled', detail: 'Carrier and tracking, email sent' },
+        { label: 'Mark as fulfilled', detail: 'Courier and tracking, email sent' },
+        { label: 'Delivery status', detail: 'Out for delivery, delivered or RTO' },
         { label: 'Refund if needed', detail: 'Amount, reason, restock' },
         { label: 'Returns', detail: 'Approve, receive and refund' },
       ],
@@ -359,6 +365,14 @@ export const GUIDE_EXTRAS: Record<string, GuideExtras> = {
       {
         q: 'How do customers request a return?',
         a: 'From their account on your store. You review requests under Orders → Returns, approve or decline them, and use “Receive and refund” when the items arrive.',
+      },
+      {
+        q: 'Can I fulfil or print packing slips for many orders at once?',
+        a: 'Yes. Tick orders in the list, then use “Mark as fulfilled”, “Mark delivered” or “Print packing slips” in the bar that appears. Orders that do not qualify are skipped and listed with the reason.',
+      },
+      {
+        q: 'Does Make E Shop update delivery status from the courier?',
+        a: 'Not yet. There is no courier connection: you mark a shipment out for delivery, delivered or returned to origin (RTO) yourself, and the customer gets an email and sees the step on their order page.',
       },
       {
         q: 'Can I create an order for a phone or WhatsApp customer?',

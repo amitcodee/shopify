@@ -317,7 +317,7 @@ export const MORE_NICHE_ARTICLES: MarketingArticle[] = [
     faqs: [
       {
         q: 'Can I limit delivery to my neighbourhood only?',
-        a: 'Yes, as a store policy. Make E Shop shipping zones are set by country, so publish your delivery localities or PIN codes on the store, use rates with minimum order conditions, and check each order address before packing. Cancel and refund any order outside the area promptly.',
+        a: 'Yes. In Make E Shop, go to Settings → Shipping → Delivery & PIN codes and list the PIN codes you deliver to. Shoppers can check their PIN code on each product page, and checkout refuses addresses outside your list. Also publish your delivery area on the home page and use shipping rates with minimum order conditions.',
       },
       {
         q: 'How do I list the same product in different weights?',

@@ -112,8 +112,8 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Sellers usually manage that risk by confirming COD orders before dispatch, limiting COD by order value or area, and nudging repeat customers towards prepaid payment.',
     ],
     inProduct:
-      'Make E Shop can offer cash on delivery from Settings → Payments, with an optional email confirmation step that cancels unconfirmed COD orders after 12 hours.',
-    related: ['rto', 'ndr', 'cod-remittance'],
+      'Make E Shop can offer cash on delivery from Settings → Payments, with an optional email confirmation step that cancels unconfirmed COD orders after 12 hours. Under Settings → Shipping you can turn COD off for chosen PIN codes.',
+    related: ['rto', 'ndr', 'cod-remittance', 'pin-code-serviceability'],
     links: [
       { label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' },
       { label: 'Set up payments (guide)', href: '/guides/set-up-payments' },
@@ -203,7 +203,9 @@ export const GLOSSARY: GlossaryTerm[] = [
       'RTO is most common on cash-on-delivery orders. The seller usually pays forward and return shipping, the product is out of stock while it travels, and packaging may need replacing, so a high RTO rate quietly eats margin.',
       'Confirming COD orders before dispatch, checking addresses and phone numbers, and following up quickly on failed delivery attempts are the usual ways to bring RTO down.',
     ],
-    related: ['cash-on-delivery', 'ndr', 'fulfilment'],
+    inProduct:
+      'In Make E Shop you mark a shipment “Returned to origin (RTO)” on the order, filter the order list by it, and cancel the order to put its stock back.',
+    related: ['cash-on-delivery', 'ndr', 'fulfilment', 'pin-code-serviceability'],
     links: [{ label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' }],
   },
   {
@@ -225,6 +227,28 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
   },
   {
+    slug: 'pin-code-serviceability',
+    term: 'PIN code serviceability',
+    aka: ['pincode serviceability', 'pincode check', 'delivery check'],
+    category: 'Shipping and orders',
+    definition:
+      'PIN code serviceability is whether a seller (or its courier) can deliver to a given Indian PIN code, and on what terms, such as prepaid only or within how many days.',
+    body: [
+      'Couriers publish the PIN codes they serve, and coverage thins out beyond large cities. Sellers of perishable, fragile or heavy goods often limit themselves to an area they can serve well.',
+      'Showing a PIN code check on the product page tells shoppers before they order whether delivery and cash on delivery are possible, which avoids cancelled orders and RTO from addresses the seller cannot reach.',
+    ],
+    inProduct:
+      'In Make E Shop, Settings → Shipping → Delivery & PIN codes lists the PIN codes you deliver to (or exclude), PIN codes without cash on delivery and a delivery time. Product pages show a “Check delivery” box and checkout refuses addresses outside the list. Couriers are not checked automatically.',
+    related: ['cash-on-delivery', 'rto', 'fulfilment'],
+    links: [
+      { label: 'Set up shipping and taxes (guide)', href: '/guides/shipping-and-taxes' },
+      {
+        label: 'Delivery partners for ecommerce in India',
+        href: '/blog/delivery-partners-ecommerce-india',
+      },
+    ],
+  },
+  {
     slug: 'fulfilment',
     term: 'Order fulfilment',
     aka: ['fulfillment'],
@@ -236,7 +260,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Small stores usually pack in-house; larger ones may use a warehouse or third-party fulfilment partner.',
     ],
     inProduct:
-      'In Make E Shop you print a packing slip, mark the order fulfilled with the carrier and tracking number, and the customer is emailed the tracking details.',
+      'In Make E Shop you print packing slips (one order or many at once), mark orders fulfilled with the courier and tracking number, and later mark them out for delivery or delivered; the customer is emailed at each step.',
     related: ['rto', 'draft-order', 'refund'],
     links: [
       { label: 'Fulfil, refund and handle returns (guide)', href: '/guides/fulfil-and-refund' },

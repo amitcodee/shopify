@@ -156,6 +156,10 @@ export const GUIDES: Guide[] = [
         body: 'On the zone, open “Add rate”, enter a “Name” and “Price”, and optionally minimum or maximum order value or weight. Click “Add rate”. Add as many as you like, such as Standard and Express.',
       },
       {
+        title: 'India: choose your PIN codes',
+        body: 'Under “Delivery & PIN codes” on the Shipping page, pick “Where do you deliver?”: “All PIN codes”, “Only the PIN codes listed below” or “All PIN codes except those listed below”, and list them in “PIN codes” (a 3–5 digit prefix such as 560 covers every PIN starting with it). Add PIN codes to “No cash on delivery at” to make shoppers there pay online, and enter “Fastest delivery (days)” and “Slowest delivery (days)” to show a delivery estimate. Click “Save delivery settings”. Product pages then show a “Check delivery” box, and checkout refuses addresses you do not deliver to.',
+      },
+      {
         title: 'Add tax rates',
         body: 'In “Settings” → “Taxes”, use “Add or update a rate”: “Country”, an optional “Region”, a “Name” and “Rate %”. Tick “Also tax shipping” if shipping is taxable, then click “Save rate”.',
       },
@@ -170,6 +174,7 @@ export const GUIDES: Guide[] = [
     ],
     tips: [
       'A region-specific rate overrides the country rate for addresses in that region.',
+      'The PIN code check appears only on stores priced in Indian rupees.',
       'Prices are entered before tax: GST is added at checkout on top of the price.',
       'Invoice numbers restart every April and cannot be edited once issued.',
     ],
@@ -270,7 +275,8 @@ export const GUIDES: Guide[] = [
   {
     slug: 'fulfil-and-refund',
     title: 'Fulfil, refund and handle returns',
-    summary: 'Ship orders with tracking, print packing slips, refund and process returns.',
+    summary:
+      'Ship orders with tracking, update delivery status, work in bulk, refund and process returns.',
     icon: 'truck',
     category: 'Running your store',
     intro:
@@ -279,11 +285,19 @@ export const GUIDES: Guide[] = [
     steps: [
       {
         title: 'Find orders to ship',
-        body: 'Go to “Orders” and choose the “Unfulfilled” view. Open an order and click “Print packing slip” to pack it.',
+        body: 'Go to “Orders” and choose the “Unfulfilled” view. Narrow it with the “Payment” (cash on delivery or prepaid), “Delivery”, “Tag”, “From” and “To” filters and click “Apply”. Open an order and click “Print packing slip” to pack it.',
       },
       {
         title: 'Mark as fulfilled',
-        body: 'In “Fulfill order”, enter the “Carrier”, “Tracking number” and “Tracking URL”. Keep “Email the customer” ticked and click “Mark as fulfilled”.',
+        body: 'In “Fulfill order”, enter the “Courier”, “Tracking number” and “Tracking URL”. Keep “Email the customer” ticked and click “Mark as fulfilled”.',
+      },
+      {
+        title: 'Work on many orders at once',
+        body: 'Tick orders in the list (or the box in the header for the whole page). A bar appears with “Mark as fulfilled”, “Mark delivered”, “Print packing slips”, and a tag box with “Add tag” and “Remove tag”. Orders that cannot take the action are skipped and listed with the reason.',
+      },
+      {
+        title: 'Update delivery status',
+        body: 'Under “Shipments” on the order, click “Out for delivery”, “Mark delivered” or “Returned to origin” as the courier reports it. The customer gets an email for out for delivery and delivered, and their order page shows the step. A returned-to-origin order can then be cancelled to release its stock.',
       },
       {
         title: 'Refund',
@@ -298,7 +312,11 @@ export const GUIDES: Guide[] = [
         body: 'Use “Draft orders” → “Create order” for phone or wholesale sales, then “Send invoice” for the customer to pay online, or “Mark as paid”.',
       },
     ],
-    tips: ['“Export” on the Orders page downloads the current view as CSV.'],
+    tips: [
+      '“Export” on the Orders page downloads the current view and filters as CSV.',
+      'Use the “Tags” card and “Add a note” on an order to keep staff-only notes; customers never see them.',
+      'Customers can cancel an unpaid, unfulfilled order themselves from their order page.',
+    ],
     features: ['orders', 'payments'],
   },
   {
