@@ -74,6 +74,8 @@ export const customerAccountSchema = z.object({
   reviewEmails: z.boolean(),
   addressCount: z.number().int(),
   wishlistCount: z.number().int(),
+  /** Placed orders in total (the list below holds the latest 50, or none with `?orders=0`). */
+  orderCount: z.number().int(),
   orders: z.array(
     z.object({
       number: z.number().int(),

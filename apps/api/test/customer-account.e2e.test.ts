@@ -133,6 +133,26 @@ describe('Customer account (profile, addresses, wishlist)', () => {
     await sf('get', '/customers/me/addresses').expect(401);
   });
 
+  it('keeps a single default when the first addresses are saved at the same time', async () => {
+    const { sf, customer } = await setup();
+    const address = (line1: string) => ({
+      name: 'Asha Rao',
+      line1,
+      city: 'Pune',
+      postalCode: '411001',
+      country: 'IN',
+      phone: '9876543210',
+    });
+    const saved = await Promise.all(
+      ['1 MG Road', '2 FC Road', '3 JM Road'].map((line1) =>
+        sf('post', '/customers/me/addresses', { customer }).send(address(line1)),
+      ),
+    );
+    expect(saved.map((r) => r.status)).toEqual([201, 201, 201]);
+    const list = await sf('get', '/customers/me/addresses', { customer }).expect(200);
+    expect(list.body.filter((a: { isDefault: boolean }) => a.isDefault)).toHaveLength(1);
+  });
+
   it('saves live products to the wishlist', async () => {
     const { sf, customer, m, admin } = await setup();
     const product = await ctx

@@ -61,29 +61,27 @@ export class CustomerAuthService {
       }
       if (existing) {
         // Guest checkout record: prove email ownership before attaching a password and orders.
-        // Name and phone fill only blanks: an unproven sign-up must not overwrite them.
-        if (!existing.name || !existing.phone) {
-          await tx.customer.update({
-            where: { id: existing.id },
-            data: { name: existing.name ?? input.name, phone: existing.phone ?? input.phone },
-          });
-        }
+        // Nothing from this form is written: anyone can type someone else's email here, and the
+        // real owner using the link would not see what was submitted (audit SECURITY-04). They
+        // can add a name and mobile in their profile.
         await this.sendLink(tx, shop, host, existing, 'ACTIVATE');
         return { status: 'activation_sent' as const };
       }
       // New email: same rule. Orders are matched to accounts by email, so an account that never
       // proved its address could collect a real owner's later guest orders (SEC-01). The account
       // starts without a password; the emailed link sets it and signs the customer in.
+      // Name and phone wait on the link too, so an unproven sign-up leaves only the email.
       const customer = await tx.customer.create({
         data: {
           storeId: shop.id,
           email: input.email,
-          name: input.name,
-          phone: input.phone,
           acceptsMarketing: input.acceptsMarketing,
         },
       });
-      await this.sendLink(tx, shop, host, customer, 'ACTIVATE');
+      await this.sendLink(tx, shop, host, customer, 'ACTIVATE', {
+        name: input.name,
+        phone: input.phone ?? null,
+      });
       return { status: 'activation_sent' as const };
     });
   }
@@ -191,37 +189,59 @@ export class CustomerAuthService {
       await tx.customerSession.deleteMany({
         where: { customerId: record.customerId, storeId: shop.id },
       });
+      // Details from the sign-up form apply now that the link proved the address, and only
+      // where the record has none yet.
+      const pending = (record.pending ?? {}) as { name?: string | null; phone?: string | null };
       const customer = await tx.customer.update({
         where: { id: record.customerId },
-        data: { passwordHash },
+        data: {
+          passwordHash,
+          ...(!record.customer.name && pending.name ? { name: pending.name } : {}),
+          ...(!record.customer.phone && pending.phone ? { phone: pending.phone } : {}),
+        },
       });
       return this.createSession(tx, shop.id, customer);
     });
   }
 
-  async account(shop: ShopContext, token: string | null): Promise<CustomerAccount> {
+  /**
+   * The signed-in customer. `withOrders: false` skips the order list and its thumbnails, for
+   * pages that only need the name, contact details and counts (checkout, account sidebar).
+   */
+  async account(
+    shop: ShopContext,
+    token: string | null,
+    withOrders = true,
+  ): Promise<CustomerAccount> {
     const customer = await this.requireCurrent(shop, token);
-    const [orders, addressCount, wishlistCount, images] = await this.tenantDb.run(
+    const placedOrders = {
+      storeId: shop.id,
+      customerId: customer.id,
+      status: { not: 'PENDING_PAYMENT' as const },
+    };
+    const [orders, addressCount, wishlistCount, images, orderCount] = await this.tenantDb.run(
       shop.id,
       async (tx) => {
-        const rows = await tx.order.findMany({
-          where: { storeId: shop.id, customerId: customer.id, status: { not: 'PENDING_PAYMENT' } },
-          orderBy: { createdAt: 'desc' },
-          take: 50,
-          include: {
-            lines: {
-              select: { title: true, quantity: true, productId: true, variantId: true },
-              orderBy: { id: 'asc' },
-            },
-            fulfillments: {
-              select: { deliveryStatus: true },
+        const rows = !withOrders
+          ? []
+          : await tx.order.findMany({
+              where: placedOrders,
               orderBy: { createdAt: 'desc' },
-              take: 1,
-            },
-          },
-        });
+              take: 50,
+              include: {
+                lines: {
+                  select: { title: true, quantity: true, productId: true, variantId: true },
+                  orderBy: { id: 'asc' },
+                },
+                fulfillments: {
+                  select: { deliveryStatus: true },
+                  orderBy: { createdAt: 'desc' },
+                  take: 1,
+                },
+              },
+            });
         return Promise.all([
-          rows,
+          Promise.resolve(rows),
           tx.customerAddress.count({ where: { storeId: shop.id, customerId: customer.id } }),
           tx.wishlistItem.count({ where: { storeId: shop.id, customerId: customer.id } }),
           lineImageUrls(
@@ -229,6 +249,7 @@ export class CustomerAuthService {
             this.media,
             rows.flatMap((o) => o.lines.slice(0, 4)),
           ),
+          tx.order.count({ where: placedOrders }),
         ]);
       },
     );
@@ -242,6 +263,7 @@ export class CustomerAuthService {
       reviewEmails: customer.reviewEmailsOptOutAt === null,
       addressCount,
       wishlistCount,
+      orderCount,
       orders: orders.map((o) => ({
         number: o.number,
         status: o.status,
@@ -318,6 +340,7 @@ export class CustomerAuthService {
     host: string,
     customer: Customer,
     purpose: 'ACTIVATE' | 'RESET_PASSWORD',
+    pending?: { name: string | null; phone: string | null },
   ): Promise<void> {
     const token = randomBytes(32).toString('base64url');
     await tx.customerToken.updateMany({
@@ -331,6 +354,7 @@ export class CustomerAuthService {
         purpose,
         tokenHash: hashToken(token),
         expiresAt: new Date(Date.now() + LINK_TTL_MS),
+        ...(pending ? { pending } : {}),
       },
     });
     const path = purpose === 'ACTIVATE' ? 'activate' : 'reset';

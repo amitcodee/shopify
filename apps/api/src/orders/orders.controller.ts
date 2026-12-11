@@ -19,6 +19,7 @@ import {
   orderCommentInputSchema,
   orderTagsInputSchema,
   type OrderDetail,
+  orderIdsQuerySchema,
   type OrderListItem,
   type OrderListQuery,
   orderListQuerySchema,
@@ -66,6 +67,16 @@ export class OrdersController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<{ filename: string; csv: string }> {
     return this.orders.exportCsv(store.id, query, user, meta);
+  }
+
+  /** Up to 100 orders in one call (bulk packing slips): `?ids=<uuid>,<uuid>`. */
+  @Get('details')
+  @RequirePermission('orders:read')
+  getMany(
+    @CurrentStore() store: StoreContext,
+    @Query(new ZodPipe(orderIdsQuerySchema)) query: z.output<typeof orderIdsQuerySchema>,
+  ): Promise<OrderDetail[]> {
+    return this.orders.getMany(store.id, query.ids);
   }
 
   @Get(':orderId')

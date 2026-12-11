@@ -4,7 +4,7 @@ import { EmptyCard, OrderList, PageHeading } from '../order-list';
 export const metadata = { title: 'My orders', robots: { index: false, follow: false } };
 
 export default async function OrdersPage() {
-  const { account } = await requireAccount();
+  const { account } = await requireAccount(true);
   return (
     <>
       <PageHeading

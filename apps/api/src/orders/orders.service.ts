@@ -19,7 +19,7 @@ import type {
   Paginated,
   refundInputSchema,
 } from '@repo/contracts';
-import type { Dispute as DisputeRow, Prisma, TenantTx } from '@repo/db';
+import type { Dispute as DisputeRow, Prisma, Store, TenantTx } from '@repo/db';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser, RequestMeta, StoreContext } from '../common/request.js';
@@ -111,8 +111,20 @@ function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInp
   if (query.payment === 'cod') where.paymentProvider = CASH_ON_DELIVERY;
   if (query.payment === 'prepaid') where.paymentProvider = { not: CASH_ON_DELIVERY };
   if (query.delivery) {
-    // The latest shipment's status; IN_TRANSIT also covers a single shipment just created.
-    where.fulfillments = { some: { deliveryStatus: query.delivery } };
+    // Shipments made before delivery tracking existed got IN_TRANSIT by default (audit
+    // DATABASE-02); "In transit" shows only those tracked since, or updated by staff.
+    where.fulfillments = {
+      some:
+        query.delivery === 'IN_TRANSIT'
+          ? {
+              deliveryStatus: 'IN_TRANSIT',
+              OR: [
+                { createdAt: { gte: DELIVERY_TRACKING_SINCE } },
+                { deliveryUpdatedAt: { not: null } },
+              ],
+            }
+          : { deliveryStatus: query.delivery },
+    };
   }
   if (query.tag) where.tags = { has: query.tag };
   if (query.from || query.to) {
@@ -134,6 +146,12 @@ function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInp
   }
   return where;
 }
+
+/** When delivery tracking shipped (migration 20261210140000); older shipments are untracked. */
+const DELIVERY_TRACKING_SINCE = new Date('2026-12-10T14:00:00Z');
+
+/** Caches the store row and storefront origin across the orders of one bulk run. */
+type OriginMemo = { value?: { shop: Store; origin: string } };
 
 @Injectable()
 export class OrdersService {
@@ -244,6 +262,18 @@ export class OrdersService {
         ]),
       };
     });
+  }
+
+  /** Several orders read in one transaction (bulk packing slips), in order-number order. */
+  async getMany(storeId: string, orderIds: string[]): Promise<OrderDetail[]> {
+    const rows = await this.tenantDb.run(storeId, (tx) =>
+      tx.order.findMany({
+        where: { storeId, id: { in: orderIds } },
+        include: detailInclude,
+        orderBy: { number: 'asc' },
+      }),
+    );
+    return rows.map((order) => this.toDetail(order));
   }
 
   async get(storeId: string, orderId: string): Promise<OrderDetail> {
@@ -495,58 +525,66 @@ export class OrdersService {
     actor: AuthUser,
     meta: RequestMeta,
   ): Promise<OrderDetail> {
-    await this.tenantDb.run(store.id, async (tx) => {
-      const order = await this.find(tx, store.id, orderId);
-      if (order.status !== 'OPEN')
-        throw new ConflictException('Only open (paid) orders can be fulfilled.');
-      if (order.fulfillmentStatus === 'FULFILLED')
-        throw new ConflictException('This order is already fulfilled.');
-      await tx.fulfillment.create({
-        data: {
-          storeId: store.id,
-          orderId,
-          trackingCompany: input.trackingCompany ?? null,
-          trackingNumber: input.trackingNumber ?? null,
-          trackingUrl: input.trackingUrl ?? null,
-          actorUserId: actor.id,
-        },
-      });
-      await tx.order.update({ where: { id: orderId }, data: { fulfillmentStatus: 'FULFILLED' } });
-      await this.webhooks.emitOrder(tx, store.id, 'orders/fulfilled', orderId);
-      await this.lifecycle.event(tx, store.id, orderId, 'fulfilled', 'Order fulfilled.', {
-        actorUserId: actor.id,
-      });
-      await this.lifecycle.issueInvoice(tx, store.id, orderId);
-      await this.audit.record(tx, {
-        storeId: store.id,
-        actorUserId: actor.id,
-        action: 'order.fulfilled',
-        entityType: 'order',
-        entityId: orderId,
-        meta,
-      });
-      if (input.notifyCustomer) {
-        const shop = await tx.store.findUniqueOrThrow({ where: { id: store.id } });
-        const primary = await tx.domain.findFirst({
-          where: { storeId: store.id, isPrimary: true, verifiedAt: { not: null } },
-        });
-        const origin = this.urls.storefrontOrigin(shop.subdomain, primary?.hostname);
-        await this.outbox.enqueueEmail(
-          tx,
-          store.id,
-          shippingConfirmationEmail(order.email, {
-            storeName: shop.name,
-            orderNumber: order.number,
-            trackingCompany: input.trackingCompany,
-            trackingNumber: input.trackingNumber,
-            trackingUrl: input.trackingUrl,
-            statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
-            brand: this.lifecycle.emailBrand(shop, origin),
-          }),
-        );
-      }
-    });
+    await this.tenantDb.run(store.id, (tx) =>
+      this.fulfillInTx(tx, store, orderId, input, actor, meta),
+    );
     return this.get(store.id, orderId);
+  }
+
+  private async fulfillInTx(
+    tx: TenantTx,
+    store: StoreContext,
+    orderId: string,
+    input: z.output<typeof fulfillInputSchema>,
+    actor: AuthUser,
+    meta: RequestMeta,
+    memo: OriginMemo = {},
+  ): Promise<void> {
+    const order = await this.find(tx, store.id, orderId);
+    if (order.status !== 'OPEN')
+      throw new ConflictException('Only open (paid) orders can be fulfilled.');
+    if (order.fulfillmentStatus === 'FULFILLED')
+      throw new ConflictException('This order is already fulfilled.');
+    await tx.fulfillment.create({
+      data: {
+        storeId: store.id,
+        orderId,
+        trackingCompany: input.trackingCompany ?? null,
+        trackingNumber: input.trackingNumber ?? null,
+        trackingUrl: input.trackingUrl ?? null,
+        actorUserId: actor.id,
+      },
+    });
+    await tx.order.update({ where: { id: orderId }, data: { fulfillmentStatus: 'FULFILLED' } });
+    await this.webhooks.emitOrder(tx, store.id, 'orders/fulfilled', orderId);
+    await this.lifecycle.event(tx, store.id, orderId, 'fulfilled', 'Order fulfilled.', {
+      actorUserId: actor.id,
+    });
+    await this.lifecycle.issueInvoice(tx, store.id, orderId);
+    await this.audit.record(tx, {
+      storeId: store.id,
+      actorUserId: actor.id,
+      action: 'order.fulfilled',
+      entityType: 'order',
+      entityId: orderId,
+      meta,
+    });
+    if (input.notifyCustomer) {
+      const { shop, origin } = await this.storeOrigin(tx, store.id, memo);
+      await this.outbox.enqueueEmail(
+        tx,
+        store.id,
+        shippingConfirmationEmail(order.email, {
+          storeName: shop.name,
+          orderNumber: order.number,
+          trackingCompany: input.trackingCompany,
+          trackingNumber: input.trackingNumber,
+          trackingUrl: input.trackingUrl,
+          statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
+          brand: this.lifecycle.emailBrand(shop, origin),
+        }),
+      );
+    }
   }
 
   /** The merchant has the cash for a cash-on-delivery order. */
@@ -589,63 +627,89 @@ export class OrdersService {
     actor: AuthUser,
     meta: RequestMeta,
   ): Promise<OrderDetail> {
-    await this.tenantDb.run(store.id, async (tx) => {
-      const order = await this.find(tx, store.id, orderId);
-      const fulfillment = await tx.fulfillment.findFirst({
-        where: { id: fulfillmentId, orderId, storeId: store.id },
-      });
-      if (!fulfillment) throw new NotFoundException('Shipment not found.');
-      if (fulfillment.deliveryStatus === input.status) return;
-      const now = new Date();
-      await tx.fulfillment.update({
-        where: { id: fulfillment.id },
-        data: {
-          deliveryStatus: input.status,
-          deliveredAt: input.status === 'DELIVERED' ? now : null,
-          deliveryUpdatedAt: now,
-        },
-      });
-      const label = DELIVERY_LABELS[input.status];
-      await this.lifecycle.event(
+    await this.tenantDb.run(store.id, (tx) =>
+      this.updateDeliveryInTx(tx, store, orderId, fulfillmentId, input, actor, meta),
+    );
+    return this.get(store.id, orderId);
+  }
+
+  private async updateDeliveryInTx(
+    tx: TenantTx,
+    store: StoreContext,
+    orderId: string,
+    fulfillmentId: string,
+    input: z.output<typeof deliveryUpdateInputSchema>,
+    actor: AuthUser,
+    meta: RequestMeta,
+    memo: OriginMemo = {},
+  ): Promise<boolean> {
+    const order = await this.find(tx, store.id, orderId);
+    const fulfillment = await tx.fulfillment.findFirst({
+      where: { id: fulfillmentId, orderId, storeId: store.id },
+    });
+    if (!fulfillment) throw new NotFoundException('Shipment not found.');
+    // A cancelled order (for example after a return to origin) must not email "delivered".
+    if (order.status === 'CANCELLED') {
+      throw new ConflictException('This order is cancelled; its shipment status is final.');
+    }
+    if (fulfillment.deliveryStatus === input.status) return false;
+    const now = new Date();
+    await tx.fulfillment.update({
+      where: { id: fulfillment.id },
+      data: {
+        deliveryStatus: input.status,
+        deliveredAt: input.status === 'DELIVERED' ? now : null,
+        deliveryUpdatedAt: now,
+      },
+    });
+    const label = DELIVERY_LABELS[input.status];
+    await this.lifecycle.event(
+      tx,
+      store.id,
+      orderId,
+      `delivery_${input.status.toLowerCase()}`,
+      `Shipment ${label.toLowerCase()}.`,
+      { actorUserId: actor.id },
+    );
+    await this.audit.record(tx, {
+      storeId: store.id,
+      actorUserId: actor.id,
+      action: 'order.delivery_updated',
+      entityType: 'order',
+      entityId: orderId,
+      data: { fulfillmentId, status: input.status },
+      meta,
+    });
+    if (
+      input.notifyCustomer &&
+      (input.status === 'OUT_FOR_DELIVERY' || input.status === 'DELIVERED')
+    ) {
+      const { shop, origin } = await this.storeOrigin(tx, store.id, memo);
+      await this.outbox.enqueueEmail(
         tx,
         store.id,
-        orderId,
-        `delivery_${input.status.toLowerCase()}`,
-        `Shipment ${label.toLowerCase()}.`,
-        { actorUserId: actor.id },
+        deliveryUpdateEmail(order.email, {
+          storeName: shop.name,
+          orderNumber: order.number,
+          status: input.status,
+          statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
+          brand: this.lifecycle.emailBrand(shop, origin),
+        }),
       );
-      await this.audit.record(tx, {
-        storeId: store.id,
-        actorUserId: actor.id,
-        action: 'order.delivery_updated',
-        entityType: 'order',
-        entityId: orderId,
-        data: { fulfillmentId, status: input.status },
-        meta,
+    }
+    return true;
+  }
+
+  /** The store and its storefront origin for customer emails, read once per bulk run. */
+  private async storeOrigin(tx: TenantTx, storeId: string, memo: OriginMemo) {
+    if (!memo.value) {
+      const shop = await tx.store.findUniqueOrThrow({ where: { id: storeId } });
+      const primary = await tx.domain.findFirst({
+        where: { storeId, isPrimary: true, verifiedAt: { not: null } },
       });
-      if (
-        input.notifyCustomer &&
-        (input.status === 'OUT_FOR_DELIVERY' || input.status === 'DELIVERED')
-      ) {
-        const shop = await tx.store.findUniqueOrThrow({ where: { id: store.id } });
-        const primary = await tx.domain.findFirst({
-          where: { storeId: store.id, isPrimary: true, verifiedAt: { not: null } },
-        });
-        const origin = this.urls.storefrontOrigin(shop.subdomain, primary?.hostname);
-        await this.outbox.enqueueEmail(
-          tx,
-          store.id,
-          deliveryUpdateEmail(order.email, {
-            storeName: shop.name,
-            orderNumber: order.number,
-            status: input.status,
-            statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
-            brand: this.lifecycle.emailBrand(shop, origin),
-          }),
-        );
-      }
-    });
-    return this.get(store.id, orderId);
+      memo.value = { shop, origin: this.urls.storefrontOrigin(shop.subdomain, primary?.hostname) };
+    }
+    return memo.value;
   }
 
   async setTags(
@@ -657,18 +721,40 @@ export class OrdersService {
   ): Promise<OrderDetail> {
     await this.tenantDb.run(store.id, async (tx) => {
       await this.find(tx, store.id, orderId);
-      await tx.order.update({ where: { id: orderId }, data: { tags } });
-      await this.audit.record(tx, {
-        storeId: store.id,
-        actorUserId: actor.id,
-        action: 'order.tagged',
-        entityType: 'order',
-        entityId: orderId,
-        data: { tags },
-        meta,
-      });
+      await this.changeTagsInTx(tx, store, orderId, () => tags, actor, meta);
     });
     return this.get(store.id, orderId);
+  }
+
+  /**
+   * Rewrites an order's tags from its current ones under the row lock, so a bulk run and an
+   * edit on the order page cannot overwrite each other. Returns false when nothing changed.
+   */
+  private async changeTagsInTx(
+    tx: TenantTx,
+    store: StoreContext,
+    orderId: string,
+    change: (current: string[]) => string[],
+    actor: AuthUser,
+    meta: RequestMeta,
+  ): Promise<boolean> {
+    const [row] = await tx.$queryRaw<{ tags: string[] }[]>`
+      SELECT tags FROM "Order" WHERE id = ${orderId}::uuid AND "storeId" = ${store.id}::uuid FOR UPDATE`;
+    if (!row) throw new NotFoundException('Order not found.');
+    const tags = change(row.tags);
+    if (tags.length > 30) throw new BadRequestException('Up to 30 tags.');
+    if (tags.length === row.tags.length && tags.every((t, i) => t === row.tags[i])) return false;
+    await tx.order.update({ where: { id: orderId }, data: { tags } });
+    await this.audit.record(tx, {
+      storeId: store.id,
+      actorUserId: actor.id,
+      action: 'order.tagged',
+      entityType: 'order',
+      entityId: orderId,
+      data: { tags },
+      meta,
+    });
+    return true;
   }
 
   /** A staff note on the order's timeline (never shown to the customer). */
@@ -703,58 +789,70 @@ export class OrdersService {
         select: {
           id: true,
           number: true,
-          tags: true,
-          fulfillments: { select: { id: true }, orderBy: { createdAt: 'desc' }, take: 1 },
+          fulfillments: {
+            select: { id: true, deliveryStatus: true },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
         },
         orderBy: { number: 'asc' },
       }),
     );
     const skipped: OrderBulkResult['skipped'] = [];
+    const tags = input.tag ?? [];
+    // Store and storefront origin are read once for the whole run, not per order.
+    const memo: OriginMemo = {};
     let updated = 0;
     for (const order of orders) {
       try {
-        switch (input.action) {
-          case 'fulfill':
-            await this.fulfill(
-              store,
-              order.id,
-              { notifyCustomer: input.notifyCustomer },
-              actor,
-              meta,
-            );
-            break;
-          case 'deliver': {
-            const shipment = order.fulfillments[0];
-            if (!shipment) {
-              skipped.push({ number: order.number, reason: 'Not shipped yet.' });
-              continue;
+        // One transaction per order: one that fails is skipped without undoing the others.
+        const changed = await this.tenantDb.run(store.id, async (tx): Promise<string | true> => {
+          switch (input.action) {
+            case 'fulfill':
+              await this.fulfillInTx(
+                tx,
+                store,
+                order.id,
+                { notifyCustomer: input.notifyCustomer },
+                actor,
+                meta,
+                memo,
+              );
+              return true;
+            case 'deliver': {
+              const shipment = order.fulfillments[0];
+              if (!shipment) return 'Not shipped yet.';
+              const done = await this.updateDeliveryInTx(
+                tx,
+                store,
+                order.id,
+                shipment.id,
+                { status: 'DELIVERED', notifyCustomer: input.notifyCustomer },
+                actor,
+                meta,
+                memo,
+              );
+              return done || 'Already delivered.';
             }
-            await this.updateDelivery(
-              store,
-              order.id,
-              shipment.id,
-              { status: 'DELIVERED', notifyCustomer: input.notifyCustomer },
-              actor,
-              meta,
-            );
-            break;
-          }
-          case 'addTag':
-          case 'removeTag': {
-            const tag = input.tag!;
-            const tags =
-              input.action === 'addTag'
-                ? [...new Set([...order.tags, tag])]
-                : order.tags.filter((t) => t !== tag);
-            if (tags.length > 30) {
-              skipped.push({ number: order.number, reason: 'Too many tags.' });
-              continue;
+            case 'addTag':
+            case 'removeTag': {
+              const done = await this.changeTagsInTx(
+                tx,
+                store,
+                order.id,
+                (current) =>
+                  input.action === 'addTag'
+                    ? [...new Set([...current, ...tags])]
+                    : current.filter((t) => !tags.includes(t)),
+                actor,
+                meta,
+              );
+              return done || (input.action === 'addTag' ? 'Already tagged.' : 'Not tagged.');
             }
-            await this.setTags(store, order.id, tags, actor, meta);
-            break;
           }
-        }
-        updated++;
+        });
+        if (changed === true) updated++;
+        else skipped.push({ number: order.number, reason: changed });
       } catch (error) {
         if (error instanceof ConflictException || error instanceof BadRequestException) {
           skipped.push({ number: order.number, reason: error.message });

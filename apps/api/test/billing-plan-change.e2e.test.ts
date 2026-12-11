@@ -172,6 +172,47 @@ describe('Razorpay plan change during a paid period', () => {
       await ctx.platform.subscription.findUniqueOrThrow({ where: { storeId: m.store.id } }),
     ).toMatchObject({ providerRef: 'sub_fresh', providerPhase: 'pending_auth' });
   });
+  // A rate limit or key problem says nothing about the mandate: replacing it would leave the
+  // live one charging alongside the new one.
+  it('keeps a live subscription when Razorpay answers with a rate limit or auth error', async () => {
+    const billing = ctx.app.get(BillingService);
+    const m = await merchantWithStore(ctx);
+    await ctx.platform.subscription.update({
+      where: { storeId: m.store.id },
+      data: { provider: 'razorpay', providerRef: 'sub_live', providerPhase: 'regular' },
+    });
+    const subscription = await ctx.platform.subscription.findUniqueOrThrow({
+      where: { storeId: m.store.id },
+    });
+    const plan = await ctx.platform.plan.create({
+      data: {
+        code: `test-${randomUUID().slice(0, 8)}`,
+        name: 'Test',
+        priceMonthly: 1000,
+        trialDays: 0,
+      },
+    });
+    const start = (
+      billing as unknown as { startRazorpay: (...args: unknown[]) => Promise<unknown> }
+    ).startRazorpay.bind(billing);
+    for (const status of [429, 401]) {
+      razorpay.fetchSubscription.mockRejectedValueOnce(
+        new RazorpayError(status, null, status === 429 ? 'Too many requests' : 'Unauthorized'),
+      );
+      await expect(
+        start(
+          { id: m.store.id },
+          subscription,
+          plan,
+          { id: m.session.user.id, email: m.session.user.email },
+          { ipAddress: null, userAgent: null },
+        ),
+      ).rejects.toMatchObject({ status: 503 });
+    }
+    expect(
+      await ctx.platform.subscription.findUniqueOrThrow({ where: { storeId: m.store.id } }),
+    ).toMatchObject({ providerRef: 'sub_live', providerPhase: 'regular' });
+  });
   // Platform "End trial: merchant pays now" sets EXPIRED: the next checkout charges at once.
   it('charges at once when the operator ended the trial', async () => {
     const billing = ctx.app.get(BillingService);

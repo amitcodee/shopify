@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -230,9 +231,14 @@ export class CheckoutController {
     return this.customers.completeLink(shop, 'RESET_PASSWORD', body.token, body.password);
   }
 
+  /** `?orders=0` leaves out the order list (pages that need only the profile and counts). */
   @Get('customers/me')
-  me(@CurrentShop() shop: ShopContext, @Req() req: Request): Promise<CustomerAccount> {
-    return this.customers.account(shop, customerToken(req));
+  me(
+    @CurrentShop() shop: ShopContext,
+    @Req() req: Request,
+    @Query('orders') orders?: string,
+  ): Promise<CustomerAccount> {
+    return this.customers.account(shop, customerToken(req), orders !== '0');
   }
 
   @Put('customers/me/review-emails')

@@ -393,6 +393,11 @@ export class OrderLifecycle {
       where: { orderId, storeId, status: 'PENDING' },
       data: { status: 'CANCELLED' },
     });
+    // An open order redeemed its discount code (paid or COD confirmed); give the use back. An
+    // unpaid one only held it, and the hold ends with the PENDING_PAYMENT status.
+    if (order.status === 'OPEN' && order.discountCode) {
+      await this.discounts.release(tx, storeId, order.discountCode);
+    }
     // An unpaid order hands its gift card reservation back.
     if (order.financialStatus === 'PENDING' && order.giftCardId && order.giftCardAmount > 0) {
       await this.giftCards.credit(tx, storeId, order.giftCardId, order.giftCardAmount, 'RESTORED', {
@@ -646,7 +651,13 @@ export class OrderLifecycle {
       // (discount use, invoice, gift cards, webhook, emails) run once per order.
       const claimed = await tx.order.updateMany({
         where: { id: order.id, storeId, paidAt: null, status: { not: 'CANCELLED' } },
-        data: { status: 'OPEN', financialStatus: 'PAID', paidAt: new Date(), expiresAt: null },
+        data: {
+          status: 'OPEN',
+          financialStatus: 'PAID',
+          paidAt: new Date(),
+          placedAt: new Date(),
+          expiresAt: null,
+        },
       });
       if (claimed.count === 0) {
         await this.event(
@@ -674,7 +685,13 @@ export class OrderLifecycle {
   async markFreeOrderPaid(tx: TenantTx, storeId: string, order: OrderWithLines): Promise<void> {
     await tx.order.update({
       where: { id: order.id },
-      data: { status: 'OPEN', financialStatus: 'PAID', paidAt: new Date(), expiresAt: null },
+      data: {
+        status: 'OPEN',
+        financialStatus: 'PAID',
+        paidAt: new Date(),
+        placedAt: new Date(),
+        expiresAt: null,
+      },
     });
     if (order.discountCode) await this.discounts.redeem(tx, storeId, order.discountCode);
     if (order.cartId) await tx.cart.deleteMany({ where: { id: order.cartId, storeId } });
@@ -703,7 +720,7 @@ export class OrderLifecycle {
   ): Promise<void> {
     await tx.order.update({
       where: { id: order.id },
-      data: { status: 'OPEN', expiresAt: null },
+      data: { status: 'OPEN', placedAt: new Date(), expiresAt: null },
     });
     if (order.discountCode) await this.discounts.redeem(tx, storeId, order.discountCode);
     if (order.cartId) await tx.cart.deleteMany({ where: { id: order.cartId, storeId } });
@@ -786,7 +803,7 @@ export class OrderLifecycle {
     // Claim the transition so a double click cannot confirm twice.
     const claimed = await tx.order.updateMany({
       where: { id: order.id, storeId, status: 'PENDING_PAYMENT' },
-      data: { status: 'OPEN', expiresAt: null },
+      data: { status: 'OPEN', placedAt: new Date(), expiresAt: null },
     });
     if (claimed.count === 0) return { orderId, alreadyConfirmed: true };
     await this.confirmCashOnDelivery(tx, storeId, order, true);
@@ -843,7 +860,13 @@ export class OrderLifecycle {
     });
     await tx.order.update({
       where: { id: order.id },
-      data: { status: 'OPEN', financialStatus: 'PAID', paidAt: new Date(), expiresAt: null },
+      data: {
+        status: 'OPEN',
+        financialStatus: 'PAID',
+        paidAt: new Date(),
+        placedAt: new Date(),
+        expiresAt: null,
+      },
     });
     await this.completeDraft(tx, storeId, order.id);
     await this.event(

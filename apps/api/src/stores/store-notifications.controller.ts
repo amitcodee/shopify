@@ -38,10 +38,11 @@ export class StoreNotificationsController {
     const canOrders = store.permissions.includes('orders:read');
     const canCustomers = store.permissions.includes('customers:read');
     return this.tenantDb.run(store.id, async (tx) => {
-      const placed = { storeId: store.id, status: { not: 'PENDING_PAYMENT' as const } };
+      // placedAt: an order counts when it is paid or COD-confirmed, even if created earlier.
+      const placed = { storeId: store.id };
       const [newOrders, newCustomers, orders, customers] = await Promise.all([
         canOrders
-          ? tx.order.count({ where: { ...placed, createdAt: { gt: since(query.orders) } } })
+          ? tx.order.count({ where: { ...placed, placedAt: { gt: since(query.orders) } } })
           : null,
         canCustomers
           ? tx.customer.count({
@@ -50,8 +51,8 @@ export class StoreNotificationsController {
           : null,
         canOrders
           ? tx.order.findMany({
-              where: { ...placed, createdAt: { gt: window } },
-              orderBy: { createdAt: 'desc' },
+              where: { ...placed, placedAt: { gt: window } },
+              orderBy: { placedAt: 'desc' },
               take: RECENT,
               select: {
                 id: true,
@@ -60,6 +61,7 @@ export class StoreNotificationsController {
                 currency: true,
                 email: true,
                 createdAt: true,
+                placedAt: true,
               },
             })
           : [],
@@ -78,7 +80,7 @@ export class StoreNotificationsController {
           id: o.id,
           title: `New order #${o.number}`,
           detail: `${formatMoney(o.total, o.currency, 'en-IN')} · ${o.email}`,
-          at: o.createdAt.toISOString(),
+          at: (o.placedAt ?? o.createdAt).toISOString(),
         })),
         ...customers.map((c) => ({
           kind: 'customer' as const,

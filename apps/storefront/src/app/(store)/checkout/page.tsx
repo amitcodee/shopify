@@ -36,7 +36,7 @@ export default async function CheckoutPage({
   if (customerToken) {
     try {
       const [account, addresses] = await Promise.all([
-        sf<CustomerAccount>('/customers/me', { customerToken }),
+        sf<CustomerAccount>('/customers/me?orders=0', { customerToken }),
         sf<CustomerAddress[]>('/customers/me/addresses', { customerToken }),
       ]);
       email = account.email;

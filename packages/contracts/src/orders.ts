@@ -12,7 +12,6 @@ export const deliveryStatusSchema = z.enum([
 ]);
 export type DeliveryStatus = z.infer<typeof deliveryStatusSchema>;
 
-
 export const orderStatusSchema = z.enum(['PENDING_PAYMENT', 'OPEN', 'CANCELLED']);
 export const financialStatusSchema = z.enum([
   'PENDING',
@@ -96,13 +95,29 @@ export const orderBulkInputSchema = z
   .strictObject({
     orderIds: z.array(z.uuid()).min(1, 'Select at least one order.').max(100),
     action: z.enum(ORDER_BULK_ACTIONS),
-    tag: z.string().trim().toLowerCase().max(40).optional(),
+    /** "gift, urgent" adds or removes both, parsed the same way as the order's own tag editor. */
+    tag: tagsInputSchema.optional(),
     notifyCustomer: z.boolean().default(false),
   })
-  .refine((v) => (v.action !== 'addTag' && v.action !== 'removeTag') || Boolean(v.tag), {
+  .refine((v) => (v.action !== 'addTag' && v.action !== 'removeTag') || Boolean(v.tag?.length), {
     message: 'Enter a tag.',
     path: ['tag'],
   });
+
+/** `?ids=a,b,c`: distinct order ids, at most 100 (bulk packing slips). */
+export const orderIdsQuerySchema = z.object({
+  ids: z
+    .string()
+    .transform((v) => [
+      ...new Set(
+        v
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    ])
+    .pipe(z.array(z.uuid()).min(1, 'Select at least one order.').max(100)),
+});
 
 export const orderBulkResultSchema = z.object({
   updated: z.number().int(),

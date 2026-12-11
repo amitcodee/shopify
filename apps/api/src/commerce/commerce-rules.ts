@@ -161,4 +161,12 @@ export class DiscountRules {
           "updatedAt" = now()
       WHERE "storeId" = ${storeId}::uuid AND code = ${code}`;
   }
+
+  /** A cancelled order hands its redemption back, so a limited code can be used again. */
+  async release(tx: TenantTx, storeId: string, code: string): Promise<void> {
+    await tx.$executeRaw`
+      UPDATE "DiscountCode"
+      SET "usedCount" = GREATEST("usedCount" - 1, 0), "updatedAt" = now()
+      WHERE "storeId" = ${storeId}::uuid AND code = ${code}`;
+  }
 }

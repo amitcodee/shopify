@@ -104,6 +104,7 @@ export class CustomerAccountService {
   ): Promise<CustomerAddress> {
     const customer = await this.auth.requireCurrent(shop, token);
     return this.tenantDb.run(shop.id, async (tx) => {
+      await this.lockCustomer(tx, shop.id, customer.id);
       const count = await tx.customerAddress.count({
         where: { storeId: shop.id, customerId: customer.id },
       });
@@ -130,6 +131,7 @@ export class CustomerAccountService {
   ): Promise<CustomerAddress> {
     const customer = await this.auth.requireCurrent(shop, token);
     return this.tenantDb.run(shop.id, async (tx) => {
+      await this.lockCustomer(tx, shop.id, customer.id);
       const existing = await this.ownAddress(tx, shop.id, customer.id, id);
       // The default stays the default until another address takes over.
       const isDefault = existing.isDefault || input.isDefault;
@@ -145,6 +147,7 @@ export class CustomerAccountService {
   async setDefaultAddress(shop: ShopContext, token: string | null, id: string): Promise<void> {
     const customer = await this.auth.requireCurrent(shop, token);
     await this.tenantDb.run(shop.id, async (tx) => {
+      await this.lockCustomer(tx, shop.id, customer.id);
       const existing = await this.ownAddress(tx, shop.id, customer.id, id);
       await this.clearDefault(tx, shop.id, customer.id);
       await tx.customerAddress.update({ where: { id: existing.id }, data: { isDefault: true } });
@@ -154,6 +157,7 @@ export class CustomerAccountService {
   async deleteAddress(shop: ShopContext, token: string | null, id: string): Promise<void> {
     const customer = await this.auth.requireCurrent(shop, token);
     await this.tenantDb.run(shop.id, async (tx) => {
+      await this.lockCustomer(tx, shop.id, customer.id);
       const existing = await this.ownAddress(tx, shop.id, customer.id, id);
       await tx.customerAddress.delete({ where: { id: existing.id } });
       if (existing.isDefault) {
@@ -167,6 +171,14 @@ export class CustomerAccountService {
         }
       }
     });
+  }
+
+  /**
+   * Address changes for one customer run one at a time, so the address cap and the single
+   * default hold under parallel requests (a partial unique index backs the default too).
+   */
+  private async lockCustomer(tx: TenantTx, storeId: string, customerId: string): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM "Customer" WHERE id = ${customerId}::uuid AND "storeId" = ${storeId}::uuid FOR UPDATE`;
   }
 
   private async ownAddress(

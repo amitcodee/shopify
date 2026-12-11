@@ -8,7 +8,7 @@ import { EmptyCard, OrderList, PageHeading } from './order-list';
 export const metadata = { title: 'Your account', robots: { index: false, follow: false } };
 
 export default async function AccountOverviewPage() {
-  const { account, customerToken } = await requireAccount();
+  const { account, customerToken } = await requireAccount(true);
   const addresses = await sf<CustomerAddress[]>('/customers/me/addresses', { customerToken });
   const primary = addresses.find((a) => a.isDefault) ?? addresses[0];
   const first = account.name?.trim().split(/\s+/)[0];
@@ -17,7 +17,7 @@ export default async function AccountOverviewPage() {
   ).length;
 
   const stats = [
-    { label: 'Orders', value: account.orders.length, href: '/account/orders' },
+    { label: 'Orders', value: account.orderCount, href: '/account/orders' },
     { label: 'On the way', value: open, href: '/account/orders' },
     { label: 'Wishlist', value: account.wishlistCount, href: '/account/wishlist' },
     { label: 'Saved addresses', value: account.addressCount, href: '/account/addresses' },

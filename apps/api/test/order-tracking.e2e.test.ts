@@ -96,6 +96,11 @@ describe('Order tracking: shopper cancel and delivery status', () => {
 
     const view = await sf('get', `/customers/me/orders/${row.number}`, { customer }).expect(200);
     expect(view.body).toMatchObject({ canCancel: true });
+    // The light account read (checkout, account sidebar) skips the order list but counts it.
+    const light = await sf('get', '/customers/me?orders=0', { customer }).expect(200);
+    expect(light.body).toMatchObject({ orders: [], orderCount: 1 });
+    const full = await sf('get', '/customers/me', { customer }).expect(200);
+    expect(full.body.orders).toHaveLength(1);
     expect(view.body.statusPath).toMatch(/^\/orders\//);
 
     // Only the owner's session can cancel it from the account.
@@ -188,6 +193,42 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     expect(JSON.stringify(res.body)).toMatch(/PIN code/i);
   });
 
+  it('gives a limited discount code back when the shopper cancels the order', async () => {
+    const { sf, auth, admin, customer, variantId, email } = await codStore();
+    await ctx
+      .http()
+      .post(`${admin}/discounts`)
+      .set(auth)
+      .send({ code: 'ONCE', type: 'PERCENTAGE', value: 10, usageLimit: 1 })
+      .expect(201);
+    const order = async (phone: string) => {
+      const cart = (await sf('post', '/cart').expect(201)).body.token as string;
+      await sf('post', '/cart/lines', { cart }).send({ variantId, quantity: 1 }).expect(201);
+      return sf('post', '/checkout', { cart, customer }).send({
+        idempotencyKey: randomUUID(),
+        email,
+        paymentMethod: 'cod',
+        discountCode: 'ONCE',
+        shippingAddress: {
+          name: 'Asha Rao',
+          line1: '1 MG Road',
+          city: 'Pune',
+          postalCode: '411001',
+          country: 'IN',
+          phone,
+        },
+      });
+    };
+    const first = await order('9822222201');
+    expect(first.status).toBe(201);
+    await sf('post', `/customers/me/orders/${first.body.orderNumber}/cancel`, { customer }).expect(
+      200,
+    );
+    const second = await order('9822222202');
+    expect(second.body.message ?? '').not.toMatch(/usage limit/);
+    expect(second.status).toBe(201);
+  });
+
   it('credits the whole GST invoice back when a returned-to-origin order is cancelled', async () => {
     const { auth, admin, placeOrder, store } = await codStore();
     await ctx
@@ -231,6 +272,13 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     expect((notes[0]!.data as { total: number }).total).toBe(
       (invoice.data as { total: number }).total,
     );
+    // The shipment status of a cancelled order is final: no "delivered" email for it.
+    await ctx
+      .http()
+      .post(`${admin}/orders/${row.id}/fulfillments/${shipped.body.fulfillments[0].id}/delivery`)
+      .set(auth)
+      .send({ status: 'DELIVERED', notifyCustomer: true })
+      .expect(409);
   });
 
   it('tracks a shipment to delivered, and a returned-to-origin order can be cancelled', async () => {
@@ -354,6 +402,15 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     expect((await list('delivery=DELIVERED')).body.total).toBe(2);
     page = await list('delivery=DELIVERED');
     expect(page.body.items[0].deliveryStatus).toBe('DELIVERED');
+    // Running it again changes nothing and says so instead of counting them as updated.
+    result = await bulk({ orderIds: [a.row.id, b.row.id], action: 'deliver' });
+    expect(result.body).toEqual({
+      updated: 0,
+      skipped: [
+        { number: a.row.number, reason: 'Already delivered.' },
+        { number: b.row.number, reason: 'Already delivered.' },
+      ],
+    });
 
     result = await bulk({
       orderIds: [a.row.id, b.row.id, c.row.id],
@@ -364,6 +421,11 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     expect((await list('tag=batch-1')).body.total).toBe(3);
     await bulk({ orderIds: [a.row.id], action: 'removeTag', tag: 'batch-1' });
     expect((await list('tag=batch-1')).body.total).toBe(2);
+    // Comma-separated input is several tags, as in the order's own tag editor.
+    result = await bulk({ orderIds: [c.row.id], action: 'addTag', tag: 'Gift,  Rush  Order' });
+    expect(result.body.updated).toBe(1);
+    expect((await list('tag=rush order')).body.total).toBe(1);
+    expect((await list('tag=gift')).body.total).toBeGreaterThanOrEqual(1);
     await ctx
       .http()
       .post(`${admin}/orders/bulk`)
@@ -379,5 +441,22 @@ describe('Order tracking: shopper cancel and delivery status', () => {
       .send({ orderIds: [a.row.id], action: 'addTag', tag: 'x' })
       .expect(200);
     expect(result.body).toEqual({ updated: 0, skipped: [] });
+
+    // Bulk packing slips read every selected order in one call, never another store's.
+    const details = await ctx
+      .http()
+      .get(`${admin}/orders/details?ids=${[c.row.id, a.row.id, a.row.id].join(',')}`)
+      .set(auth)
+      .expect(200);
+    expect(details.body.map((o: { number: number }) => o.number)).toEqual(
+      [a.row.number, c.row.number].sort((x, y) => x - y),
+    );
+    const foreign = await ctx
+      .http()
+      .get(`${other.admin}/orders/details?ids=${a.row.id}`)
+      .set(other.auth)
+      .expect(200);
+    expect(foreign.body).toEqual([]);
+    await ctx.http().get(`${admin}/orders/details?ids=nope`).set(auth).expect(400);
   });
 });

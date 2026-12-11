@@ -152,7 +152,6 @@ export class PlatformAdminService {
     };
     const recentWhere = { createdAt: { gt: window } };
     const take = 10;
-    const placed = { status: { not: 'PENDING_PAYMENT' as const } };
     const [
       orders,
       customers,
@@ -165,14 +164,15 @@ export class PlatformAdminService {
       recentUsers,
       recentTickets,
     ] = await Promise.all([
-      this.db.order.count({ where: { ...placed, createdAt: { gt: since(query.orders) } } }),
+      // placedAt: an order counts when it is paid or confirmed, even if it was created earlier.
+      this.db.order.count({ where: { placedAt: { gt: since(query.orders) } } }),
       this.db.customer.count({ where: { createdAt: { gt: since(query.customers) } } }),
       this.db.store.count({ where: { createdAt: { gt: since(query.stores) } } }),
       this.db.user.count({ where: { createdAt: { gt: since(query.users) } } }),
       this.db.supportTicket.count({ where: { createdAt: { gt: since(query.tickets) } } }),
       this.db.order.findMany({
-        where: { ...placed, ...recentWhere },
-        orderBy: { createdAt: 'desc' },
+        where: { placedAt: { gt: window } },
+        orderBy: { placedAt: 'desc' },
         take,
         select: {
           id: true,
@@ -181,6 +181,7 @@ export class PlatformAdminService {
           currency: true,
           storeId: true,
           createdAt: true,
+          placedAt: true,
           store: { select: { name: true } },
         },
       }),
@@ -230,7 +231,7 @@ export class PlatformAdminService {
         title: `New order #${o.number} · ${o.store.name}`,
         detail: formatMoney(o.total, o.currency, 'en-IN'),
         storeId: o.storeId,
-        at: o.createdAt.toISOString(),
+        at: (o.placedAt ?? o.createdAt).toISOString(),
       })),
       ...recentCustomers.map((c) => ({
         kind: 'customer' as const,

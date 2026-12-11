@@ -58,6 +58,17 @@ const remotePrice = (plan: Plan, phase: string | undefined): number =>
 const fromUnix = (seconds: number | null | undefined): Date | null =>
   seconds ? new Date(seconds * 1000) : null;
 
+/** Razorpay's answer for an id it does not know: 404, or 400 "invalid or could not be found". */
+function isUnknownRazorpayId(error: unknown): boolean {
+  if (!(error instanceof RazorpayError)) return false;
+  if (error.status === 404) return true;
+  return (
+    error.status === 400 &&
+    error.code === 'BAD_REQUEST_ERROR' &&
+    /could not be found|does not exist|id provided is invalid/i.test(error.message)
+  );
+}
+
 @Injectable()
 export class BillingService implements OnApplicationBootstrap {
   private readonly logger = new Logger(BillingService.name);
@@ -402,7 +413,16 @@ export class BillingService implements OnApplicationBootstrap {
       const existing = await razorpay
         .fetchSubscription(subscription.providerRef)
         .catch((error: unknown) => {
-          if (error instanceof RazorpayError && error.status < 500) return null;
+          // Only Razorpay saying the id is unknown makes the reference stale. A rate limit or a
+          // key problem says nothing about the mandate, and replacing a live one would leave it
+          // charging next to the new one.
+          if (isUnknownRazorpayId(error)) return null;
+          if (error instanceof RazorpayError) {
+            this.logger.warn(`Razorpay subscription check failed: ${error.message}`);
+            throw new ServiceUnavailableException(
+              'The payment provider is not answering right now. Please try again in a minute.',
+            );
+          }
           throw error;
         });
       staleRef = existing === null;

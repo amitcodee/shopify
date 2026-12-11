@@ -10,11 +10,15 @@ import { getCustomerToken } from '@/lib/shop';
  * Sends the shopper to sign in when there is no live session.
  */
 export const requireAccount = cache(
-  async (): Promise<{ account: CustomerAccount; customerToken: string }> => {
+  async (withOrders = false): Promise<{ account: CustomerAccount; customerToken: string }> => {
     const customerToken = await getCustomerToken();
     if (!customerToken) redirect('/account/login');
     try {
-      const account = await sf<CustomerAccount>('/customers/me', { customerToken });
+      // Without orders unless the page lists them: the name and counts are a cheap read.
+      const account = await sf<CustomerAccount>(
+        withOrders ? '/customers/me' : '/customers/me?orders=0',
+        { customerToken },
+      );
       return { account, customerToken };
     } catch (error) {
       if (error instanceof StorefrontApiError && error.status === 401) {

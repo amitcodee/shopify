@@ -22,7 +22,7 @@ export default async function SignedInLayout({ children }: { children: ReactNode
               <p className="truncate font-semibold text-zinc-900">{name}</p>
             </div>
           </div>
-          <AccountNav counts={{ orders: account.orders.length, wishlist: account.wishlistCount }} />
+          <AccountNav counts={{ orders: account.orderCount, wishlist: account.wishlistCount }} />
         </div>
       </aside>
       <div className="min-w-0">{children}</div>

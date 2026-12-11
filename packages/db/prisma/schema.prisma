@@ -689,6 +689,8 @@ model Customer {
   @@unique([storeId, id])
   @@unique([storeId, email])
   @@index([storeId, createdAt])
+  @@index([createdAt])
+  @@index([tags], type: Gin)
 }
 
 /// A shopper's saved delivery address (address book in the storefront account).
@@ -757,6 +759,8 @@ model CustomerToken {
   tokenHash  String               @unique
   expiresAt  DateTime
   usedAt     DateTime?
+  /// Sign-up details (name, phone) applied only once the emailed link proves the address.
+  pending    Json?
   createdAt  DateTime             @default(now())
 
   customer Customer @relation(fields: [storeId, customerId], references: [storeId, id], onDelete: Cascade)
@@ -885,6 +889,8 @@ model Order {
   /// Unpaid orders release their reserved stock after this time.
   expiresAt           DateTime?
   paidAt              DateTime?
+  /// When the order left PENDING_PAYMENT (paid, or cash on delivery confirmed).
+  placedAt            DateTime?
   cancelledAt         DateTime?
   cancelReason        String?
   /// Gift card applied at checkout and the amount it covers (the rest is paid by the provider).
@@ -923,6 +929,9 @@ model Order {
   @@index([status, expiresAt])
   @@index([storeId, customerId])
   @@index([storeId, paidAt])
+  @@index([storeId, placedAt])
+  @@index([placedAt])
+  @@index([tags], type: Gin)
   /// Checkout's unpaid-orders-per-email cap counts by exact email (audit DB-02).
   @@index([storeId, email])
   @@index([status, recoveryStatus, createdAt])
@@ -1280,6 +1289,7 @@ model Fulfillment {
   order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
 
   @@index([orderId])
+  @@index([storeId, deliveryStatus])
 }
 
 enum DeliveryStatus {

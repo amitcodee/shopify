@@ -24,21 +24,17 @@ export default async function PackingSlipsPage({
   const orderIds = [...new Set(ids.split(','))].filter((id) => UUID.test(id)).slice(0, 100);
   if (orderIds.length === 0) notFound();
   const store = await getStore(storeId);
-  const orders = (
-    await Promise.all(
-      orderIds.map((id) =>
-        api<OrderDetail>(`/admin/stores/${storeId}/orders/${id}`).catch((error: unknown) => {
-          if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
-            return null;
-          }
-          throw error;
-        }),
-      ),
-    )
-  )
-    .filter((o): o is OrderDetail => o !== null)
-    .sort((a, b) => a.number - b.number);
-  if (orders.length === 0) notFound();
+  // One call for all of them (not one per order), already in order-number order.
+  const found = await api<OrderDetail[]>(
+    `/admin/stores/${storeId}/orders/details?ids=${orderIds.join(',')}`,
+  ).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 400) return [];
+    throw error;
+  });
+  if (found.length === 0) notFound();
+  // A cancelled or still-unpaid order must not be packed: its slip would look like any other.
+  const held = found.filter((o) => o.status === 'CANCELLED' || o.status === 'PENDING_PAYMENT');
+  const orders = found.filter((o) => !held.includes(o));
 
   return (
     <div className="min-h-screen bg-white">
@@ -53,8 +49,20 @@ export default async function PackingSlipsPage({
           <p className="text-sm text-slate-600">
             {orders.length} packing {orders.length === 1 ? 'slip' : 'slips'}
           </p>
-          <PrintButton />
+          {orders.length > 0 ? <PrintButton /> : null}
         </div>
+        {held.length > 0 ? (
+          <p
+            role="status"
+            className="mb-8 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 print:hidden"
+          >
+            Not included, do not ship:{' '}
+            {held
+              .map((o) => `#${o.number} (${o.status === 'CANCELLED' ? 'cancelled' : 'not paid'})`)
+              .join(', ')}
+            .
+          </p>
+        ) : null}
         {orders.map((order, i) => (
           <section
             key={order.id}

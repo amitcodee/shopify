@@ -675,6 +675,11 @@ describe('Checkout, payments & orders', () => {
     await sf('post', '/customers/login')
       .send({ email: 'ada@example.com', password: 'mallory-password-1' })
       .expect(401);
+    // Nor does the unproven sign-up put its name or mobile on the guest's record (SECURITY-04).
+    const guest = await ctx.platform.customer.findFirstOrThrow({
+      where: { email: 'ada@example.com', passwordHash: null },
+    });
+    expect(guest.phone).toBeNull();
 
     await outbox.processBatch();
     const activation = mailbox.sent.find(
@@ -686,6 +691,9 @@ describe('Checkout, payments & orders', () => {
       .send({ token: link, password: 'ada-real-password-1' })
       .expect(200);
     await sf('get', '/customers/me', { customer: activated.body.token }).expect(200);
+    expect(
+      (await ctx.platform.customer.findUniqueOrThrow({ where: { id: guest.id } })).phone,
+    ).toBeNull();
     await sf('post', '/customers/activate')
       .send({ token: link, password: 'ada-real-password-2' })
       .expect(404);
