@@ -46,6 +46,45 @@ const comparison = [
   },
 ];
 
+/** Other platforms Indian sellers shortlist; each links to our own written comparison. */
+const OTHER_ALTERNATIVES = [
+  {
+    name: 'WooCommerce',
+    href: '/blog/woocommerce-vs-makeeshop-india',
+    note: 'Free WordPress plugin: full control, but you run hosting, updates, security and plugins yourself.',
+  },
+  {
+    name: 'Wix',
+    href: '/blog/wix-vs-makeeshop-india',
+    note: 'General website builder with an online store option; strong design tools, less India-specific selling.',
+  },
+  {
+    name: 'Zoho Commerce',
+    href: '/blog/zoho-commerce-vs-makeeshop',
+    note: 'Store builder from the Zoho suite; a natural fit if you already use Zoho Books or CRM.',
+  },
+  {
+    name: 'Instamojo',
+    href: '/blog/instamojo-vs-makeeshop',
+    note: 'Payment links and a simple online store, popular with small sellers starting out.',
+  },
+  {
+    name: 'Dukaan',
+    href: '/blog/dukaan-vs-makeeshop-comparison',
+    note: 'Mobile-first store builder aimed at quick catalogue stores for Indian sellers.',
+  },
+  {
+    name: 'Marketplaces (Amazon, Meesho)',
+    href: '/blog/marketplace-vs-own-store-india',
+    note: 'Built-in buyers, but commissions, less branding and no customer list of your own.',
+  },
+  {
+    name: 'All platforms compared',
+    href: '/blog/best-ecommerce-platform-india-2027',
+    note: 'Our longer guide to choosing an ecommerce platform in India, with a requirements checklist.',
+  },
+];
+
 export async function ShopifyAlternativePage() {
   const terms = await fetchPlanTerms();
   return (
@@ -125,6 +164,34 @@ export async function ShopifyAlternativePage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+      <section
+        id="alternatives"
+        aria-labelledby="alternatives-title"
+        className={`scroll-mt-24 ${section}`}
+      >
+        <div className={container}>
+          <SectionHeading
+            id="alternatives-title"
+            eyebrow="The wider shortlist"
+            title="Shopify alternatives in India at a glance"
+          />
+          <p className="mt-6 max-w-3xl text-base leading-7 text-mk-muted">
+            Indian sellers usually compare these options with Shopify. Each link opens our written
+            comparison with Make E Shop; check current plans and fees on each provider’s own site
+            before deciding.
+          </p>
+          <ul className="mt-8 grid gap-4 text-base leading-7 text-mk-muted md:grid-cols-2">
+            {OTHER_ALTERNATIVES.map((a) => (
+              <li key={a.href} className="rounded border border-mk-line p-5">
+                <a href={a.href} className="font-semibold text-mk-fg underline underline-offset-4">
+                  {a.name}
+                </a>
+                <p className="mt-2">{a.note}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section

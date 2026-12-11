@@ -3,7 +3,7 @@ import { BRAND, findThemeTemplate } from '@repo/contracts';
 import { findMarketingArticle } from './blog-data';
 import { findFeatureArea } from './features-data';
 import { guideExtras } from './guides-seo';
-import { findGlossaryTerm, termQuestion } from './glossary-data';
+import { findGlossaryTerm } from './glossary-data';
 import { findTool } from './tools-data';
 import { findGuide } from './guides-data';
 import { findLegalDoc } from './legal-data';
@@ -19,7 +19,7 @@ export interface MarketingPageInfo {
 /** One identity and one page description across search, social previews and JSON-LD. */
 export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
   '/': {
-    title: 'Ecommerce Website Builder in India',
+    title: 'Make E Shop: Create Your Online Store in India, No Coding',
     description:
       'Build your online store with Make E Shop. An India-focused Shopify alternative with UPI, cash on delivery, GST invoicing tools and storefront templates.',
     label: 'Home',
@@ -31,9 +31,9 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
     label: 'Sell online in India',
   },
   '/shopify-alternative-india': {
-    title: 'Shopify Alternative in India',
+    title: 'Shopify Alternatives in India: Make E Shop and Others Compared',
     description:
-      'Compare Make E Shop with Shopify for your Indian business: payment gateways, platform fees, templates, GST workflows and a practical migration checklist.',
+      'Shopify alternatives for Indian sellers: Make E Shop, WooCommerce, Wix, Zoho Commerce, Instamojo and Dukaan compared on payments, fees, GST workflows and migration.',
     label: 'Shopify alternative in India',
   },
   '/pricing': {
@@ -145,7 +145,7 @@ export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
         ? `${term.definition.slice(0, term.definition.lastIndexOf(' ', 154)).replace(/[,;:]$/, '')}…`
         : term.definition;
     return {
-      title: `${termQuestion(term)} Meaning for Online Sellers in India`,
+      title: `${term.term.replace(/\s*\(.*\)$/, '')} Meaning: What It Is and How It Works for Sellers`,
       description,
       label: term.term,
     };

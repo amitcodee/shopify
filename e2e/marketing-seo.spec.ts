@@ -511,7 +511,7 @@ test('the glossary answers terms in one line, with matching schema, Markdown and
   const response = await page.goto('/glossary/rto');
   expect(response?.status()).toBe(200);
   await expect(page.locator('h1')).toHaveText('What is RTO?');
-  await expect(page).toHaveTitle(/^What is RTO\? Meaning for Online Sellers in India/);
+  await expect(page).toHaveTitle(/^RTO Meaning: What It Is and How It Works for Sellers/);
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(new URL(canonical!).pathname).toBe('/glossary/rto');
   const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>

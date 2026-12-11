@@ -398,6 +398,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     slug: 'gstr-3b',
     term: 'GSTR-3B',
+    aka: ['GST 3B', 'form 3B', '3B return'],
     category: 'Tax and GST',
     definition:
       'GSTR-3B is the summary GST return in which a registered business declares its total sales, tax payable and input tax credit for the period, and pays the net GST due.',
