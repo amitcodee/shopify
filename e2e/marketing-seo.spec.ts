@@ -425,7 +425,7 @@ test('comparison is readable on mobile and navigation reaches it', async ({ page
   await page.getByRole('dialog').getByText('Why us', { exact: true }).click();
   await page
     .getByRole('dialog')
-    .getByRole('link', { name: 'Shopify alternative in India' })
+    .getByRole('link', { name: 'Shopify alternatives in India' })
     .click();
   await expect(page).toHaveURL(/\/shopify-alternative-india$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(

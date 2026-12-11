@@ -90,7 +90,7 @@ export async function ShopifyAlternativePage() {
   return (
     <>
       <PageHero
-        breadcrumbs={[{ label: 'Shopify alternative in India' }]}
+        breadcrumbs={[{ label: 'Shopify alternatives in India' }]}
         eyebrow="Make E Shop vs Shopify"
         title="A Shopify alternative built around selling in India"
         subtitle="Make E Shop is a hosted ecommerce platform for Indian businesses that want their own storefront, supported Indian payment gateways, cash on delivery and GST invoicing tools. Compare the workflow and total cost before choosing your platform."

@@ -47,7 +47,7 @@ const WHY_US: NavCard[] = [
     photo: 'boutique-interior',
   },
   {
-    title: 'Shopify alternative in India',
+    title: 'Shopify alternatives in India',
     body: 'Compare payment options, fees and store workflows, then plan your move to Make E Shop.',
     href: '/shopify-alternative-india',
     icon: 'switch',

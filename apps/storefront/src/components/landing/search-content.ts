@@ -34,7 +34,7 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
     title: 'Shopify Alternatives in India: Make E Shop and Others Compared',
     description:
       'Shopify alternatives for Indian sellers: Make E Shop, WooCommerce, Wix, Zoho Commerce, Instamojo and Dukaan compared on payments, fees, GST workflows and migration.',
-    label: 'Shopify alternative in India',
+    label: 'Shopify alternatives in India',
   },
   '/pricing': {
     title: 'Online Store Plans & Pricing in India',

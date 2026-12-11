@@ -13,7 +13,11 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'Pricing', href: '/pricing' },
       { label: 'Sell online in India', href: '/sell-online-india' },
       { label: 'Switch to us', href: '/switch' },
-      { label: 'Shopify alternative in India', href: '/shopify-alternative-india' },
+      { label: 'Shopify alternatives in India', href: '/shopify-alternative-india' },
+      {
+        label: 'Best ecommerce platform in India',
+        href: '/blog/best-ecommerce-platform-india-2027',
+      },
     ],
   },
   {
@@ -33,10 +37,12 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: 'Resources',
     links: [
       { label: 'Guides', href: '/guides' },
+      { label: 'How to create an online store', href: '/guides/create-your-store' },
       { label: 'Ecommerce glossary', href: '/glossary' },
       { label: 'Free GST calculator', href: '/tools/gst-calculator' },
       { label: 'Free GST invoice generator', href: '/tools/gst-invoice-generator' },
       { label: 'Free return policy generator', href: '/tools/return-policy-generator' },
+      { label: 'COD RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'Free seller tools', href: '/tools' },
       { label: 'Blog & ecommerce insights', href: '/blog' },
       { label: 'FAQ', href: '/pricing#faq' },

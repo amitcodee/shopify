@@ -49,7 +49,7 @@ ${NOT_INCLUDED_LINES.join('\n')}
 ## Product and business pages
 - [Home](${url}/): product overview and store setup paths.
 - [Sell online in India](${url}/sell-online-india): how to start selling online in India with your own ecommerce store.
-- [Shopify alternative in India](${url}/shopify-alternative-india): comparison, total costs, suitability and migration limits.
+- [Shopify alternatives in India](${url}/shopify-alternative-india): Make E Shop vs Shopify and other platforms, total costs, suitability and migration limits.
 - [Pricing](${url}/pricing): plans, trial, fees and FAQ.
 - [Features](${url}/features): everything a store can do.
 ${FEATURE_AREAS.map((f) => `- [${f.name}](${url}/features/${f.slug})`).join('\n')}
