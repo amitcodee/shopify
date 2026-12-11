@@ -360,13 +360,13 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
   },
   {
     slug: 'sell-handicrafts-online-india',
-    title: 'How to Sell Indian Handicrafts and Artisan Products Online',
+    title: 'Where and How to Sell Handmade Items and Handicrafts Online in India',
     description:
-      'Build an online store for Indian handicrafts. Covers artisan sourcing, GI tags, storytelling, pricing handmade products and reaching global buyers.',
+      'Where to sell handmade items in India (own website, Etsy, Amazon, Flipkart, Instagram, craft fairs) and how: artisan sourcing, GI tags, storytelling and pricing.',
     category: 'Industry guides',
     photo: 'market-stall',
     publishedAt: RELEASE_DATE,
-    updatedAt: RELEASE_DATE,
+    updatedAt: '2026-12-11T09:00:00+05:30',
     summary:
       'Indian handicrafts have global appeal and strong domestic demand. This guide covers sourcing from artisans, telling the craft story, pricing handmade products and marketing to conscious consumers.',
     takeaways: [
@@ -375,6 +375,16 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       'GI (Geographical Indication) tagged products carry built-in authenticity and cultural value.',
     ],
     sections: [
+      {
+        id: 'where-to-sell-handmade',
+        title: 'Where to sell handmade items online in India',
+        paragraphs: [
+          'Your own website keeps the full margin, your brand and your customer list, and lets you take UPI, cards and cash on delivery through your own payment gateway. The trade-off is that you bring the visitors yourself, through Instagram, WhatsApp, search and repeat buyers.',
+          'Etsy reaches international buyers who are looking for handmade goods, in exchange for listing and transaction fees and the work of shipping abroad. Amazon and Flipkart bring large domestic traffic and have run programmes for artisans and weavers (such as Amazon Karigar and Flipkart Samarth); check their current terms and commissions before you list.',
+          'Instagram and WhatsApp work well to start: show the making process, take orders in messages and collect payment by UPI. They get hard to manage once orders grow, which is usually when sellers add a website with a proper cart and order list. Craft fairs and exhibitions such as Dastkar bazaars and Surajkund Mela add offline sales and are a good place to collect followers.',
+          'Most handmade sellers end up combining two or three of these: a marketplace or fair for discovery and their own store for repeat customers, where they keep the whole sale.',
+        ],
+      },
       {
         id: 'sourcing-artisans',
         title: 'Working with Indian artisans and craft clusters',
@@ -409,6 +419,10 @@ export const INDUSTRY_ARTICLES: MarketingArticle[] = [
       },
     ],
     faqs: [
+      {
+        q: 'Where can I sell my handmade items online in India?',
+        a: 'On your own website (you keep the margin and customer list), on Etsy for international buyers, on Amazon or Flipkart for domestic reach, and on Instagram or WhatsApp to start small. Many sellers combine a marketplace for discovery with their own store for repeat orders.',
+      },
       {
         q: 'How do I find artisan suppliers for handicrafts?',
         a: 'Visit craft clusters directly, work through artisan cooperatives and NGOs, attend craft fairs and exhibitions like Surajkund Mela and Dastkar, or contact the Development Commissioner for Handicrafts. Building direct relationships through visits yields the best quality and pricing.',

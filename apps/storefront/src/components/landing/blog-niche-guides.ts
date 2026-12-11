@@ -137,9 +137,9 @@ export const NICHE_GUIDES: MarketingArticle[] = [
 
   {
     slug: 'sell-jewelry-online-india',
-    title: 'How to Sell Jewelry Online in India: BIS Hallmark, Photography and Trust',
+    title: 'How to Sell Jewellery Online in India: BIS Hallmark, Photos and Trust',
     description:
-      'Everything you need to sell jewelry online in India: BIS hallmark requirements, photography techniques, trust signals, pricing and handling custom orders.',
+      'How to sell jewellery (jewelry) online in India: BIS hallmark rules, photography, trust signals, pricing and custom orders for your own jewellery website.',
     category: 'Industry guides',
     photo: 'boutique-interior',
     publishedAt: RELEASE_DATE,

@@ -338,8 +338,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     body: [
       'Each product in your catalog maps to an HSN code, and the GST rate follows from it. Using the wrong code can mean charging the wrong tax, so check the classification for anything unusual.',
       'How many HSN digits you must print depends on your turnover band. ' + TAX_NOTE,
+      'Marketplaces such as Amazon and Flipkart also ask for the HSN code when you list a product, because they generate GST invoices for your sales. Use the same code there as on your own website so the tax on your returns matches.',
     ],
-    related: ['gstin', 'tax-invoice'],
+    related: ['gstin', 'tax-invoice', 'marketplace'],
     links: [
       { label: 'GST invoicing guide for ecommerce', href: '/blog/gst-invoicing-ecommerce-guide' },
     ],

@@ -193,7 +193,7 @@ export const TEMPLATE_INDUSTRY_COPY: TemplateIndustryCopy[] = [
   {
     id: 'food',
     heading: 'Food, bakery & grocery store templates',
-    seoTitle: 'Food & Bakery Website Templates for Indian Sellers',
+    seoTitle: 'Food, Grocery & Bakery Website Templates for India',
     description:
       'Ecommerce templates for food brands, home bakers, snacks, sweets and groceries in India: pack-size variants, delivery zones, UPI and COD.',
     intro:
@@ -217,7 +217,7 @@ export const TEMPLATE_INDUSTRY_COPY: TemplateIndustryCopy[] = [
       },
       {
         q: 'Can I sell only in my city?',
-        a: 'Shipping zones are set by country, not by city. To serve one city, state your delivery area clearly on the home page and product pages, and cancel and refund any order outside it.',
+        a: 'Yes. In Settings > Shipping > Delivery & PIN codes choose to deliver only to the PIN codes you list (a prefix such as 1100 covers a whole area). Shoppers can check their PIN on the product page, and checkout refuses addresses outside your list.',
       },
       {
         q: 'Which template suits a home bakery?',
@@ -232,7 +232,7 @@ export const TEMPLATE_INDUSTRY_COPY: TemplateIndustryCopy[] = [
   {
     id: 'jewelry',
     heading: 'Jewellery store templates',
-    seoTitle: 'Jewellery Website Templates for Indian Stores',
+    seoTitle: 'Jewellery (Jewelry) Website Templates for Indian Stores',
     description:
       'Elegant ecommerce templates for jewellery stores in India: close-up product photos, size and metal variants, GST invoices, UPI and COD limits.',
     intro:
