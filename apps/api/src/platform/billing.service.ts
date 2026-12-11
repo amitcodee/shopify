@@ -786,18 +786,20 @@ export class BillingService implements OnApplicationBootstrap {
         periodEnd: fromUnix(invoice.billing_end) ?? addDays(new Date(), this.plans.periodDays()),
         providerRef: invoice.id,
       };
-      // skipDuplicates makes concurrent syncs (webhook + callback) record and email it once.
-      const { count } = await this.platformDb.platformInvoice.createMany({
-        data: [row],
-        skipDuplicates: true,
-      });
-      if (count === 1) {
-        const saved = await this.platformDb.platformInvoice.findUnique({
+      // Every sync lists all paid invoices again. Inserting a duplicate would still take a value
+      // from the number sequence (DEFAULT runs before ON CONFLICT) and leave a gap in the GST
+      // series, so concurrent syncs (webhook + callback) queue on the reference and only a new
+      // invoice reaches the insert.
+      const saved = await this.platformDb.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`platform-invoice:${invoice.id}`}))`;
+        const existing = await tx.platformInvoice.findUnique({
           where: { providerRef: invoice.id },
           select: { id: true },
         });
-        if (saved) await this.sendReceipt({ ...row, id: saved.id });
-      }
+        if (existing) return null;
+        return tx.platformInvoice.create({ data: row, select: { id: true } });
+      });
+      if (saved) await this.sendReceipt({ ...row, id: saved.id });
     }
   }
 

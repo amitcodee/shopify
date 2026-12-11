@@ -357,6 +357,32 @@ function ineligibility(order: Pick<Order, 'status'>, registration: GstRegistrati
  */
 @Injectable()
 export class TaxInvoiceIssuer {
+  /**
+   * A cancelled order's supply did not happen (for example a COD parcel returned to origin), so
+   * whatever part of its invoice no credit note covers yet is credited back. Without this the
+   * invoice keeps its tax in GSTR-1 for an order that was never sold.
+   */
+  async creditCancelledOrder(
+    tx: TenantTx,
+    storeId: string,
+    orderId: string,
+    reason: string,
+  ): Promise<{ number: string } | null> {
+    const invoice = await tx.orderInvoice.findUnique({
+      where: { storeId_orderId: { storeId, orderId } },
+      select: { data: true },
+    });
+    if (!invoice) return null;
+    const notes = await tx.creditNote.findMany({
+      where: { storeId, orderId, cancelledAt: null },
+      select: { data: true },
+    });
+    const credited = notes.reduce((s, n) => s + ((n.data as { total?: number }).total ?? 0), 0);
+    const outstanding = taxInvoiceDataSchema.parse(invoice.data).total - credited;
+    if (outstanding <= 0) return null;
+    return this.issueCreditNote(tx, storeId, orderId, { id: null, amount: outstanding, reason });
+  }
+
   /** Issues the order's invoice if the store is GST-registered and it has none yet. */
   async issue(tx: TenantTx, storeId: string, orderId: string): Promise<OrderInvoiceRow | null> {
     return (await this.issueNew(tx, storeId, orderId)).invoice;
@@ -418,7 +444,8 @@ export class TaxInvoiceIssuer {
     storeId: string,
     orderId: string,
     refund: {
-      id: string;
+      /** Null for a note that cancels the invoice rather than recording a refund. */
+      id: string | null;
       amount: number;
       reason: string | null;
       /** Order lines being returned, if the refund names them. */
@@ -429,10 +456,12 @@ export class TaxInvoiceIssuer {
       where: { storeId_orderId: { storeId, orderId } },
     });
     if (!invoice || refund.amount <= 0) return null;
-    const existing = await tx.creditNote.findUnique({
-      where: { storeId_refundId: { storeId, refundId: refund.id } },
-    });
-    if (existing) return existing;
+    if (refund.id) {
+      const existing = await tx.creditNote.findUnique({
+        where: { storeId_refundId: { storeId, refundId: refund.id } },
+      });
+      if (existing) return existing;
+    }
     const store = await tx.store.findUniqueOrThrow({
       where: { id: storeId },
       select: { timezone: true },

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EMAIL_SENDER, type MemoryEmailSender } from '../src/email/email.js';
 import { OutboxProcessor } from '../src/outbox/outbox.service.js';
+import { shopperCanCancel } from '../src/checkout/checkout.service.js';
 import {
   createStore,
   createTestApp,
@@ -85,7 +86,7 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     const stock = async () =>
       (await ctx.platform.productVariant.findFirstOrThrow({ where: { id: variantId } }))
         .inventoryQuantity;
-    return { store, auth, admin, sf, customer, placeOrder, stock };
+    return { store, auth, admin, sf, customer, placeOrder, stock, variantId, email };
   }
 
   it('lets the shopper cancel an unshipped cash-on-delivery order and puts the stock back', async () => {
@@ -134,6 +135,102 @@ describe('Order tracking: shopper cancel and delivery status', () => {
     const view = await sf('get', `/orders/${second.token}`).expect(200);
     expect(view.body.canCancel).toBe(false);
     await sf('post', `/orders/${second.token}/cancel`).expect(409);
+  });
+
+  it('serialises parallel cancels: one succeeds, the rest see it is already cancelled', async () => {
+    const { sf, placeOrder, store, variantId } = await codStore();
+    // Untracked stock: no variant lock or stock constraint to serialise the cancels by accident.
+    await ctx.platform.productVariant.update({
+      where: { id: variantId },
+      data: { trackInventory: false },
+    });
+    const { row, token } = await placeOrder();
+    const results = await Promise.all(
+      Array.from({ length: 4 }, () => sf('post', `/orders/${token}/cancel`)),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409, 409]);
+    const events = await ctx.platform.orderEvent.findMany({
+      where: { storeId: store.id, orderId: row.id, type: 'cancelled' },
+    });
+    expect(events).toHaveLength(1);
+  });
+
+  it('does not let the shopper cancel an online order while its payment may still capture', () => {
+    const base = { fulfillmentStatus: 'UNFULFILLED', financialStatus: 'PENDING' };
+    expect(
+      shopperCanCancel({ ...base, status: 'PENDING_PAYMENT', paymentProvider: 'razorpay' }),
+    ).toBe(false);
+    expect(shopperCanCancel({ ...base, status: 'PENDING_PAYMENT', paymentProvider: 'cod' })).toBe(
+      true,
+    );
+    expect(shopperCanCancel({ ...base, status: 'OPEN', paymentProvider: 'cod' })).toBe(true);
+  });
+
+  it('rejects an Indian address whose PIN code is not 6 digits, so PIN rules cannot be skipped', async () => {
+    const { sf, customer, variantId, email } = await codStore();
+    const cart = (await sf('post', '/cart').expect(201)).body.token as string;
+    await sf('post', '/cart/lines', { cart }).send({ variantId, quantity: 1 }).expect(201);
+    const res = await sf('post', '/checkout', { cart, customer })
+      .send({
+        idempotencyKey: randomUUID(),
+        email,
+        paymentMethod: 'cod',
+        shippingAddress: {
+          name: 'Asha Rao',
+          line1: '1 MG Road',
+          city: 'Pune',
+          postalCode: '411001-A',
+          country: 'IN',
+          phone: '9811111111',
+        },
+      })
+      .expect(400);
+    expect(JSON.stringify(res.body)).toMatch(/PIN code/i);
+  });
+
+  it('credits the whole GST invoice back when a returned-to-origin order is cancelled', async () => {
+    const { auth, admin, placeOrder, store } = await codStore();
+    await ctx
+      .http()
+      .put(`${admin}/gst`)
+      .set(auth)
+      .send({
+        gstin: '27AAPFU0939F1ZV',
+        legalName: 'Lamp House Private Limited',
+        address: '12 Linking Road, Mumbai 400050',
+        invoicePrefix: 'LH',
+      })
+      .expect(200);
+    const { row } = await placeOrder();
+    const shipped = await ctx
+      .http()
+      .post(`${admin}/orders/${row.id}/fulfillments`)
+      .set(auth)
+      .send({ trackingCompany: 'Delhivery', trackingNumber: 'DL9' })
+      .expect(201);
+    const invoice = await ctx.platform.orderInvoice.findFirstOrThrow({
+      where: { storeId: store.id, orderId: row.id },
+    });
+    await ctx
+      .http()
+      .post(`${admin}/orders/${row.id}/fulfillments/${shipped.body.fulfillments[0].id}/delivery`)
+      .set(auth)
+      .send({ status: 'RETURNED' })
+      .expect(200);
+    await ctx
+      .http()
+      .post(`${admin}/orders/${row.id}/cancel`)
+      .set(auth)
+      .send({ reason: 'CUSTOMER', restock: true, refund: false })
+      .expect(201);
+
+    const notes = await ctx.platform.creditNote.findMany({
+      where: { storeId: store.id, orderId: row.id },
+    });
+    expect(notes).toHaveLength(1);
+    expect((notes[0]!.data as { total: number }).total).toBe(
+      (invoice.data as { total: number }).total,
+    );
   });
 
   it('tracks a shipment to delivered, and a returned-to-origin order can be cancelled', async () => {

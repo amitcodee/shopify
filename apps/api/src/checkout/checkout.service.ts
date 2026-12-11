@@ -42,6 +42,7 @@ import { GiftCardLedger } from '../gift-cards/gift-card-ledger.js';
 import {
   CASH_ON_DELIVERY,
   GIFT_CARD_PAYMENT,
+  MANUAL_PAYMENT,
   OrderLifecycle,
 } from '../orders/order-lifecycle.service.js';
 import { PlanLimits } from '../platform/plans.service.js';
@@ -266,6 +267,10 @@ export class CheckoutService {
         input.shippingAddress.country === 'IN'
           ? normalizePincode(input.shippingAddress.postalCode)
           : null;
+      // A malformed Indian PIN would otherwise skip every PIN rule below (delivery area, COD).
+      if (quote.requiresShipping && input.shippingAddress.country === 'IN' && !pin) {
+        throw new BadRequestException('Enter a valid 6-digit PIN code.');
+      }
       if (quote.requiresShipping && pin && !deliversToPincode(delivery, pin)) {
         throw new BadRequestException('Sorry, we do not deliver to this PIN code yet.');
       }
@@ -583,14 +588,20 @@ export class CheckoutService {
     where: { accessToken: string } | { customerId: string; number: number },
   ): Promise<PublicOrder> {
     const found = await this.tenantDb.run(shop.id, async (tx) => {
-      const order = await tx.order.findFirst({
+      const target = await tx.order.findFirst({
         where:
           'accessToken' in where
             ? { storeId: shop.id, accessTokenHash: hashToken(where.accessToken) }
             : { storeId: shop.id, customerId: where.customerId, number: where.number },
+        select: { id: true },
+      });
+      if (!target) throw new NotFoundException('Order not found.');
+      // Parallel cancels queue on the order row; the later ones then see CANCELLED (409).
+      await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${target.id}::uuid AND "storeId" = ${shop.id}::uuid FOR UPDATE`;
+      const order = await tx.order.findUniqueOrThrow({
+        where: { id: target.id },
         include: publicOrderInclude,
       });
-      if (!order) throw new NotFoundException('Order not found.');
       if (!shopperCanCancel(order)) {
         throw new ConflictException(
           order.status === 'CANCELLED'
@@ -963,9 +974,15 @@ export function shopperCanCancel(order: {
   status: string;
   fulfillmentStatus: string;
   financialStatus: string;
+  paymentProvider: string;
 }): boolean {
   return (
-    (order.status === 'OPEN' || order.status === 'PENDING_PAYMENT') &&
+    // An online payment that is still pending may capture at any moment, so only cash and manual
+    // orders can be cancelled before they are paid (unpaid online orders expire on their own).
+    (order.status === 'OPEN' ||
+      (order.status === 'PENDING_PAYMENT' &&
+        (order.paymentProvider === CASH_ON_DELIVERY ||
+          order.paymentProvider === MANUAL_PAYMENT))) &&
     order.fulfillmentStatus === 'UNFULFILLED' &&
     order.financialStatus === 'PENDING'
   );

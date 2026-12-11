@@ -371,6 +371,8 @@ export class OrderLifecycle {
     orderId: string,
     options: { reason: string; restock: boolean; actorUserId: string | null },
   ): Promise<OrderWithLines> {
+    // Under the row lock a concurrent cancel (or payment) has finished before we read the status.
+    await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId}::uuid AND "storeId" = ${storeId}::uuid FOR UPDATE`;
     const order = await tx.order.findFirstOrThrow({
       where: { id: orderId, storeId },
       include: { lines: true },
@@ -418,6 +420,21 @@ export class OrderLifecycle {
       actorUserId: options.actorUserId,
       data: { restocked: options.restock },
     });
+    const note = await this.invoices.creditCancelledOrder(
+      tx,
+      storeId,
+      orderId,
+      `Order cancelled (${options.reason})`,
+    );
+    if (note) {
+      await this.event(
+        tx,
+        storeId,
+        orderId,
+        'credit_note_issued',
+        `Credit note ${note.number} issued.`,
+      );
+    }
     return updated;
   }
 

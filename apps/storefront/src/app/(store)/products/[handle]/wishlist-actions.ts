@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { sf, StorefrontApiError } from '@/lib/api';
 import { getCustomerToken } from '@/lib/shop';
 
@@ -20,6 +19,7 @@ export async function setWishlistAction(
     if (error instanceof StorefrontApiError && error.status === 401) return { signIn: true };
     throw error;
   }
-  revalidatePath('/account', 'layout');
+  // No revalidatePath: in Next it re-renders the current page on every heart tap, and the hearts
+  // already update on the client. Account pages are dynamic and read the wishlist fresh.
   return { saved: save };
 }

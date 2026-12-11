@@ -99,6 +99,34 @@ describe('billing emails to the store owner', () => {
     ]);
   });
 
+  it('keeps the invoice series gap-free when the same paid invoices are synced again', async () => {
+    const billing = ctx.app.get(BillingService);
+    const { m, remote } = await storeWithMandate();
+    const paid = (id: string) => ({
+      id,
+      status: 'paid',
+      amount_paid: 1000,
+      currency: 'INR',
+      billing_start: unix(new Date()),
+      billing_end: unix(new Date()) + 30 * 86_400,
+      paid_at: unix(new Date()),
+    });
+    razorpay.listInvoices.mockResolvedValue([paid('inv_gap_1')]);
+    await billing.applyRazorpay(remote('active'));
+    await billing.applyRazorpay(remote('active'));
+    await billing.applyRazorpay(remote('active'));
+    razorpay.listInvoices.mockResolvedValue([paid('inv_gap_1'), paid('inv_gap_2')]);
+    await billing.applyRazorpay(remote('active'));
+    razorpay.listInvoices.mockResolvedValue([]);
+
+    const rows = await ctx.platform.platformInvoice.findMany({
+      where: { storeId: m.store.id },
+      orderBy: { number: 'asc' },
+    });
+    expect(rows.map((r) => r.providerRef)).toEqual(['inv_gap_1', 'inv_gap_2']);
+    expect(rows[1]!.number - rows[0]!.number).toBe(1);
+  });
+
   it('warns once when a charge fails', async () => {
     const billing = ctx.app.get(BillingService);
     const { remote, email } = await storeWithMandate();
