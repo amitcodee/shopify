@@ -344,6 +344,26 @@ describe('Gift cards', () => {
       .expect(200);
     expect(spend.body.giftCard).toMatchObject({ applied: 2500 });
 
+    // Refunds take the cards' value back once they go past the order's other value (₹15 kettle
+    // after discount); what the buyer already spent cannot come back (audit MONEY-05).
+    const order = await ctx.platform.order.findFirstOrThrow({
+      where: { storeId: s.merchant.store.id, email: 'buyer@example.com' },
+    });
+    const refunds = `${s.admin}/orders/${order.id}/refunds`;
+    await ctx.http().post(refunds).set(s.merchant.auth).send({ amount: 1500 }).expect(201);
+    const balances = async () =>
+      (
+        await ctx.platform.giftCard.findMany({
+          where: { storeId: s.merchant.store.id, sourceOrderId: order.id },
+          orderBy: { createdAt: 'asc' },
+        })
+      ).map((c) => c.balance);
+    expect(await balances()).toEqual([2500, 2500]);
+    await ctx.http().post(refunds).set(s.merchant.auth).send({ amount: 3000 }).expect(201);
+    expect((await balances()).reduce((a, b) => a + b, 0)).toBe(2000);
+    await ctx.http().post(refunds).set(s.merchant.auth).send({ amount: 2000 }).expect(201);
+    expect(await balances()).toEqual([0, 0]);
+
     // Draft orders cannot sell gift cards.
     await ctx
       .http()

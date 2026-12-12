@@ -61,10 +61,22 @@ export class CustomerAuthService {
       }
       if (existing) {
         // Guest checkout record: prove email ownership before attaching a password and orders.
-        // Nothing from this form is written: anyone can type someone else's email here, and the
-        // real owner using the link would not see what was submitted (audit SECURITY-04). They
-        // can add a name and mobile in their profile.
-        await this.sendLink(tx, shop, host, existing, 'ACTIVATE');
+        // Nothing from this form is written to a record that has orders (a guest of the store):
+        // anyone can type someone else's email here, and the real owner using the link would
+        // not see what was submitted (audit SECURITY-04). A record made by an earlier sign-up
+        // that was never activated keeps its details pending on the new link (REGRESSION-06).
+        const signUpOnly =
+          !existing.name &&
+          !existing.phone &&
+          (await tx.order.count({ where: { storeId: shop.id, customerId: existing.id } })) === 0;
+        await this.sendLink(
+          tx,
+          shop,
+          host,
+          existing,
+          'ACTIVATE',
+          signUpOnly ? { name: input.name, phone: input.phone ?? null } : undefined,
+        );
         return { status: 'activation_sent' as const };
       }
       // New email: same rule. Orders are matched to accounts by email, so an account that never

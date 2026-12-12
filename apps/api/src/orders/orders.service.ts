@@ -111,18 +111,12 @@ function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInp
   if (query.payment === 'cod') where.paymentProvider = CASH_ON_DELIVERY;
   if (query.payment === 'prepaid') where.paymentProvider = { not: CASH_ON_DELIVERY };
   if (query.delivery) {
-    // Shipments made before delivery tracking existed got IN_TRANSIT by default (audit
-    // DATABASE-02); "In transit" shows only those tracked since, or updated by staff.
+    // Shipments made before delivery tracking existed got IN_TRANSIT by default but have no
+    // deliveryUpdatedAt (audit DATABASE-02): "In transit" shows only tracked ones.
     where.fulfillments = {
       some:
         query.delivery === 'IN_TRANSIT'
-          ? {
-              deliveryStatus: 'IN_TRANSIT',
-              OR: [
-                { createdAt: { gte: DELIVERY_TRACKING_SINCE } },
-                { deliveryUpdatedAt: { not: null } },
-              ],
-            }
+          ? { deliveryStatus: 'IN_TRANSIT', deliveryUpdatedAt: { not: null } }
           : { deliveryStatus: query.delivery },
     };
   }
@@ -146,9 +140,6 @@ function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInp
   }
   return where;
 }
-
-/** When delivery tracking shipped (migration 20261210140000); older shipments are untracked. */
-const DELIVERY_TRACKING_SINCE = new Date('2026-12-10T14:00:00Z');
 
 /** Caches the store row and storefront origin across the orders of one bulk run. */
 type OriginMemo = { value?: { shop: Store; origin: string } };
@@ -462,6 +453,14 @@ export class OrdersService {
           orderId,
         );
       }
+      await this.reclaimPurchasedGiftCards(
+        tx,
+        store.id,
+        order,
+        refunded,
+        creditItems ?? input.restock,
+        actor.id,
+      );
       const recorded = pending.refund ?? pending.giftRefund;
       if (recorded) {
         await this.lifecycle.issueCreditNote(tx, store.id, orderId, {
@@ -518,6 +517,69 @@ export class OrdersService {
     return this.get(store.id, orderId);
   }
 
+  /**
+   * A refund of an order that bought gift cards takes their value back from the cards, so the
+   * buyer does not keep both the money and the card (audit MONEY-05). Refunds count against the
+   * order's other value first, unless the refund names the gift card lines; what was already
+   * spent cannot come back and is noted on the order for the merchant.
+   */
+  private async reclaimPurchasedGiftCards(
+    tx: TenantTx,
+    storeId: string,
+    order: OrderWithDetail,
+    refunded: number,
+    items: { lineId: string; quantity: number }[],
+    actorUserId: string,
+  ): Promise<void> {
+    const giftLines = order.lines.filter((l) => l.isGiftCard);
+    if (giftLines.length === 0) return;
+    const giftValue = giftLines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+    const named = items.reduce((s, i) => {
+      const line = giftLines.find((l) => l.id === i.lineId);
+      return s + (line ? line.unitPrice * Math.min(i.quantity, line.quantity) : 0);
+    }, 0);
+    const cards = await tx.giftCard.findMany({
+      where: { storeId, sourceOrderId: order.id },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    });
+    if (cards.length === 0) return;
+    const ids = cards.map((c) => c.id);
+    const taken = await tx.giftCardTransaction.aggregate({
+      where: { storeId, giftCardId: { in: ids }, orderId: order.id, kind: 'ADJUSTED' },
+      _sum: { amount: true },
+    });
+    const alreadyTaken = -(taken._sum.amount ?? 0);
+    const target = Math.min(giftValue, Math.max(named, refunded - (order.total - giftValue)));
+    let due = target - alreadyTaken;
+    if (due <= 0) return;
+    let reclaimed = 0;
+    for (const id of ids) {
+      if (due <= 0) break;
+      await tx.$queryRaw`SELECT id FROM "GiftCard" WHERE id = ${id}::uuid AND "storeId" = ${storeId}::uuid FOR UPDATE`;
+      const card = await tx.giftCard.findFirstOrThrow({ where: { id, storeId } });
+      const amount = Math.min(card.balance, due);
+      if (amount <= 0) continue;
+      await this.giftCards.apply(tx, card, -amount, 'ADJUSTED', {
+        orderId: order.id,
+        actorUserId,
+        note: `Refund of order #${order.number}`,
+      });
+      due -= amount;
+      reclaimed += amount;
+    }
+    await this.lifecycle.event(
+      tx,
+      storeId,
+      order.id,
+      'gift_card_reclaimed',
+      due > 0
+        ? `Took ${reclaimed} ${order.currency} back from the gift cards this order bought; ${due} ${order.currency} was already spent.`
+        : `Took ${reclaimed} ${order.currency} back from the gift cards this order bought.`,
+      { actorUserId, data: { reclaimed, alreadySpent: due } },
+    );
+  }
+
   async fulfill(
     store: StoreContext,
     orderId: string,
@@ -553,6 +615,8 @@ export class OrdersService {
         trackingNumber: input.trackingNumber ?? null,
         trackingUrl: input.trackingUrl ?? null,
         actorUserId: actor.id,
+        // Marks the shipment as tracked from the start (see the "In transit" filter).
+        deliveryUpdatedAt: new Date(),
       },
     });
     await tx.order.update({ where: { id: orderId }, data: { fulfillmentStatus: 'FULFILLED' } });

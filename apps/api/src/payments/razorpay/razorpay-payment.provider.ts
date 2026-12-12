@@ -20,6 +20,19 @@ import {
 
 /** Payment Links must stay open longer than our unpaid-order timeout (Razorpay minimum: 15 min). */
 const LINK_TTL_SECONDS = 60 * 60;
+/** Razorpay refuses an expiry less than 15 minutes ahead. */
+const LINK_MIN_TTL_SECONDS = 16 * 60;
+
+/**
+ * The link ends with the order's payment window (audit MONEY-03), so a shopper cannot pay an
+ * order that was already cancelled and restocked; within Razorpay's minimum otherwise.
+ */
+export function linkExpiry(orderExpiresAt: Date | null | undefined, now = Date.now()): number {
+  const nowSeconds = Math.floor(now / 1000);
+  if (!orderExpiresAt) return nowSeconds + LINK_TTL_SECONDS;
+  const until = Math.floor(orderExpiresAt.getTime() / 1000);
+  return Math.min(nowSeconds + LINK_TTL_SECONDS, Math.max(until, nowSeconds + LINK_MIN_TTL_SECONDS));
+}
 
 interface PaymentLink {
   id: string;
@@ -60,7 +73,7 @@ export class RazorpayPaymentProvider implements PaymentProvider {
       reminder_enable: false,
       callback_url: input.successUrl,
       callback_method: 'get',
-      expire_by: Math.floor(Date.now() / 1000) + LINK_TTL_SECONDS,
+      expire_by: linkExpiry(input.expiresAt),
       notes: { orderId: input.orderId, storeId: input.storeId },
       ...(destination
         ? {

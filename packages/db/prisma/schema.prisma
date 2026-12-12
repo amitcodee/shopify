@@ -690,7 +690,6 @@ model Customer {
   @@unique([storeId, email])
   @@index([storeId, createdAt])
   @@index([createdAt])
-  @@index([tags], type: Gin)
 }
 
 /// A shopper's saved delivery address (address book in the storefront account).
@@ -931,7 +930,6 @@ model Order {
   @@index([storeId, paidAt])
   @@index([storeId, placedAt])
   @@index([placedAt])
-  @@index([tags], type: Gin)
   /// Checkout's unpaid-orders-per-email cap counts by exact email (audit DB-02).
   @@index([storeId, email])
   @@index([status, recoveryStatus, createdAt])

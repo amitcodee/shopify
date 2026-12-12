@@ -209,6 +209,9 @@ export class ReturnsService {
         {
           amount,
           reason: 'Return',
+          // The return's own id: a double click or retry repeats this refund instead of making
+          // a second one (audit MONEY-01).
+          idempotencyKey: ret.id,
           restock: input.restock
             ? ret.lines.map((l) => ({ lineId: l.orderLineId, quantity: l.quantity }))
             : [],
@@ -224,9 +227,19 @@ export class ReturnsService {
         );
       }
       refundId = last.id;
-    } else if (input.restock) {
-      await this.tenantDb.run(store.id, (tx) =>
-        this.lifecycle.restock(
+    }
+    return this.tenantDb.run(store.id, async (tx) => {
+      // Claim the transition: of two concurrent closes only one finds the return still OPEN.
+      const claimed = await tx.return.updateMany({
+        where: { id, storeId: store.id, status: 'OPEN' },
+        data: { status: 'CLOSED', closedAt: new Date(), refundId },
+      });
+      if (claimed.count === 0) {
+        throw new ConflictException('This return is already closed.');
+      }
+      // Without a refund the restock happens here, under the claim, so it runs once.
+      if (amount <= 0 && input.restock) {
+        await this.lifecycle.restock(
           tx,
           store.id,
           order.lines,
@@ -234,13 +247,10 @@ export class ReturnsService {
           'RETURN',
           actor.id,
           order.id,
-        ),
-      );
-    }
-    return this.tenantDb.run(store.id, async (tx) => {
-      const closed = await tx.return.update({
+        );
+      }
+      const closed = await tx.return.findUniqueOrThrow({
         where: { id },
-        data: { status: 'CLOSED', closedAt: new Date(), refundId },
         include: { lines: true },
       });
       await this.lifecycle.event(

@@ -66,6 +66,21 @@ describe('Customer account (profile, addresses, wishlist)', () => {
     expect(list.body.items[0].phone).toBe('+91 9123456789');
   });
 
+  it('keeps the name and mobile when sign-up is submitted again before activating', async () => {
+    const { sf } = await setup();
+    const input = {
+      name: 'Ravi',
+      email: `ravi-${randomUUID().slice(0, 6)}@example.com`,
+      password: 'ravi-password-123',
+      phone: '9812345678',
+    };
+    // First attempt: the email is not opened. The second link is the one used (REGRESSION-06).
+    await sf('post', '/customers/register').send(input).expect(201);
+    const customer = await registerCustomer(ctx, sf, input);
+    const me = await sf('get', '/customers/me', { customer }).expect(200);
+    expect(me.body).toMatchObject({ name: 'Ravi', phone: '+91 9812345678' });
+  });
+
   it('updates the profile and changes the password, signing out other devices', async () => {
     const { sf, customer, email } = await setup();
     await sf('put', '/customers/me', { customer })

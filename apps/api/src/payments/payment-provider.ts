@@ -15,6 +15,11 @@ export interface CreatePaymentInput {
   cancelUrl: string;
   idempotencyKey: string;
   /**
+   * When the order stops waiting for this payment (it is then cancelled and its stock released).
+   * Providers that can expire a session make it end then too, so nobody pays a cancelled order.
+   */
+  expiresAt?: Date | null;
+  /**
    * The store's connected account receives the sale minus the platform fee. Null when the payment
    * runs on the merchant's own keys and settles in their account directly.
    */

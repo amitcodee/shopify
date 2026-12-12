@@ -32,6 +32,7 @@ import {
   PRODUCT_PREVIEW_HEADER,
   THEME_DRAFT_HEADER,
   type StorefrontCollection,
+  type StorefrontCollectionsOverview,
   type StorefrontPage,
   type StorefrontSitemap,
   type StorefrontProduct,
@@ -187,6 +188,12 @@ export class StorefrontController {
   @Get('collections')
   collections(@CurrentShop() shop: ShopContext): Promise<StorefrontCollection[]> {
     return this.catalog.collections(shop);
+  }
+
+  /** The collections index page: counts and covers in one request (audit PERFORMANCE-01). */
+  @Get('collections-overview')
+  collectionsOverview(@CurrentShop() shop: ShopContext): Promise<StorefrontCollectionsOverview> {
+    return this.catalog.collectionsOverview(shop);
   }
 
   @Get('collections/:handle')

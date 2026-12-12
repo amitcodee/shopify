@@ -123,13 +123,22 @@ describe('Returns', () => {
     await outbox.processBatch();
     expect(mailbox.sent.find((m) => m.text.includes('is approved'))).toBeTruthy();
 
-    const closed = await ctx
-      .http()
-      .post(`${o.admin}/returns/${requested.body.id}/close`)
-      .set(o.m.auth)
-      .send({ restock: true })
-      .expect(200);
+    // A double click sends two closes at once: one refund, one restock (audit MONEY-01).
+    const closes = await Promise.all(
+      [0, 1].map(() =>
+        ctx
+          .http()
+          .post(`${o.admin}/returns/${requested.body.id}/close`)
+          .set(o.m.auth)
+          .send({ restock: true }),
+      ),
+    );
+    expect(closes.map((r) => r.status).sort()).toEqual([200, 409]);
+    const closed = closes.find((r) => r.status === 200)!;
     expect(closed.body).toMatchObject({ status: 'CLOSED', refundId: expect.any(String) });
+    expect(
+      await ctx.platform.refund.count({ where: { orderId: o.orderId, status: { not: 'FAILED' } } }),
+    ).toBe(1);
 
     const order = await ctx.http().get(`${o.admin}/orders/${o.orderId}`).set(o.m.auth).expect(200);
     expect(order.body.financialStatus).toBe('PARTIALLY_REFUNDED');

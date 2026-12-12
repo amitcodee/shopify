@@ -200,6 +200,21 @@ describe('Storefront', () => {
       expect(summer.body.total).toBe(2);
       await sf.get('/collections/hidden').expect(404);
       await sf.get('/products').query({ collection: 'hidden' }).expect(404);
+
+      // The collections index: counts and newest products in one call, matching the listings.
+      const all = await sf.get('/products').expect(200);
+      const overview = await sf.get('/collections-overview').expect(200);
+      expect(overview.body.all).toMatchObject({
+        productCount: all.body.total,
+        newest: { handle: all.body.items[0].handle },
+      });
+      expect(overview.body.collections).toEqual([
+        expect.objectContaining({
+          handle: 'summer',
+          productCount: 2,
+          newest: expect.objectContaining({ handle: summer.body.items[0].handle }),
+        }),
+      ]);
     });
   });
 

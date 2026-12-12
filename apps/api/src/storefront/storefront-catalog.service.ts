@@ -11,6 +11,7 @@ import type {
   ProductCardPage,
   Shop,
   StorefrontCollection,
+  StorefrontCollectionsOverview,
   StorefrontProduct,
   StorefrontProductQuery,
   StorefrontSitemap,
@@ -463,6 +464,64 @@ export class StorefrontCatalogService {
         }),
       )
       .then((rows) => rows.map((c) => this.collectionDto(c)));
+  }
+
+  /**
+   * Every published collection with its live product count and newest product, in one
+   * transaction and three queries, instead of a product listing per collection.
+   */
+  async collectionsOverview(shop: ShopContext): Promise<StorefrontCollectionsOverview> {
+    return this.tenantDb.run(shop.id, async (tx) => {
+      const collections = await tx.collection.findMany({
+        where: { storeId: shop.id, published: true },
+        orderBy: [{ title: 'asc' }, { id: 'asc' }],
+        select: { ...COLLECTION_SELECT, id: true, ruleTag: true },
+        take: STOREFRONT_COLLECTIONS_LIMIT,
+      });
+      const live = Prisma.sql`p."storeId" = ${shop.id}::uuid AND ${LIVE_PRODUCT_SQL}
+        AND EXISTS (SELECT 1 FROM "ProductVariant" e WHERE e."productId" = p.id)`;
+      const newestFirst = Prisma.sql`p."publishedAt" DESC NULLS LAST, p."createdAt" DESC, p.id`;
+      const [all] = await tx.$queryRaw<{ count: number; newest: string | null }[]>`
+        SELECT COUNT(*)::int AS count, (array_agg(p.id ORDER BY ${newestFirst}))[1]::text AS newest
+        FROM "Product" p WHERE ${live}`;
+      const ids = collections.map((c) => c.id);
+      const stats = ids.length
+        ? await tx.$queryRaw<{ id: string; count: number; newest: string | null }[]>`
+            SELECT c.id::text AS id, x.count, x.newest
+            FROM "Collection" c
+            CROSS JOIN LATERAL (
+              SELECT COUNT(*)::int AS count,
+                (array_agg(p.id ORDER BY ${newestFirst}))[1]::text AS newest
+              FROM "Product" p
+              WHERE ${live} AND (
+                CASE WHEN c."ruleTag" IS NOT NULL THEN p.tags @> ARRAY[c."ruleTag"]::text[]
+                ELSE p.id IN (SELECT cp."productId" FROM "CollectionProduct" cp WHERE cp."collectionId" = c.id) END
+              )
+            ) x
+            WHERE c."storeId" = ${shop.id}::uuid AND c.id = ANY(${ids}::uuid[])`
+        : [];
+      const productIds = [all?.newest, ...stats.map((s) => s.newest)].filter(
+        (id): id is string => Boolean(id),
+      );
+      const cards = new Map(
+        (await this.cardRows(tx, [...new Set(productIds)])).map((r) => [r.id, this.toCard(shop, r)]),
+      );
+      const byId = new Map(stats.map((s) => [s.id, s]));
+      return {
+        all: {
+          productCount: all?.count ?? 0,
+          newest: (all?.newest && cards.get(all.newest)) || null,
+        },
+        collections: collections.map((c) => {
+          const s = byId.get(c.id);
+          return {
+            ...this.collectionDto(c),
+            productCount: s?.count ?? 0,
+            newest: (s?.newest && cards.get(s.newest)) || null,
+          };
+        }),
+      };
+    });
   }
 
   private collectionDto(c: Prisma.CollectionGetPayload<{ select: typeof COLLECTION_SELECT }>) {

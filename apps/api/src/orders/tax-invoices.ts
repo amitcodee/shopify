@@ -357,6 +357,15 @@ function ineligibility(order: Pick<Order, 'status'>, registration: GstRegistrati
  */
 @Injectable()
 export class TaxInvoiceIssuer {
+  /** What live (not cancelled) credit notes already took back from the order's invoice. */
+  private async creditedTotal(tx: TenantTx, storeId: string, orderId: string): Promise<number> {
+    const notes = await tx.creditNote.findMany({
+      where: { storeId, orderId, cancelledAt: null },
+      select: { data: true },
+    });
+    return notes.reduce((s, n) => s + ((n.data as { total?: number }).total ?? 0), 0);
+  }
+
   /**
    * A cancelled order's supply did not happen (for example a COD parcel returned to origin), so
    * whatever part of its invoice no credit note covers yet is credited back. Without this the
@@ -373,11 +382,7 @@ export class TaxInvoiceIssuer {
       select: { data: true },
     });
     if (!invoice) return null;
-    const notes = await tx.creditNote.findMany({
-      where: { storeId, orderId, cancelledAt: null },
-      select: { data: true },
-    });
-    const credited = notes.reduce((s, n) => s + ((n.data as { total?: number }).total ?? 0), 0);
+    const credited = await this.creditedTotal(tx, storeId, orderId);
     const outstanding = taxInvoiceDataSchema.parse(invoice.data).total - credited;
     if (outstanding <= 0) return null;
     return this.issueCreditNote(tx, storeId, orderId, { id: null, amount: outstanding, reason });
@@ -462,6 +467,14 @@ export class TaxInvoiceIssuer {
       });
       if (existing) return existing;
     }
+    // Never credit more than the invoice: a cancel (which credits what is left) followed by a
+    // refund, or several partial refunds, must not take GST back twice (audit REGRESSION-03).
+    const credited = await this.creditedTotal(tx, storeId, orderId);
+    const amount = Math.min(
+      refund.amount,
+      taxInvoiceDataSchema.parse(invoice.data).total - credited,
+    );
+    if (amount <= 0) return null;
     const store = await tx.store.findUniqueOrThrow({
       where: { id: storeId },
       select: { timezone: true },
@@ -501,7 +514,7 @@ export class TaxInvoiceIssuer {
         issuedAt: invoice.issuedAt,
         data: taxInvoiceDataSchema.parse(invoice.data),
       },
-      refund.amount,
+      amount,
       refund.reason,
       itemValues,
     );

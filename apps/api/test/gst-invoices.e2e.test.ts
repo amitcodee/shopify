@@ -275,6 +275,29 @@ describe('GST tax invoices', () => {
       .expect(200);
     const kept = await ctx.http().get(`${admin}/orders/${localId}/invoice`).set(auth).expect(200);
     expect(kept.body.invoice.data.seller.legalName).toBe(registration.legalName);
+
+    // Cancelled without a refund, then refunded: the invoice is credited once, not twice
+    // (audit REGRESSION-03).
+    await ctx
+      .http()
+      .post(`${admin}/orders/${localId}/cancel`)
+      .set(auth)
+      .send({ reason: 'CUSTOMER', refund: false })
+      .expect(201);
+    const open = await ctx.http().get(`${admin}/orders/${localId}`).set(auth).expect(200);
+    await ctx
+      .http()
+      .post(`${admin}/orders/${localId}/refunds`)
+      .set(auth)
+      .send({ amount: open.body.refundableAmount })
+      .expect(201);
+    const final = await ctx.http().get(`${admin}/orders/${localId}/invoice`).set(auth).expect(200);
+    const credited = (final.body.invoice.creditNotes as { data: { total: number } }[]).reduce(
+      (sum, n) => sum + n.data.total,
+      0,
+    );
+    expect(final.body.invoice.creditNotes).toHaveLength(3);
+    expect(credited).toBe(final.body.invoice.data.total);
   });
 
   it('takes GST out of tax-inclusive (MRP) prices and invoices a business buyer', async () => {

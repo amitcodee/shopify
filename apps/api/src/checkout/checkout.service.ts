@@ -596,8 +596,9 @@ export class CheckoutService {
         select: { id: true },
       });
       if (!target) throw new NotFoundException('Order not found.');
-      // Parallel cancels queue on the order row; the later ones then see CANCELLED (409).
-      await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${target.id}::uuid AND "storeId" = ${shop.id}::uuid FOR UPDATE`;
+      // Parallel cancels queue on the order (payments, then the order row, as markPaid does);
+      // the later ones then see CANCELLED (409).
+      await this.lifecycle.lockOrderForChange(tx, shop.id, target.id);
       const order = await tx.order.findUniqueOrThrow({
         where: { id: target.id },
         include: publicOrderInclude,
@@ -822,6 +823,7 @@ export class CheckoutService {
       giftCardAmount: number;
       currency: string;
       email: string;
+      expiresAt?: Date | null;
     },
     cancelPath = '/checkout?cancelled=1',
   ): Promise<CheckoutResult> {
@@ -858,6 +860,7 @@ export class CheckoutService {
         successUrl: `${this.statusUrl(host, order.id)}?from=checkout`,
         cancelUrl: `${origin}${cancelPath}`,
         idempotencyKey: `checkout-${order.id}`,
+        expiresAt: order.expiresAt ?? null,
         destination: own ? null : { accountId: destination.accountId, applicationFee: fee },
       });
     } catch (error) {

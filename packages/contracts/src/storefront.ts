@@ -201,6 +201,18 @@ export const storefrontCollectionSchema = z.object({
 });
 export type StorefrontCollection = z.infer<typeof storefrontCollectionSchema>;
 
+/** The collections index in one call: each collection's live product count and newest product. */
+export const storefrontCollectionsOverviewSchema = z.object({
+  all: z.object({ productCount: z.number().int(), newest: productCardSchema.nullable() }),
+  collections: z.array(
+    storefrontCollectionSchema.extend({
+      productCount: z.number().int(),
+      newest: productCardSchema.nullable(),
+    }),
+  ),
+});
+export type StorefrontCollectionsOverview = z.infer<typeof storefrontCollectionsOverviewSchema>;
+
 export const addToCartInputSchema = z.strictObject({
   variantId: z.uuid(),
   quantity: z.number().int().min(1).max(99).default(1),

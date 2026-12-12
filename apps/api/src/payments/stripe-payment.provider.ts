@@ -53,6 +53,15 @@ export class StripePaymentProvider implements PaymentProvider {
         ],
         success_url: input.successUrl,
         cancel_url: input.cancelUrl,
+        // Ends with the order's payment window (Stripe's minimum is 30 minutes).
+        ...(input.expiresAt
+          ? {
+              expires_at: Math.max(
+                Math.floor(input.expiresAt.getTime() / 1000),
+                Math.floor(Date.now() / 1000) + 31 * 60,
+              ),
+            }
+          : {}),
         metadata,
         payment_intent_data: {
           metadata,

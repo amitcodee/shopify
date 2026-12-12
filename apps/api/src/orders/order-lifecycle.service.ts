@@ -364,6 +364,16 @@ export class OrderLifecycle {
     });
   }
 
+  /**
+   * Locks an order for a status change: its payments first, then the order row, the same order
+   * markPaid takes them in (Payment, then Order), so a cancel and a late capture queue instead
+   * of deadlocking (audit REGRESSION-02).
+   */
+  async lockOrderForChange(tx: TenantTx, storeId: string, orderId: string): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM "Payment" WHERE "orderId" = ${orderId}::uuid AND "storeId" = ${storeId}::uuid ORDER BY id FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId}::uuid AND "storeId" = ${storeId}::uuid FOR UPDATE`;
+  }
+
   /** Cancels an order inside the caller's transaction (idempotent). */
   async cancelInTx(
     tx: TenantTx,
@@ -371,13 +381,20 @@ export class OrderLifecycle {
     orderId: string,
     options: { reason: string; restock: boolean; actorUserId: string | null },
   ): Promise<OrderWithLines> {
-    // Under the row lock a concurrent cancel (or payment) has finished before we read the status.
-    await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId}::uuid AND "storeId" = ${storeId}::uuid FOR UPDATE`;
+    // Under the locks a concurrent cancel (or payment) has finished before we read the status.
+    await this.lockOrderForChange(tx, storeId, orderId);
     const order = await tx.order.findFirstOrThrow({
       where: { id: orderId, storeId },
       include: { lines: true },
     });
     if (order.status === 'CANCELLED') return order;
+    // Lock order below matches checkout (discount code, then stock, then gift card) so the two
+    // cannot deadlock (audit REGRESSION-04).
+    // An open order redeemed its discount code (paid or COD confirmed); give the use back. An
+    // unpaid one only held it, and the hold ends with the PENDING_PAYMENT status.
+    if (order.status === 'OPEN' && order.discountCode) {
+      await this.discounts.release(tx, storeId, order.discountCode);
+    }
     if (options.restock) {
       await this.restock(
         tx,
@@ -393,11 +410,6 @@ export class OrderLifecycle {
       where: { orderId, storeId, status: 'PENDING' },
       data: { status: 'CANCELLED' },
     });
-    // An open order redeemed its discount code (paid or COD confirmed); give the use back. An
-    // unpaid one only held it, and the hold ends with the PENDING_PAYMENT status.
-    if (order.status === 'OPEN' && order.discountCode) {
-      await this.discounts.release(tx, storeId, order.discountCode);
-    }
     // An unpaid order hands its gift card reservation back.
     if (order.financialStatus === 'PENDING' && order.giftCardId && order.giftCardAmount > 0) {
       await this.giftCards.credit(tx, storeId, order.giftCardId, order.giftCardAmount, 'RESTORED', {

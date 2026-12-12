@@ -2325,14 +2325,14 @@ export function heroLayoutTemplateRef(
   settings: Pick<ThemeSettings, 'template' | 'heroLayout'>,
 ): string | null {
   if (!settings.heroLayout) return null;
-  const industry = templateIndustry(settings.template) || THEME_INDUSTRIES[0]!.id;
+  const industry = templateIndustry(settings.template) || THEME_INDUSTRIES[0].id;
   return `${industry}-${settings.heroLayout}`;
 }
 
 /** Whether a hero layout costs money for a store on `template` (before ownership is checked). */
 export function isPaidHeroLayout(template: string, styleId: string): boolean {
   if (!styleId) return false;
-  const industry = templateIndustry(template) || THEME_INDUSTRIES[0]!.id;
+  const industry = templateIndustry(template) || THEME_INDUSTRIES[0].id;
   return premiumStyleOf(`${industry}-${styleId}`) !== null;
 }
 

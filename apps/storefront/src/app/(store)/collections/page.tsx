@@ -1,4 +1,8 @@
-import type { ProductCardPage, StorefrontCollection } from '@repo/contracts';
+import type {
+  ProductCard,
+  StorefrontCollection,
+  StorefrontCollectionsOverview,
+} from '@repo/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/product/breadcrumbs';
@@ -20,38 +24,39 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Each collection with its product count and the image of its newest product. */
-async function withCovers(collections: StorefrontCollection[]) {
-  return Promise.all(
-    collections.map(async (collection) => {
-      const first = await sf<ProductCardPage>('/products', {
-        query: {
-          collection: collection.handle === 'all' ? undefined : collection.handle,
-          pageSize: 1,
-        },
-      });
-      const product = first.items[0];
-      // The collection's own cover wins; otherwise its newest product's photo.
-      const cover = collection.image;
-      return {
-        ...collection,
-        total: first.total,
-        image: cover?.url ?? product?.imageUrl ?? null,
-        imageSrcSet: cover
-          ? srcSetFor(cover.url, cover.renditions, cover.width)
-          : product?.imageUrl
-            ? srcSetFor(product.imageUrl, product.imageRenditions)
-            : undefined,
-      };
-    }),
-  );
+type Entry = StorefrontCollection & { productCount: number; newest: ProductCard | null };
+
+/** Each collection with its product count and, without its own cover, its newest product's photo. */
+function withCover(collection: Entry) {
+  const product = collection.newest;
+  const cover = collection.image;
+  return {
+    ...collection,
+    total: collection.productCount,
+    image: cover?.url ?? product?.imageUrl ?? null,
+    imageSrcSet: cover
+      ? srcSetFor(cover.url, cover.renditions, cover.width)
+      : product?.imageUrl
+        ? srcSetFor(product.imageUrl, product.imageRenditions)
+        : undefined,
+  };
 }
 
 export default async function CollectionsPage() {
-  const collections = await withCovers([
-    { title: 'All products', handle: 'all', description: 'Everything we sell.' },
-    ...(await sf<StorefrontCollection[]>('/collections')),
-  ]);
+  // One request for every count and cover (audit PERFORMANCE-01).
+  const overview = await sf<StorefrontCollectionsOverview>('/collections-overview');
+  const collections = [
+    {
+      title: 'All products',
+      handle: 'all',
+      description: 'Everything we sell.',
+      seoTitle: null,
+      seoDescription: null,
+      image: null,
+      ...overview.all,
+    },
+    ...overview.collections,
+  ].map(withCover);
   return (
     <>
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Collections' }]} />
