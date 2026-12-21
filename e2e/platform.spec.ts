@@ -5,7 +5,7 @@ import { ADMIN_URL, createStore, signUp, storefrontUrl } from './helpers';
 test('merchant upgrades their plan; platform admin suspends and reactivates the store', async ({
   browser,
 }) => {
-  // Merchant subscribes during the trial (sandbox billing: the ₹99 intro month is charged).
+  // Merchant subscribes during the trial (sandbox billing: the ₹99 intro month plus 18% GST is charged).
   const merchant = await browser.newPage();
   await signUp(merchant, 'Plan Merchant');
   const { subdomain, storeId } = await createStore(merchant, 'Plan Store');
@@ -13,7 +13,7 @@ test('merchant upgrades their plan; platform admin suspends and reactivates the 
   await expect(merchant.getByRole('heading', { name: 'Standard plan' })).toBeVisible();
   await expect(merchant.getByText(/days? left in your free trial/).first()).toBeVisible();
   await merchant.getByRole('button', { name: 'Subscribe now' }).click();
-  await expect(merchant.getByRole('cell', { name: '₹99.00' })).toBeVisible();
+  await expect(merchant.getByRole('cell', { name: '₹116.82' })).toBeVisible();
 
   // A super-admin manages the platform.
   const adminPage = await browser.newPage();

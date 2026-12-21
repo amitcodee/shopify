@@ -45,7 +45,7 @@ test('a template picked at sign-up starts the store; merchant applies another an
     /\?theme_preview=electronics-launch$/,
   );
   await expect(
-    merchant.getByRole('button', { name: /^Buy ₹[\d,]+ the Launch premium/ }),
+    merchant.getByRole('button', { name: /^Buy ₹[\d,]+ \+ GST the Launch premium/ }),
   ).toBeVisible();
   await expect(merchant.getByRole('button', { name: 'Apply Ignite' })).toHaveCount(0);
 
