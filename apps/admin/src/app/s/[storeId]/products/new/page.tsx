@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/ui';
 import type { AiStatus } from '@repo/contracts';
 import { api } from '@/lib/api';
 import { getStore } from '@/lib/session';
+import { storeGst } from '@/lib/store-gst';
 import {
   addExternalVideoAction,
   importImageAction,
@@ -21,13 +22,14 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   const { storeId } = await params;
   const store = await getStore(storeId);
   if (!store.permissions.includes('products:write')) notFound();
-  const [facets, suppliers, collections, aiStatus] = await Promise.all([
+  const [facets, suppliers, collections, aiStatus, gst] = await Promise.all([
     api<{ vendors: string[]; productTypes: string[]; tags: string[] }>(
       `/admin/stores/${storeId}/products/facets`,
     ).catch(() => ({ vendors: [], productTypes: [], tags: [] })),
     api<Supplier[]>(`/admin/stores/${storeId}/suppliers`).catch(() => [] as Supplier[]),
     api<Collection[]>(`/admin/stores/${storeId}/collections`).catch(() => [] as Collection[]),
     api<AiStatus>(`/admin/stores/${storeId}/ai`).catch(() => null),
+    storeGst(storeId),
   ]);
   return (
     <>
@@ -40,6 +42,7 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
       <ProductEditor
         product={null}
         currency={store.currency}
+        gst={gst}
         canWrite
         suggestions={facets}
         action={saveProductAction.bind(null, storeId, null)}

@@ -141,6 +141,29 @@ function combinations(options: { values: string[] }[]): string[][] {
   );
 }
 
+/** What a price means for GST: "₹118 includes ₹18 GST (18%)…" or what checkout adds. */
+function describeGst(
+  price: number | null,
+  rateBps: number,
+  included: boolean,
+  currency: string,
+): string {
+  if (!(rateBps > 0)) return 'No GST on this product.';
+  const rate = `${rateBps / 100}%`;
+  if (!price) {
+    return included
+      ? `Enter prices with ${rate} GST included.`
+      : `Enter prices before GST: ${rate} is added at checkout.`;
+  }
+  const show = (minor: number) => formatMoney(minor, currency);
+  if (included) {
+    const tax = Math.round((price * rateBps) / (10_000 + rateBps));
+    return `GST included: ${show(price)} = ${show(price - tax)} + ${show(tax)} GST (${rate}). Shoppers in India pay ${show(price)}.`;
+  }
+  const tax = Math.round((price * rateBps) / 10_000);
+  return `GST added at checkout: ${show(price)} + ${show(tax)} GST (${rate}). Shoppers in India pay ${show(price + tax)}.`;
+}
+
 /** GST slabs offered in the tax-rate picker ('' = the destination's rate). */
 const GST_SLABS = ['', '0', '5', '12', '18', '28'];
 
@@ -178,6 +201,7 @@ export function ProductEditor({
   collections = [],
   productsPath,
   uploaders,
+  gst,
   ai,
 }: {
   product: Product | null;
@@ -201,6 +225,8 @@ export function ProductEditor({
   productsPath?: string;
   /** New products only: media chosen before saving is uploaded with these right after. */
   uploaders?: MediaUploaders;
+  /** How India GST applies to prices; absent when the store has no India tax rate. */
+  gst?: { included: boolean; rateBps: number } | null;
   /** AI writing tools (AI insights app on the store's own model); absent when off. */
   ai?: {
     storeId: string;
@@ -398,6 +424,16 @@ export function ProductEditor({
     });
   }
   const rowFor = (combo: string[]) => variants[combo.join(SEP)] ?? emptyVariant();
+  const firstRow = combos[0] ? rowFor(combos[0]) : null;
+  const gstNote =
+    gst && !isGiftCard && firstRow?.taxable
+      ? describeGst(
+          parseMoney(firstRow.price, currency),
+          taxPercent.trim() === '' ? gst.rateBps : Math.round(Number(taxPercent) * 100),
+          gst.included,
+          currency,
+        )
+      : null;
   const updateRow = (combo: string[], patch: Partial<VariantRow>) =>
     setVariants((prev) => ({ ...prev, [combo.join(SEP)]: { ...rowFor(combo), ...patch } }));
 
@@ -816,6 +852,7 @@ export function ProductEditor({
                     : product
                       ? ' Stock for existing variants is changed on the Inventory page.'
                       : ''}
+                  {gstNote ? <span className="mt-1 block text-slate-700">{gstNote}</span> : null}
                 </>
               }
               flush

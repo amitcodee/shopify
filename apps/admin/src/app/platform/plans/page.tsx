@@ -1,62 +1,28 @@
 import {
   formatMoney,
-  minorToDecimalString,
   PLAN_FEATURES,
   type Plan,
   PLATFORM_GST_PERCENT,
   type PlatformSettings,
 } from '@repo/contracts';
-import { ActionForm, CheckboxField, Field, SelectField, SubmitButton } from '@/components/form';
+import { ActionForm, CheckboxField, Field, SubmitButton } from '@/components/form';
 import { Alert, Badge, Card, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getCurrentUser } from '@/lib/session';
 import { savePlanAction } from '../actions';
+import { PlanPrices } from './plan-prices';
 
 function PlanFields({ plan }: { plan: Plan | null }) {
   return (
     <>
       <Field name="code" label="Code" required defaultValue={plan?.code} />
       <Field name="name" label="Name" required defaultValue={plan?.name} />
-      <SelectField
-        name="currency"
-        label="Currency"
-        defaultValue={plan?.currency ?? 'INR'}
-        options={[
-          { value: 'INR', label: 'INR (Razorpay billing)' },
-          { value: 'USD', label: 'USD' },
-        ]}
-      />
-      <Field
-        name="price"
-        label="Price / month"
-        required
-        inputMode="decimal"
-        defaultValue={plan ? minorToDecimalString(plan.priceMonthly, plan.currency) : '799'}
-        hint={`Before GST. ${PLATFORM_GST_PERCENT}% GST is added at checkout on INR plans`}
-      />
-      <Field
-        name="priceYearly"
-        label="Price / year"
-        inputMode="decimal"
-        defaultValue={
-          plan?.priceYearly != null ? minorToDecimalString(plan.priceYearly, plan.currency) : ''
-        }
-        hint="Before GST, paid once a year. Empty = monthly only"
-      />
+      <PlanPrices plan={plan} />
       <Field
         name="trialDays"
         label="Free trial (days)"
         inputMode="numeric"
         defaultValue={plan?.trialDays ?? 7}
-      />
-      <Field
-        name="introPrice"
-        label="Intro price / month"
-        inputMode="decimal"
-        defaultValue={
-          plan?.introPrice != null ? minorToDecimalString(plan.introPrice, plan.currency) : ''
-        }
-        hint="Before GST. Empty = no intro offer"
       />
       <Field
         name="introCycles"
@@ -138,7 +104,10 @@ export default async function PlansPage() {
   const canEdit = user.platformRole === 'SUPER_ADMIN';
   return (
     <>
-      <PageHeader title="Plans" description="Subscription plans offered to merchants." />
+      <PageHeader
+        title="Plans"
+        description={`Subscription plans offered to merchants. Enter prices before GST: ${PLATFORM_GST_PERCENT}% is added at checkout on INR plans.`}
+      />
       <div className="space-y-6">
         {settings && !settings.gstin ? (
           <Alert tone="error">

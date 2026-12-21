@@ -27,6 +27,8 @@ export default async function TaxesPage({ params }: { params: Promise<{ storeId:
     api<TaxSettings>(`/admin/stores/${storeId}/tax-settings`),
   ]);
   const inclusive = taxSettings.pricesIncludeTax;
+  const indiaRate = rates.find((r) => r.country === 'IN' && r.region === '');
+  const showGstRate = store.currency === 'INR' || indiaRate !== undefined;
   const canEdit = store.permissions.includes('settings:write');
   const reg = gst.registration;
 
@@ -73,6 +75,22 @@ export default async function TaxesPage({ params }: { params: Promise<{ storeId:
               defaultChecked={inclusive}
               hint="Applies to new checkouts and draft orders. Orders already placed keep the way they were priced. Where a destination has no tax rate, prices stay as they are."
             />
+            {showGstRate ? (
+              <div className="max-w-xs">
+                <Field
+                  name="gstPercent"
+                  label="GST rate for India (%)"
+                  inputMode="decimal"
+                  defaultValue={indiaRate ? indiaRate.rateBps / 100 : null}
+                  placeholder="18"
+                  hint={
+                    indiaRate
+                      ? 'Used for every product without its own GST slab.'
+                      : 'No GST is worked out until you enter a rate. Leave it empty if you are not registered for GST.'
+                  }
+                />
+              </div>
+            ) : null}
             <SubmitButton>Save</SubmitButton>
           </ActionForm>
         ) : null}
@@ -174,8 +192,9 @@ export default async function TaxesPage({ params }: { params: Promise<{ storeId:
           </form>
         ) : null}
         <p className="mt-5 text-xs leading-5 text-slate-500">
-          Add a tax rate for India (IN) below, usually 18%. Products taxed at another slab (5%, 12%,
-          28%) take their own rate from the product page, along with their HSN code.
+          Set the GST rate for India under Prices and tax above, usually 18%. Products taxed at
+          another slab (5%, 12%, 28%) take their own rate from the product page, along with their
+          HSN code.
         </p>
       </Card>
       <Card

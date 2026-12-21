@@ -11,6 +11,7 @@ On 2026-12-21 the user asked for 18% GST on top at every MakeeShop checkout (₹
 - Razorpay plans are immutable, so GST amounts live under `providerPlans["<keyId>:gst18"]`.
 - A Razorpay Dashboard offer applies to the GST-inclusive amount: its discount must include GST.
 - The platform GSTIN (Platform → Settings) was empty on 2026-12-21. Invoices show the tax split only when it is saved; only a registered business may collect GST.
+- Platform → Plans takes prices before GST and shows the total while typing (`plan-prices.tsx`). Store Settings → Taxes saves "prices include tax" and the India GST rate together; the product editor shows the split. New stores still start with tax not included.
 
 **Why:** prices used to include GST, so the operator paid the tax out of ₹99.
 **How to apply:** new copy says "plus 18% GST", never "including taxes". See [[admin-driven-marketing-copy]].

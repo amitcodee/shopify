@@ -5,6 +5,7 @@ import { Badge, Card, formatDateTime, PageHeader } from '@/components/ui';
 import type { AiStatus } from '@repo/contracts';
 import { api, ApiError } from '@/lib/api';
 import { getStore } from '@/lib/session';
+import { storeGst } from '@/lib/store-gst';
 import { storefrontUrlFor } from '@/lib/storefront';
 import { isLiveNow } from '../status';
 import { ProductViewButtons } from '../view-buttons';
@@ -47,13 +48,14 @@ export default async function ProductPage({
     throw error;
   }
   const canWrite = store.permissions.includes('products:write');
-  const [facets, suppliers, collections, aiStatus] = await Promise.all([
+  const [facets, suppliers, collections, aiStatus, gst] = await Promise.all([
     api<{ vendors: string[]; productTypes: string[]; tags: string[] }>(
       `/admin/stores/${storeId}/products/facets`,
     ).catch(() => ({ vendors: [], productTypes: [], tags: [] })),
     api<Supplier[]>(`/admin/stores/${storeId}/suppliers`).catch(() => [] as Supplier[]),
     api<Collection[]>(`/admin/stores/${storeId}/collections`).catch(() => [] as Collection[]),
     api<AiStatus>(`/admin/stores/${storeId}/ai`).catch(() => null),
+    storeGst(storeId),
   ]);
   const liveUrl = `${storefrontUrlFor(store.subdomain)}/products/${product.handle}`;
 
@@ -93,6 +95,7 @@ export default async function ProductPage({
         key={product.updatedAt}
         product={product}
         currency={store.currency}
+        gst={gst}
         canWrite={canWrite}
         action={saveProductAction.bind(null, storeId, productId)}
         suppliers={suppliers}

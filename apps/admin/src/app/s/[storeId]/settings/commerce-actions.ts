@@ -4,6 +4,7 @@ import {
   applyThemeTemplate,
   findThemeTemplate,
   parseMoney,
+  type TaxRate,
   type Theme,
   type ShippingZone,
   type ThemeDraft,
@@ -419,7 +420,30 @@ export async function saveTaxSettingsAction(
   formData: FormData,
 ): Promise<FormState> {
   const pricesIncludeTax = formData.get('pricesIncludeTax') === 'on';
+  // Empty = leave the India rate as it is (it is removed in the tax rates list).
+  const gstRaw = optionalString(formData, 'gstPercent');
+  const gstPercent = gstRaw === undefined ? null : Number(gstRaw);
+  if (gstPercent !== null && !(gstPercent >= 0 && gstPercent <= 100)) {
+    return { error: 'Enter a GST rate between 0 and 100.' };
+  }
   try {
+    if (gstPercent !== null) {
+      const rates = await api<TaxRate[]>(`/admin/stores/${storeId}/tax-rates`);
+      const india = rates.find((r) => r.country === 'IN' && r.region === '');
+      const rateBps = Math.round(gstPercent * 100);
+      if (india?.rateBps !== rateBps) {
+        await api(`/admin/stores/${storeId}/tax-rates`, {
+          method: 'PUT',
+          body: {
+            country: 'IN',
+            region: '',
+            name: india?.name ?? 'GST',
+            rateBps,
+            appliesToShipping: india?.appliesToShipping ?? false,
+          },
+        });
+      }
+    }
     await api(`/admin/stores/${storeId}/tax-settings`, {
       method: 'PUT',
       body: { pricesIncludeTax },
