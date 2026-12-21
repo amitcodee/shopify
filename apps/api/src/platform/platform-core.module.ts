@@ -9,6 +9,7 @@ import {
 import { OutboxService } from '../outbox/outbox.service.js';
 import { BillingEmails } from './billing-emails.js';
 import { BillingService } from './billing.service.js';
+import { MarketingService } from './marketing.service.js';
 import { PlatformInvoices } from './platform-invoices.js';
 import { PlatformSettingsService } from './platform-settings.service.js';
 import { PlanLimits, PlansService } from './plans.service.js';
@@ -25,6 +26,7 @@ import { TemplatePurchasesService } from './template-purchases.js';
     BillingEmails,
     OutboxService,
     PlatformInvoices,
+    MarketingService,
     PlatformSettingsService,
     TemplatePurchasesService,
     {
@@ -52,6 +54,7 @@ import { TemplatePurchasesService } from './template-purchases.js';
     },
   ],
   exports: [
+    MarketingService,
     PlatformInvoices,
     PlansService,
     PlanLimits,

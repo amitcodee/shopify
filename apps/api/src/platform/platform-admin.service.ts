@@ -1063,7 +1063,7 @@ export class PlatformAdminService {
     };
   }
 
-  private async paymentSummary(): Promise<PlatformPaymentPage['summary']> {
+  async paymentSummary(): Promise<PlatformPaymentPage['summary']> {
     const since = addDays(new Date(), -30);
     const [inv, inv30, tpl, tpl30, sales, sales30, refunds, subs, templates, salesCount] =
       await Promise.all([

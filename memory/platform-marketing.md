@@ -1,0 +1,18 @@
+---
+name: platform-marketing
+description: MakeeShop's own email marketing, sales leads and the invoices page in the platform console (2026-12-21)
+metadata:
+  type: project
+---
+
+Platform console (built 2026-12-21, not deployed when written):
+
+- **Email marketing** (`/platform/marketing`, `marketing.service.ts`): a ready-made email per group (left plan checkout, not on a paid plan, paying, no store, all users, sales leads), test send, stop, and an automatic checkout reminder that is off until an admin switches it on.
+- Sent by its own job (20 a minute, `MARKETING_DAILY_LIMIT`, default 300 a day), never through the outbox, so campaigns cannot delay order emails or sign-in codes. Every email has an unsubscribe link and one-click header.
+- **Sales leads** (`/platform/leads`): uploaded CSV contacts, kept apart from users; a lead shows as Joined once a user has the same email.
+- **Invoices** (`/platform/invoices`): toggle between MakeeShop revenue and merchant revenue.
+- Shoppers of merchants' stores are viewable but never a marketing audience.
+
+**Why:** the user wants platform data and store data clearly separate, with a toggle. Shoppers gave their address to the store, not to MakeeShop.
+
+**How to apply:** new audiences go in `marketingAudienceSchema` + `MarketingService.people` + `marketing-drafts.ts`; keep plan prices out of the drafts ([[admin-driven-marketing-copy]]). Related: [[platform-gst-billing]].

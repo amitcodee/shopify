@@ -2097,3 +2097,76 @@ model StoreTheme {
 
   @@index([storeId, updatedAt])
 }
+
+// ───────────────────────────── Platform marketing ─────────────────────────────
+// MakeeShop's own marketing. Platform data: only the platform role can read these tables.
+
+/// A contact uploaded by platform staff who has not signed up (matched to users by email).
+model MarketingLead {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  email       String   @unique
+  name        String?
+  phone       String?
+  /// Where the list came from, as typed at upload.
+  source      String
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Addresses that unsubscribed from MakeeShop's marketing. Account and billing emails still go out.
+model MarketingOptOut {
+  email     String   @id
+  createdAt DateTime @default(now())
+}
+
+model MarketingCampaign {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  audience    String
+  subject     String
+  heading     String
+  body        String
+  buttonLabel String
+  buttonUrl   String
+  /// The checkout reminder: people are added as they leave a checkout, while it is enabled.
+  automatic   Boolean   @default(false)
+  enabled     Boolean   @default(true)
+  /// When the reminder was last switched on: checkouts left earlier are not emailed.
+  enabledAt   DateTime?
+  stoppedAt   DateTime?
+  createdById String?   @db.Uuid
+  createdAt   DateTime  @default(now())
+
+  deliveries MarketingDelivery[]
+
+  @@index([createdAt])
+}
+
+enum MarketingDeliveryStatus {
+  QUEUED
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/// One person's copy of a campaign. Its random id is also the token in the unsubscribe link.
+model MarketingDelivery {
+  id          String                  @id @default(uuid(4)) @db.Uuid
+  campaignId  String                  @db.Uuid
+  email       String
+  name        String?
+  status      MarketingDeliveryStatus @default(QUEUED)
+  attempts    Int                     @default(0)
+  availableAt DateTime                @default(now())
+  sentAt      DateTime?
+  lastError   String?
+  createdAt   DateTime                @default(now())
+
+  campaign MarketingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, email])
+  @@index([status, availableAt])
+  @@index([sentAt])
+}

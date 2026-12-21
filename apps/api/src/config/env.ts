@@ -91,6 +91,8 @@ const envSchema = z
     EMAIL_FROM: z.string().min(3).default('MakeeShop <no-reply@localhost>'),
     /** Optional Reply-To for every email, e.g. the support inbox. */
     EMAIL_REPLY_TO: z.email().optional(),
+    /** Most marketing emails sent in 24 hours; keep it under the mail provider's own limit. */
+    MARKETING_DAILY_LIMIT: z.coerce.number().int().min(0).max(100_000).default(300),
     /** Email adapter: the local mailbox folder (development), Postmark, or any SMTP server. */
     EMAIL_TRANSPORT: z.enum(['mailbox', 'postmark', 'smtp']).default('mailbox'),
     POSTMARK_SERVER_TOKEN: z.string().min(10).optional(),

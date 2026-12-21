@@ -9,6 +9,8 @@ const PUBLIC_PATHS = [
   '/forgot-password',
   '/reset-password',
   '/unlock',
+  // The link in marketing emails works signed out.
+  '/unsubscribe',
   // Static sample photos (template thumbnails, sign-in brand panel).
   '/media',
   // Brand icon and the crawler policy must load without a session.

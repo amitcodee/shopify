@@ -19,6 +19,7 @@ import {
   StoreCell,
   storeOptions,
 } from '../commerce-parts';
+import { PeopleTabs } from '../people-tabs';
 
 const STATE = {
   account: { label: 'Has account', tone: 'green' },
@@ -48,6 +49,7 @@ export default async function PlatformCustomersPage({
         title="Customers"
         description="Shoppers of every store, read-only. Each store's customers are separate: the same email in two stores is two customers."
       />
+      <PeopleTabs active="customers" />
       <FilterBar action="/platform/customers" active={filtered}>
         <SearchBox defaultValue={q} placeholder="Email or name" label="Search customers" />
         <FilterSelect

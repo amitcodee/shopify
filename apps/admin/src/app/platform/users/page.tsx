@@ -15,6 +15,7 @@ import { api } from '@/lib/api';
 import { getCurrentUser } from '@/lib/session';
 import { SmallAction } from '../../s/[storeId]/settings/small-action';
 import { setUserDisabledAction } from '../actions';
+import { PeopleTabs } from '../people-tabs';
 
 export default async function PlatformUsersPage({
   searchParams,
@@ -31,7 +32,8 @@ export default async function PlatformUsersPage({
   return (
     <>
       <MarkSeen scope={'platform'} list="users" />
-      <PageHeader title="Users" />
+      <PageHeader title="Users" description="People with a MakeeShop login." />
+      <PeopleTabs active="users" />
       <form action="/platform/users" className="mb-4">
         <label htmlFor="user-search" className="sr-only">
           Search users

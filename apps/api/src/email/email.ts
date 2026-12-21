@@ -21,6 +21,10 @@ export interface EmailMessage {
   replyTo?: string;
   /** Display name for the From header (e.g. the store's name); the address stays the platform's. */
   fromName?: string;
+  /** Extra headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>;
+  /** Marketing mail: Postmark requires it on its broadcast stream. */
+  bulk?: boolean;
 }
 
 /** A display name safe for a From header: no line breaks, quotes or angle brackets. */
@@ -118,7 +122,10 @@ export class PostmarkEmailSender implements EmailSender {
           Content: a.base64,
           ContentType: a.contentType,
         })),
-        MessageStream: 'outbound',
+        Headers:
+          message.headers &&
+          Object.entries(message.headers).map(([Name, Value]) => ({ Name, Value })),
+        MessageStream: message.bulk ? 'broadcast' : 'outbound',
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -174,6 +181,7 @@ export class SmtpEmailSender implements EmailSender {
       subject: message.subject,
       text: message.text,
       html: message.html,
+      headers: message.headers,
       attachments: message.attachments?.map((a) => ({
         filename: a.filename,
         content: a.base64,

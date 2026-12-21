@@ -12,6 +12,7 @@ import { ENV, type Env, shouldRunJobs } from '../config/env.js';
 import { OrderLifecycle } from '../orders/order-lifecycle.service.js';
 import { OutboxProcessor } from '../outbox/outbox.service.js';
 import { RefundSyncService } from '../payments/refund-sync.service.js';
+import { MarketingService } from '../platform/marketing.service.js';
 import { BillingService } from '../platform/billing.service.js';
 import { StoreClosureService } from '../stores/store-closure.service.js';
 import { WebhooksService } from '../webhooks/webhooks.service.js';
@@ -42,6 +43,7 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly closures: StoreClosureService,
     private readonly reviewRequests: ReviewRequestsService,
     private readonly refunds: RefundSyncService,
+    private readonly marketing: MarketingService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -52,6 +54,8 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
     this.every('checkout-recovery', 5 * 60_000, () => this.recovery.sendDue());
     this.every('review-requests', 60 * 60_000, () => this.reviewRequests.sendDue());
     this.every('refund-status', 15 * 60_000, () => this.refunds.syncDue());
+    // Slow on purpose: at most 20 marketing emails a minute, within the daily limit.
+    this.every('marketing', 60_000, () => this.marketing.sendDue());
     // Trials end, renewals land and grace periods run out on their own schedule: check often.
     this.every('billing', 10 * 60_000, () => this.billing.renewDue());
     // Long-period jobs also run shortly after boot: deploys and restarts come more often than
@@ -70,7 +74,7 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
       FIRST_RUN_DELAY_MS,
     );
     this.logger.log(
-      'Background jobs started (outbox, failed-outbox alert, webhooks, unpaid order expiry, checkout recovery, review requests, refund status, billing, closed-store erasure)',
+      'Background jobs started (outbox, failed-outbox alert, webhooks, unpaid order expiry, checkout recovery, review requests, refund status, marketing, billing, closed-store erasure)',
     );
   }
 

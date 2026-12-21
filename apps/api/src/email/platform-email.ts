@@ -18,6 +18,8 @@ export interface PlatformEmail {
   outro?: string[];
   /** Small print under the card, e.g. why they got this email. */
   footnote: string;
+  /** Marketing emails: the link that stops them, shown in the small print. */
+  unsubscribeUrl?: string;
 }
 
 const BRAND = '#0d7a3f';
@@ -49,6 +51,10 @@ export function platformEmail(email: PlatformEmail, siteUrl: string): EmailMessa
 <a href="${esc(email.button.url)}" style="color:${BRAND};word-break:break-all">${esc(email.button.url)}</a></p>`
     : '';
 
+  const unsubscribe = email.unsubscribeUrl
+    ? `<br>\n<a href="${esc(email.unsubscribeUrl)}" style="color:${MUTED}">Unsubscribe from marketing emails</a>`
+    : '';
+
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><title>${esc(email.subject)}</title></head>
@@ -69,7 +75,7 @@ ${(email.outro ?? []).map(p).join('\n')}
 </td></tr>
 <tr><td style="padding:20px 8px 0;font:400 12px/18px ${FONT};color:${MUTED}">
 ${esc(email.footnote)}<br>
-<a href="${esc(siteUrl)}" style="color:${MUTED}">MakeeShop</a> · Online stores for Indian businesses
+<a href="${esc(siteUrl)}" style="color:${MUTED}">MakeeShop</a> · Online stores for Indian businesses${unsubscribe}
 </td></tr>
 </table></td></tr></table></body></html>`;
 
@@ -84,6 +90,7 @@ ${esc(email.footnote)}<br>
     '— The MakeeShop team',
     '',
     email.footnote,
+    ...(email.unsubscribeUrl ? [`Unsubscribe from marketing emails: ${email.unsubscribeUrl}`] : []),
   ].join('\n');
 
   return { to: email.to, subject: email.subject, text, html };

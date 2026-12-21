@@ -47,3 +47,4 @@ export * from './platform-commerce.js';
 export * from './support.js';
 export * from './brand.js';
 export * from './tags.js';
+export * from './platform-marketing.js';
