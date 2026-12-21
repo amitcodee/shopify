@@ -111,9 +111,9 @@ export default async function PlansPage() {
       <div className="space-y-6">
         {settings && !settings.gstin ? (
           <Alert tone="error">
-            {PLATFORM_GST_PERCENT}% GST is added at checkout, but no GSTIN is saved. Only a
-            GST-registered business may collect GST, and invoices show the tax only once your GSTIN
-            is saved in Platform settings.
+            {PLATFORM_GST_PERCENT}% GST is added at checkout and shown on invoices without a GST
+            number. Only a GST-registered business may collect GST: once registered, save your GSTIN
+            in Platform settings to print it.
           </Alert>
         ) : null}
         {plans.map((p) => (

@@ -1,6 +1,12 @@
 import { withPlatformGst } from '@repo/contracts';
 import { describe, expect, it } from 'vitest';
-import { financialYear, invoiceNumber, renderInvoicePdf, splitGst } from './invoice-pdf.js';
+import {
+  financialYear,
+  invoiceNumber,
+  invoiceTotals,
+  renderInvoicePdf,
+  splitGst,
+} from './invoice-pdf.js';
 
 describe('invoice PDF', () => {
   it('numbers invoices in one series per Indian financial year', () => {
@@ -40,6 +46,20 @@ describe('invoice PDF', () => {
       expect(splitGst(withPlatformGst(price, 'INR'), '27ABCDE1234F1Z5', null).taxable).toBe(price);
     }
     expect(withPlatformGst(9_900, 'USD')).toBe(9_900);
+  });
+
+  it('shows 18% GST without a GSTIN, and splits it by state with one', () => {
+    const paid = { amount: 11_682, currency: 'INR' };
+    expect(invoiceTotals(paid, '', '07')).toEqual({ price: 9_900, taxes: [['GST @ 18%', 1_782]] });
+    expect(invoiceTotals(paid, '27ABCDE1234F1Z5', '07').taxes).toEqual([['IGST @ 18%', 1_782]]);
+    expect(invoiceTotals(paid, '27ABCDE1234F1Z5', null).taxes).toEqual([
+      ['CGST @ 9%', 891],
+      ['SGST @ 9%', 891],
+    ]);
+    expect(invoiceTotals({ amount: 9_900, currency: 'USD' }, '', null)).toEqual({
+      price: 9_900,
+      taxes: [],
+    });
   });
 
   it('renders a PDF, with or without a GST registration', async () => {

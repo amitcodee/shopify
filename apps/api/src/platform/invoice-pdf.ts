@@ -118,6 +118,35 @@ const MUTED = rgb(0.39, 0.45, 0.55);
 const BRAND = rgb(0.05, 0.48, 0.25);
 const RULE = rgb(0.89, 0.91, 0.94);
 
+/**
+ * The amount rows of an invoice. Rupee charges always show the price and the 18% GST; the split
+ * into CGST + SGST or IGST needs the seller's GSTIN (its state), so without one it is one GST row.
+ */
+export function invoiceTotals(
+  invoice: Pick<InvoiceData, 'amount' | 'currency'>,
+  sellerGstin: string,
+  buyerStateCode: string | null,
+): { price: number; taxes: [label: string, amount: number][] } {
+  if (invoice.currency !== 'INR') return { price: invoice.amount, taxes: [] };
+  const split = splitGst(invoice.amount, sellerGstin, buyerStateCode);
+  if (sellerGstin.length !== 15) {
+    return {
+      price: split.taxable,
+      taxes: [[`GST @ ${GST_RATE_PERCENT}%`, invoice.amount - split.taxable]],
+    };
+  }
+  return {
+    price: split.taxable,
+    taxes:
+      split.igst > 0
+        ? [[`IGST @ ${GST_RATE_PERCENT}%`, split.igst]]
+        : [
+            [`CGST @ ${GST_RATE_PERCENT / 2}%`, split.cgst],
+            [`SGST @ ${GST_RATE_PERCENT / 2}%`, split.sgst],
+          ],
+  };
+}
+
 /** Renders one MakeeShop subscription invoice as an A4 PDF. */
 export async function renderInvoicePdf(
   invoice: InvoiceData,
@@ -228,8 +257,8 @@ export async function renderInvoicePdf(
   textRight('Amount', right - 8, 9, bold);
   y -= 30;
   text(`MakeeShop ${invoice.planName} plan subscription`, left + 8, 10, bold);
-  const split = registered ? splitGst(invoice.amount, seller.gstin, buyer.stateCode) : null;
-  textRight(money(split ? split.taxable : invoice.amount, invoice.currency), right - 8, 10);
+  const { price, taxes } = invoiceTotals(invoice, seller.gstin, buyer.stateCode);
+  textRight(money(price, invoice.currency), right - 8, 10);
   y -= 14;
   text(
     `Service period: ${day(invoice.periodStart)} to ${day(invoice.periodEnd)}`,
@@ -244,14 +273,9 @@ export async function renderInvoicePdf(
 
   // Totals.
   const totals: [string, string, boolean][] = [];
-  if (split) {
-    totals.push(['Taxable value', money(split.taxable, invoice.currency), false]);
-    if (split.igst > 0) {
-      totals.push([`IGST @ ${GST_RATE_PERCENT}%`, money(split.igst, invoice.currency), false]);
-    } else {
-      totals.push([`CGST @ ${GST_RATE_PERCENT / 2}%`, money(split.cgst, invoice.currency), false]);
-      totals.push([`SGST @ ${GST_RATE_PERCENT / 2}%`, money(split.sgst, invoice.currency), false]);
-    }
+  if (taxes.length > 0) {
+    totals.push([registered ? 'Taxable value' : 'Price', money(price, invoice.currency), false]);
+    for (const [label, tax] of taxes) totals.push([label, money(tax, invoice.currency), false]);
   }
   totals.push(['Total paid', money(invoice.amount, invoice.currency), true]);
   for (const [label, value, strong] of totals) {
