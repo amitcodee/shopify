@@ -170,6 +170,7 @@ export class StorefrontCatalogService {
           baseCurrency: shop.baseCurrency,
           currencies: [],
           pricesIncludeTax: shop.pricesIncludeTax,
+          onTrial: false,
         };
       }
       const collections = await tx.collection.findMany({
@@ -179,6 +180,11 @@ export class StorefrontCatalogService {
         take: 20,
       });
       const navigation = await this.onlineStore.storefrontNavigation(tx, shop.id, collections);
+      // Read on every request (not cached with the route) so the badge goes the moment they pay.
+      const subscription = await tx.subscription.findUnique({
+        where: { storeId: shop.id },
+        select: { status: true },
+      });
       return {
         name: shop.name,
         subdomain: shop.subdomain,
@@ -193,6 +199,7 @@ export class StorefrontCatalogService {
         baseCurrency: shop.baseCurrency,
         currencies: [shop.baseCurrency, ...shop.presentmentCurrencies.map((c) => c.currency)],
         pricesIncludeTax: shop.pricesIncludeTax,
+        onTrial: subscription?.status === 'TRIALING',
       };
     });
   }

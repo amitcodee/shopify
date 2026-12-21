@@ -14,7 +14,9 @@ export type ToolSlug =
   | 'shipping-policy-generator'
   | 'privacy-policy-generator'
   | 'gst-invoice-generator'
-  | 'upi-qr-code-generator';
+  | 'upi-qr-code-generator'
+  | 'marketplace-fee-calculator'
+  | 'shipping-label-generator';
 
 export interface Tool {
   slug: ToolSlug;
@@ -35,6 +37,8 @@ export interface Tool {
   steps: string[];
   faqs: { q: string; a: string }[];
   links: { label: string; href: string }[];
+  /** The short pitch in the box under the tool (the live trial terms are added after it). */
+  cta: string;
 }
 
 export const TOOLS: Tool[] = [
@@ -86,6 +90,7 @@ export const TOOLS: Tool[] = [
       { label: 'GST invoicing for ecommerce', href: '/blog/gst-invoicing-ecommerce-guide' },
       { label: 'Set up shipping and taxes in your store', href: '/guides/shipping-and-taxes' },
     ],
+    cta: 'Selling online? Make E Shop works out GST on every order, with CGST and SGST or IGST from the delivery address.',
   },
   {
     slug: 'profit-margin-calculator',
@@ -139,6 +144,7 @@ export const TOOLS: Tool[] = [
       { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'What is a payment gateway?', href: '/glossary/payment-gateway' },
     ],
+    cta: 'Keep more of every sale on your own website. Make E Shop gives you a store with UPI, cards and cash on delivery.',
   },
   {
     slug: 'volumetric-weight-calculator',
@@ -183,6 +189,7 @@ export const TOOLS: Tool[] = [
       { label: 'Set up shipping rates in your store', href: '/guides/shipping-and-taxes' },
       { label: 'What is fulfilment?', href: '/glossary/fulfilment' },
     ],
+    cta: 'Set your shipping rates and the PIN codes you deliver to once in Make E Shop, and every order shows the right charge at checkout.',
   },
   {
     slug: 'rto-cost-calculator',
@@ -244,6 +251,7 @@ export const TOOLS: Tool[] = [
       { label: 'What is PIN code serviceability?', href: '/glossary/pin-code-serviceability' },
       { label: 'Profit margin calculator', href: '/tools/profit-margin-calculator' },
     ],
+    cta: 'Cut RTO losses: Make E Shop lets you turn cash on delivery on or off and limit it to the PIN codes you choose.',
   },
   {
     slug: 'discount-calculator',
@@ -285,6 +293,7 @@ export const TOOLS: Tool[] = [
       { label: 'What is a discount code?', href: '/glossary/discount-code' },
       { label: 'Profit margin calculator', href: '/tools/profit-margin-calculator' },
     ],
+    cta: 'Run sales and discount codes on your own store. Make E Shop shows the discounted price and your savings at checkout.',
   },
   {
     slug: 'gst-invoice-generator',
@@ -357,6 +366,7 @@ export const TOOLS: Tool[] = [
       { label: 'What is an HSN code?', href: '/glossary/hsn-code' },
       { label: 'GST calculator', href: '/tools/gst-calculator' },
     ],
+    cta: 'Tired of making invoices by hand? Make E Shop creates a GST invoice for every order automatically.',
   },
   {
     slug: 'upi-qr-code-generator',
@@ -409,6 +419,7 @@ export const TOOLS: Tool[] = [
       { label: 'Set up payments in your store', href: '/guides/set-up-payments' },
       { label: 'GST invoice generator', href: '/tools/gst-invoice-generator' },
     ],
+    cta: 'Take UPI, cards and net banking at checkout: Make E Shop stores connect to Razorpay in a few steps.',
   },
   {
     slug: 'return-policy-generator',
@@ -480,6 +491,7 @@ export const TOOLS: Tool[] = [
       },
       { label: 'Shipping policy generator', href: '/tools/shipping-policy-generator' },
     ],
+    cta: 'Make E Shop stores come with starter policy pages you can edit, linked from the footer and checkout.',
   },
   {
     slug: 'shipping-policy-generator',
@@ -543,6 +555,7 @@ export const TOOLS: Tool[] = [
       { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'Volumetric weight calculator', href: '/tools/volumetric-weight-calculator' },
     ],
+    cta: 'Make E Shop stores come with starter policy pages you can edit, linked from the footer and checkout.',
   },
   {
     slug: 'privacy-policy-generator',
@@ -607,6 +620,139 @@ export const TOOLS: Tool[] = [
       },
       { label: 'Return policy generator', href: '/tools/return-policy-generator' },
     ],
+    cta: 'Make E Shop stores come with starter policy pages you can edit, linked from the footer and checkout, and a cookie notice.',
+  },
+  {
+    slug: 'marketplace-fee-calculator',
+    name: 'Marketplace vs website calculator',
+    heading: 'Marketplace fees vs your own website: profit calculator',
+    seoTitle: 'Marketplace Commission Calculator: Amazon, Flipkart vs Own Website',
+    description:
+      'Compare your profit per order on a marketplace (commission, fixed and shipping fees with GST) with selling on your own website, including ads and plan costs.',
+    answer:
+      'Marketplaces take a commission on each sale, plus fixed and shipping fees, all with 18% GST on top. Your own website has no commission, but you pay for payment gateway fees, shipping, ads to bring shoppers and a store plan. Enter your numbers to see which earns more per order and over a month.',
+    formula: [
+      { label: 'Revenue after GST', value: 'price × 100 ÷ (100 + GST rate)' },
+      {
+        label: 'Marketplace fees',
+        value: '(price × commission % + fixed fee + shipping fee) × 1.18',
+      },
+      {
+        label: 'Website costs',
+        value:
+          'price × (gateway % + store fee %) × 1.18 + shipping + ads per order + plan ÷ orders a month',
+      },
+      {
+        label: 'Profit',
+        value: 'revenue after GST − product cost − packaging − fees or costs above',
+      },
+    ],
+    example:
+      'A ₹999 product with 5% GST, ₹400 cost and ₹20 packaging. On a marketplace with a 15% commission, a ₹20 fixed fee and ₹70 shipping, fees with GST come to ₹283.02, leaving ₹248.41 profit (26%). On your own website with a 2% gateway fee, ₹70 shipping, ₹100 of ads per order and a ₹999 plan over 100 orders, costs are ₹203.57 and profit is ₹327.86 (34%): ₹79.46 more per order, about ₹7,946 a month.',
+    steps: [
+      'Enter your selling price, GST rate, product cost and packaging.',
+      'Enter the marketplace’s commission, fixed fee and shipping fee from its rate card for your category.',
+      'Enter your website costs: gateway fee, shipping, what you spend on ads per order and your store plan.',
+      'Compare the profit per order and the difference over a month.',
+    ],
+    faqs: [
+      {
+        q: 'How much commission do Amazon and Flipkart charge?',
+        a: 'It depends on the category and the price band, and the marketplaces change their rate cards from time to time. Look up the current rate card for your category in your seller account and enter it here; the defaults in this calculator are only examples.',
+      },
+      {
+        q: 'Why is there GST on marketplace fees?',
+        a: 'Commission, fixed fees and shipping charged by a marketplace are services, taxed at 18% GST. If you are GST-registered you can usually claim this back as input tax credit, so your real cost may be lower.',
+      },
+      {
+        q: 'What about TCS and TDS deducted by marketplaces?',
+        a: 'Marketplaces collect TCS under GST and deduct TDS under income tax on your sales. These are not fees: they are credited to you and can usually be adjusted against your tax, so this calculator does not count them as costs. Check the current rates with your accountant.',
+      },
+      {
+        q: 'Why does the website side include ad spend?',
+        a: 'A marketplace brings shoppers to you; your own website does not, at least at first. Counting what you spend on ads, or the time you put into social media and search, gives an honest comparison. Repeat customers who come back directly cost you nothing extra.',
+      },
+      {
+        q: 'Should I leave the marketplace?',
+        a: 'Many sellers do both: they use marketplaces to be found, and send repeat buyers, WhatsApp and Instagram traffic to their own store where they keep more of each sale and own the customer relationship.',
+      },
+    ],
+    links: [
+      { label: 'Marketplace vs your own store', href: '/blog/marketplace-vs-own-store-india' },
+      {
+        label: 'Amazon seller vs your own website',
+        href: '/blog/amazon-seller-vs-own-website-india',
+      },
+      { label: 'Meesho vs your own online store', href: '/blog/meesho-vs-own-online-store' },
+      { label: 'Profit margin calculator', href: '/tools/profit-margin-calculator' },
+    ],
+    cta: 'Sell from your own website too. Make E Shop gives you a store with UPI, cards and cash on delivery, and the customers are yours.',
+  },
+  {
+    slug: 'shipping-label-generator',
+    name: 'Shipping label maker',
+    heading: 'Shipping label and packing slip maker',
+    seoTitle: 'Free Shipping Label & Packing Slip Generator for Online Sellers (India)',
+    description:
+      'Make a printable 4 × 6 shipping label with the customer address, PIN code, COD amount and order number, plus a packing slip. Free, no sign-up.',
+    answer:
+      'Enter your address, the customer’s address and the order details, and print a clear 4 × 6 inch shipping label with a packing slip. The label shows whether the parcel is prepaid or cash on delivery and how much to collect, so the delivery person and the customer both know what to expect.',
+    sections: { method: 'What the label shows', example: 'When to use it' },
+    formula: [
+      {
+        label: 'Payment',
+        value: 'PREPAID or COD at the top, with the amount to collect for cash on delivery.',
+      },
+      {
+        label: 'Deliver to',
+        value: 'The customer’s name, full address, city, state, PIN code and mobile number.',
+      },
+      {
+        label: 'Parcel',
+        value: 'Order number and weight, plus the courier and AWB if you have them.',
+      },
+      { label: 'From', value: 'Your business name, address and phone, for returns.' },
+      {
+        label: 'Packing slip',
+        value: 'The items and quantities in the box, so the customer can check the parcel.',
+      },
+    ],
+    example:
+      'Use it when you ship yourself, hand parcels to a local delivery person or a courier counter, or need a clean address label on the box. Couriers that book shipments online usually give their own label with a barcode and AWB number: print that one for the courier, and use this packing slip inside the box.',
+    steps: [
+      'Enter your business address and the customer’s delivery address with PIN code and mobile.',
+      'Add the order number and weight, and choose prepaid or cash on delivery with the amount.',
+      'List the items for the packing slip, or untick it if you only need a label.',
+      'Click Print label: it prints only the label and slip, on A4 or a 4 × 6 label printer.',
+    ],
+    faqs: [
+      {
+        q: 'What should a shipping label have in India?',
+        a: 'The customer’s full name, address, PIN code and a reachable mobile number; your return address; the order number; and for cash on delivery, the exact amount to collect. A wrong PIN code or phone number is one of the most common reasons parcels come back undelivered.',
+      },
+      {
+        q: 'Does this label work with any courier?',
+        a: 'It works as an address label anywhere. Couriers that scan barcodes need their own label with the AWB number, which you get when you book the shipment; you can type that AWB here so it is printed on your label too.',
+      },
+      {
+        q: 'What size should I print?',
+        a: 'The label is 4 × 6 inches, the common size for thermal label printers. On a normal printer it prints on A4; cut it out and tape it to the parcel.',
+      },
+      {
+        q: 'Why include a packing slip?',
+        a: 'It lets the customer check that everything is in the box, helps your packer avoid mistakes and makes returns easier to sort out.',
+      },
+    ],
+    links: [
+      {
+        label: 'Choosing delivery partners in India',
+        href: '/blog/delivery-partners-ecommerce-india',
+      },
+      { label: 'Volumetric weight calculator', href: '/tools/volumetric-weight-calculator' },
+      { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
+      { label: 'Shipping policy generator', href: '/tools/shipping-policy-generator' },
+    ],
+    cta: 'Packing orders every day? Make E Shop prints packing slips for one order or many at once, straight from your Orders page.',
   },
 ];
 

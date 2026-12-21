@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-Platform console (built 2026-12-21, live). A push to `master` deploys to makeeshop.in by itself, so treat every push as a production release.
+Platform console (built 2026-12-21, live). Pushing `master` does not reliably deploy: `f52182f` (email banners) was still not live more than 20 minutes after its push on 2026-12-22. Check the live site before saying a push is or is not live.
 
 - **Email marketing** (`/platform/marketing`, `marketing.service.ts`): a ready-made email per group (left plan checkout, not on a paid plan, paying, no store, all users, sales leads), test send, stop, and an automatic checkout reminder (switched on in production 2026-12-22 at the user's request).
 - Emails carry a banner per group and a footer image from `apps/storefront/public/brand/email/` (JPEG, 1120px wide; mapped in `marketingBanners`).

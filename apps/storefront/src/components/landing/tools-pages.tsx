@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { BRAND } from '@repo/contracts';
 import { jsonLd, siteUrl } from '@/lib/seo';
+import { fetchPlanTerms, termsSentence } from './public-api';
+import { signupUrl } from './urls';
 import {
   Arrow,
   Breadcrumbs,
@@ -76,9 +78,10 @@ export function ToolsHub() {
             <Eyebrow>Free tools</Eyebrow>
             <h1 className={`mt-5 text-mk-fg ${display}`}>Free tools for online sellers</h1>
             <p className={`mt-6 text-mk-muted ${lead}`}>
-              GST, profit margin, courier weight and discount calculators, a GST invoice maker, a
-              UPI QR code generator, and return, shipping and privacy policy generators. Free, no
-              sign-up, and nothing you type is sent anywhere.
+              GST, profit margin, marketplace fee, courier weight and discount calculators, a GST
+              invoice maker, a shipping label maker, a UPI QR code generator, and return, shipping
+              and privacy policy generators. Free, no sign-up, and nothing you type is sent
+              anywhere.
             </p>
           </div>
         </div>
@@ -107,7 +110,9 @@ export function ToolsHub() {
 }
 
 /** `/tools/<slug>`: one calculator with how it works. */
-export function ToolPage({ tool }: { tool: Tool }) {
+export async function ToolPage({ tool }: { tool: Tool }) {
+  const planTerms = await fetchPlanTerms();
+  const terms = termsSentence(planTerms);
   const others = TOOLS.filter((t) => t.slug !== tool.slug);
   return (
     <>
@@ -130,6 +135,22 @@ export function ToolPage({ tool }: { tool: Tool }) {
           <div className="rounded-2xl bg-mk-surface p-5 ring-1 ring-mk-line sm:p-8">
             <ToolCalculator slug={tool.slug} />
           </div>
+          <aside
+            aria-label={`About ${BRAND.name}`}
+            className="mt-6 flex flex-col gap-4 rounded-2xl bg-mk-subtle p-5 ring-1 ring-mk-line sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          >
+            <div className="max-w-2xl">
+              <p className="text-[1.0625rem] leading-7 font-medium text-mk-fg">{tool.cta}</p>
+              <p className="mt-1 text-sm text-mk-muted">{terms}</p>
+            </div>
+            <a
+              href={signupUrl}
+              className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-mk-action px-5 text-sm font-semibold text-mk-on-action hover:bg-mk-action-hover ${focusRing}`}
+            >
+              {planTerms && planTerms.trialDays > 0 ? 'Start your free trial' : 'Create your store'}{' '}
+              <Arrow />
+            </a>
+          </aside>
         </div>
       </section>
       <section className="bg-mk-surface pb-14 sm:pb-16">

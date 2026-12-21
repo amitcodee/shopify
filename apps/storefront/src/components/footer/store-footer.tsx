@@ -11,8 +11,21 @@ export function StoreFooter({ shop }: { shop: Shop }) {
   const s = shop.theme.settings;
   const style = s.footerStyle;
   const year = new Date().getFullYear();
-  // A small credit linking to the platform; merchants can hide it in the theme editor (Footer).
-  const poweredBy = s.showPoweredBy ? (
+  // A small credit linking to the platform; merchants can hide it in the theme editor (Footer),
+  // except during the free trial, when it is a badge that is always shown.
+  const poweredBy = shop.onTrial ? (
+    <a
+      href={siteUrl()}
+      data-testid="makeeshop-badge"
+      className="inline-flex w-fit items-center gap-1.5 rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:border-zinc-900 hover:text-zinc-900"
+    >
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none">
+        <path d="M3 5.5h10l-.8 8H3.8z" fill="#0abc26" />
+        <path d="M5.5 5.5V4.5a2.5 2.5 0 0 1 5 0v1" stroke="#0a7f25" strokeWidth="1.4" />
+      </svg>
+      Powered by {BRAND.name}
+    </a>
+  ) : s.showPoweredBy ? (
     <a href={siteUrl()} className="hover:text-zinc-900 hover:underline">
       Powered by {BRAND.name}
     </a>

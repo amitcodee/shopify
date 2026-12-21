@@ -23,7 +23,7 @@ const TOOL_RULES: [Words, ToolSlug[]][] = [
   [['rto', 'cod', 'cash'], ['rto-cost-calculator']],
   [
     ['ship*', 'deliver*', 'courier*', 'packag*', 'fulfil*', 'fulfill*', 'rto', 'cod', 'warehouse'],
-    ['volumetric-weight-calculator', 'shipping-policy-generator'],
+    ['volumetric-weight-calculator', 'shipping-label-generator', 'shipping-policy-generator'],
   ],
   [
     ['margin*', 'pricing', 'profit*', 'costs', 'cost', 'finance'],
@@ -31,7 +31,10 @@ const TOOL_RULES: [Words, ToolSlug[]][] = [
   ],
   [['discount*', 'sale', 'sales', 'festive', 'festival*', 'coupon*'], ['discount-calculator']],
   [['upi', 'payment*', 'reconciliation', 'gateway*', 'whatsapp'], ['upi-qr-code-generator']],
-  [['marketplace', 'meesho', 'amazon', 'etsy', 'ondc', 'multi'], ['profit-margin-calculator']],
+  [
+    ['marketplace', 'meesho', 'amazon', 'flipkart', 'etsy', 'ondc', 'multi'],
+    ['marketplace-fee-calculator', 'profit-margin-calculator'],
+  ],
   [
     ['start', 'create', 'launch'],
     ['return-policy-generator', 'shipping-policy-generator', 'gst-calculator'],

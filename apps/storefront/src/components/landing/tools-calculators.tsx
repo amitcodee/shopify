@@ -2,6 +2,7 @@
 
 import { type ReactNode, useId, useState } from 'react';
 import { GstInvoiceGenerator } from './invoice-generator';
+import { ShippingLabelGenerator } from './shipping-label-generator';
 import { UpiQrGenerator } from './upi-qr-generator';
 import {
   PrivacyPolicyGenerator,
@@ -543,6 +544,149 @@ function DiscountCalculator() {
   );
 }
 
+function MarketplaceCalculator() {
+  const [price, setPrice] = useState('999');
+  const [gst, setGst] = useState('5');
+  const [cost, setCost] = useState('400');
+  const [packaging, setPackaging] = useState('20');
+  const [commission, setCommission] = useState('15');
+  const [fixedFee, setFixedFee] = useState('20');
+  const [mpShipping, setMpShipping] = useState('70');
+  const [gateway, setGateway] = useState('2');
+  const [shipping, setShipping] = useState('70');
+  const [ads, setAds] = useState('100');
+  const [plan, setPlan] = useState('999');
+  const [platformFee, setPlatformFee] = useState('0');
+  const [orders, setOrders] = useState('100');
+  const p = num(price);
+  const revenue = (p * 100) / (100 + num(gst));
+  const base = num(cost) + num(packaging);
+  // Marketplace and gateway fees carry 18% GST.
+  const mpFees = ((p * num(commission)) / 100 + num(fixedFee) + num(mpShipping)) * 1.18;
+  const mpProfit = revenue - base - mpFees;
+  const n = num(orders);
+  const planPerOrder = n > 0 ? num(plan) / n : NaN;
+  const siteFees = ((p * (num(gateway) + num(platformFee))) / 100) * 1.18;
+  const siteCosts = siteFees + num(shipping) + num(ads) + planPerOrder;
+  const siteProfit = revenue - base - siteCosts;
+  const diff = siteProfit - mpProfit;
+  const pct = (profit: number) =>
+    Number.isFinite(profit / revenue) && revenue > 0
+      ? ` (${round2((profit / revenue) * 100)}%)`
+      : '';
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="space-y-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumberField
+            label="Selling price (incl. GST)"
+            value={price}
+            onChange={setPrice}
+            suffix="₹"
+          />
+          <NumberField label="GST rate" value={gst} onChange={setGst} suffix="%" />
+          <NumberField label="Product cost" value={cost} onChange={setCost} suffix="₹" />
+          <NumberField
+            label="Packaging per order"
+            value={packaging}
+            onChange={setPackaging}
+            suffix="₹"
+          />
+        </div>
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-1 text-sm font-semibold text-mk-fg">On the marketplace</legend>
+          <NumberField
+            label="Commission"
+            value={commission}
+            onChange={setCommission}
+            suffix="%"
+            hint="From your category's rate card"
+          />
+          <NumberField
+            label="Fixed / closing fee"
+            value={fixedFee}
+            onChange={setFixedFee}
+            suffix="₹"
+          />
+          <NumberField
+            label="Shipping fee they charge you"
+            value={mpShipping}
+            onChange={setMpShipping}
+            suffix="₹"
+          />
+        </fieldset>
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-1 text-sm font-semibold text-mk-fg">On your own website</legend>
+          <NumberField
+            label="Payment gateway fee"
+            value={gateway}
+            onChange={setGateway}
+            suffix="%"
+          />
+          <NumberField
+            label="Your shipping cost"
+            value={shipping}
+            onChange={setShipping}
+            suffix="₹"
+          />
+          <NumberField
+            label="Ad spend per order"
+            value={ads}
+            onChange={setAds}
+            suffix="₹"
+            hint="Your website brings no shoppers by itself"
+          />
+          <NumberField
+            label="Store plan per month"
+            value={plan}
+            onChange={setPlan}
+            suffix="₹"
+            hint="What you pay, including GST"
+          />
+          <NumberField
+            label="Store fee on each sale"
+            value={platformFee}
+            onChange={setPlatformFee}
+            suffix="%"
+            hint="If your plan takes a share of sales"
+          />
+          <NumberField label="Orders a month" value={orders} onChange={setOrders} />
+        </fieldset>
+      </div>
+      <Results
+        rows={[
+          { label: 'Revenue after GST', value: inr(round2(revenue)) },
+          { label: 'Marketplace fees (with 18% GST)', value: inr(round2(mpFees)) },
+          {
+            label: 'Profit per order on the marketplace',
+            value: `${inr(round2(mpProfit))}${pct(mpProfit)}`,
+            strong: true,
+          },
+          { label: 'Website costs (fees, shipping, ads, plan)', value: inr(round2(siteCosts)) },
+          {
+            label: 'Profit per order on your website',
+            value: `${inr(round2(siteProfit))}${pct(siteProfit)}`,
+            strong: true,
+          },
+          {
+            label:
+              diff >= 0
+                ? 'Your website earns more per order'
+                : 'The marketplace earns more per order',
+            value: inr(round2(Math.abs(diff))),
+          },
+          {
+            label: 'Difference over a month',
+            value: Number.isFinite(diff * n) ? inr(round2(Math.abs(diff * n))) : '—',
+            strong: true,
+          },
+        ]}
+        note="Estimates from the numbers you enter; the defaults are examples, not any marketplace's actual rates. Marketplaces also deduct TCS and TDS, which you can usually claim back, so they are not counted as costs here."
+      />
+    </div>
+  );
+}
+
 const CALCULATORS: Record<ToolSlug, () => ReactNode> = {
   'gst-calculator': GstCalculator,
   'profit-margin-calculator': MarginCalculator,
@@ -554,6 +698,8 @@ const CALCULATORS: Record<ToolSlug, () => ReactNode> = {
   'privacy-policy-generator': PrivacyPolicyGenerator,
   'gst-invoice-generator': GstInvoiceGenerator,
   'upi-qr-code-generator': UpiQrGenerator,
+  'marketplace-fee-calculator': MarketplaceCalculator,
+  'shipping-label-generator': ShippingLabelGenerator,
 };
 
 /** The interactive calculator for a tool page. */

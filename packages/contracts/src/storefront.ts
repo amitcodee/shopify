@@ -50,6 +50,8 @@ export const shopSchema = z.object({
   currencies: z.array(z.string()),
   /** Prices shown already include tax (GST-inclusive / MRP). */
   pricesIncludeTax: z.boolean().default(false),
+  /** The store is on MakeeShop's free trial: the footer always shows the MakeeShop badge. */
+  onTrial: z.boolean().default(false),
 });
 export type Shop = z.infer<typeof shopSchema>;
 

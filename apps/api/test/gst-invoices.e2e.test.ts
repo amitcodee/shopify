@@ -312,7 +312,10 @@ describe('GST tax invoices', () => {
       .set(auth)
       .send({ pricesIncludeTax: true })
       .expect(200);
-    expect((await sf('get', '/shop').expect(200)).body.pricesIncludeTax).toBe(true);
+    const shop = (await sf('get', '/shop').expect(200)).body;
+    expect(shop.pricesIncludeTax).toBe(true);
+    // Adding products started the free trial: the footer must show the MakeeShop badge.
+    expect(shop.onTrial).toBe(true);
 
     const cart = (await sf('post', '/cart').expect(201)).body.token as string;
     await sf('post', '/cart/lines', { cart }).send({ variantId: kurta, quantity: 1 }).expect(201);
