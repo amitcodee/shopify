@@ -145,7 +145,7 @@ export async function SiteFooter() {
             <li>
               <CookiePreferencesButton />
             </li>
-            <li>Plan prices are in Indian rupees, inclusive of all taxes.</li>
+            <li>Plan prices are in Indian rupees, before GST. 18% GST is added at checkout.</li>
           </ul>
         </div>
       </div>

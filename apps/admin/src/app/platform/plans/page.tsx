@@ -1,6 +1,13 @@
-import { formatMoney, minorToDecimalString, PLAN_FEATURES, type Plan } from '@repo/contracts';
+import {
+  formatMoney,
+  minorToDecimalString,
+  PLAN_FEATURES,
+  type Plan,
+  PLATFORM_GST_PERCENT,
+  type PlatformSettings,
+} from '@repo/contracts';
 import { ActionForm, CheckboxField, Field, SelectField, SubmitButton } from '@/components/form';
-import { Badge, Card, PageHeader } from '@/components/ui';
+import { Alert, Badge, Card, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import { getCurrentUser } from '@/lib/session';
 import { savePlanAction } from '../actions';
@@ -25,7 +32,7 @@ function PlanFields({ plan }: { plan: Plan | null }) {
         required
         inputMode="decimal"
         defaultValue={plan ? minorToDecimalString(plan.priceMonthly, plan.currency) : '799'}
-        hint="Including GST"
+        hint={`Before GST. ${PLATFORM_GST_PERCENT}% GST is added at checkout on INR plans`}
       />
       <Field
         name="priceYearly"
@@ -34,7 +41,7 @@ function PlanFields({ plan }: { plan: Plan | null }) {
         defaultValue={
           plan?.priceYearly != null ? minorToDecimalString(plan.priceYearly, plan.currency) : ''
         }
-        hint="Paid once a year. Empty = monthly only"
+        hint="Before GST, paid once a year. Empty = monthly only"
       />
       <Field
         name="trialDays"
@@ -49,7 +56,7 @@ function PlanFields({ plan }: { plan: Plan | null }) {
         defaultValue={
           plan?.introPrice != null ? minorToDecimalString(plan.introPrice, plan.currency) : ''
         }
-        hint="Empty = no intro offer"
+        hint="Before GST. Empty = no intro offer"
       />
       <Field
         name="introCycles"
@@ -61,7 +68,7 @@ function PlanFields({ plan }: { plan: Plan | null }) {
         name="razorpayOfferId"
         label="Razorpay offer id"
         defaultValue={plan?.razorpayOfferId ?? ''}
-        hint="Optional. With an offer (Dashboard → Subscriptions → Offers) one mandate covers the intro and regular price."
+        hint="Optional. With an offer (Dashboard → Subscriptions → Offers) one mandate covers the intro and regular price. The offer applies to the price with GST, so its discount must include GST too."
       />
       <Field
         name="maxProducts"
@@ -123,12 +130,23 @@ function PlanFields({ plan }: { plan: Plan | null }) {
 }
 
 export default async function PlansPage() {
-  const [user, plans] = await Promise.all([getCurrentUser(), api<Plan[]>('/platform/plans')]);
+  const [user, plans, settings] = await Promise.all([
+    getCurrentUser(),
+    api<Plan[]>('/platform/plans'),
+    api<PlatformSettings>('/platform/settings').catch(() => null),
+  ]);
   const canEdit = user.platformRole === 'SUPER_ADMIN';
   return (
     <>
       <PageHeader title="Plans" description="Subscription plans offered to merchants." />
       <div className="space-y-6">
+        {settings && !settings.gstin ? (
+          <Alert tone="error">
+            {PLATFORM_GST_PERCENT}% GST is added at checkout, but no GSTIN is saved. Only a
+            GST-registered business may collect GST, and invoices show the tax only once your GSTIN
+            is saved in Platform settings.
+          </Alert>
+        ) : null}
         {plans.map((p) => (
           <Card
             key={p.id}

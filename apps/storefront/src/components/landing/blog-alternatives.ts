@@ -102,7 +102,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
             [
               'Pricing',
               'See wix.com for current plans',
-              'See /pricing; prices in INR including taxes',
+              'See /pricing; prices in INR plus 18% GST',
             ],
           ],
         },
@@ -113,7 +113,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
         title: 'How should you compare the cost of Wix and Make E Shop?',
         paragraphs: [
           'Do not compare the cheapest plan on one platform with a store plan on the other. Many website builders separate basic website plans from plans that allow online payments and store features. Open the Wix pricing page, find the plan that lets you accept payments and run a store, and use that number. Then add any paid apps you would need for things like invoices or shipping.',
-          'Make E Shop prices are listed in Indian rupees and include taxes. On the pricing page you can see the current plans, the free trial, any launch offer, the number of staff accounts and whether a plan has a platform fee on sales. Sales through your own gateway or cash on delivery carry no platform fee; your gateway’s own processing charges are separate on every platform.',
+          'Make E Shop prices are listed in Indian rupees, and 18% GST is added at checkout. On the pricing page you can see the current plans, the free trial, any launch offer, the number of staff accounts and whether a plan has a platform fee on sales. Sales through your own gateway or cash on delivery carry no platform fee; your gateway’s own processing charges are separate on every platform.',
           'Add up a realistic first year: subscription, paid apps or premium templates, gateway charges, and your own time. The platform with the lower monthly number is not always cheaper once you include the extras you need to run your store the way you want.',
         ],
         checklist: [
@@ -178,7 +178,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Which is cheaper, Wix or Make E Shop?',
-        a: 'It depends on the plan you need and the apps you add. Compare the Wix plan that allows online payments with the Make E Shop plan on /pricing, then add apps, premium templates and gateway charges. Make E Shop prices are in rupees and include taxes.',
+        a: 'It depends on the plan you need and the apps you add. Compare the Wix plan that allows online payments with the Make E Shop plan on /pricing, then add apps, premium templates and gateway charges. Make E Shop prices are in rupees, plus 18% GST.',
       },
       {
         q: 'Can I use my own domain on both platforms?',
@@ -888,7 +888,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
     publishedAt: RELEASE_DATE,
     updatedAt: RELEASE_DATE,
     summary:
-      'Zoho Commerce is the online store builder in the Zoho suite, so it fits businesses that already run their accounts, stock or customers on Zoho Books, Zoho Inventory or Zoho CRM. Make E Shop is a standalone hosted ecommerce platform for Indian sellers that includes the store, checkout through your own Indian gateway, cash on delivery limits, inventory and GST tax invoices in one admin, at {{std.price}} or {{pro.price}} a month including taxes. If you live in Zoho already, Zoho Commerce keeps everything connected; if you want one simple store admin without a wider software suite, Make E Shop is the more direct fit.',
+      'Zoho Commerce is the online store builder in the Zoho suite, so it fits businesses that already run their accounts, stock or customers on Zoho Books, Zoho Inventory or Zoho CRM. Make E Shop is a standalone hosted ecommerce platform for Indian sellers that includes the store, checkout through your own Indian gateway, cash on delivery limits, inventory and GST tax invoices in one admin, at {{std.price}} or {{pro.price}} a month plus 18% GST. If you live in Zoho already, Zoho Commerce keeps everything connected; if you want one simple store admin without a wider software suite, Make E Shop is the more direct fit.',
     takeaways: [
       'Zoho Commerce is strongest when your business already uses other Zoho apps, because orders and stock flow into the same suite.',
       'Make E Shop is a single store admin: storefront, checkout, cash on delivery controls, stock, returns and GST invoices without connecting other apps.',
@@ -975,7 +975,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
             [
               'Pricing',
               'See zoho.com/commerce',
-              '{{std.price}}/month Standard, {{pro.price}}/month Pro, incl. taxes',
+              '{{std.price}}/month Standard, {{pro.price}}/month Pro, plus 18% GST',
             ],
           ],
         },
@@ -985,7 +985,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
         id: 'cost',
         title: 'How should you compare the cost?',
         paragraphs: [
-          'Make E Shop Standard costs {{std.intro}}/month for the first {{std.introPeriod}}, then {{std.price}}/month or {{std.yearly}} a year; Pro costs {{pro.price}}/month or {{pro.yearly}} a year. Prices include taxes and both plans have a {{trial}}-day free trial. Sales through your own gateway or cash on delivery carry no platform fee.',
+          'Make E Shop Standard costs {{std.intro}}/month for the first {{std.introPeriod}}, then {{std.price}}/month or {{std.yearly}} a year; Pro costs {{pro.price}}/month or {{pro.yearly}} a year. 18% GST is added at checkout, and both plans have a {{trial}}-day free trial. Sales through your own gateway or cash on delivery carry no platform fee.',
           'For Zoho Commerce, open its pricing page and pick the plan with the features you need, then add any other Zoho apps you would pay for, such as Books or Inventory. If you already pay for those apps, Zoho Commerce may cost you less in practice; if you do not, compare the full bundle.',
         ],
         checklist: [
@@ -1004,7 +1004,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
         title: 'Who should choose which?',
         paragraphs: [
           'Zoho Commerce suits businesses that already use Zoho apps, want drag-and-drop page design, or need courier label printing inside the store admin today.',
-          'Make E Shop suits product sellers who want a simple, complete store in one admin, rupee pricing including taxes, their own Indian gateway without a platform fee, cash on delivery controls and GST invoices without setting up an accounting suite. Try both free trials with your real products and place a test order on your phone before you decide.',
+          'Make E Shop suits product sellers who want a simple, complete store in one admin, rupee pricing, their own Indian gateway without a platform fee, cash on delivery controls and GST invoices without setting up an accounting suite. Try both free trials with your real products and place a test order on your phone before you decide.',
         ],
         links: [
           {
@@ -1022,7 +1022,7 @@ export const ALTERNATIVES_ARTICLES: MarketingArticle[] = [
       },
       {
         q: 'Is Make E Shop an Indian alternative to Zoho Commerce?',
-        a: 'Yes. Make E Shop is a hosted ecommerce platform for Indian businesses with Indian payment gateways, cash on delivery limits, inventory and GST tax invoices built in, priced at {{std.price}} or {{pro.price}} a month including taxes with a {{trial}}-day free trial.',
+        a: 'Yes. Make E Shop is a hosted ecommerce platform for Indian businesses with Indian payment gateways, cash on delivery limits, inventory and GST tax invoices built in, priced at {{std.price}} or {{pro.price}} a month plus 18% GST with a {{trial}}-day free trial.',
       },
       {
         q: 'Can I build an online store without coding on either platform?',

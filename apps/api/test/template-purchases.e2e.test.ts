@@ -141,7 +141,7 @@ describe('Premium templates: development provider', () => {
       .set(m.auth)
       .expect(200);
     expect(history.body).toHaveLength(1);
-    expect(history.body[0]).toMatchObject({ styleId: 'atelier', amount: 149_900, status: 'PAID' });
+    expect(history.body[0]).toMatchObject({ styleId: 'atelier', amount: 176_882, status: 'PAID' });
 
     // Every industry in the bought style is unlocked; other premium styles are not.
     await ctx
@@ -259,9 +259,10 @@ describe('Premium templates: Razorpay', () => {
       .expect(200);
     expect(started.body.status).toBe('checkout');
     const { orderId, amount, keyId } = started.body.checkout;
-    expect({ amount, keyId }).toEqual({ amount: 199_900, keyId: 'rzp_test_billing' });
+    // ₹1,999 + 18% GST.
+    expect({ amount, keyId }).toEqual({ amount: 235_882, keyId: 'rzp_test_billing' });
     expect(fake.last('POST', /^\/v1\/orders$/)?.body).toMatchObject({
-      amount: 199_900,
+      amount: 235_882,
       currency: 'INR',
       notes: { kind: 'template', storeId: m.store.id, styleId: 'cinema' },
     });

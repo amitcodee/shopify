@@ -19,7 +19,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
       'Truly free options exist, but each one charges you in another way: commissions, limits, lost control or your own time.',
       'A marketplace listing has no website cost, yet commissions, fees and GST rules apply to every sale.',
       'WhatsApp and Instagram are free to use and good for testing demand, but they do not give you a checkout, stock tracking or order records.',
-      'Make E Shop has a {{trial}}-day free trial, then Standard at {{std.intro}}/month for {{std.introPeriod}} and {{std.price}}/month after, or Pro at {{pro.price}}/month. Prices include taxes; gateway charges are separate.',
+      'Make E Shop has a {{trial}}-day free trial, then Standard at {{std.intro}}/month for {{std.introPeriod}} and {{std.price}}/month after, or Pro at {{pro.price}}/month. 18% GST is added at checkout; gateway charges are separate.',
     ],
     sections: [
       {
@@ -115,12 +115,12 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
         id: 'make-e-shop-price',
         title: 'What does Make E Shop cost after the free trial?',
         paragraphs: [
-          'Every new Make E Shop store starts with a {{trial}}-day free trial, and no card is needed to start it. During the trial you can pick a template, add products, connect payments and place test orders. After the trial you choose a paid plan to keep selling. Prices are in Indian rupees and include taxes. Your payment gateway’s own processing charges are separate on every plan.',
+          'Every new Make E Shop store starts with a {{trial}}-day free trial, and no card is needed to start it. During the trial you can pick a template, add products, connect payments and place test orders. After the trial you choose a paid plan to keep selling. Prices are in Indian rupees, and 18% GST is added at checkout. Your payment gateway’s own processing charges are separate on every plan.',
           'The Standard plan costs {{std.intro}} a month for the first {{std.introPeriod}}, then {{std.price}} a month, or {{std.yearly}} paid yearly. It has a {{std.fee}} platform fee on sales taken through the built-in payments option, and no platform fee on sales through your own gateway or cash on delivery. The Pro plan costs {{pro.price}} a month or {{pro.yearly}} paid yearly, has no platform fee on sales and includes every premium template. Every plan includes 15 free templates; premium designs on Standard start at ₹299, one-time.',
           'Plan prices can change, so treat the pricing page as the source of truth. If you are comparing Make E Shop with a free option, compare the total monthly cost of running the business, including commissions, your time and the sales you lose to a slow manual process, rather than the subscription line alone.',
         ],
         table: {
-          caption: 'Make E Shop plans (prices include taxes; gateway charges separate)',
+          caption: 'Make E Shop plans (18% GST added at checkout; gateway charges separate)',
           columns: ['Plan', 'Price', 'Platform fee on sales', 'Templates'],
           rows: [
             [
@@ -181,7 +181,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
     faqs: [
       {
         q: 'Is Make E Shop free?',
-        a: 'No. Make E Shop has a {{trial}}-day free trial with no card needed. After that you choose a paid plan: Standard at {{std.intro}} a month for the first {{std.introPeriod}} and then {{std.price}} a month (or {{std.yearly}} a year), or Pro at {{pro.price}} a month (or {{pro.yearly}} a year). Prices include taxes; gateway charges are separate.',
+        a: 'No. Make E Shop has a {{trial}}-day free trial with no card needed. After that you choose a paid plan: Standard at {{std.intro}} a month for the first {{std.introPeriod}} and then {{std.price}} a month (or {{std.yearly}} a year), or Pro at {{pro.price}} a month (or {{pro.yearly}} a year). 18% GST is added at checkout; gateway charges are separate.',
       },
       {
         q: 'What is the cheapest way to sell online in India?',
@@ -502,7 +502,7 @@ export const START_ONLINE_ARTICLES: MarketingArticle[] = [
         id: 'cost-and-checklist',
         title: 'The small business ecommerce website checklist',
         paragraphs: [
-          'Use this checklist to compare any platform, including ours. A platform that misses one of the first six items will cost you time every day. When comparing prices, add the plan price, any fee the platform takes on sales, gateway charges and paid add-ons such as premium themes. For reference, Make E Shop Standard costs {{std.intro}} a month for the first {{std.introPeriod}} then {{std.price}} a month, with a {{std.fee}} platform fee only on sales through its built-in payments; Pro costs {{pro.price}} a month with no platform fee. Both include taxes and start with a {{trial}}-day free trial.',
+          'Use this checklist to compare any platform, including ours. A platform that misses one of the first six items will cost you time every day. When comparing prices, add the plan price, any fee the platform takes on sales, gateway charges and paid add-ons such as premium themes. For reference, Make E Shop Standard costs {{std.intro}} a month for the first {{std.introPeriod}} then {{std.price}} a month, with a {{std.fee}} platform fee only on sales through its built-in payments; Pro costs {{pro.price}} a month with no platform fee. 18% GST is added to both, and both start with a {{trial}}-day free trial.',
         ],
         checklist: [
           'Mobile-friendly product pages with variants and clear photos',

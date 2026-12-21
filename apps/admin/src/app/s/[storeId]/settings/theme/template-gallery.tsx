@@ -294,7 +294,7 @@ function TemplateCard({
                 ? includedInPlan
                   ? 'Premium · in your plan'
                   : 'Owned'
-                : `Premium · ${inr(template.premium.price)}`}
+                : `Premium · ${inr(template.premium.price)} + GST`}
             </Badge>
           ) : null}
         </div>
@@ -403,7 +403,7 @@ function BuyButton({
         aria-disabled={pending}
         className={`${buttonClass('primary', 'sm')} w-full`}
       >
-        {pending ? 'Opening…' : `Buy ${inr(price)}`}
+        {pending ? 'Opening…' : `Buy ${inr(price)} + GST`}
         <span className="sr-only"> the {label} premium template</span>
       </button>
       {error ? (

@@ -20,7 +20,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Are there paid templates?',
-    a: `${FREE_TEMPLATE_COUNT} templates are free, one for every industry. The rest are sold by design style (${PREMIUM_STYLES.length} styles): buy a style once per store from ${inr(PREMIUM_FROM_PRICE)}, inclusive of all taxes, and use it in every industry. You can preview any of them free on your own products first, and the Pro plan includes every design.`,
+    a: `${FREE_TEMPLATE_COUNT} templates are free, one for every industry. The rest are sold by design style (${PREMIUM_STYLES.length} styles): buy a style once per store from ${inr(PREMIUM_FROM_PRICE)} plus 18% GST, and use it in every industry. You can preview any of them free on your own products first, and the Pro plan includes every design.`,
   },
   {
     q: 'Can I switch templates later?',
@@ -55,8 +55,8 @@ const FAQS: { q: string; a: string }[] = [
 export async function Faq() {
   const terms = await fetchPlanTerms();
   const fees = terms
-    ? `Only your plan: ${terms.phrase}, inclusive of all taxes.${terms.noSalesFee ? ' We take no fee on your sales.' : ` On this plan, payments through our built-in payments carry a ${(terms.salesFeeBps / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}% platform fee; there is none on your own gateway or cash on delivery, and none on Pro.`} Your payment gateway charges its own processing fees separately.`
-    : 'Only your plan, shown on this page, inclusive of all taxes. Your payment gateway charges its own processing fees separately.';
+    ? `Only your plan: ${terms.phrase}. 18% GST is added to these prices at checkout.${terms.noSalesFee ? ' We take no fee on your sales.' : ` On this plan, payments through our built-in payments carry a ${(terms.salesFeeBps / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}% platform fee; there is none on your own gateway or cash on delivery, and none on Pro.`} Your payment gateway charges its own processing fees separately.`
+    : 'Only your plan, shown on this page, plus 18% GST. Your payment gateway charges its own processing fees separately.';
   const faqs = FAQS.map((f) => (f.a === FEES_ANSWER ? { ...f, a: fees } : f));
   return (
     <section id="faq" className="scroll-mt-24 bg-mk-subtle py-20 sm:py-28">

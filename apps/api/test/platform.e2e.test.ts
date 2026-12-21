@@ -148,7 +148,7 @@ describe('Plans, billing, limits and platform admin', () => {
         billing: {
           plan: { code: 'scale' },
           status: 'ACTIVE',
-          invoices: [{ amount: 199_900, currency: 'INR', status: 'PAID', planName: 'Scale' }],
+          invoices: [{ amount: 235_882, currency: 'INR', status: 'PAID', planName: 'Scale' }],
         },
       });
       await ctx
@@ -241,7 +241,9 @@ describe('Plans, billing, limits and platform admin', () => {
       status: 'ACTIVE',
       action: null,
       introAvailable: false,
-      invoices: [{ amount: 9_900 }],
+      // ₹99 + 18% GST.
+      gstAdded: true,
+      invoices: [{ amount: 11_682 }],
     });
     // Already subscribed: a second click is refused.
     await ctx
@@ -265,7 +267,7 @@ describe('Plans, billing, limits and platform admin', () => {
       .expect(200);
     // Newest first: month 4 at the full price, months 1–3 at the intro price.
     expect(billing.body.invoices.map((i: { amount: number }) => i.amount)).toEqual([
-      79_900, 9_900, 9_900, 9_900,
+      94_282, 11_682, 11_682, 11_682,
     ]);
     expect(new Date(billing.body.currentPeriodEnd).getTime()).toBeGreaterThan(Date.now());
   });
@@ -284,7 +286,7 @@ describe('Plans, billing, limits and platform admin', () => {
       interval: 'year',
       status: 'ACTIVE',
       onIntroPrice: false,
-      invoices: [{ amount: 799_000 }],
+      invoices: [{ amount: 942_820 }],
     });
     const days =
       (new Date(yearly.body.billing.currentPeriodEnd).getTime() - Date.now()) / 86_400_000;
@@ -303,7 +305,7 @@ describe('Plans, billing, limits and platform admin', () => {
     await ctx.app.get(BillingService).renewDue();
     const renewed = await ctx.http().get(`/api/v1/admin/stores/${store.id}/billing`).set(auth);
     expect(renewed.body.invoices.map((i: { amount: number }) => i.amount)).toEqual([
-      799_000, 799_000,
+      942_820, 942_820,
     ]);
 
     const monthly = await ctx.http().post(url).set(auth).send({ planId: standard.id }).expect(200);

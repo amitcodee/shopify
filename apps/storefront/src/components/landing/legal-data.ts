@@ -23,7 +23,7 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 
-export const LEGAL_UPDATED = '17 November 2026';
+export const LEGAL_UPDATED = '21 December 2026';
 const PRIVACY_UPDATED = '5 December 2026';
 
 const terms: LegalDoc = {
@@ -481,7 +481,7 @@ const billing: LegalDoc = {
       id: 'premium-templates',
       title: 'Premium templates',
       blocks: [
-        'Some storefront designs are premium. Each is a one-time purchase for one store, at the price shown in the admin and on the template’s page, inclusive of all taxes, charged through Razorpay. A purchase unlocks that design in every industry for that store for as long as the store exists; it does not transfer to other stores.',
+        'Some storefront designs are premium. Each is a one-time purchase for one store, at the price shown in the admin and on the template’s page plus 18% GST, charged through Razorpay. A purchase unlocks that design in every industry for that store for as long as the store exists; it does not transfer to other stores.',
         'You can preview any premium design on your own products before buying. Because the design is available the moment payment succeeds, purchases are not refundable, except where the law requires it, where we charged you in error, or where the design does not work as described and we cannot fix it within 15 days of your report.',
       ],
     },
@@ -520,7 +520,10 @@ const billing: LegalDoc = {
     {
       id: 'taxes',
       title: 'Taxes',
-      blocks: ['Prices are shown in Indian rupees and are inclusive of all taxes.'],
+      blocks: [
+        'Prices are shown in Indian rupees, before GST. 18% GST is added to plan prices and premium templates at checkout, and the total is shown before you pay. Payment mandates authorised while prices included GST keep their amount until you subscribe again or change plan.',
+        'If you save your GSTIN in your store’s tax settings, it is printed on the invoices we send you.',
+      ],
     },
     {
       id: 'contact',

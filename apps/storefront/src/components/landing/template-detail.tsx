@@ -207,8 +207,8 @@ export function TemplateDetail({ template }: { template: ThemeTemplate }) {
                   <span className="font-semibold text-mk-fg">
                     Premium · {inr(template.premium.price)} one-time
                   </span>{' '}
-                  for your store, inclusive of all taxes. It unlocks this design for every industry.
-                  Start your free trial, preview it on your own products, and buy it from{' '}
+                  for your store, plus 18% GST. It unlocks this design for every industry. Start
+                  your free trial, preview it on your own products, and buy it from{' '}
                   <span className="font-medium">Settings → Theme</span> when you are ready.
                 </p>
               ) : null}

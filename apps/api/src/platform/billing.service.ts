@@ -12,7 +12,14 @@ import {
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { BillingOverview, ChangePlanResult } from '@repo/contracts';
+import {
+  type BillingOverview,
+  type ChangePlanResult,
+  gstRegistrationSchema,
+  PLATFORM_GST_PERCENT,
+  platformGst,
+  withPlatformGst,
+} from '@repo/contracts';
 import {
   type Plan,
   Prisma,
@@ -54,6 +61,10 @@ type SubscriptionWithPlan = Subscription & { plan: Plan };
 /** Monthly price of a mandate's phase (the intro mandate bills the intro price). */
 const remotePrice = (plan: Plan, phase: string | undefined): number =>
   phase === 'intro' && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly;
+
+/** Razorpay subscription note saying GST is charged on top (rupee plans only). */
+const gstNote = (plan: Plan): { gst?: 'added' } =>
+  platformGst(plan.priceMonthly, plan.currency) > 0 ? { gst: 'added' } : {};
 
 const fromUnix = (seconds: number | null | undefined): Date | null =>
   seconds ? new Date(seconds * 1000) : null;
@@ -116,7 +127,7 @@ export class BillingService implements OnApplicationBootstrap {
   overview(storeId: string): Promise<BillingOverview> {
     return this.tenantDb.run(storeId, async (tx) => {
       const subscription = await this.plans.subscriptionFor(storeId, tx);
-      const [usage, plans, invoices, pendingPlan] = await Promise.all([
+      const [usage, plans, invoices, pendingPlan, store] = await Promise.all([
         this.plans.usage(tx, storeId),
         this.plans.list(true, tx),
         tx.platformInvoice.findMany({
@@ -127,7 +138,9 @@ export class BillingService implements OnApplicationBootstrap {
         subscription.pendingPlanId
           ? tx.plan.findUnique({ where: { id: subscription.pendingPlanId } })
           : null,
+        tx.store.findUnique({ where: { id: storeId }, select: { gstRegistration: true } }),
       ]);
+      const gst = gstRegistrationSchema.safeParse(store?.gstRegistration);
       const state = billingState(subscription);
       const plan = subscription.plan;
       return {
@@ -150,6 +163,8 @@ export class BillingService implements OnApplicationBootstrap {
               hasIntro(plan) &&
               ['TRIALING', 'ACTIVE', 'PAST_DUE'].includes(subscription.status) &&
               invoices.filter((i) => i.status === 'PAID').length < plan.introCycles)),
+        gstAdded: subscription.gstAdded,
+        gstin: gst.success ? gst.data.gstin : null,
         action: state.action,
         usage,
         plans: plans.map(toPlanDto),
@@ -211,7 +226,10 @@ export class BillingService implements OnApplicationBootstrap {
         storeId: store.id,
         planId: plan.id,
         planName: plan.name,
-        amount: interval === 'year' ? plan.priceYearly! : plan.priceMonthly,
+        amount: withPlatformGst(
+          interval === 'year' ? plan.priceYearly! : plan.priceMonthly,
+          plan.currency,
+        ),
         interval,
         currency: plan.currency,
         email: actor.email,
@@ -279,6 +297,7 @@ export class BillingService implements OnApplicationBootstrap {
           providerRef: providerRef ?? subscription.providerRef,
           providerPhase: null,
           introUsed: subscription.introUsed || intro,
+          gstAdded: platformGst(plan.priceMonthly, plan.currency) > 0,
         },
       });
       if (plan.priceMonthly > 0 && provider === 'mock') {
@@ -288,11 +307,14 @@ export class BillingService implements OnApplicationBootstrap {
             storeId,
             subscriptionId: subscription.id,
             planName: plan.name,
-            amount: yearly
-              ? plan.priceYearly!
-              : onIntro && plan.introPrice !== null
-                ? plan.introPrice
-                : plan.priceMonthly,
+            amount: withPlatformGst(
+              yearly
+                ? plan.priceYearly!
+                : onIntro && plan.introPrice !== null
+                  ? plan.introPrice
+                  : plan.priceMonthly,
+              plan.currency,
+            ),
             currency: plan.currency,
             status: 'PAID',
             periodStart: now,
@@ -321,7 +343,11 @@ export class BillingService implements OnApplicationBootstrap {
     return this.razorpay;
   }
 
-  /** Razorpay plan ids for `plan` under the current API key, created on first use. */
+  /**
+   * Razorpay plan ids for `plan` under the current API key, created on first use. Their amounts
+   * include the GST added on top, so they are kept apart from the ids made while prices included
+   * GST (Razorpay plans are immutable; older mandates still bill on those).
+   */
   private async razorpayPlans(
     plan: Plan,
     withIntro = hasIntro(plan) && !plan.razorpayOfferId,
@@ -329,11 +355,12 @@ export class BillingService implements OnApplicationBootstrap {
   ): Promise<Required<Pick<RazorpayPlanIds, 'regular'>> & RazorpayPlanIds> {
     const razorpay = this.requireRazorpay();
     const all = (plan.providerPlans ?? {}) as Record<string, RazorpayPlanIds>;
-    const ids: RazorpayPlanIds = { ...all[razorpay.keyId] };
+    const key = gstNote(plan).gst ? `${razorpay.keyId}:gst${PLATFORM_GST_PERCENT}` : razorpay.keyId;
+    const ids: RazorpayPlanIds = { ...all[key] };
     if (withYearly && !ids.yearly && plan.priceYearly !== null) {
       ids.yearly = await razorpay.createPlan({
         name: `${plan.name} plan (yearly)`,
-        amount: plan.priceYearly,
+        amount: withPlatformGst(plan.priceYearly, plan.currency),
         currency: plan.currency,
         planId: plan.id,
         kind: 'yearly',
@@ -342,7 +369,7 @@ export class BillingService implements OnApplicationBootstrap {
     if (!ids.regular) {
       ids.regular = await razorpay.createPlan({
         name: `${plan.name} plan`,
-        amount: plan.priceMonthly,
+        amount: withPlatformGst(plan.priceMonthly, plan.currency),
         currency: plan.currency,
         planId: plan.id,
         kind: 'regular',
@@ -351,20 +378,20 @@ export class BillingService implements OnApplicationBootstrap {
     if (withIntro && !ids.intro && plan.introPrice !== null) {
       ids.intro = await razorpay.createPlan({
         name: `${plan.name} plan (intro)`,
-        amount: plan.introPrice,
+        amount: withPlatformGst(plan.introPrice, plan.currency),
         currency: plan.currency,
         planId: plan.id,
         kind: 'intro',
       });
     }
     if (
-      ids.regular !== all[razorpay.keyId]?.regular ||
-      ids.intro !== all[razorpay.keyId]?.intro ||
-      ids.yearly !== all[razorpay.keyId]?.yearly
+      ids.regular !== all[key]?.regular ||
+      ids.intro !== all[key]?.intro ||
+      ids.yearly !== all[key]?.yearly
     ) {
       await this.platformDb.plan.update({
         where: { id: plan.id },
-        data: { providerPlans: { ...all, [razorpay.keyId]: ids } as Prisma.InputJsonValue },
+        data: { providerPlans: { ...all, [key]: ids } as Prisma.InputJsonValue },
       });
     }
     return ids as Required<Pick<RazorpayPlanIds, 'regular'>> & RazorpayPlanIds;
@@ -439,6 +466,8 @@ export class BillingService implements OnApplicationBootstrap {
         notes.planId === plan.id &&
         notes.phase === phase &&
         notes.interval === interval &&
+        // One started while the price included GST has the old amount.
+        notes.gst === gstNote(plan).gst &&
         (existing.offer_id ?? null) === offerId
       ) {
         return this.checkoutResult(store.id, existing, plan, actor);
@@ -461,7 +490,13 @@ export class BillingService implements OnApplicationBootstrap {
             : REGULAR_TOTAL_COUNT,
         startAt,
         offerId,
-        notes: { storeId: store.id, planId: plan.id, phase, interval: yearly ? 'year' : 'month' },
+        notes: {
+          storeId: store.id,
+          planId: plan.id,
+          phase,
+          interval: yearly ? 'year' : 'month',
+          ...gstNote(plan),
+        },
       });
     let created: RazorpaySubscription;
     try {
@@ -520,11 +555,12 @@ export class BillingService implements OnApplicationBootstrap {
     actor: AuthUser,
   ): Promise<ChangePlanResult> {
     const notes = subscriptionNotes(remote);
+    // The amount charged, GST included: it must match what Razorpay shows next to it.
     const price = (amount: number) =>
       new Intl.NumberFormat('en-IN', { style: 'currency', currency: plan.currency }).format(
-        amount / 100,
+        withPlatformGst(amount, plan.currency) / 100,
       );
-    const description =
+    const terms =
       notes.interval === 'year' && plan.priceYearly !== null
         ? `${price(plan.priceYearly)}/year`
         : notes.phase === 'intro' && plan.introPrice !== null
@@ -532,6 +568,7 @@ export class BillingService implements OnApplicationBootstrap {
           : remote.offer_id && plan.introPrice !== null
             ? `${price(plan.introPrice)}/month for ${plan.introCycles} months, then ${price(plan.priceMonthly)}/month`
             : `${price(plan.priceMonthly)}/month`;
+    const description = notes.gst ? `${terms}, including ${PLATFORM_GST_PERCENT}% GST` : terms;
     return {
       checkoutUrl: null,
       checkout: {
@@ -645,6 +682,7 @@ export class BillingService implements OnApplicationBootstrap {
       data.provider = 'razorpay';
       data.providerRef = remote.id;
       data.providerPhase = notes.phase ?? 'regular';
+      data.gstAdded = notes.gst === 'added';
       if (deferSwitch) {
         data.pendingPlanId = plan.id;
       } else {
@@ -713,13 +751,14 @@ export class BillingService implements OnApplicationBootstrap {
     // Tell the owner about each change once: these fire on the transition, not on every sync.
     const newlyAuthorised = !isCurrent || sub.providerPhase === 'pending_auth';
     if (remote.status === 'authenticated' && newlyAuthorised && remote.start_at) {
+      const planPrice =
+        notes.interval === 'year' && plan.priceYearly !== null
+          ? plan.priceYearly
+          : remotePrice(plan, notes.phase);
       await this.emails?.send(sub.storeId, {
         kind: 'subscribed',
         planName: plan.name,
-        amount:
-          notes.interval === 'year' && plan.priceYearly !== null
-            ? plan.priceYearly
-            : remotePrice(plan, notes.phase),
+        amount: notes.gst ? withPlatformGst(planPrice, plan.currency) : planPrice,
         currency: plan.currency,
         firstChargeAt: fromUnix(remote.start_at)!,
       });
@@ -751,7 +790,7 @@ export class BillingService implements OnApplicationBootstrap {
       totalCount: REGULAR_TOTAL_COUNT,
       startAt,
       offerId: null,
-      notes: { storeId, planId: plan.id, phase: 'regular', interval: 'month' },
+      notes: { storeId, planId: plan.id, phase: 'regular', interval: 'month', ...gstNote(plan) },
     });
     await this.platformDb.subscription.update({
       where: { storeId },

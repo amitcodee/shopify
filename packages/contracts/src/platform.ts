@@ -123,6 +123,19 @@ export type Usage = z.infer<typeof usageSchema>;
 export const billingIntervalSchema = z.enum(['month', 'year']);
 export type BillingInterval = z.infer<typeof billingIntervalSchema>;
 
+/** GST on MakeeShop's own charges (plans and premium templates), added on top of the price. */
+export const PLATFORM_GST_PERCENT = 18;
+
+/** GST added to a MakeeShop price, in minor units. Only rupee prices carry GST. */
+export function platformGst(price: number, currency: string): number {
+  return currency === 'INR' ? Math.round((price * PLATFORM_GST_PERCENT) / 100) : 0;
+}
+
+/** What is charged for a MakeeShop price: ₹99 becomes ₹116.82. */
+export function withPlatformGst(price: number, currency: string): number {
+  return price + platformGst(price, currency);
+}
+
 /** What a year costs against twelve monthly payments, in whole percent (0 when no saving). */
 export function yearlySavingPercent(plan: { priceMonthly: number; priceYearly: number | null }) {
   if (!plan.priceYearly || plan.priceMonthly <= 0) return 0;
@@ -147,6 +160,13 @@ export const billingOverviewSchema = z.object({
   introAvailable: z.boolean(),
   /** Billed at the intro price right now. */
   onIntroPrice: z.boolean(),
+  /**
+   * The current payment mandate charges GST on top of the plan price. False for mandates set up
+   * while prices included GST: they keep their amount until the merchant subscribes again.
+   */
+  gstAdded: z.boolean(),
+  /** The store's GSTIN, printed on MakeeShop's invoices to it (null = none saved). */
+  gstin: z.string().nullable(),
   action: billingActionSchema.nullable(),
   usage: usageSchema,
   plans: z.array(planSchema),

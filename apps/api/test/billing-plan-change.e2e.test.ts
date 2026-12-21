@@ -258,4 +258,82 @@ describe('Razorpay plan change during a paid period', () => {
       expect.objectContaining({ startAt: null }),
     );
   });
+
+  it('charges 18% GST on top, on new Razorpay plans, replacing a checkout at the old amount', async () => {
+    const billing = ctx.app.get(BillingService);
+    const m = await merchantWithStore(ctx);
+    const plan = await ctx.platform.plan.create({
+      data: {
+        code: `gst-${randomUUID().slice(0, 8)}`,
+        name: 'Gst',
+        priceMonthly: 79_900,
+        introPrice: 9_900,
+        introCycles: 2,
+        trialDays: 0,
+        // Made while prices included GST: must not be used for new mandates.
+        providerPlans: { rzp_test_fake: { regular: 'plan_old', intro: 'plan_old_intro' } },
+      },
+    });
+    const subscription = await ctx.platform.subscription.update({
+      where: { storeId: m.store.id },
+      data: { provider: 'razorpay', providerRef: 'sub_old_price', providerPhase: 'pending_auth' },
+    });
+    const remote = (id: string, notes: Record<string, string>): RazorpaySubscription => ({
+      id,
+      plan_id: 'plan_x',
+      status: 'created',
+      current_start: null,
+      current_end: null,
+      start_at: null,
+      charge_at: null,
+      paid_count: 0,
+      total_count: 2,
+      remaining_count: 2,
+      short_url: null,
+      notes: { storeId: m.store.id, planId: plan.id, phase: 'intro', interval: 'month', ...notes },
+    });
+    razorpay.createPlan.mockClear();
+    razorpay.createPlan.mockImplementation((p: { kind: string }) =>
+      Promise.resolve(`plan_gst_${p.kind}`),
+    );
+    razorpay.createSubscription.mockClear();
+    razorpay.fetchSubscription.mockResolvedValueOnce(remote('sub_old_price', {}));
+    razorpay.createSubscription.mockResolvedValueOnce(remote('sub_gst', { gst: 'added' }));
+
+    const start = (
+      billing as unknown as {
+        startRazorpay: (
+          ...args: unknown[]
+        ) => Promise<{ checkout: { subscriptionId: string; description: string } }>;
+      }
+    ).startRazorpay.bind(billing);
+    const args = [
+      { id: m.store.id },
+      subscription,
+      plan,
+      { id: m.session.user.id, email: m.session.user.email },
+      { ipAddress: null, userAgent: null },
+    ];
+    const result = await start(...args);
+
+    expect(razorpay.createPlan.mock.calls.map(([p]) => [p.kind, p.amount])).toEqual([
+      ['regular', 94_282],
+      ['intro', 11_682],
+    ]);
+    expect(razorpay.createSubscription.mock.calls[0]![0]).toMatchObject({
+      razorpayPlanId: 'plan_gst_intro',
+      notes: { gst: 'added' },
+    });
+    expect(result.checkout).toMatchObject({
+      subscriptionId: 'sub_gst',
+      description: '₹116.82/month for 2 months, including 18% GST',
+    });
+
+    // Older mandates keep their GST-inclusive amount; the new one is marked when authorised.
+    const sub = () =>
+      ctx.platform.subscription.findUniqueOrThrow({ where: { storeId: m.store.id } });
+    expect((await sub()).gstAdded).toBe(false);
+    await billing.applyRazorpay({ ...remote('sub_gst', { gst: 'added' }), status: 'active' });
+    expect((await sub()).gstAdded).toBe(true);
+  });
 });

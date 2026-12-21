@@ -25,6 +25,7 @@ function sub(overrides: Partial<Subscription>): Subscription {
     providerPhase: null,
     graceEndsAt: null,
     introUsed: false,
+    gstAdded: false,
     cancelAtPeriodEnd: false,
     lastSyncedAt: null,
     createdAt: at(-3),

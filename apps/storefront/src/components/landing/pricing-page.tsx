@@ -18,6 +18,8 @@ import {
   PREMIUM_FROM_PRICE,
   PREMIUM_TEMPLATE_COUNT,
   PREMIUM_STYLES,
+  PLATFORM_GST_PERCENT,
+  platformGst,
   yearlySavingPercent,
 } from '@repo/contracts';
 import { fetchPublicPlans, planTerms, type PublicPlan, termsSentence } from './public-api';
@@ -50,6 +52,20 @@ const fee = (bps: number) =>
 
 const price = (p: PublicPlan) =>
   p.priceMonthly === 0 ? 'Free' : money(p.priceMonthly, p.currency);
+
+/** "+ ₹17.82 GST = ₹116.82/month": what checkout really charges. */
+function GstLine({ amount, currency, per }: { amount: number; currency: string; per: string }) {
+  const gst = platformGst(amount, currency);
+  if (gst === 0) return null;
+  return (
+    <p className="mt-2 text-sm text-mk-muted">
+      + {money(gst, currency)} GST ({PLATFORM_GST_PERCENT}%) ={' '}
+      <span className="font-semibold text-mk-fg">
+        {money(amount + gst, currency)}/{per}
+      </span>
+    </p>
+  );
+}
 
 /** Features with no plan limits: every plan gets them. */
 const INCLUDED = [
@@ -89,6 +105,7 @@ const featuredIndex = (plans: PublicPlan[]) =>
 
 /** Trial → intro months → regular price, as three steps. */
 function PriceTimeline({ plan }: { plan: PublicPlan }) {
+  const gst = plan.currency === 'INR' && plan.priceMonthly > 0 ? ' + GST' : '';
   const steps = [
     plan.trialDays > 0
       ? { when: `First ${plan.trialDays} days`, what: 'Free', note: 'No card needed' }
@@ -96,13 +113,13 @@ function PriceTimeline({ plan }: { plan: PublicPlan }) {
     hasIntro(plan) && plan.introPrice !== null
       ? {
           when: `Months 1–${plan.introCycles}`,
-          what: `${money(plan.introPrice, plan.currency)}/mo`,
+          what: `${money(plan.introPrice, plan.currency)}/mo${gst}`,
           note: plan.introUpiOnly ? 'Launch offer · UPI AutoPay' : 'Launch offer',
         }
       : null,
     {
       when: hasIntro(plan) ? 'After that' : 'Every month',
-      what: `${money(plan.priceMonthly, plan.currency)}/mo`,
+      what: `${money(plan.priceMonthly, plan.currency)}/mo${gst}`,
       note: 'Cancel any time',
     },
   ].filter((s) => s !== null);
@@ -156,16 +173,21 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
                   </span>
                   <span className="text-mk-dim">/month</span>
                 </p>
+                <GstLine amount={plan.introPrice} currency={plan.currency} per="month" />
                 <p className="mt-2 text-sm text-mk-muted">
                   for your first {plan.introCycles} months, then{' '}
                   <span className="font-semibold text-mk-fg">{price(plan)}/month</span>
+                  {plan.currency === 'INR' ? ' + GST' : ''}
                 </p>
               </>
             ) : (
-              <p className="mt-6 flex items-baseline gap-1.5">
-                <span className="text-5xl font-semibold tracking-[-0.03em]">{price(plan)}</span>
-                {plan.priceMonthly > 0 && <span className="text-mk-dim">/month</span>}
-              </p>
+              <>
+                <p className="mt-6 flex items-baseline gap-1.5">
+                  <span className="text-5xl font-semibold tracking-[-0.03em]">{price(plan)}</span>
+                  {plan.priceMonthly > 0 && <span className="text-mk-dim">/month</span>}
+                </p>
+                <GstLine amount={plan.priceMonthly} currency={plan.currency} per="month" />
+              </>
             )}
             {plan.priceYearly !== null && plan.priceMonthly > 0 ? (
               <p className="mt-2 text-sm text-mk-muted">
@@ -173,6 +195,7 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
                 <span className="font-semibold text-mk-fg">
                   {money(plan.priceYearly, plan.currency)}/year
                 </span>
+                {plan.currency === 'INR' ? ' + GST' : ''}
                 {yearlySavingPercent(plan) > 0
                   ? ` paid yearly, save ${yearlySavingPercent(plan)}%`
                   : ' paid yearly'}
@@ -233,9 +256,9 @@ function PlanCards({ plans }: { plans: PublicPlan[] }) {
 function Comparison({ plans }: { plans: PublicPlan[] }) {
   const featured = featuredIndex(plans);
   const rows: { label: string; values: string[] }[] = [
-    { label: 'Monthly price', values: plans.map((p) => price(p)) },
+    { label: 'Monthly price (before GST)', values: plans.map((p) => price(p)) },
     {
-      label: 'Yearly price',
+      label: 'Yearly price (before GST)',
       values: plans.map((p) =>
         p.priceYearly === null || p.priceMonthly === 0
           ? 'Monthly only'
@@ -374,14 +397,14 @@ export async function PricingPage() {
           )}
         </div>
         <p className="mt-10 px-4 text-center text-sm text-mk-dim">
-          Prices in Indian rupees, inclusive of all taxes. Your payment gateway&rsquo;s own
-          processing fees are separate.
+          Prices are in Indian rupees, before GST. {PLATFORM_GST_PERCENT}% GST is added at checkout.
+          Your payment gateway&rsquo;s own processing fees are separate.
         </p>
         <div className="mx-auto mt-8 flex max-w-3xl flex-col items-start gap-4 rounded-xl bg-mk-surface px-6 py-5 ring-1 ring-mk-line sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold text-mk-fg">
               {FREE_TEMPLATE_COUNT} free templates; {PREMIUM_TEMPLATE_COUNT} more from{' '}
-              {inr(PREMIUM_FROM_PRICE)}, one-time
+              {inr(PREMIUM_FROM_PRICE)} + GST, one-time
             </p>
             <p className="mt-1 text-sm text-mk-muted">
               Every industry has a free design. Paid designs are sold by style (

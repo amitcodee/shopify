@@ -356,8 +356,12 @@ test('sitemap, crawler rules and answer summary expose only current marketing ro
     headers: { host: 'demo.localhost:3220' },
   });
   const tenantCsp = tenantResponse.headers()['content-security-policy'] ?? '';
-  expect(tenantCsp).not.toContain('clarity.ms');
-  expect(tenantCsp).not.toContain('googletagmanager.com');
+  // Stores may add their own Analytics or Clarity (Online store > Preferences), so those script
+  // origins are allowed; only the marketing site widens the default-src fallback.
+  const defaultSrc = (csp: string) =>
+    csp.split(';').find((d) => d.trim().startsWith('default-src'));
+  expect(defaultSrc(platformCsp)).toContain('clarity.ms');
+  expect(defaultSrc(tenantCsp)?.trim()).toBe("default-src 'self'");
 });
 
 test('all marketing 404 boundaries provide useful paths and stay out of the index', async ({

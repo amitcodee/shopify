@@ -30,7 +30,7 @@ export async function planFactLines(): Promise<string[]> {
       ? 'premium templates included'
       : 'premium templates sold separately';
     const trial = p.trialDays > 0 ? `${p.trialDays}-day free trial; ` : '';
-    return `- ${p.name}: ${parts.join(', then ')}${yearly}; ${trial}${fee}; ${premium}; ${p.maxStaff === null ? 'unlimited' : p.maxStaff} staff accounts. Gateway processing charges are separate.`;
+    return `- ${p.name}: ${parts.join(', then ')}${yearly}; ${trial}${fee}; ${premium}; ${p.maxStaff === null ? 'unlimited' : p.maxStaff} staff accounts. ${p.currency === 'INR' ? 'Prices exclude 18% GST, added at checkout. ' : ''}Gateway processing charges are separate.`;
   });
 }
 

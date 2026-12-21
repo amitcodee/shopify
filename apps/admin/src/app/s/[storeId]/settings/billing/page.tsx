@@ -2,7 +2,10 @@ import {
   type BillingOverview,
   formatMoney,
   type Plan,
+  PLATFORM_GST_PERCENT,
+  platformGst,
   type TemplatePurchaseRecord,
+  withPlatformGst,
   yearlySavingPercent,
 } from '@repo/contracts';
 import { Alert, Badge, Card, formatDateTime, Table, Td, ViewTabs } from '@/components/ui';
@@ -67,6 +70,10 @@ function statusBadge(billing: BillingOverview) {
 /** One sentence about where the merchant stands and what happens next. */
 function statusText(billing: BillingOverview): string {
   const plan = billing.plan;
+  // What the current mandate takes: older ones were set up with GST inside the price.
+  const charge = (price: number) =>
+    money(billing.gstAdded ? withPlatformGst(price, plan.currency) : price, plan.currency) +
+    (plan.currency === 'INR' ? ' (including GST)' : '');
   const first =
     (billing.introAvailable || billing.onIntroPrice) && plan.introPrice !== null
       ? plan.introPrice
@@ -81,11 +88,11 @@ function statusText(billing: BillingOverview): string {
       const when = formatDateTime(billing.trialEndsAt);
       return billing.action === 'subscribe'
         ? `${days} day${days === 1 ? '' : 's'} left in your free trial (ends ${when}). Subscribe any time — you are only charged when the trial ends.`
-        : `You are subscribed. Your first charge of ${money(first, plan.currency)} happens when the trial ends on ${when}.`;
+        : `You are subscribed. Your first charge of ${charge(first)} happens when the trial ends on ${when}.`;
     }
     case 'ACTIVE':
       if (billing.action === 'authorize') {
-        return `Your introductory months end on ${formatDateTime(billing.currentPeriodEnd)}. Authorise the regular payment of ${money(plan.priceMonthly, plan.currency)}/month to keep your store online.`;
+        return `Your introductory months end on ${formatDateTime(billing.currentPeriodEnd)}. Authorise the regular payment of ${money(withPlatformGst(plan.priceMonthly, plan.currency), plan.currency)}/month${plan.currency === 'INR' ? ' (including GST)' : ''} to keep your store online.`;
       }
       if (billing.pendingPlan && !billing.cancelAtPeriodEnd) {
         // A plan change starts with the next billing period, once it is paid for.
@@ -94,8 +101,8 @@ function statusText(billing: BillingOverview): string {
       return billing.cancelAtPeriodEnd
         ? `Your subscription ends on ${formatDateTime(billing.currentPeriodEnd)}. Subscribe again to keep the store online after that.`
         : billing.interval === 'year' && plan.priceYearly !== null
-          ? `${money(plan.priceYearly, plan.currency)}/year · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`
-          : `${money(billing.onIntroPrice && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly, plan.currency)}/month · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`;
+          ? `${charge(plan.priceYearly)} a year · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`
+          : `${charge(billing.onIntroPrice && plan.introPrice !== null ? plan.introPrice : plan.priceMonthly)} a month · next charge on ${formatDateTime(billing.currentPeriodEnd)}.`;
     case 'PAST_DUE':
       return `Your last payment failed and is being retried. Your store keeps working until ${formatDateTime(billing.graceEndsAt ?? billing.currentPeriodEnd)}; update your payment method to avoid a pause.`;
     case 'CANCELLED':
@@ -103,6 +110,20 @@ function statusText(billing: BillingOverview): string {
     default:
       return 'There is no active subscription.';
   }
+}
+
+/** The GST added at checkout and the total charged, e.g. "+ ₹17.82 GST (18%) = ₹116.82/month". */
+function GstLine({ price, plan, per }: { price: number; plan: Plan; per: 'month' | 'year' }) {
+  const gst = platformGst(price, plan.currency);
+  if (gst === 0) return null;
+  return (
+    <p className="mt-1 text-sm text-slate-600">
+      + {money(gst, plan.currency)} GST ({PLATFORM_GST_PERCENT}%) ={' '}
+      <span className="font-medium text-slate-900">
+        {money(price + gst, plan.currency)}/{per}
+      </span>
+    </p>
+  );
 }
 
 function PlanPrice({ plan, intro, yearly }: { plan: Plan; intro: boolean; yearly: boolean }) {
@@ -114,6 +135,7 @@ function PlanPrice({ plan, intro, yearly }: { plan: Plan; intro: boolean; yearly
           {money(plan.priceYearly, plan.currency)}
           <span className="text-sm font-normal text-slate-500">/year</span>
         </p>
+        <GstLine price={plan.priceYearly} plan={plan} per="year" />
         <p className="mt-1 text-sm text-slate-600">
           Paid once a year
           {saving > 0
@@ -130,11 +152,13 @@ function PlanPrice({ plan, intro, yearly }: { plan: Plan; intro: boolean; yearly
           {money(plan.introPrice, plan.currency)}
           <span className="text-sm font-normal text-slate-500">/month</span>
         </p>
+        <GstLine price={plan.introPrice} plan={plan} per="month" />
         <p className="mt-1 text-sm text-slate-600">
           for your first {plan.introCycles} months, then{' '}
           <span className="font-medium text-slate-900">
             {money(plan.priceMonthly, plan.currency)}/month
           </span>
+          {plan.currency === 'INR' ? ' + GST' : ''}
         </p>
         {plan.razorpayOfferId ? (
           <p className="mt-1 text-xs text-slate-500">
@@ -145,10 +169,13 @@ function PlanPrice({ plan, intro, yearly }: { plan: Plan; intro: boolean; yearly
     );
   }
   return (
-    <p className="mt-3 text-3xl font-bold tracking-tight">
-      {money(plan.priceMonthly, plan.currency)}
-      <span className="text-sm font-normal text-slate-500">/month</span>
-    </p>
+    <div className="mt-3">
+      <p className="text-3xl font-bold tracking-tight">
+        {money(plan.priceMonthly, plan.currency)}
+        <span className="text-sm font-normal text-slate-500">/month</span>
+      </p>
+      <GstLine price={plan.priceMonthly} plan={plan} per="month" />
+    </div>
   );
 }
 
@@ -219,7 +246,7 @@ export default async function BillingPage({
             <SubscribeButton
               storeId={storeId}
               planId={billing.plan.id}
-              label={`Authorise ${money(billing.plan.priceMonthly, billing.plan.currency)}/month`}
+              label={`Authorise ${money(withPlatformGst(billing.plan.priceMonthly, billing.plan.currency), billing.plan.currency)}/month`}
             />
           </div>
         ) : null}
@@ -300,8 +327,7 @@ export default async function BillingPage({
                 </li>
                 <li>✓ All free templates, custom domain and apps included</li>
                 <li>
-                  ✓ Pay by {intro && p.razorpayOfferId ? 'UPI AutoPay' : 'UPI AutoPay or card'} ·
-                  price includes GST
+                  ✓ Pay by {intro && p.razorpayOfferId ? 'UPI AutoPay' : 'UPI AutoPay or card'}
                 </li>
               </ul>
               <div className="mt-5">
@@ -330,6 +356,26 @@ export default async function BillingPage({
           );
         })}
       </div>
+      <p className="text-sm text-slate-600">
+        {PLATFORM_GST_PERCENT}% GST is added to prices in rupees at checkout.{' '}
+        {billing.gstin ? (
+          <>
+            Your GSTIN <span className="font-mono font-medium">{billing.gstin}</span> is printed on
+            your MakeeShop invoices.
+          </>
+        ) : (
+          <>
+            Registered for GST?{' '}
+            <a
+              href={`/s/${storeId}/settings/taxes`}
+              className="font-medium text-emerald-700 hover:underline"
+            >
+              Add your GSTIN
+            </a>{' '}
+            to have it printed on your MakeeShop invoices.
+          </>
+        )}
+      </p>
       {!canManage ? (
         <p className="text-sm text-slate-500">Only the store owner can manage billing.</p>
       ) : null}

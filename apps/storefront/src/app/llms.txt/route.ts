@@ -33,7 +33,7 @@ export async function GET(): Promise<Response> {
 
 > ${BRAND.description}
 
-${BRAND.name} (${url}) is a hosted e-commerce platform for India. A merchant signs up, picks a template, adds products and gets an online store on a ${new URL(url).hostname} subdomain or their own domain. Prices are in Indian rupees and include taxes.
+${BRAND.name} (${url}) is a hosted e-commerce platform for India. A merchant signs up, picks a template, adds products and gets an online store on a ${new URL(url).hostname} subdomain or their own domain. Prices are in Indian rupees, before 18% GST, which is added at checkout.
 
 Also known as MakeeShop and MakeEShop. The canonical brand name is Make E Shop. This file is a navigation summary; use the linked pages for current product details and plan terms.
 

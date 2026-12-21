@@ -200,7 +200,7 @@ export const INDIA_FAQS = [
   },
   {
     q: 'How can I build an online shop in India without coding?',
-    a: 'Use a hosted, no-code ecommerce website builder such as Make E Shop. Sign up and start the {{trial}}-day free trial, pick one of the free store templates, add products with photos, prices and variants, connect your own payment gateway (Razorpay, PayU, Cashfree, PhonePe or Paytm) for UPI and cards, turn on cash on delivery, set shipping zones and GST details, then place a test order on your phone and launch on a makeeshop.in address or your own domain. Plans are {{std.price}} or {{pro.price}} a month including taxes.',
+    a: 'Use a hosted, no-code ecommerce website builder such as Make E Shop. Sign up and start the {{trial}}-day free trial, pick one of the free store templates, add products with photos, prices and variants, connect your own payment gateway (Razorpay, PayU, Cashfree, PhonePe or Paytm) for UPI and cards, turn on cash on delivery, set shipping zones and GST details, then place a test order on your phone and launch on a makeeshop.in address or your own domain. Plans are {{std.price}} or {{pro.price}} a month plus 18% GST.',
   },
   {
     q: 'Is Make E Shop a Shopify alternative for India?',

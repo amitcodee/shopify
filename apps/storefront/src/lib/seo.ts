@@ -131,6 +131,14 @@ export function siteGraph(input: {
   };
 }
 
+/** Says that a plan price does not include GST, which checkout adds. */
+const beforeGst = (minor: number, priceCurrency: string) => ({
+  '@type': 'UnitPriceSpecification',
+  price: (minor / 100).toFixed(2),
+  priceCurrency,
+  valueAddedTaxIncluded: false,
+});
+
 /** The product itself, with the live plan prices (so search results never show stale ones). */
 export function softwareApplication(
   plans: { name: string; priceMonthly: number; priceYearly: number | null; currency: string }[],
@@ -155,6 +163,7 @@ export function softwareApplication(
         name: `${p.name} (monthly)`,
         price: (p.priceMonthly / 100).toFixed(2),
         priceCurrency: p.currency,
+        priceSpecification: beforeGst(p.priceMonthly, p.currency),
         url: `${url}/pricing`,
       },
       ...(p.priceYearly !== null
@@ -164,6 +173,7 @@ export function softwareApplication(
               name: `${p.name} (yearly)`,
               price: (p.priceYearly / 100).toFixed(2),
               priceCurrency: p.currency,
+              priceSpecification: beforeGst(p.priceYearly, p.currency),
               url: `${url}/pricing`,
             },
           ]

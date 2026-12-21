@@ -1,3 +1,4 @@
+import { PLATFORM_GST_PERCENT } from '@repo/contracts';
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 
 /** Who issues MakeeShop's invoices (platform settings). Empty GSTIN = not GST-registered. */
@@ -33,7 +34,7 @@ export interface InvoiceData {
 }
 
 /** GST rate on SaaS subscriptions. */
-const GST_RATE_PERCENT = 18;
+const GST_RATE_PERCENT = PLATFORM_GST_PERCENT;
 
 /** India's financial year (April–March) of `date`, e.g. "2026-27". */
 export function financialYear(date: Date): string {
@@ -55,7 +56,8 @@ export interface TaxSplit {
 }
 
 /**
- * Splits a GST-inclusive amount. Inside the seller's state (or for a buyer without a GSTIN, whose
+ * Splits a paid amount (GST included) back into price and tax; a price charged with GST added on
+ * top comes back to the exact paisa. Inside the seller's state (or for a buyer without a GSTIN, whose
  * place of supply is the seller's state) it is CGST + SGST; across states it is IGST.
  */
 export function splitGst(

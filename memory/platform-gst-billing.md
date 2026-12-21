@@ -1,0 +1,16 @@
+---
+name: platform-gst-billing
+description: MakeeShop's own charges (plans, premium templates) add 18% GST on top of the listed price since 2026-12-21; how older mandates, Razorpay plans and invoices behave
+metadata:
+  type: project
+---
+
+On 2026-12-21 the user asked for 18% GST on top at every MakeeShop checkout (₹99 → ₹116.82). Plan and premium template prices are stored and shown before GST; `withPlatformGst()` in `packages/contracts/src/platform.ts` gives the charged amount (INR only).
+
+- Mandates authorised earlier keep their GST-inclusive amount (`Subscription.gstAdded = false`) until the merchant subscribes again, changes plan, or moves from the intro months to the regular mandate.
+- Razorpay plans are immutable, so GST amounts live under `providerPlans["<keyId>:gst18"]`.
+- A Razorpay Dashboard offer applies to the GST-inclusive amount: its discount must include GST.
+- The platform GSTIN (Platform → Settings) was empty on 2026-12-21. Invoices show the tax split only when it is saved; only a registered business may collect GST.
+
+**Why:** prices used to include GST, so the operator paid the tax out of ₹99.
+**How to apply:** new copy says "plus 18% GST", never "including taxes". See [[admin-driven-marketing-copy]].

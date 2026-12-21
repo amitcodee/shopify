@@ -20,11 +20,13 @@ import {
   type PremiumStyleId,
   type PremiumTemplate,
   heroLayoutTemplateRef,
+  PLATFORM_GST_PERCENT,
   premiumStyleOf,
   type PurchaseTemplateResult,
   purchaseTemplateInputSchema,
   TEMPLATE_NOT_OWNED,
   type TemplatePurchaseRecord,
+  withPlatformGst,
 } from '@repo/contracts';
 import type { PrismaClient } from '@repo/db';
 import type { z } from 'zod';
@@ -190,6 +192,8 @@ export class TemplatePurchasesService {
       return { status: 'owned' };
     }
 
+    // GST is added on top of the listed price; the purchase records what was charged.
+    const amount = withPlatformGst(style.premium.price, 'INR');
     if (!this.razorpay) {
       if (this.env.BILLING_PROVIDER !== 'mock') {
         throw new ServiceUnavailableException('Template purchases are not available right now.');
@@ -199,7 +203,7 @@ export class TemplatePurchasesService {
           storeId: store.id,
           styleId,
           styleLabel: style.label,
-          amount: style.premium.price,
+          amount,
           provider: 'mock',
           status: 'PAID',
           paidAt: new Date(),
@@ -211,7 +215,7 @@ export class TemplatePurchasesService {
     }
 
     const order = await this.razorpay.createOrder({
-      amount: style.premium.price,
+      amount,
       currency: 'INR',
       receipt: `tpl_${store.id.slice(0, 8)}_${styleId}`.slice(0, 40),
       notes: { kind: 'template', storeId: store.id, styleId },
@@ -221,7 +225,7 @@ export class TemplatePurchasesService {
         storeId: store.id,
         styleId,
         styleLabel: style.label,
-        amount: style.premium.price,
+        amount,
         provider: 'razorpay',
         providerOrderId: order.id,
         purchasedById: actor.id,
@@ -235,7 +239,7 @@ export class TemplatePurchasesService {
         amount: order.amount,
         currency: order.currency,
         name: 'MakeeShop',
-        description: `${style.label} premium template (one-time)`,
+        description: `${style.label} premium template (one-time), including ${PLATFORM_GST_PERCENT}% GST`,
         email: actor.email,
       },
     };

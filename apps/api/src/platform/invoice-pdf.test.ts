@@ -1,3 +1,4 @@
+import { withPlatformGst } from '@repo/contracts';
 import { describe, expect, it } from 'vitest';
 import { financialYear, invoiceNumber, renderInvoicePdf, splitGst } from './invoice-pdf.js';
 
@@ -25,6 +26,20 @@ describe('invoice PDF', () => {
       sgst: 0,
       igst: 12_188,
     });
+  });
+
+  it('gets back the exact price that GST was added to', () => {
+    expect(withPlatformGst(9_900, 'INR')).toBe(11_682);
+    expect(splitGst(11_682, '27ABCDE1234F1Z5', '07')).toEqual({
+      taxable: 9_900,
+      cgst: 0,
+      sgst: 0,
+      igst: 1_782,
+    });
+    for (let price = 100; price < 3_000; price++) {
+      expect(splitGst(withPlatformGst(price, 'INR'), '27ABCDE1234F1Z5', null).taxable).toBe(price);
+    }
+    expect(withPlatformGst(9_900, 'USD')).toBe(9_900);
   });
 
   it('renders a PDF, with or without a GST registration', async () => {

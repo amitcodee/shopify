@@ -97,7 +97,7 @@ export class BillingEmails {
           heading: 'Subscription confirmed',
           intro: [
             hi,
-            `"${to.store}" is subscribed to the ${notice.planName} plan. Your first charge of ${money(notice.amount, notice.currency)} is made on ${day(notice.firstChargeAt)}; nothing is charged before that.`,
+            `"${to.store}" is subscribed to the ${notice.planName} plan. Your first charge of ${money(notice.amount, notice.currency)}${notice.currency === 'INR' ? ' (including GST)' : ''} is made on ${day(notice.firstChargeAt)}; nothing is charged before that.`,
           ],
           button,
           outro: ['You can change or cancel your plan any time from the billing page.'],

@@ -61,6 +61,8 @@ export interface SubscriptionNotes {
   phase: 'intro' | 'regular';
   /** "year" for yearly billing; missing on older subscriptions (monthly). */
   interval?: 'month' | 'year';
+  /** "added": GST is charged on top of the plan price; missing when the price included it. */
+  gst?: 'added';
 }
 
 export function subscriptionNotes(sub: RazorpaySubscription): Partial<SubscriptionNotes> {
@@ -71,6 +73,7 @@ export function subscriptionNotes(sub: RazorpaySubscription): Partial<Subscripti
     planId: notes.planId,
     phase: notes.phase === 'intro' ? 'intro' : notes.phase === 'regular' ? 'regular' : undefined,
     interval: notes.interval === 'year' ? 'year' : 'month',
+    gst: notes.gst === 'added' ? 'added' : undefined,
   };
 }
 

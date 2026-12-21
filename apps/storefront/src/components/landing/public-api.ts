@@ -1,4 +1,5 @@
 import 'server-only';
+import { PLATFORM_GST_PERCENT } from '@repo/contracts';
 import { z } from 'zod';
 
 const publicPlanSchema = z.object({
@@ -70,6 +71,8 @@ export interface PlanTerms {
   phrase: string;
   /** No platform fee on sales. */
   noSalesFee: boolean;
+  /** GST is added to these prices at checkout (rupee plans). */
+  gst: boolean;
   /** Platform fee on payments through built-in payments, in basis points (250 = 2.5%). */
   salesFeeBps: number;
 }
@@ -86,6 +89,7 @@ export function planTerms(plan: PublicPlan): PlanTerms {
     trialDays: plan.trialDays,
     phrase: parts.join(', then '),
     noSalesFee: plan.transactionFeeBps === 0,
+    gst: plan.currency === 'INR',
     salesFeeBps: plan.transactionFeeBps,
   };
 }
@@ -96,10 +100,10 @@ export async function fetchPlanTerms(): Promise<PlanTerms | null> {
   return plans?.[0] ? planTerms(plans[0]) : null;
 }
 
-/** "Free for 7 days, then …/month." or a neutral fallback. */
+/** "Free for 7 days, then …/month, plus 18% GST." or a neutral fallback. */
 export function termsSentence(terms: PlanTerms | null): string {
   if (!terms) return 'Start with a free trial. See pricing for details.';
-  return `${terms.phrase.charAt(0).toUpperCase()}${terms.phrase.slice(1)}.`;
+  return `${terms.phrase.charAt(0).toUpperCase()}${terms.phrase.slice(1)}${terms.gst ? `, plus ${PLATFORM_GST_PERCENT}% GST` : ''}.`;
 }
 
 /** Active plans for pricing; null when the API is unreachable (pricing is hidden). */

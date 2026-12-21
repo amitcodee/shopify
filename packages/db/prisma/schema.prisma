@@ -1518,6 +1518,8 @@ model Subscription {
   graceEndsAt        DateTime?
   /// The introductory price was used once (it is never offered to the store again).
   introUsed          Boolean            @default(false)
+  /// The mandate charges GST on top of the plan price (false: set up while prices included GST).
+  gstAdded           Boolean            @default(false)
   /// Cancelled by the merchant: access continues until `currentPeriodEnd`.
   cancelAtPeriodEnd  Boolean            @default(false)
   lastSyncedAt       DateTime?
