@@ -5,4 +5,4 @@
 - [Admin-driven marketing copy](admin-driven-marketing-copy.md) — plan numbers on makeeshop.in are {{tokens}} filled live from Platform → Plans; never hardcode
 - [End-user test pass Dec 2026](end-user-test-pass-2026-12.md) — 2026-12-09: password loop, theme draft, hero layout, branded emails, IST times, shipping quick setup, checkout country fix, section hide toggles, phone layouts; deployed (d4ba9bf)
 - [GST on MakeeShop charges](platform-gst-billing.md) — 2026-12-21: 18% GST added on top of plan and premium template prices; old mandates keep their amount; platform GSTIN must be saved; pushed, not deployed
-- [Platform marketing, leads, invoices](platform-marketing.md) — 2026-12-21: campaigns, checkout reminder (off by default), CSV leads, invoice list with MakeeShop/merchant toggle; not deployed
+- [Platform marketing, leads, invoices](platform-marketing.md) — 2026-12-21: campaigns, checkout reminder (on in production), image banners, CSV leads, invoice list with MakeeShop/merchant toggle; live; pushing master deploys

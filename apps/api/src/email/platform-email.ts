@@ -18,8 +18,15 @@ export interface PlatformEmail {
   outro?: string[];
   /** Small print under the card, e.g. why they got this email. */
   footnote: string;
-  /** Marketing emails: the link that stops them, shown in the small print. */
-  unsubscribeUrl?: string;
+  /** Marketing emails only: a banner on top and a fuller footer. */
+  marketing?: {
+    /** File in the site's /brand/email folder (JPEG: Outlook does not show WebP). */
+    banner: string;
+    /** The words in the banner, for inboxes that block images. */
+    bannerAlt: string;
+    links: { label: string; url: string }[];
+    unsubscribeUrl: string;
+  };
 }
 
 const BRAND = '#0d7a3f';
@@ -51,9 +58,26 @@ export function platformEmail(email: PlatformEmail, siteUrl: string): EmailMessa
 <a href="${esc(email.button.url)}" style="color:${BRAND};word-break:break-all">${esc(email.button.url)}</a></p>`
     : '';
 
-  const unsubscribe = email.unsubscribeUrl
-    ? `<br>\n<a href="${esc(email.unsubscribeUrl)}" style="color:${MUTED}">Unsubscribe from marketing emails</a>`
+  const m = email.marketing;
+  const image = (file: string, alt: string, height: number, radius: string) =>
+    `<img src="${esc(siteUrl)}/brand/email/${esc(file)}" width="560" height="${height}" alt="${esc(alt)}" style="display:block;border:0;width:100%;height:auto;border-radius:${radius};background:${BRAND};font:700 20px/32px ${FONT};color:#ffffff">`;
+  const banner = m
+    ? `<tr><td style="padding:0"><a href="${esc(email.button?.url ?? siteUrl)}" style="text-decoration:none">${image(m.banner, m.bannerAlt, 230, '16px 16px 0 0')}</a></td></tr>
+`
     : '';
+  const smallPrint = m
+    ? `<tr><td style="padding:24px 0 0"><a href="${esc(siteUrl)}" style="text-decoration:none">${image('footer.jpg', 'MakeeShop: online stores for Indian businesses', 110, '16px')}</a></td></tr>
+<tr><td align="center" style="padding:18px 8px 0;font:600 13px/24px ${FONT}">
+${m.links.map((l) => `<a href="${esc(l.url)}" style="color:${BRAND};text-decoration:none;white-space:nowrap">${esc(l.label)}</a>`).join(`<span style="color:#cbd5e1">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`)}
+</td></tr>
+<tr><td align="center" style="padding:10px 8px 0;font:400 12px/18px ${FONT};color:${MUTED}">
+${esc(email.footnote)}<br>
+<a href="${esc(m.unsubscribeUrl)}" style="color:${MUTED}">Unsubscribe from marketing emails</a>
+</td></tr>`
+    : `<tr><td style="padding:20px 8px 0;font:400 12px/18px ${FONT};color:${MUTED}">
+${esc(email.footnote)}<br>
+<a href="${esc(siteUrl)}" style="color:${MUTED}">MakeeShop</a> · Online stores for Indian businesses
+</td></tr>`;
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -66,17 +90,14 @@ export function platformEmail(email: PlatformEmail, siteUrl: string): EmailMessa
 <tr><td style="padding:0 4px 20px">
 <a href="${esc(siteUrl)}" style="text-decoration:none"><img src="${esc(siteUrl)}/brand/logo.png" width="168" height="40" alt="MakeeShop" style="display:block;border:0;height:40px;width:168px;font:800 22px/40px ${FONT};color:${INK}"></a>
 </td></tr>
-<tr><td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:36px 32px">
+${banner}<tr><td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:${m ? '0 0 16px 16px' : '16px'};padding:36px 32px">
 <h1 style="margin:0 0 16px;font:700 22px/30px ${FONT};color:${INK}">${esc(email.heading)}</h1>
 ${email.intro.map(p).join('\n')}
 ${code}${button}
 ${(email.outro ?? []).map(p).join('\n')}
 <p style="margin:8px 0 0;font:400 15px/24px ${FONT};color:#334155">— The MakeeShop team</p>
 </td></tr>
-<tr><td style="padding:20px 8px 0;font:400 12px/18px ${FONT};color:${MUTED}">
-${esc(email.footnote)}<br>
-<a href="${esc(siteUrl)}" style="color:${MUTED}">MakeeShop</a> · Online stores for Indian businesses${unsubscribe}
-</td></tr>
+${smallPrint}
 </table></td></tr></table></body></html>`;
 
   const text = [
@@ -90,7 +111,12 @@ ${esc(email.footnote)}<br>
     '— The MakeeShop team',
     '',
     email.footnote,
-    ...(email.unsubscribeUrl ? [`Unsubscribe from marketing emails: ${email.unsubscribeUrl}`] : []),
+    ...(m
+      ? [
+          ...m.links.map((l) => `${l.label}: ${l.url}`),
+          `Unsubscribe from marketing emails: ${m.unsubscribeUrl}`,
+        ]
+      : []),
   ].join('\n');
 
   return { to: email.to, subject: email.subject, text, html };

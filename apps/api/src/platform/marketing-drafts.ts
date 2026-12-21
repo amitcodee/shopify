@@ -53,3 +53,13 @@ export function marketingDrafts(
     },
   };
 }
+
+/** The picture on top of each email: a file in the site's /brand/email folder. */
+export const marketingBanners: Record<MarketingAudience, { banner: string; bannerAlt: string }> = {
+  checkout_abandoned: { banner: 'checkout.jpg', bannerAlt: 'Your plan is one step away' },
+  not_subscribed: { banner: 'plans.jpg', bannerAlt: 'Keep your store open for orders' },
+  subscribed: { banner: 'grow.jpg', bannerAlt: 'More from your store' },
+  no_store: { banner: 'create-store.jpg', bannerAlt: 'Your store starts here' },
+  all_users: { banner: 'news.jpg', bannerAlt: "What's new at MakeeShop" },
+  leads: { banner: 'sell-online.jpg', bannerAlt: 'Sell online with your own store' },
+};

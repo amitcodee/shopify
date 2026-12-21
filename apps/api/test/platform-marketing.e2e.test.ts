@@ -159,6 +159,8 @@ describe('platform marketing and invoices', () => {
     const [message] = sentTo(lead);
     expect(message).toMatchObject({ subject: 'Hello Ravi' });
     expect(message!.text).toContain('Hi Ravi,');
+    expect(message!.html).toContain('/brand/email/sell-online.jpg');
+    expect(message!.html).toContain('/brand/email/footer.jpg');
     expect(message!.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
 
     const id = /\/unsubscribe\/([0-9a-f-]{36})/.exec(message!.html!)![1]!;

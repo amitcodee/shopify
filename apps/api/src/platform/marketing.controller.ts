@@ -16,8 +16,6 @@ import {
   checkoutReminderInputSchema,
   importLeadsInputSchema,
   leadQuerySchema,
-  type MarketingContent,
-  marketingContentSchema,
   platformInvoiceQuerySchema,
   sendCampaignInputSchema,
 } from '@repo/contracts';
@@ -65,9 +63,9 @@ export class MarketingController {
 
   @Post('test')
   @HttpCode(204)
-  @ApiZodBody(marketingContentSchema)
+  @ApiZodBody(sendCampaignInputSchema)
   test(
-    @Body(new ZodPipe(marketingContentSchema)) body: MarketingContent,
+    @Body(new ZodPipe(sendCampaignInputSchema)) body: z.output<typeof sendCampaignInputSchema>,
     @CurrentUser() user: AuthUser,
   ) {
     return this.marketing.sendTest(body, user);

@@ -19,7 +19,7 @@ import { PLATFORM_DB } from '../database/database.module.js';
 import { EMAIL_SENDER, type EmailMessage, type EmailSender } from '../email/email.js';
 import { platformEmail } from '../email/platform-email.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { marketingDrafts } from './marketing-drafts.js';
+import { marketingBanners, marketingDrafts } from './marketing-drafts.js';
 import { PlatformSettingsService } from './platform-settings.service.js';
 
 const HOUR_MS = 3_600_000;
@@ -267,8 +267,8 @@ export class MarketingService {
   }
 
   /** Emails the draft to the admin writing it. */
-  async sendTest(content: MarketingContent, actor: AuthUser): Promise<void> {
-    const message = await this.compose(content, { email: actor.email, name: actor.name }, 'test');
+  async sendTest(input: z.output<typeof sendCampaignInputSchema>, actor: AuthUser): Promise<void> {
+    const message = await this.compose(input, { email: actor.email, name: actor.name }, 'test');
     await this.outbox.enqueueEmail(this.db, null, {
       ...message,
       subject: `[Test] ${message.subject}`,
@@ -396,7 +396,7 @@ export class MarketingService {
   }
 
   private async compose(
-    content: MarketingContent,
+    content: MarketingContent & { audience: string },
     to: { email: string; name: string | null },
     token: string,
   ): Promise<EmailMessage> {
@@ -417,7 +417,17 @@ export class MarketingService {
         intro: paragraphs,
         button: { label: content.buttonLabel, url: content.buttonUrl },
         footnote: `This is a marketing email from MakeeShop.${sender ? ` ${sender}.` : ''}`,
-        unsubscribeUrl,
+        marketing: {
+          ...marketingBanners[marketingAudienceSchema.parse(content.audience)],
+          links: [
+            { label: 'Website', url: this.siteUrl },
+            { label: 'Designs', url: `${this.siteUrl}/templates` },
+            { label: 'Pricing', url: `${this.siteUrl}/pricing` },
+            { label: 'Help', url: `${this.siteUrl}/guides` },
+            { label: 'Contact us', url: `${this.siteUrl}/contact` },
+          ],
+          unsubscribeUrl,
+        },
       },
       this.siteUrl,
     );

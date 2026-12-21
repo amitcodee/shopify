@@ -37,7 +37,10 @@ export async function sendCampaignAction(_: FormState, formData: FormData): Prom
   }
   try {
     if (test) {
-      await api('/platform/marketing/test', { method: 'POST', body: content(formData) });
+      await api('/platform/marketing/test', {
+        method: 'POST',
+        body: { audience: requiredString(formData, 'audience'), ...content(formData) },
+      });
       // Keep the edited text in the form: the real send usually follows.
       return { success: 'Test sent to your email.', values: formValues(formData) };
     }
