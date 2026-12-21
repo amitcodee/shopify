@@ -31,7 +31,10 @@ export function linkExpiry(orderExpiresAt: Date | null | undefined, now = Date.n
   const nowSeconds = Math.floor(now / 1000);
   if (!orderExpiresAt) return nowSeconds + LINK_TTL_SECONDS;
   const until = Math.floor(orderExpiresAt.getTime() / 1000);
-  return Math.min(nowSeconds + LINK_TTL_SECONDS, Math.max(until, nowSeconds + LINK_MIN_TTL_SECONDS));
+  return Math.min(
+    nowSeconds + LINK_TTL_SECONDS,
+    Math.max(until, nowSeconds + LINK_MIN_TTL_SECONDS),
+  );
 }
 
 interface PaymentLink {

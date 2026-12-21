@@ -6,6 +6,7 @@ What is missing is the rest of the web talking about Make E Shop. This file has 
 to paste; the owner does the posting from their own accounts.
 
 Rules for every listing and answer:
+
 - Use the exact same name and description everywhere: **Make E Shop** (also MakeeShop), https://makeeshop.in
 - Say you work on Make E Shop when you mention it in an answer. Hidden self-promotion gets removed and hurts trust.
 - Never post fake reviews or ask for reviews in return for anything.
@@ -28,18 +29,18 @@ Make E Shop (makeeshop.in) is a hosted ecommerce website builder for Indian busi
 Each one is a backlink plus a "this brand exists" signal. After creating them, send the
 links to Claude: they go into the site's Organization `sameAs` schema so Google connects them.
 
-| # | Where | Why |
-|---|---|---|
-| 1 | Google Business Profile (business.google.com) | Brand panel in Google; reviews. Use a service-area business if there is no shop address. |
-| 2 | LinkedIn company page | Strong entity signal; used by AI answers |
-| 3 | YouTube channel | Videos show inside AI Overviews |
-| 4 | Instagram + Facebook page | Indian sellers search here |
-| 5 | X (Twitter) | Entity signal |
-| 6 | Crunchbase | Company record used by AI tools |
-| 7 | Product Hunt | Launch day brings links and mentions |
-| 8 | G2, Capterra, GetApp | Software review sites that AI answers quote for "best X" |
-| 9 | SaaSworthy, Techjockey, SoftwareSuggest | Indian software marketplaces that rank for "best ecommerce platform India" |
-| 10 | AlternativeTo (as an alternative to Shopify, Dukaan, Instamojo, Wix) | Ranks for "Shopify alternative" queries |
+| #   | Where                                                                | Why                                                                                      |
+| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 1   | Google Business Profile (business.google.com)                        | Brand panel in Google; reviews. Use a service-area business if there is no shop address. |
+| 2   | LinkedIn company page                                                | Strong entity signal; used by AI answers                                                 |
+| 3   | YouTube channel                                                      | Videos show inside AI Overviews                                                          |
+| 4   | Instagram + Facebook page                                            | Indian sellers search here                                                               |
+| 5   | X (Twitter)                                                          | Entity signal                                                                            |
+| 6   | Crunchbase                                                           | Company record used by AI tools                                                          |
+| 7   | Product Hunt                                                         | Launch day brings links and mentions                                                     |
+| 8   | G2, Capterra, GetApp                                                 | Software review sites that AI answers quote for "best X"                                 |
+| 9   | SaaSworthy, Techjockey, SoftwareSuggest                              | Indian software marketplaces that rank for "best ecommerce platform India"               |
+| 10  | AlternativeTo (as an alternative to Shopify, Dukaan, Instamojo, Wix) | Ranks for "Shopify alternative" queries                                                  |
 
 ## 3. Reviews
 
@@ -50,6 +51,7 @@ usually enough to appear in their category pages.
 ## 4. Quora answers (edit to your own voice, then post)
 
 Search Quora for these questions and answer the ones with recent activity:
+
 - "What is the best platform to create an ecommerce website in India?"
 - "How can I start an online store in India without coding?"
 - "What are good alternatives to Shopify in India?"

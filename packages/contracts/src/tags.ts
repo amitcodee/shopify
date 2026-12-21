@@ -11,8 +11,4 @@ export function parseTags(value: string | readonly string[]): string[] {
 export const tagsInputSchema = z
   .union([z.string(), z.array(z.string())])
   .transform(parseTags)
-  .pipe(
-    z
-      .array(z.string().max(40, 'Tags are at most 40 characters.'))
-      .max(30, 'Up to 30 tags.'),
-  );
+  .pipe(z.array(z.string().max(40, 'Tags are at most 40 characters.')).max(30, 'Up to 30 tags.'));

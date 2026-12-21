@@ -500,11 +500,14 @@ export class StorefrontCatalogService {
             ) x
             WHERE c."storeId" = ${shop.id}::uuid AND c.id = ANY(${ids}::uuid[])`
         : [];
-      const productIds = [all?.newest, ...stats.map((s) => s.newest)].filter(
-        (id): id is string => Boolean(id),
+      const productIds = [all?.newest, ...stats.map((s) => s.newest)].filter((id): id is string =>
+        Boolean(id),
       );
       const cards = new Map(
-        (await this.cardRows(tx, [...new Set(productIds)])).map((r) => [r.id, this.toCard(shop, r)]),
+        (await this.cardRows(tx, [...new Set(productIds)])).map((r) => [
+          r.id,
+          this.toCard(shop, r),
+        ]),
       );
       const byId = new Map(stats.map((s) => [s.id, s]));
       return {
