@@ -15,3 +15,5 @@ metadata:
 Related: [[admin-driven-marketing-copy]], [[platform-marketing]].
 
 Ranking plan: [docs/seo-ranking-plan.md](../docs/seo-ranking-plan.md) (Search Console baseline 2026-12-19: 33 clicks, avg position 27, indexing fine; `index.md` copies show as crawled-not-indexed by design). Round 1 changed titles over 60 chars to drop the brand suffix, added `SEARCH_OVERRIDES` in `search-content.ts`, glossary `faqs`, and retired template ids redirect to their industry hub.
+
+- 2026-12-23: read Search Console's last-24h data (126 queries, 101 pages; the AI-features report showed the same rows). Added 35 glossary FAQs plus query-worded titles for 12 glossary pages (9093ef8, deployed). Search Console allows only about 10 to 12 "Request indexing" calls a day; requests for settlement, chargeback, ssl-https and others went through, cod-remittance, gstin, abandoned-checkout, discount-code, cash-on-delivery and gift-card are still to request.
