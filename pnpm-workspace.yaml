@@ -36,3 +36,7 @@ overrides:
   'cross-spawn@>=7.0.0 <7.1.0': '^7.1.2'
   'glob@>=13.0.5 <14.0.6': '^14.0.7'
   'minimatch@>=10.0.0 <11.0.10': '^11.0.10'
+  # High advisories found 2026-12-23: mysql2 (GHSA-f763-mv98-7rv9, via Prisma; unused with
+  # Postgres) and es-toolkit (GHSA-mc5p-3gj7-h877, via @nestjs/swagger). Same-major patches.
+  'mysql2@<3.25.0': '^3.25.0'
+  'es-toolkit@>=1.26.0 <1.53.1': '^1.53.1'
