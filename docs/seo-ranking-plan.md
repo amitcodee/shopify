@@ -39,6 +39,10 @@ What it shows:
 - Removed template pages that Google still crawls (`/templates/kids-mono` and three others)
   redirect permanently to `/templates`.
 
+- Round 2 (23 Dec): 26 descriptions brought within 110–158 characters, a sitewide footer
+  "Learn" column linking the target pages, and the CI format failure fixed. The 404s for
+  `/year`, `/month`, `/$` and `/&` are Google reading price text, not real links: no action.
+
 ### 2. Win clicks on pages already ranking 5–15 (done in this round)
 
 Rewrite the title and description of the pages listed in point 2 above so they match what sellers

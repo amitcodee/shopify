@@ -52,6 +52,22 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     ],
   },
   {
+    title: 'Learn',
+    links: [
+      { label: 'Create a free online store', href: '/blog/create-online-store-free-india' },
+      {
+        label: 'Best payment gateways in India',
+        href: '/blog/best-payment-gateway-ecommerce-india',
+      },
+      { label: 'What is a payment gateway?', href: '/glossary/payment-gateway' },
+      { label: 'What is UPI?', href: '/glossary/upi' },
+      { label: 'Sell jewellery online', href: '/blog/sell-jewelry-online-india' },
+      { label: 'UPI QR code generator', href: '/tools/upi-qr-code-generator' },
+      { label: 'Marketplace vs website calculator', href: '/tools/marketplace-fee-calculator' },
+      { label: 'Shipping label maker', href: '/tools/shipping-label-generator' },
+    ],
+  },
+  {
     title: 'Company',
     links: [
       { label: 'About us', href: '/about' },
@@ -92,7 +108,7 @@ export async function SiteFooter() {
             Start free trial
           </a>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 xl:grid-cols-6">
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <h2 className="text-xs font-semibold tracking-[0.08em] text-mk-fg uppercase">

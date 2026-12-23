@@ -6,6 +6,7 @@ metadata:
 ---
 
 2026-12-22 (live as 1f7943e; Coolify deploys are started by hand, a push alone does not deploy):
+
 - Storefront `Shop.onTrial` (subscription status TRIALING, read per request in `StorefrontCatalogService.shop`, not in the cached route) makes the footer show a "Powered by" badge that the theme toggle cannot hide.
 - Every `/tools/<slug>` page has a CTA box under the tool: `Tool.cta` text + live `termsSentence()`; no trial days typed in copy.
 - New tools: `marketplace-fee-calculator` (rates are inputs, labelled examples; includes ad spend so the comparison is honest) and `shipping-label-generator` (4x6 label + packing slip, no courier barcode).

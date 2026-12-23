@@ -124,6 +124,102 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
  * for the searches they appear for (Search Console, December 2026). The page's own heading stays.
  */
 const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }> = {
+  '/blog/gst-registration-online-selling-india': {
+    description:
+      'When online sellers in India must register for GST, what a GST invoice needs and the filing basics, explained simply for small ecommerce businesses.',
+  },
+  '/blog/ecommerce-shipping-strategy-india': {
+    description:
+      'Self-ship, courier aggregator or direct courier contract? Choose shipping for your Indian online store, with packaging, COD, returns and RTO covered.',
+  },
+  '/blog/first-100-customers-online-store': {
+    description:
+      'How to get your first 100 customers for a new online store in India: your network, WhatsApp, Instagram, Google Business Profile, local marketing.',
+  },
+  '/blog/whatsapp-business-ecommerce-india': {
+    description:
+      'Use WhatsApp Business for your online store in India: catalog, order updates, customer support, broadcasts that people do not block, and measuring results.',
+  },
+  '/blog/sell-organic-products-online-india': {
+    description:
+      'Sell organic food, skincare and natural products online in India: certification, honest labelling, building trust and finding health-conscious buyers.',
+  },
+  '/blog/sell-handicrafts-online-india': {
+    description:
+      'Where to sell handmade products in India (own website, Etsy, Amazon, Instagram, craft fairs) and how: sourcing, GI tags, storytelling and pricing.',
+  },
+  '/blog/ecommerce-legal-requirements-india': {
+    description:
+      'Legal requirements for an online store in India: business registration, GST, the E-Commerce Rules, consumer protection, policies and data privacy.',
+  },
+  '/blog/ecommerce-trends-india-2027': {
+    description:
+      'The ecommerce trends shaping Indian online retail in 2027, from quick commerce and social selling to regional languages and AI, and what sellers can use.',
+  },
+  '/blog/d2c-brand-building-india': {
+    description:
+      'How to build a direct-to-consumer brand in India: positioning, storytelling, community, and the sales channels that work for Indian shoppers.',
+  },
+  '/blog/ecommerce-sitemap-robots-seo': {
+    description:
+      "Set up your online store's sitemap and robots.txt so Google can crawl and index the right pages: what to include, what to block and how to check it.",
+  },
+  '/blog/woocommerce-vs-makeeshop-india': {
+    description:
+      'WooCommerce vs Make E Shop for Indian sellers: hosting, setup time, payments, upkeep and the total cost of running each for a small business.',
+  },
+  '/blog/dukaan-vs-makeeshop-comparison': {
+    description:
+      'Dukaan vs Make E Shop for Indian sellers: features, pricing, payments, design options, shipping and which platform suits which kind of store.',
+  },
+  '/blog/shopify-vs-makeeshop-india': {
+    description:
+      'Shopify vs Make E Shop for Indian sellers: rupee pricing, payment gateways, cash on delivery, GST invoices, apps and the total cost for a small business.',
+  },
+  '/blog/best-ecommerce-platform-india-2027': {
+    description:
+      'The best ecommerce website builders for Indian sellers in 2027 compared: Make E Shop, Shopify, Zoho Commerce, WooCommerce, Dukaan, Instamojo and Wix.',
+  },
+  '/blog/marketplace-vs-own-store-india': {
+    description:
+      'Amazon and Flipkart or your own online store? Fees, control, customer ownership and long-term profit compared for Indian sellers, and how to do both.',
+  },
+  '/blog/etsy-vs-own-store-india': {
+    description:
+      'Etsy or your own online store for handmade products from India? Fees, branding, customer ownership and growth compared, and when to use both.',
+  },
+  '/blog/zoho-commerce-vs-makeeshop': {
+    description:
+      'Zoho Commerce vs Make E Shop for Indian sellers: store builder, payment gateways, cash on delivery, GST invoices, inventory, shipping and pricing.',
+  },
+  '/blog/ecommerce-sxo-checklist-store-experience': {
+    description:
+      'A search experience (SXO) checklist for online stores: clear navigation, useful product information, fast mobile pages and a checkout shoppers trust.',
+  },
+  '/features/payments': {
+    description:
+      'Connect your own payment gateway (Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe, PayPal), offer cash on delivery, and handle refunds and disputes.',
+  },
+  '/features/international': {
+    description:
+      'Sell to shoppers abroad in their own currency: set your exchange rates and price rounding, and show prices in the currency each shopper picks.',
+  },
+  '/features/analytics': {
+    description:
+      'See net sales, orders, average order value and your best-selling products in Make E Shop, so you know what is working in your online store.',
+  },
+  '/guides/create-your-store': {
+    description:
+      'Create your online store in a few minutes: sign up, confirm your email, choose your store address, currency and industry, and open your admin.',
+  },
+  '/guides/apply-a-template': {
+    description:
+      'Preview any template on your own store, apply it in one click, and change colours, fonts, layout and homepage sections. Your products stay as they are.',
+  },
+  '/glossary/conversion-rate': {
+    description:
+      'Conversion rate is the share of store visits that end in an order (orders ÷ sessions × 100). How to work it out and simple ways to raise it.',
+  },
   '/blog/returns-refunds-policy-ecommerce': {
     title: 'Return and Refund Policy Template for Indian Online Stores',
     description:
