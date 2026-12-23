@@ -29,7 +29,7 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await shopper.getByLabel('New password', { exact: true }).fill('casey-password-123');
   await shopper.getByRole('button', { name: 'Activate account' }).click();
   await expect(shopper.getByRole('heading', { name: 'Your account' })).toBeVisible();
-  await expect(shopper.getByText('You haven’t placed any orders yet.')).toBeVisible();
+  await expect(shopper.getByText('No orders yet')).toBeVisible();
 
   // Buy while signed in: the email is prefilled and locked.
   await shopper.goto(storefrontUrl(subdomain, '/products/notebook'));
@@ -69,7 +69,7 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await expect(shopper.getByText('Received and closed')).toBeVisible();
 
   await shopper.getByRole('link', { name: 'Account', exact: true }).click();
-  await shopper.getByRole('button', { name: 'Sign out' }).click();
+  await shopper.getByRole('button', { name: 'Log out', exact: true }).click();
   await expect(shopper.getByRole('heading', { name: 'New in' })).toBeVisible();
 
   await shopper.goto(storefrontUrl(subdomain, '/account'));

@@ -39,3 +39,4 @@ Related: [[shopify-clone-progress]].
 
 - Admin forms using `<form action>` (ActionForm) are reset by React 19 after every submit: controlled `<select>`s jump back to their first option in the DOM while state stays right. Client builders inside such a form (e.g. navigation `menu-builder.tsx`) cancel the form's `reset` event.
 - Browser test drags: the Chrome tool's mouse drag does not fire HTML5 drag events; drag UI here uses pointer events (also needed for touch).
+- GitHub CI runs, in order: format:check, check (types + API tests), `pnpm audit --audit-level high`, then Playwright e2e. The audit fails whenever a new high advisory is published: fix it with a same-major entry under `overrides:` in `pnpm-workspace.yaml`, then `pnpm install --lockfile-only`. After a UI rename, update the matching e2e spec (labels and link names are matched exactly).
