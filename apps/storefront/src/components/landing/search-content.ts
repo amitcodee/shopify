@@ -119,7 +119,86 @@ export const MARKETING_PAGES: Record<string, MarketingPageInfo> = {
   },
 };
 
+/**
+ * Search titles and descriptions for pages that already rank on Google's first two pages, written
+ * for the searches they appear for (Search Console, December 2026). The page's own heading stays.
+ */
+const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }> = {
+  '/blog/returns-refunds-policy-ecommerce': {
+    title: 'Return and Refund Policy Template for Indian Online Stores',
+    description:
+      'How to write a return and refund policy for an online store in India: return window, COD refunds, exchanges, consumer law rules and a sample to copy.',
+  },
+  '/blog/meesho-vs-own-online-store': {
+    title: 'Meesho vs Your Own Online Store: Costs, Returns and Profit',
+  },
+  '/blog/sell-electronics-online-india': {
+    title: 'How to Sell Electronics Online in India (BIS, Warranty, GST)',
+  },
+  '/blog/sell-fitness-supplements-online-india': {
+    title: 'How to Sell Supplements Online in India: FSSAI Rules and Tips',
+  },
+  '/blog/sell-tea-coffee-online-india': {
+    title: 'How to Sell Tea and Coffee Online in India (FSSAI, Packing)',
+  },
+  '/blog/sell-toys-kids-products-online-india': {
+    title: 'How to Sell Toys Online in India: BIS Rules and Safety Labels',
+  },
+  '/blog/sell-food-online-india-fssai': {
+    title: 'How to Sell Food Online in India: FSSAI License Guide',
+  },
+  '/blog/festive-season-ecommerce-india': {
+    title: 'Festive Season Sales Plan for Online Stores in India (Diwali)',
+  },
+  '/blog/sell-homemade-products-online-india': {
+    title: 'How to Sell Homemade Products Online in India, Step by Step',
+  },
+  '/blog/sell-shoes-footwear-online-india': {
+    title: 'How to Sell Shoes Online in India Without Size Returns',
+  },
+  '/blog/create-online-store-free-india': {
+    title: 'How to Create a Free Online Store in India: Honest Guide',
+  },
+  '/blog/best-payment-gateway-ecommerce-india': {
+    title: 'Best Payment Gateway in India for Ecommerce, Compared',
+    description:
+      'Razorpay, PayU, Cashfree, PhonePe and Paytm compared for Indian online stores: UPI support, settlement time, fees and what matters for a small business.',
+  },
+  '/blog/sell-jewelry-online-india': {
+    title: 'How to Sell Jewellery Online in India (BIS Hallmark Guide)',
+  },
+  '/glossary/upi': {
+    title: 'What Is UPI? Meaning, How It Works and UPI for Sellers',
+    description:
+      'UPI meaning in simple words: India’s instant bank-to-bank payment system run by NPCI, how a UPI payment works, and how an online store accepts UPI.',
+  },
+  '/glossary/payment-gateway': {
+    title: 'What Is a Payment Gateway? Meaning, How It Works, Fees',
+    description:
+      'Payment gateway meaning in simple words: the service that takes card, UPI and netbanking payments for a website, how it works, what it costs and examples.',
+  },
+};
+
+/** "Draft order" → "Draft Order"; words already in capitals (UPI, PIN) stay as they are. */
+const titleCase = (s: string) =>
+  s.replace(/\b([a-z])([a-z]*)/g, (word, first: string, rest: string) =>
+    ['and', 'or', 'of', 'a', 'to', 'in'].includes(word) ? word : first.toUpperCase() + rest,
+  );
+
+/** Glossary search title: the "<term> meaning" people type, kept within about 60 characters. */
+function glossaryTitle(term: string): string {
+  const name = titleCase(term.replace(/\s*\(.*\)$/, ''));
+  const full = `${name} Meaning in Ecommerce: Definition and Example`;
+  return full.length <= 60 ? full : `${name} Meaning in Ecommerce`;
+}
+
 export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
+  const info = basePageInfo(path);
+  const override = SEARCH_OVERRIDES[path.replace(/\/+$/, '')];
+  return info && override ? { ...info, ...override } : info;
+}
+
+function basePageInfo(path: string): MarketingPageInfo | undefined {
   const normalized = path.replace(/\/+$/, '') || '/';
   if (MARKETING_PAGES[normalized]) return MARKETING_PAGES[normalized];
   const blogArticle = /^\/blog\/([^/]+)$/.exec(normalized);
@@ -145,7 +224,7 @@ export function marketingPageInfo(path: string): MarketingPageInfo | undefined {
         ? `${term.definition.slice(0, term.definition.lastIndexOf(' ', 154)).replace(/[,;:]$/, '')}…`
         : term.definition;
     return {
-      title: `${term.term.replace(/\s*\(.*\)$/, '')} Meaning: What It Is and How It Works for Sellers`,
+      title: glossaryTitle(term.term),
       description,
       label: term.term,
     };

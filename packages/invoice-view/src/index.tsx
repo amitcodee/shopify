@@ -6,7 +6,15 @@ import type { ReactNode } from 'react';
  * HSN, taxable value and the CGST + SGST (or IGST) split, the HSN summary, and the total in
  * words. Plain colours so it prints well; the page around it adds the print button.
  */
-export function TaxInvoiceDocument({ invoice }: { invoice: OrderInvoice }) {
+/** `embedded`: shown inside another page (the seller name is then not the page's H1). */
+export function TaxInvoiceDocument({
+  invoice,
+  embedded = false,
+}: {
+  invoice: OrderInvoice;
+  embedded?: boolean;
+}) {
+  const Title = embedded ? 'p' : 'h1';
   const d = invoice.data;
   const amount = amountFormatter(d.currency);
   const money = (n: number) => amount.format(n / 100);
@@ -33,7 +41,7 @@ export function TaxInvoiceDocument({ invoice }: { invoice: OrderInvoice }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
             Tax invoice
           </p>
-          <h1 className="mt-1 text-xl font-bold">{d.seller.legalName}</h1>
+          <Title className="mt-1 text-xl font-bold">{d.seller.legalName}</Title>
           {d.seller.storeName !== d.seller.legalName ? (
             <p className="text-neutral-600">Trading as {d.seller.storeName}</p>
           ) : null}

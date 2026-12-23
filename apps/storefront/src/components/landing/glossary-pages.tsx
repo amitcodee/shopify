@@ -66,6 +66,11 @@ function termSchema(t: GlossaryTerm) {
           name: termQuestion(t),
           acceptedAnswer: { '@type': 'Answer', text: t.definition },
         },
+        ...(t.faqs ?? []).map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
       ],
     },
   ];
@@ -177,6 +182,19 @@ export function GlossaryTermPage({ term }: { term: GlossaryTerm }) {
                 {p}
               </p>
             ))}
+            {term.faqs?.length ? (
+              <>
+                <h2 className="mt-10 text-xl font-semibold tracking-tight text-mk-fg">Questions</h2>
+                <div className="mt-4 space-y-6">
+                  {term.faqs.map((f) => (
+                    <div key={f.q}>
+                      <h3 className="text-lg font-semibold text-mk-fg">{f.q}</h3>
+                      <p className="mt-2 text-[1.0625rem] leading-8 text-mk-fg-soft">{f.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : null}
             {term.inProduct ? (
               <>
                 <h2 className="mt-10 text-xl font-semibold tracking-tight text-mk-fg">

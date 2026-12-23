@@ -29,6 +29,8 @@ export interface GlossaryTerm {
   related: string[];
   /** Deeper reading: guides, articles or feature pages on this site. */
   links: { label: string; href: string }[];
+  /** Questions people search about the term, answered on the page and in FAQ data. */
+  faqs?: { q: string; a: string }[];
 }
 
 export const GLOSSARY_CATEGORIES: GlossaryCategory[] = [
@@ -54,6 +56,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     body: [
       'When a shopper pays on your store, they are sent to the gateway’s secure payment page or widget. The gateway confirms whether the payment succeeded and tells your store, which then marks the order as paid. Card numbers and UPI details stay with the gateway, not with your store.',
       'In India, common gateways include Razorpay, PayU, Cashfree, PhonePe and Paytm. Each needs its own account and KYC, charges its own processing fee and decides which payment methods your account can accept.',
+      'When you compare gateways, look at more than the headline fee: which payment methods are switched on for your account, how soon money reaches your bank (settlement), how refunds and disputes are handled, and whether the gateway works with your store platform without extra coding.',
     ],
     inProduct:
       'Make E Shop connects to Razorpay, PayU, Cashfree, PhonePe, Paytm, Stripe and PayPal with your own API keys, under Settings → Payments. Your own gateway carries no platform transaction fee.',
@@ -66,6 +69,24 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       { label: 'Razorpay setup for an online store', href: '/blog/razorpay-setup-online-store' },
     ],
+    faqs: [
+      {
+        q: 'How does a payment gateway work?',
+        a: 'The shopper chooses card, UPI, netbanking or a wallet at checkout. The gateway sends the payment to the bank or UPI network, gets an approval or a decline in a few seconds, tells your store the result, and later settles the collected money into your bank account after deducting its fee.',
+      },
+      {
+        q: 'How much does a payment gateway cost in India?',
+        a: 'Gateways charge a percentage of each successful payment, plus 18% GST on that fee. The rate depends on the gateway, the payment method and your business, so compare the current rate cards and ask about setup or annual fees before you sign up.',
+      },
+      {
+        q: 'Is a payment gateway the same as a payment aggregator?',
+        a: 'Not exactly. A gateway is the technology that passes the payment to the bank. A payment aggregator, authorised by the RBI, also collects the money on your behalf and settles it to you. Most gateways that small Indian sellers sign up with, such as Razorpay or Cashfree, act as both.',
+      },
+      {
+        q: 'Do I need a payment gateway for cash on delivery?',
+        a: 'No. COD is collected by the courier and paid to you by the courier. You need a gateway only for payments made online at checkout.',
+      },
+    ],
   },
   {
     slug: 'upi',
@@ -77,11 +98,30 @@ export const GLOSSARY: GlossaryTerm[] = [
     body: [
       'On an online store, UPI is usually offered through a payment gateway: the shopper picks UPI at checkout, approves the payment in their UPI app, and the gateway confirms it to the store. The money then reaches the seller through the gateway’s settlement.',
       'Taking UPI through a gateway, rather than asking shoppers to send money to a personal UPI ID, means every payment is matched to an order automatically and refunds go back through the same route.',
+      'For shop counters and markets, a static UPI QR code with your business UPI ID is the simplest way to get paid. For a website, UPI is one of the options inside the payment gateway’s checkout, next to cards and netbanking.',
     ],
     related: ['payment-gateway', 'upi-autopay', 'settlement'],
     links: [
       { label: 'Accept UPI payments on your website', href: '/blog/accept-upi-payments-website' },
       { label: 'Payments features', href: '/features/payments' },
+    ],
+    faqs: [
+      {
+        q: 'What is the full form of UPI?',
+        a: 'UPI stands for Unified Payments Interface. It was launched in 2016 by NPCI (National Payments Corporation of India) and lets anyone with a bank account pay or receive money instantly from a UPI app.',
+      },
+      {
+        q: 'How does a UPI payment work?',
+        a: 'The payer scans a QR code or enters a UPI ID, checks the name and amount in their UPI app, and approves the payment with their UPI PIN. The money moves from their bank account to the receiver’s account within seconds, at any time of day.',
+      },
+      {
+        q: 'Is there a limit on UPI payments?',
+        a: 'Yes. NPCI and the banks set limits per transaction and per day; for most payments the limit is ₹1 lakh per transaction, with higher limits for some categories. Your bank or UPI app may set a lower limit.',
+      },
+      {
+        q: 'Can my online store accept UPI without a payment gateway?',
+        a: 'You can show a UPI QR code or ID and ask buyers to pay, but you then have to match every payment to an order by hand and cannot refund automatically. A gateway with UPI confirms each payment to the order straight away.',
+      },
     ],
   },
   {
@@ -118,6 +158,20 @@ export const GLOSSARY: GlossaryTerm[] = [
       { label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' },
       { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
       { label: 'Set up payments (guide)', href: '/guides/set-up-payments' },
+    ],
+    faqs: [
+      {
+        q: 'Is cash on delivery safe for sellers?',
+        a: 'It brings in buyers who do not want to pay online, but refused parcels (RTO) cost you shipping both ways. Confirming COD orders before dispatch and limiting COD by order value or PIN code keep the risk under control.',
+      },
+      {
+        q: 'When does a seller get COD money?',
+        a: 'The courier collects the cash and pays it to the seller (COD remittance) on its own schedule, usually a few days after delivery, minus any COD charge in its rate card.',
+      },
+      {
+        q: 'Can a buyer pay by UPI on cash on delivery?',
+        a: 'Many couriers let the delivery person accept UPI at the door. It still counts as a COD order for the seller: the money comes through the courier’s remittance, not your payment gateway.',
+      },
     ],
   },
   {
@@ -190,6 +244,20 @@ export const GLOSSARY: GlossaryTerm[] = [
       { label: 'Fulfil, refund and handle returns (guide)', href: '/guides/fulfil-and-refund' },
       { label: 'Returns and refunds policy', href: '/blog/returns-refunds-policy-ecommerce' },
     ],
+    faqs: [
+      {
+        q: 'How long does a refund take in India?',
+        a: 'Card, UPI and netbanking refunds are started by the seller through the payment gateway and then processed by the bank, which can take several working days. State your refund timeline in your refund policy and start refunds as soon as a return passes inspection.',
+      },
+      {
+        q: 'How do I refund a cash on delivery order?',
+        a: 'There is no online payment to reverse, so sellers usually ask for the buyer’s UPI ID or bank details and transfer the amount, or offer store credit if the buyer agrees. Write down the method in your refund policy.',
+      },
+      {
+        q: 'Is a refund policy mandatory for online stores in India?',
+        a: 'The Consumer Protection (E-Commerce) Rules, 2020 require online sellers to show their return, refund, exchange and cancellation terms clearly to buyers. A short, specific refund policy linked from your footer and checkout covers this.',
+      },
+    ],
   },
 
   // Shipping and orders
@@ -210,6 +278,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     links: [
       { label: 'COD orders and RTO checklist', href: '/blog/cod-orders-rto-checklist' },
       { label: 'RTO cost calculator', href: '/tools/rto-cost-calculator' },
+    ],
+    faqs: [
+      {
+        q: 'What does RTO mean in ecommerce?',
+        a: 'RTO means Return to Origin: the courier could not deliver the parcel and is sending it back to the seller. It is different from a customer return, which happens after delivery.',
+      },
+      {
+        q: 'What does “RTO initiated” mean?',
+        a: 'The courier has given up delivering the parcel, usually after failed attempts or a refusal, and has started sending it back to the seller’s address.',
+      },
+      {
+        q: 'Who pays for RTO?',
+        a: 'Usually the seller: the forward shipping is already spent, and couriers charge a return fee too. That is why sellers track their RTO rate and confirm COD orders before dispatch.',
+      },
     ],
   },
   {
@@ -251,6 +333,20 @@ export const GLOSSARY: GlossaryTerm[] = [
         href: '/blog/delivery-partners-ecommerce-india',
       },
     ],
+    faqs: [
+      {
+        q: 'What does “PIN code is not serviceable” mean?',
+        a: 'It means the seller or its courier does not deliver to that PIN code, or does not offer the chosen option (such as cash on delivery) there. The order cannot be shipped to that address as it is.',
+      },
+      {
+        q: 'How do I check if a PIN code is serviceable?',
+        a: 'Check your courier’s serviceable PIN code list, or your courier aggregator’s serviceability tool, before you accept the order. Showing a PIN code check on product pages lets shoppers see it themselves.',
+      },
+      {
+        q: 'Why is cash on delivery not available on some PIN codes?',
+        a: 'Couriers limit COD in some areas because of collection and return risk, and sellers often turn COD off where returns are high.',
+      },
+    ],
   },
   {
     slug: 'fulfilment',
@@ -285,6 +381,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     links: [
       { label: 'Fulfil, refund and handle returns (guide)', href: '/guides/fulfil-and-refund' },
     ],
+    faqs: [
+      {
+        q: 'When should I use a draft order?',
+        a: 'Use one when a customer orders by phone, WhatsApp or in person, or asks for a custom quote. You build the order for them, apply any special price or discount, and send a link so they can pay online.',
+      },
+      {
+        q: 'Is a draft order a real order?',
+        a: 'Not until it is paid or confirmed. A draft does not normally hold stock or appear in sales reports; it becomes a regular order when the customer completes it.',
+      },
+      {
+        q: 'What is the difference between a draft order and an invoice?',
+        a: 'A draft order is the order being prepared. The invoice is the bill sent for it, often with a payment link; once paid, a tax invoice is issued for the completed order.',
+      },
+    ],
   },
   {
     slug: 'abandoned-checkout',
@@ -301,6 +411,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ['conversion-rate', 'average-order-value'],
     links: [
       { label: 'Abandoned cart recovery guide', href: '/blog/abandoned-cart-recovery-guide' },
+    ],
+    faqs: [
+      {
+        q: 'What is abandoned checkout in simple words?',
+        a: 'It is when a shopper starts paying, for example by entering their phone number or address, but leaves before the payment is completed. The store keeps their details and cart so it can follow up.',
+      },
+      {
+        q: 'What is the difference between an abandoned cart and an abandoned checkout?',
+        a: 'An abandoned cart only has products added. An abandoned checkout went further: the shopper reached the checkout and usually left contact details, which is why it can be followed up with a reminder.',
+      },
+      {
+        q: 'How do I recover abandoned checkouts?',
+        a: 'Send a short reminder with a link back to the same checkout within a few hours, answer common doubts (delivery time, returns, COD), and fix the cause if many shoppers leave at the same step.',
+      },
     ],
   },
 
@@ -424,6 +548,20 @@ export const GLOSSARY: GlossaryTerm[] = [
       'A seller who runs their own website and collects payment through their own gateway is not selling through an e-commerce operator in that sense. ' +
         TAX_NOTE,
     ],
+    faqs: [
+      {
+        q: 'When is GSTR-3B due?',
+        a: 'Monthly filers file GSTR-3B by the 20th of the next month. Small businesses in the quarterly (QRMP) scheme file it quarterly, by the 22nd or 24th depending on their state. Check the GST portal for any extension.',
+      },
+      {
+        q: 'What is the difference between GSTR-1 and GSTR-3B?',
+        a: 'GSTR-1 lists your sales invoice by invoice. GSTR-3B is the summary: total sales, tax due, input tax credit claimed and the GST you pay. The sales figures in the two should match.',
+      },
+      {
+        q: 'Is GSTR-3B required if there are no sales?',
+        a: 'Yes. A registered business files GSTR-3B for every period, as a nil return if there were no sales or purchases; late filing attracts a late fee.',
+      },
+    ],
     related: ['gstin', 'gstr-3b', 'marketplace'],
     links: [
       { label: 'Marketplace vs your own store', href: '/blog/marketplace-vs-own-store-india' },
@@ -477,6 +615,20 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         label: 'Collection page optimisation',
         href: '/blog/collection-page-optimization-ecommerce',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What is a collection in an online store?',
+        a: 'A collection is a group of products on one page, such as “Kurtis under ₹999” or “New arrivals”. It helps shoppers browse and gives search engines a page that matches category searches.',
+      },
+      {
+        q: 'What is the difference between a collection and a category?',
+        a: 'They do the same job. Some platforms call them categories; others call them collections. A product can usually belong to several collections at once.',
+      },
+      {
+        q: 'How do I make a collection page rank on Google?',
+        a: 'Name it the way shoppers search, add a short helpful introduction, keep enough products in it, and link to it from your menu and related products.',
       },
     ],
   },

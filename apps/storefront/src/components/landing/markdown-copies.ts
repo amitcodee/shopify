@@ -54,6 +54,7 @@ export function glossaryMarkdown(term: GlossaryTerm, origin: string): string {
     ...(term.aka?.length ? [`Also called: ${term.aka.join(', ')}`] : []),
     `From the [${BRAND.name} ecommerce glossary](${origin}/glossary) · Source: ${url}`,
     ...term.body,
+    ...(term.faqs?.length ? ['## Questions', ...term.faqs.map((f) => `### ${f.q}\n\n${f.a}`)] : []),
     ...(term.inProduct ? [`## In ${BRAND.name}`, term.inProduct] : []),
     ...(term.links.length
       ? ['## Learn more', term.links.map((l) => `- [${l.label}](${abs(l.href)})`).join('\n')]

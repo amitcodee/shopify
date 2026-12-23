@@ -476,7 +476,7 @@ export function GstInvoiceGenerator() {
         </div>
         <div className="overflow-x-auto rounded-xl ring-1 ring-mk-line">
           <div id="gst-invoice" className="min-w-[44rem] bg-white p-6 sm:p-8">
-            <TaxInvoiceDocument invoice={invoice} />
+            <TaxInvoiceDocument invoice={invoice} embedded />
           </div>
         </div>
         <p className="mt-2 text-xs text-mk-dim">

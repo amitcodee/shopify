@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { marketingMetadata, siteUrl } from '@/lib/seo';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { TemplateDetail } from '@/components/landing/template-detail';
 import { findTemplateIndustry } from '@/components/landing/template-industries';
 import { TemplateIndustryPage } from '@/components/landing/template-industry-page';
@@ -33,6 +33,11 @@ export default async function Page({ params }: Props) {
   const industry = findTemplateIndustry(id);
   if (industry) return <TemplateIndustryPage copy={industry} />;
   const item = findThemeTemplate(id);
-  if (!item) notFound();
+  if (!item) {
+    // A retired design (`kids-mono`): send visitors and search engines to its industry hub.
+    const hub = findTemplateIndustry(id.split('-')[0] ?? '');
+    if (hub) permanentRedirect(`/templates/${id.split('-')[0]}`);
+    notFound();
+  }
   return <TemplateDetail template={item} />;
 }

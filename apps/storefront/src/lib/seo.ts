@@ -19,7 +19,9 @@ export function siteUrl(): string {
 export function marketingMetadata(path: string): Metadata {
   const info = marketingPageInfo(path);
   if (!info) return { robots: { index: false, follow: true } };
-  const title = info.title.includes(BRAND.name) ? info.title : `${info.title} | ${BRAND.name}`;
+  // Google shows about 60 characters: long titles keep their words and drop the brand suffix.
+  const branded = `${info.title} | ${BRAND.name}`;
+  const title = info.title.includes(BRAND.name) || branded.length > 60 ? info.title : branded;
   const canonical = `${siteUrl()}${path === '/' ? '' : path.replace(/\/+$/, '')}`;
   const image = {
     url: `${siteUrl()}/brand/og`,

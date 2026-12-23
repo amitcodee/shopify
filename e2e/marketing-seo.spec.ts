@@ -125,7 +125,9 @@ test('marketing pages have consistent search, social and entity metadata', async
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-IN');
     await expect(page.locator('h1')).toHaveCount(1);
     const title = await page.title();
-    expect(title).toContain('Make E Shop');
+    // Titles that fit in Google's ~60 characters carry the brand; longer ones drop it.
+    if (title.length > 60) expect(title).not.toContain('| Make E Shop');
+    else expect(title).toContain('Make E Shop');
     expect(titles.has(title)).toBe(false);
     titles.add(title);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -515,7 +517,7 @@ test('the glossary answers terms in one line, with matching schema, Markdown and
   const response = await page.goto('/glossary/rto');
   expect(response?.status()).toBe(200);
   await expect(page.locator('h1')).toHaveText('What is RTO?');
-  await expect(page).toHaveTitle(/^RTO Meaning: What It Is and How It Works for Sellers/);
+  await expect(page).toHaveTitle('RTO Meaning in Ecommerce: Definition and Example');
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(new URL(canonical!).pathname).toBe('/glossary/rto');
   const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
