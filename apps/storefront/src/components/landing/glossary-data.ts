@@ -122,6 +122,10 @@ export const GLOSSARY: GlossaryTerm[] = [
         q: 'Can my online store accept UPI without a payment gateway?',
         a: 'You can show a UPI QR code or ID and ask buyers to pay, but you then have to match every payment to an order by hand and cannot refund automatically. A gateway with UPI confirms each payment to the order straight away.',
       },
+      {
+        q: 'What is a UPI number?',
+        a: 'A UPI number is a number-based UPI ID, usually your mobile number, linked to your UPI account so people can pay you without typing a longer UPI ID.',
+      },
     ],
   },
   {
@@ -138,6 +142,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ['upi', 'payment-gateway'],
     links: [
       { label: 'UPI AutoPay for subscriptions', href: '/blog/upi-autopay-subscription-ecommerce' },
+    ],
+    faqs: [
+      {
+        q: 'Is UPI AutoPay safe?',
+        a: 'The payer approves every mandate in their own UPI app with their UPI PIN, can see all active mandates there, and can pause or cancel any of them at any time. Charges above a limit set by NPCI need the UPI PIN again each time.',
+      },
+      {
+        q: 'How do I cancel a UPI AutoPay mandate?',
+        a: 'Open the UPI app used to approve it, go to its AutoPay or mandates section, pick the mandate and choose pause or cancel. Future charges under that mandate stop; payments already made are not reversed.',
+      },
+      {
+        q: 'What is UPI AutoPay used for?',
+        a: 'Recurring payments such as subscriptions, memberships, insurance premiums, loan EMIs and SIPs. Online stores use it to sell subscription boxes or repeat orders without asking the buyer to pay by hand each time.',
+      },
     ],
   },
   {
@@ -172,6 +190,10 @@ export const GLOSSARY: GlossaryTerm[] = [
         q: 'Can a buyer pay by UPI on cash on delivery?',
         a: 'Many couriers let the delivery person accept UPI at the door. It still counts as a COD order for the seller: the money comes through the courier’s remittance, not your payment gateway.',
       },
+      {
+        q: 'What does cash on delivery mean in Hindi?',
+        a: 'Cash on delivery ka matlab hai: order abhi paise diye bina karein, aur saamaan ghar par milne par delivery partner ko cash ya UPI se payment karein.',
+      },
     ],
   },
   {
@@ -189,6 +211,16 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         label: 'Payment reconciliation for an online store',
         href: '/blog/payment-reconciliation-online-store',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What does COD remittance mean?',
+        a: 'It is the courier or shipping partner paying you the cash it collected from cash on delivery orders, after deducting its COD charges.',
+      },
+      {
+        q: 'How long does COD remittance take?',
+        a: 'It depends on your courier or shipping aggregator: payouts often run on a fixed cycle a few days to a week after delivery, and some offer earlier remittance for a fee. Check the cycle in your shipping agreement.',
       },
     ],
   },
@@ -210,6 +242,20 @@ export const GLOSSARY: GlossaryTerm[] = [
         href: '/blog/payment-reconciliation-online-store',
       },
     ],
+    faqs: [
+      {
+        q: 'What does payment settled mean?',
+        a: 'For a seller, settled means the payment gateway has transferred the money for that payment to your bank account. A payment can be captured (successful for the buyer) days before it is settled to you.',
+      },
+      {
+        q: 'How long does settlement take in India?',
+        a: 'It depends on your payment gateway and account: many settle a few working days after the payment, and some offer faster or instant settlement for an extra fee. Check the settlement schedule in your gateway dashboard.',
+      },
+      {
+        q: 'Why is my settlement amount less than my sales?',
+        a: 'The gateway deducts its fees and GST on those fees, and subtracts refunds, chargebacks and any amount it holds in reserve. Match each settlement to its orders in your gateway report to see the difference.',
+      },
+    ],
   },
   {
     slug: 'chargeback',
@@ -225,6 +271,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ['payment-gateway', 'settlement', 'refund'],
     links: [
       { label: 'Returns and refunds policy', href: '/blog/returns-refunds-policy-ecommerce' },
+    ],
+    faqs: [
+      {
+        q: 'What is a chargeback on a credit card?',
+        a: 'The card holder asks their bank to reverse a charge, for example because they do not recognise it or the order never arrived. The bank takes the money back from the seller, who can send evidence such as proof of delivery to contest it.',
+      },
+      {
+        q: 'What is the difference between a chargeback and a refund?',
+        a: 'A refund is started by the seller. A chargeback is forced by the buyer’s bank, often comes with a dispute fee, and too many of them can put a seller’s payment account at risk.',
+      },
+      {
+        q: 'How can an online store reduce chargebacks?',
+        a: 'Use a store name buyers recognise on their statement, share tracking, keep proof of delivery, answer customers quickly and refund when an order really went wrong, before the buyer goes to their bank.',
+      },
     ],
   },
   {
@@ -256,6 +316,14 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         q: 'Is a refund policy mandatory for online stores in India?',
         a: 'The Consumer Protection (E-Commerce) Rules, 2020 require online sellers to show their return, refund, exchange and cancellation terms clearly to buyers. A short, specific refund policy linked from your footer and checkout covers this.',
+      },
+      {
+        q: 'What does refund to the original payment method mean?',
+        a: 'The money goes back to the same card, UPI account or wallet the buyer paid with, not as cash or store credit. The bank or app then shows the credit on that account.',
+      },
+      {
+        q: 'What happens if I was charged twice for one order?',
+        a: 'A failed or duplicate charge is often reversed automatically by the bank or gateway within a few working days. If not, contact the store with both transaction references so it can refund the duplicate payment.',
       },
     ],
   },
@@ -451,6 +519,16 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       { label: 'Can you sell online without GST?', href: '/blog/sell-online-without-gst-india' },
     ],
+    faqs: [
+      {
+        q: 'How do I check if a GSTIN is valid?',
+        a: 'Use “Search Taxpayer” on the official GST portal (gst.gov.in) and enter the GSTIN. It shows the registered name, state and whether the registration is active.',
+      },
+      {
+        q: 'Do I need a GSTIN to sell online in India?',
+        a: 'It depends on how and where you sell and your turnover, and the rules have changed over time, especially for selling through marketplaces. This is general information: confirm your case with a chartered accountant before you start.',
+      },
+    ],
   },
   {
     slug: 'hsn-code',
@@ -503,6 +581,16 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ['tax-invoice', 'refund', 'gstr-1'],
     links: [
       { label: 'GST invoicing guide for ecommerce', href: '/blog/gst-invoicing-ecommerce-guide' },
+    ],
+    faqs: [
+      {
+        q: 'What is a credit note in GST?',
+        a: 'A document a supplier issues to reduce the value or tax of an invoice already issued, for example after a return, a price cut after the sale or an overcharge. This is general information; check the details with your accountant.',
+      },
+      {
+        q: 'What is the difference between a credit note and a refund?',
+        a: 'The credit note is the tax document that reduces the original invoice. The refund is the money actually returned to the buyer. A return with a refund on an invoiced order usually needs both.',
+      },
     ],
   },
   {
@@ -598,6 +686,16 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
     related: ['sku', 'collection', 'inventory'],
     links: [{ label: 'Add products and collections (guide)', href: '/guides/add-products' }],
+    faqs: [
+      {
+        q: 'What is the difference between an option and a variant?',
+        a: 'An option is an attribute such as size or colour. A variant is one combination of option values, such as Red / M, and can have its own price, SKU, image and stock.',
+      },
+      {
+        q: 'What does “choose a variant” mean when shopping online?',
+        a: 'The product comes in more than one version, such as sizes or colours, and you need to pick one before you can add it to your cart.',
+      },
+    ],
   },
   {
     slug: 'collection',
@@ -652,6 +750,16 @@ export const GLOSSARY: GlossaryTerm[] = [
         href: '/blog/inventory-management-small-online-store',
       },
     ],
+    faqs: [
+      {
+        q: 'What is meant by inventory in online selling?',
+        a: 'Inventory is the stock of products you have ready to sell, counted for each variant (and each location if you have more than one). Tracking it stops you selling items you no longer have.',
+      },
+      {
+        q: 'How should a small online store manage inventory?',
+        a: 'Track stock per variant in your store, let it fall automatically with each order, set a low-stock level that tells you when to reorder, and count physical stock regularly to catch mistakes.',
+      },
+    ],
   },
   {
     slug: 'purchase-order',
@@ -703,6 +811,16 @@ export const GLOSSARY: GlossaryTerm[] = [
     links: [
       { label: 'Run a discount and issue gift cards (guide)', href: '/guides/run-a-discount' },
     ],
+    faqs: [
+      {
+        q: 'What does gift card mean in online shopping?',
+        a: 'A gift card is prepaid store credit with a code. The buyer, or the person they give it to, enters the code at checkout and the balance is used to pay for the order.',
+      },
+      {
+        q: 'Can a gift card be used more than once?',
+        a: 'Usually yes: if the order costs less than the balance, the rest stays on the card for the next order, unless the store’s terms say otherwise.',
+      },
+    ],
   },
   {
     slug: 'discount-code',
@@ -717,6 +835,16 @@ export const GLOSSARY: GlossaryTerm[] = [
     related: ['gift-card', 'average-order-value', 'conversion-rate'],
     links: [
       { label: 'Run a discount and issue gift cards (guide)', href: '/guides/run-a-discount' },
+    ],
+    faqs: [
+      {
+        q: 'What is a discount code in online shopping?',
+        a: 'A short word or code, such as DIWALI10, that a buyer types at checkout to get money off. The store decides what it gives, who can use it, how often and until when.',
+      },
+      {
+        q: 'What is the difference between a discount code and an automatic discount?',
+        a: 'A discount code only applies when the buyer enters it; an automatic discount applies by itself when the cart meets the rule, such as a minimum order value.',
+      },
     ],
   },
 
@@ -736,6 +864,20 @@ export const GLOSSARY: GlossaryTerm[] = [
       { label: 'D2C brand building in India', href: '/blog/d2c-brand-building-india' },
       { label: 'Marketplace vs your own store', href: '/blog/marketplace-vs-own-store-india' },
     ],
+    faqs: [
+      {
+        q: 'What is the full form of D2C?',
+        a: 'D2C stands for direct to consumer, sometimes written DTC. It means the brand that makes a product sells it straight to buyers.',
+      },
+      {
+        q: 'What is the difference between D2C and B2C?',
+        a: 'B2C covers any business that sells to consumers, including shops reselling other brands. D2C is narrower: the brand itself sells to the consumer, usually through its own website, without distributors or retailers in between.',
+      },
+      {
+        q: 'How do I start a D2C brand online?',
+        a: 'You need a product, your own online store with payments and shipping set up, and a way to bring buyers in, such as Instagram, search or ads. Many D2C brands also list on marketplaces for reach while their own site builds repeat customers.',
+      },
+    ],
   },
   {
     slug: 'marketplace',
@@ -752,6 +894,16 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         label: 'Amazon seller vs your own website',
         href: '/blog/amazon-seller-vs-own-website-india',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Should I sell on a marketplace or my own website?',
+        a: 'A marketplace gives you buyers who are already shopping there, but takes a commission and keeps the customer relationship. Your own website gives you control, your customer list and better margins, but you bring the traffic. Many sellers do both.',
+      },
+      {
+        q: 'What fees do online marketplaces charge?',
+        a: 'Usually a commission (referral fee) on each sale, a fixed fee per order, shipping charges and sometimes payment collection fees; the rates vary by category and change over time. Work out your margin per product before listing.',
       },
     ],
   },
@@ -870,6 +1022,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     inProduct: 'Make E Shop sets up HTTPS for store addresses and for connected custom domains.',
     related: ['custom-domain', 'dns-records', 'two-factor-authentication'],
     links: [{ label: 'Ecommerce security and SSL', href: '/blog/ecommerce-security-ssl-guide' }],
+    faqs: [
+      {
+        q: 'Do I need an SSL certificate for my website?',
+        a: 'Yes, for any online store. Browsers mark sites without HTTPS as not secure, payment and sign-in pages need it, and Google uses HTTPS as a ranking signal.',
+      },
+      {
+        q: 'Is an SSL certificate free?',
+        a: 'Basic certificates that encrypt the connection are available for free (for example from Let’s Encrypt) and many website platforms install and renew them automatically. Paid certificates add company validation, not stronger encryption.',
+      },
+      {
+        q: 'What is the difference between SSL and TLS?',
+        a: 'TLS is the newer, secure version of the SSL protocol. People still say “SSL certificate”, but modern sites use TLS.',
+      },
+    ],
   },
   {
     slug: 'webhook',

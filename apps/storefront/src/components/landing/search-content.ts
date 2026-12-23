@@ -263,6 +263,66 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
   '/blog/sell-jewelry-online-india': {
     title: 'How to Sell Jewellery Online in India (BIS Hallmark Guide)',
   },
+  '/glossary/refund': {
+    title: 'Refund Meaning: What Refunded Means and How Long It Takes',
+    description:
+      'Refund meaning in online shopping: money sent back to your card, UPI or wallet. How long refunds take in India, COD refunds and duplicate charges.',
+  },
+  '/glossary/upi-autopay': {
+    title: 'UPI AutoPay: What It Is, Is It Safe and How to Cancel',
+    description:
+      'UPI AutoPay explained: recurring UPI payments approved once with a mandate, how safe it is, how to cancel a mandate and how stores use it.',
+  },
+  '/glossary/settlement': {
+    title: 'Payment Settlement Meaning: What Payment Settled Means',
+    description:
+      'Payment settlement meaning: when a payment gateway pays your sales into your bank account, how long it takes in India and why the amount is lower.',
+  },
+  '/glossary/chargeback': {
+    title: 'Chargeback Meaning: Credit Card Chargeback vs Refund',
+    description:
+      'What a chargeback on a credit card is, how it differs from a refund, and how an online store can avoid and contest chargebacks.',
+  },
+  '/glossary/d2c': {
+    title: 'D2C Full Form and Meaning: Direct to Consumer Explained',
+    description:
+      'D2C full form is direct to consumer: a brand selling straight to buyers through its own website. D2C vs B2C and how to start a D2C brand online.',
+  },
+  '/glossary/ssl-https': {
+    title: 'SSL Certificate for Website: What It Is, Do You Need One',
+    description:
+      'What an SSL certificate does for a website, why every online store needs HTTPS, whether SSL is free, and the difference between SSL and TLS.',
+  },
+  '/glossary/gstin': {
+    title: 'GSTIN Meaning: Format, How to Check It, When You Need It',
+    description:
+      'GSTIN meaning: the 15-character GST number of a registered business in India, how to read and check it, and when online sellers need one.',
+  },
+  '/glossary/cod-remittance': {
+    title: 'COD Remittance Meaning: How Couriers Pay Out COD Cash',
+    description:
+      'COD remittance meaning: the courier paying you the cash collected on cash on delivery orders, minus its charges, and how long remittance takes.',
+  },
+  '/glossary/abandoned-checkout': {
+    title: 'Abandoned Checkout Meaning and How to Recover Sales',
+    description:
+      'An abandoned checkout is a checkout a shopper started but left before paying. What it means, why it happens and how stores win those sales back.',
+  },
+  '/glossary/discount-code': {
+    title: 'Discount Code Meaning: How Discount Codes Work',
+    description:
+      'Discount code meaning in online shopping: a code entered at checkout for money off or free shipping, and how it differs from an automatic discount.',
+  },
+  '/glossary/cash-on-delivery': {
+    title: 'Cash on Delivery (COD) Meaning and How It Works',
+    description:
+      'Cash on delivery meaning: pay in cash or UPI when the parcel arrives. How COD works in India, its costs for sellers and how to reduce COD returns.',
+  },
+  '/glossary/gift-card': {
+    title: 'Gift Card Meaning: How Gift Cards Work Online',
+    description:
+      'Gift card meaning in online shopping: prepaid store credit with a code, used at checkout. How gift card balances work across more than one order.',
+  },
   '/glossary/upi': {
     title: 'What Is UPI? Meaning, How It Works and UPI for Sellers',
     description:
