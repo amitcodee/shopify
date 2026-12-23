@@ -30,7 +30,11 @@ test('merchant upgrades their plan; platform admin suspends and reactivates the 
     .textContent();
   expect(Number((mrrText ?? '').replace(/[₹,]/g, ''))).toBeGreaterThanOrEqual(799);
 
-  await adminPage.getByRole('link', { name: 'Store management', exact: true }).first().click();
+  // The link carries a count of new stores ("Store management 2").
+  await adminPage
+    .getByRole('link', { name: /^Store management\b/ })
+    .first()
+    .click();
   // Stores are cards in a list; each action opens a small popover.
   const row = adminPage
     .getByRole('listitem')

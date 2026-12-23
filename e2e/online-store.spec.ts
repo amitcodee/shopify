@@ -31,10 +31,13 @@ test('merchant publishes a page and a policy and links them from the storefront 
   const main = page
     .locator('form')
     .filter({ has: page.getByRole('group', { name: 'Main menu links' }) });
-  await main.getByLabel('Label of link 1').fill('Our story');
-  await main.getByLabel('Destination of link 1').selectOption('page:about-us');
-  await main.getByLabel('Label of link 2').fill('Everything');
-  await main.getByLabel('Destination of link 2').selectOption('catalog');
+  // A new store's main menu has no saved links: add two rows in the menu builder.
+  await main.getByRole('button', { name: 'Add link' }).click();
+  await main.getByLabel('Label', { exact: true }).nth(0).fill('Our story');
+  await main.getByLabel('Links to').nth(0).selectOption('page:about-us');
+  await main.getByRole('button', { name: 'Add link' }).click();
+  await main.getByLabel('Label', { exact: true }).nth(1).fill('Everything');
+  await main.getByLabel('Links to').nth(1).selectOption('catalog');
   await main.getByRole('button', { name: 'Save main menu' }).click();
   await expect(page.getByText('Menu saved.')).toBeVisible();
 

@@ -46,7 +46,7 @@ test('shopper checks out and pays in the sandbox; merchant fulfils and refunds',
   await merchant.goto(`http://localhost:3110/s/${storeId}/orders`);
   await expect(merchant.getByRole('row', { name: /#1001/ })).toContainText('Paid');
   await merchant.getByRole('link', { name: '#1001' }).click();
-  await merchant.getByLabel('Carrier').fill('UPS');
+  await merchant.getByLabel('Courier').fill('UPS');
   await merchant.getByLabel('Tracking number').fill('1Z42');
   await merchant.getByRole('button', { name: 'Mark as fulfilled' }).click();
   await expect(merchant.getByText('Order fulfilled.')).toBeVisible();

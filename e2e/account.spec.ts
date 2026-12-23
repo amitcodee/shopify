@@ -17,8 +17,9 @@ test('customer registers, buys while signed in, sees order history, signs out an
 
   const shopper = await browser.newPage();
   await shopper.goto(storefrontUrl(subdomain, '/account/register'));
-  await shopper.getByLabel('Name', { exact: true }).fill('Casey Customer');
+  await shopper.getByLabel('Full name', { exact: true }).fill('Casey Customer');
   await shopper.getByLabel('Email', { exact: true }).fill('casey@example.com');
+  await shopper.getByLabel('Mobile number', { exact: true }).fill('98765 43210');
   await shopper.getByLabel('Password', { exact: true }).fill('casey-password-123');
   await shopper.getByRole('button', { name: 'Create account' }).click();
   // The address is proven before the account exists: the emailed link sets the password.
