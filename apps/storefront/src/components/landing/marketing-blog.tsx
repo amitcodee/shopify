@@ -12,6 +12,7 @@ import { Photo } from './photos';
 import { jsonLd, siteUrl } from '@/lib/seo';
 import { ARTICLE_DIAGRAMS } from './blog-diagrams';
 import { FlowDiagram } from './flow-diagram';
+import { createGlossaryLinker } from './glossary-links';
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -157,6 +158,7 @@ export function MarketingBlogIndex() {
 export function MarketingBlogArticle({ article }: { article: MarketingArticle }) {
   const toolLinks = articleToolLinks(article);
   const diagram = ARTICLE_DIAGRAMS[article.slug];
+  const linkTerms = createGlossaryLinker();
   const origin = siteUrl();
   const path = `/blog/${article.slug}`;
   const url = `${origin}${path}`;
@@ -277,7 +279,7 @@ export function MarketingBlogArticle({ article }: { article: MarketingArticle })
                   </h2>
                   <div className="mt-4 space-y-4 text-base leading-8 text-mk-muted">
                     {section.paragraphs.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
+                      <p key={paragraph}>{linkTerms(paragraph)}</p>
                     ))}
                   </div>
                   {diagram && diagram.section === section.id ? (
