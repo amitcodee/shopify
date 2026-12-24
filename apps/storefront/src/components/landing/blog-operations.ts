@@ -127,6 +127,14 @@ export const OPERATIONS_ARTICLES: MarketingArticle[] = [
     ],
     faqs: [
       {
+        q: 'What is a product return?',
+        a: 'A product return is when a buyer sends an item back to the seller after delivery, for example because it is damaged, wrong, does not fit or is no longer wanted. The seller’s return policy decides the time limit, the condition the item must be in, and whether the buyer gets a refund, an exchange or store credit.',
+      },
+      {
+        q: 'What should a return policy include?',
+        a: 'The return window, which items cannot be returned, the condition items must be in, who pays return shipping, how and how fast refunds are paid (including for cash on delivery orders), how exchanges work, and how to contact the store or its grievance officer.',
+      },
+      {
         q: 'What is a good return window for an Indian online store?',
         a: '7-15 days from delivery is standard. Fashion stores often offer 15-day exchange and 7-day refund windows. Electronics may offer 7-day replacement only. The window should be long enough to build trust but short enough to manage inventory.',
       },

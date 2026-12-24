@@ -221,9 +221,9 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
       'Conversion rate is the share of store visits that end in an order (orders ÷ sessions × 100). How to work it out and simple ways to raise it.',
   },
   '/blog/returns-refunds-policy-ecommerce': {
-    title: 'Return and Refund Policy Template for Indian Online Stores',
+    title: 'Product Return Policy: How Returns Work, With a Free Sample',
     description:
-      'How to write a return and refund policy for an online store in India: return window, COD refunds, exchanges, consumer law rules and a sample to copy.',
+      'Product return policy explained: return window, refunds, exchanges, COD refunds and India’s e-commerce rules, with a sample return policy to copy.',
   },
   '/blog/meesho-vs-own-online-store': {
     title: 'Meesho vs Your Own Online Store: Costs, Returns and Profit',

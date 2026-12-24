@@ -425,9 +425,9 @@ export const TOOLS: Tool[] = [
     slug: 'return-policy-generator',
     name: 'Return policy generator',
     heading: 'Return and refund policy generator',
-    seoTitle: 'Free Return & Refund Policy Generator for Indian Online Stores',
+    seoTitle: 'Return Policy Generator: Free Return Policy for Your Store',
     description:
-      'Create a return, refund and cancellation policy for your online store in India in two minutes. Covers COD refunds and a grievance officer. Free.',
+      'Make a return policy for your online store in two minutes: return window, refunds, exchanges, COD refunds and a grievance officer. Free to use.',
     answer:
       'Fill in your store details and choose how you handle returns, and you get a complete return, refund and cancellation policy to copy onto your website. It covers the return window, items you do not take back, who pays return shipping, refunds for UPI and cash on delivery orders, damaged parcels and the grievance officer that online sellers in India are expected to name.',
     sections: { method: 'What the policy covers', example: 'Why it matters' },
