@@ -17,16 +17,35 @@ export function StoreFooter({ shop }: { shop: Shop }) {
     <a
       href={siteUrl()}
       data-testid="makeeshop-badge"
-      className="inline-flex w-fit items-center gap-1.5 rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:border-zinc-900 hover:text-zinc-900"
+      aria-label={`Powered by ${BRAND.name}`}
+      // Always a white pill, so the full-colour logo reads on dark footers too.
+      className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d4d4d8] bg-white py-1.5 pr-3.5 pl-3 text-xs font-medium text-[#52525b] shadow-sm transition hover:border-[#0abc26] hover:shadow"
     >
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none">
-        <path d="M3 5.5h10l-.8 8H3.8z" fill="#0abc26" />
-        <path d="M5.5 5.5V4.5a2.5 2.5 0 0 1 5 0v1" stroke="#0a7f25" strokeWidth="1.4" />
-      </svg>
-      Powered by {BRAND.name}
+      <span>Powered by</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/logo-badge.png"
+        alt=""
+        width={84}
+        height={20}
+        className="h-5 w-auto"
+        loading="lazy"
+      />
     </a>
   ) : s.showPoweredBy ? (
-    <a href={siteUrl()} className="hover:text-zinc-900 hover:underline">
+    <a
+      href={siteUrl()}
+      className="inline-flex w-fit items-center gap-1.5 hover:text-zinc-900 hover:underline"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/mark-48.png"
+        alt=""
+        width={16}
+        height={16}
+        className="size-4"
+        loading="lazy"
+      />
       Powered by {BRAND.name}
     </a>
   ) : null;
