@@ -372,7 +372,7 @@ export const TOOLS: Tool[] = [
     slug: 'upi-qr-code-generator',
     name: 'UPI QR code generator',
     heading: 'UPI QR code generator',
-    seoTitle: 'Free UPI QR Code Generator (with Amount) for Your Shop',
+    seoTitle: 'Online UPI QR Code Generator: Free UPI ID Scanner Maker',
     description:
       'Create a UPI QR code from your UPI ID, with an optional fixed amount and note. Works with Google Pay, PhonePe, Paytm and BHIM. Download as PNG or SVG.',
     answer:

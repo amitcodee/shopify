@@ -209,6 +209,7 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
       'See net sales, orders, average order value and your best-selling products in Make E Shop, so you know what is working in your online store.',
   },
   '/guides/create-your-store': {
+    title: 'How to Make an Online Shop: Create Your Store in Minutes',
     description:
       'Create your online store in a few minutes: sign up, confirm your email, choose your store address, currency and industry, and open your admin.',
   },
@@ -250,7 +251,7 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
     title: 'How to Sell Homemade Products Online in India, Step by Step',
   },
   '/blog/sell-shoes-footwear-online-india': {
-    title: 'How to Sell Shoes Online in India Without Size Returns',
+    title: 'How to Sell Shoes Online in India: Sizes, Photos, Returns',
   },
   '/blog/create-online-store-free-india': {
     title: 'How to Create a Free Online Store in India: Honest Guide',
@@ -269,9 +270,9 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
       'Refund meaning in online shopping: money sent back to your card, UPI or wallet. How long refunds take in India, COD refunds and duplicate charges.',
   },
   '/glossary/upi-autopay': {
-    title: 'UPI AutoPay: What It Is, Is It Safe and How to Cancel',
+    title: 'What Is UPI AutoPay? Meaning, Safety and How to Cancel',
     description:
-      'UPI AutoPay explained: recurring UPI payments approved once with a mandate, how safe it is, how to cancel a mandate and how stores use it.',
+      'UPI AutoPay meaning: recurring UPI payments approved once with a mandate, where to see AutoPay details, how safe it is and how to cancel a mandate.',
   },
   '/glossary/settlement': {
     title: 'Payment Settlement Meaning: What Payment Settled Means',
@@ -309,14 +310,14 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
       'An abandoned checkout is a checkout a shopper started but left before paying. What it means, why it happens and how stores win those sales back.',
   },
   '/glossary/discount-code': {
-    title: 'Discount Code Meaning: How Discount Codes Work',
+    title: 'Coupon Code Meaning: What Is a Discount or Promo Code',
     description:
-      'Discount code meaning in online shopping: a code entered at checkout for money off or free shipping, and how it differs from an automatic discount.',
+      'What a coupon code is: a discount, promo or shopping code typed at checkout for money off or free shipping, and how it differs from an automatic discount.',
   },
   '/glossary/cash-on-delivery': {
-    title: 'Cash on Delivery (COD) Meaning and How It Works',
+    title: 'Cash on Delivery (COD) Meaning: Pay on Delivery Explained',
     description:
-      'Cash on delivery meaning: pay in cash or UPI when the parcel arrives. How COD works in India, its costs for sellers and how to reduce COD returns.',
+      'Cash on delivery or pay on delivery meaning: pay in cash or UPI when the parcel arrives. How COD works in India, its costs for sellers and COD returns.',
   },
   '/glossary/gift-card': {
     title: 'Gift Card Meaning: How Gift Cards Work Online',
@@ -324,14 +325,54 @@ const SEARCH_OVERRIDES: Record<string, { title?: string; description?: string }>
       'Gift card meaning in online shopping: prepaid store credit with a code, used at checkout. How gift card balances work across more than one order.',
   },
   '/glossary/upi': {
-    title: 'What Is UPI? Meaning, How It Works and UPI for Sellers',
+    title: 'UPI Payment Meaning: What Is UPI, a UPI Account and UPI ID',
     description:
-      'UPI meaning in simple words: India’s instant bank-to-bank payment system run by NPCI, how a UPI payment works, and how an online store accepts UPI.',
+      'UPI payment meaning in simple words: instant bank-to-bank payments by NPCI, what a UPI account and UPI transaction are, and how online stores accept UPI.',
   },
   '/glossary/payment-gateway': {
     title: 'What Is a Payment Gateway? Meaning, How It Works, Fees',
     description:
       'Payment gateway meaning in simple words: the service that takes card, UPI and netbanking payments for a website, how it works, what it costs and examples.',
+  },
+  '/glossary/tcs-gst': {
+    title: 'TCS Under GST: Rate, Meaning and Who Collects It',
+    description:
+      'TCS under GST explained: the 0.5% rate e-commerce operators collect from sellers, how it is reported in GSTR-8 and claimed, and when it does not apply.',
+  },
+  '/glossary/gstr-3b': {
+    title: 'GSTR-3B Meaning: What Is 3B in GST, With an Example',
+    description:
+      'GSTR-3B meaning: the GST summary return for sales, tax and input tax credit, with a worked example, due dates and how it differs from GSTR-1.',
+  },
+  '/glossary/gstr-1': {
+    title: 'GSTR-1 Meaning: What Is the GST R1 Return and Due Date',
+    description:
+      'GSTR-1 meaning in simple words: the GST return of your sales for a month or quarter, what goes in it, its due date and how it links to GSTR-3B.',
+  },
+  '/glossary/rto': {
+    title: 'RTO Meaning in Delivery: RTO Full Form in Courier',
+    description:
+      'RTO full form in courier is Return to Origin. What RTO means in delivery and ecommerce, why parcels go RTO, who pays for it and how sellers reduce it.',
+  },
+  '/glossary/marketplace': {
+    title: 'What Is an Online Marketplace? Ecommerce Marketplace Meaning',
+    description:
+      'Online marketplace meaning: a site like Amazon, Flipkart or Meesho where many sellers sell in one place, their fees, and marketplace vs your own store.',
+  },
+  '/glossary/hsn-code': {
+    title: 'HSN Code Meaning: HSN Description and How to Find It',
+    description:
+      'HSN code meaning for GST: the product classification code, what the HSN description is, how many digits to show on invoices and how to find yours.',
+  },
+  '/glossary/sku': {
+    title: 'What Is SKU of a Product? SKU Meaning With Examples',
+    description:
+      'SKU meaning: a stock keeping unit is a seller’s own code for one exact item and variant. Examples of good SKUs and how SKU differs from a barcode.',
+  },
+  '/glossary/inventory': {
+    title: 'Inventory Meaning in Online Selling: Stock Explained',
+    description:
+      'Inventory meaning in ecommerce: the stock you hold and list for sale, what inventory means on Meesho or Amazon, and how small stores manage it.',
   },
 };
 

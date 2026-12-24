@@ -494,7 +494,7 @@ export const TEMPLATE_INDUSTRY_COPY: TemplateIndustryCopy[] = [
   {
     id: 'ethnic',
     heading: 'Ethnic wear & saree store templates',
-    seoTitle: 'Saree & Ethnic Wear Website Templates for India',
+    seoTitle: 'Saree Templates: Ethnic Wear Website Designs for India',
     description:
       'Ecommerce templates for saree, kurta, lehenga and ethnic wear stores in India: rich photo layouts, festive banners, variants, UPI and COD.',
     intro:

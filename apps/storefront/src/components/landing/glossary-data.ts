@@ -126,6 +126,22 @@ export const GLOSSARY: GlossaryTerm[] = [
         q: 'What is a UPI number?',
         a: 'A UPI number is a number-based UPI ID, usually your mobile number, linked to your UPI account so people can pay you without typing a longer UPI ID.',
       },
+      {
+        q: 'What is the meaning of UPI payment?',
+        a: 'A UPI payment is money sent straight from one bank account to another through a UPI app such as BHIM, PhonePe, Google Pay or Paytm, using a UPI ID, a QR code or a mobile number. It is instant and works all day, every day.',
+      },
+      {
+        q: 'What is a UPI account?',
+        a: 'A UPI account is your bank account linked to a UPI app. The app gives it a UPI ID (like name@bank) and you set a UPI PIN; there is no separate UPI balance, the money stays in your bank account.',
+      },
+      {
+        q: 'What is a UPI transaction?',
+        a: 'A UPI transaction is one payment or collection made over UPI. Each one has a 12-digit UTR or reference number that both sides can use to check or trace it.',
+      },
+      {
+        q: 'Is the UPI full form the same on PhonePe and Google Pay?',
+        a: 'Yes. UPI stands for Unified Payments Interface everywhere. PhonePe, Google Pay, Paytm and BHIM are apps built on the same UPI system run by NPCI, so they can all pay each other.',
+      },
     ],
   },
   {
@@ -155,6 +171,14 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         q: 'What is UPI AutoPay used for?',
         a: 'Recurring payments such as subscriptions, memberships, insurance premiums, loan EMIs and SIPs. Online stores use it to sell subscription boxes or repeat orders without asking the buyer to pay by hand each time.',
+      },
+      {
+        q: 'What is UPI AutoPay?',
+        a: 'UPI AutoPay is a UPI feature for recurring payments. You approve a mandate once with your UPI PIN, and the merchant can then collect the agreed amount on schedule, such as a monthly subscription.',
+      },
+      {
+        q: 'Where can I see my UPI AutoPay details?',
+        a: 'In your UPI app, open the AutoPay or mandates section. It lists each active mandate with the merchant, amount, frequency and validity, and lets you pause or cancel it.',
       },
     ],
   },
@@ -193,6 +217,18 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         q: 'What does cash on delivery mean in Hindi?',
         a: 'Cash on delivery ka matlab hai: order abhi paise diye bina karein, aur saamaan ghar par milne par delivery partner ko cash ya UPI se payment karein.',
+      },
+      {
+        q: 'What does pay on delivery mean?',
+        a: 'Pay on delivery is another name for cash on delivery: you place the order without paying and pay the delivery person, in cash or often by UPI, when the parcel reaches you.',
+      },
+      {
+        q: 'What does pay on delivery mean in Telugu?',
+        a: 'In Telugu, pay on delivery means డెలివరీ సమయంలో చెల్లింపు: you pay when the parcel is delivered to you, not while ordering.',
+      },
+      {
+        q: 'Is cash on delivery available on every order?',
+        a: 'No. Each store decides. Many limit COD by PIN code, order value or product, and some charge a small COD fee. The checkout shows whether COD is offered for your address.',
       },
     ],
   },
@@ -359,6 +395,14 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         q: 'Who pays for RTO?',
         a: 'Usually the seller: the forward shipping is already spent, and couriers charge a return fee too. That is why sellers track their RTO rate and confirm COD orders before dispatch.',
+      },
+      {
+        q: 'What is the RTO full form in courier?',
+        a: 'In courier and ecommerce, RTO stands for Return to Origin: the parcel could not be delivered and is sent back to the seller’s pickup address.',
+      },
+      {
+        q: 'What is RTO in delivery?',
+        a: 'RTO in delivery means the courier is returning the shipment to the seller, usually after failed attempts because the buyer refused it, was unreachable or the address was wrong.',
       },
     ],
   },
@@ -542,6 +586,12 @@ export const GLOSSARY: GlossaryTerm[] = [
       'How many HSN digits you must print depends on your turnover band. ' + TAX_NOTE,
       'Marketplaces such as Amazon and Flipkart also ask for the HSN code when you list a product, because they generate GST invoices for your sales. Use the same code there as on your own website so the tax on your returns matches.',
     ],
+    faqs: [
+      {
+        q: 'What is an HSN description?',
+        a: 'The HSN description is the official text in the GST tariff that describes the goods covered by an HSN code. On an invoice you write your own product description along with the matching HSN code.',
+      },
+    ],
     related: ['gstin', 'tax-invoice', 'marketplace'],
     links: [
       { label: 'GST invoicing guide for ecommerce', href: '/blog/gst-invoicing-ecommerce-guide' },
@@ -605,6 +655,16 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
     inProduct:
       'Make E Shop prepares GSTR-1 figures from your store’s invoices and credit notes for you or your accountant to review; it does not file returns.',
+    faqs: [
+      {
+        q: 'What is GSTR-1 meaning?',
+        a: 'GSTR-1 (sometimes written GST R1) is the return of outward supplies: the sales a registered business made in a month or quarter, with the GST on them.',
+      },
+      {
+        q: 'When is GSTR-1 due?',
+        a: 'Monthly filers file GSTR-1 by the 11th of the next month. Businesses in the quarterly QRMP scheme file it by the 13th of the month after the quarter.',
+      },
+    ],
     related: ['gstr-3b', 'tax-invoice', 'credit-note'],
     links: [{ label: 'Ecommerce tax filing in India', href: '/blog/ecommerce-tax-filing-india' }],
   },
@@ -621,6 +681,28 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
     inProduct:
       'Make E Shop prepares GSTR-3B summary figures from store records for review before filing; filing stays with you or your accountant.',
+    faqs: [
+      {
+        q: 'When is GSTR-3B due?',
+        a: 'Monthly filers file GSTR-3B by the 20th of the next month. Small businesses in the quarterly (QRMP) scheme file it quarterly, by the 22nd or 24th depending on their state. Check the GST portal for any extension.',
+      },
+      {
+        q: 'What is the difference between GSTR-1 and GSTR-3B?',
+        a: 'GSTR-1 lists your sales invoice by invoice. GSTR-3B is the summary: total sales, tax due, input tax credit claimed and the GST you pay. The sales figures in the two should match.',
+      },
+      {
+        q: 'Is GSTR-3B required if there are no sales?',
+        a: 'Yes. A registered business files GSTR-3B for every period, as a nil return if there were no sales or purchases; late filing attracts a late fee.',
+      },
+      {
+        q: 'What is 3B in GST?',
+        a: '3B is short for GSTR-3B, the monthly or quarterly summary return in which a GST-registered business reports total sales, the tax on them, the input tax credit it claims, and pays the balance.',
+      },
+      {
+        q: 'What is GSTR-3B with an example?',
+        a: 'Say a seller’s sales in a month are ₹1,00,000 at 18% GST, so output tax is ₹18,000. GST paid on purchases for the business is ₹10,000, which is input tax credit. In GSTR-3B the seller reports both and pays the difference, ₹8,000.',
+      },
+    ],
     related: ['gstr-1', 'tcs-gst'],
     links: [{ label: 'Ecommerce tax filing in India', href: '/blog/ecommerce-tax-filing-india' }],
   },
@@ -638,16 +720,20 @@ export const GLOSSARY: GlossaryTerm[] = [
     ],
     faqs: [
       {
-        q: 'When is GSTR-3B due?',
-        a: 'Monthly filers file GSTR-3B by the 20th of the next month. Small businesses in the quarterly (QRMP) scheme file it quarterly, by the 22nd or 24th depending on their state. Check the GST portal for any extension.',
+        q: 'What is the TCS rate under GST?',
+        a: 'The TCS rate under GST is 0.5% of the net taxable value of sales made through an e-commerce operator (0.25% CGST + 0.25% SGST, or 0.5% IGST for inter-state sales), since 10 July 2024. Before that it was 1%.',
       },
       {
-        q: 'What is the difference between GSTR-1 and GSTR-3B?',
-        a: 'GSTR-1 lists your sales invoice by invoice. GSTR-3B is the summary: total sales, tax due, input tax credit claimed and the GST you pay. The sales figures in the two should match.',
+        q: 'Who collects TCS under GST?',
+        a: 'The e-commerce operator, such as a marketplace that collects payment from buyers on behalf of sellers. It deducts TCS from the seller’s payout, deposits it and reports it in GSTR-8.',
       },
       {
-        q: 'Is GSTR-3B required if there are no sales?',
-        a: 'Yes. A registered business files GSTR-3B for every period, as a nil return if there were no sales or purchases; late filing attracts a late fee.',
+        q: 'Does TCS apply if I sell on my own website?',
+        a: 'Generally no. When you sell on your own website and collect payment through your own payment gateway, there is no e-commerce operator collecting on your behalf, so no GST TCS is deducted.',
+      },
+      {
+        q: 'How does a seller claim TCS deducted by a marketplace?',
+        a: 'The TCS reported by the marketplace shows up for the seller on the GST portal. Once accepted, it is credited to the seller’s electronic cash ledger and can be used to pay GST.',
       },
     ],
     related: ['gstin', 'gstr-3b', 'marketplace'],
@@ -665,6 +751,12 @@ export const GLOSSARY: GlossaryTerm[] = [
       'A SKU is the seller’s own code for one exact sellable item, such as one size and colour of a shirt, used to track stock, pick orders and read sales reports.',
     body: [
       'Each variant gets its own SKU, so “Blue / M” and “Blue / L” are counted separately. Short, readable SKUs (for example KURTA-BLU-M) make packing and stock counts faster than long random codes.',
+    ],
+    faqs: [
+      {
+        q: 'What is the SKU of a product?',
+        a: 'A product’s SKU is the seller’s own code for that exact item, for example TSHIRT-BLK-L for a black large T-shirt. It is different from a barcode, which is a standard number shared across sellers.',
+      },
     ],
     related: ['variant', 'inventory', 'purchase-order'],
     links: [
@@ -759,6 +851,10 @@ export const GLOSSARY: GlossaryTerm[] = [
         q: 'How should a small online store manage inventory?',
         a: 'Track stock per variant in your store, let it fall automatically with each order, set a low-stock level that tells you when to reorder, and count physical stock regularly to catch mistakes.',
       },
+      {
+        q: 'What does inventory mean on Meesho or Amazon?',
+        a: 'On marketplaces, inventory means the stock quantity you have set for each product or size. When it reaches zero the listing shows out of stock until you update it.',
+      },
     ],
   },
   {
@@ -845,6 +941,14 @@ export const GLOSSARY: GlossaryTerm[] = [
         q: 'What is the difference between a discount code and an automatic discount?',
         a: 'A discount code only applies when the buyer enters it; an automatic discount applies by itself when the cart meets the rule, such as a minimum order value.',
       },
+      {
+        q: 'What is a coupon code?',
+        a: 'A coupon code is the same thing as a discount code: a word or code like DIWALI10 that you type at checkout to get money off, free shipping or another offer.',
+      },
+      {
+        q: 'Is a shopping code the same as a coupon code?',
+        a: 'Usually yes. Shopping code, promo code, voucher code and coupon code all mean a code entered at checkout to get an offer from that store.',
+      },
     ],
   },
 
@@ -904,6 +1008,14 @@ export const GLOSSARY: GlossaryTerm[] = [
       {
         q: 'What fees do online marketplaces charge?',
         a: 'Usually a commission (referral fee) on each sale, a fixed fee per order, shipping charges and sometimes payment collection fees; the rates vary by category and change over time. Work out your margin per product before listing.',
+      },
+      {
+        q: 'What is an online marketplace?',
+        a: 'An online marketplace is a website or app where many sellers list products and buyers shop from all of them in one place, such as Amazon, Flipkart or Meesho. The marketplace runs the site and payments and charges sellers fees.',
+      },
+      {
+        q: 'What is the difference between an ecommerce marketplace and an online store?',
+        a: 'A marketplace hosts many sellers and owns the customer relationship. An online store is one brand’s own website, where the seller controls prices, design and customer data.',
       },
     ],
   },
