@@ -505,6 +505,21 @@ describe('Plans, billing, limits and platform admin', () => {
         provider: 'manual',
         locked: false,
       });
+      // A free plan does not run out: past its period end the sweep rolls it on, unlocked.
+      await ctx.platform.subscription.update({
+        where: { storeId: merchant.store.id },
+        data: { currentPeriodEnd: new Date(Date.now() - 2 * 86_400_000) },
+      });
+      await ctx.app.get(BillingService).renewDue();
+      const comped = await ctx.platform.subscription.findUniqueOrThrow({
+        where: { storeId: merchant.store.id },
+      });
+      expect(comped).toMatchObject({ status: 'ACTIVE', provider: 'manual' });
+      expect(comped.currentPeriodEnd.getTime()).toBeGreaterThan(Date.now());
+      const stillOpen = await ctx.platform.store.findUniqueOrThrow({
+        where: { id: merchant.store.id },
+      });
+      expect(stillOpen.billingLocked).toBe(false);
 
       const created = await ctx
         .http()

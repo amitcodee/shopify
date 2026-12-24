@@ -1005,6 +1005,27 @@ export class BillingService implements OnApplicationBootstrap {
       processed++;
     }
 
+    // 2b. Plans a platform admin assigned for free ("manual"): they run until an admin changes
+    //     them, so roll the period forward instead of letting the store lock after one period.
+    const dueManual = await this.platformDb.subscription.findMany({
+      where: {
+        currentPeriodEnd: { lt: now },
+        status: 'ACTIVE',
+        provider: 'manual',
+        cancelAtPeriodEnd: false,
+      },
+      select: { id: true, storeId: true },
+      take: limit,
+    });
+    for (const subscription of dueManual) {
+      await this.platformDb.subscription.update({
+        where: { id: subscription.id },
+        data: { currentPeriodStart: now, currentPeriodEnd: addDays(now, this.plans.periodDays()) },
+      });
+      await this.refreshLock(subscription.storeId);
+      processed++;
+    }
+
     // 3. Razorpay: anything whose period ended, is failing, awaits a first charge, or has not
     //    been checked for a day.
     if (this.razorpay) {
