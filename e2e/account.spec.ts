@@ -28,7 +28,8 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await shopper.goto(storefrontUrl(subdomain, `/account/activate/${token}`));
   await shopper.getByLabel('New password', { exact: true }).fill('casey-password-123');
   await shopper.getByRole('button', { name: 'Activate account' }).click();
-  await expect(shopper.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  // The name from the sign-up form applies once the link proved the address.
+  await expect(shopper.getByRole('heading', { name: 'Welcome back, Casey' })).toBeVisible();
   await expect(shopper.getByText('No orders yet')).toBeVisible();
 
   // Buy while signed in: the email is prefilled and locked.
@@ -77,5 +78,5 @@ test('customer registers, buys while signed in, sees order history, signs out an
   await shopper.getByLabel('Email', { exact: true }).fill('casey@example.com');
   await shopper.getByLabel('Password', { exact: true }).fill('casey-password-123');
   await shopper.getByRole('button', { name: 'Sign in' }).click();
-  await expect(shopper.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await expect(shopper.getByRole('heading', { name: 'Welcome back, Casey' })).toBeVisible();
 });
