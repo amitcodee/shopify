@@ -43,8 +43,8 @@ later updates match by AWB.
 Shiprocket rejects webhook addresses containing "shiprocket", "kartrocket" or "localhost" and
 advises against "sr" and "kr"; ours has none of them (a test checks it).
 
-Limits to be honest about: this is tracking updates only. We do not create Shiprocket orders,
-book couriers, print labels or fetch rates. Shiprocket does not retry a failed webhook, so an
+Limits to be honest about: we send the order to Shiprocket (see below) and follow its tracking.
+We do not book couriers, print labels or fetch rates; the merchant does that in Shiprocket. Shiprocket does not retry a failed webhook, so an
 update lost while our API is down is caught only by the next update for that parcel.
 
 ### Other courier or tool (`custom`)
@@ -63,6 +63,38 @@ Content-Type: application/json
 `status`: `shipped`, `in_transit`, `out_for_delivery`, `delivered` or `returned`. Give
 `trackingNumber` (a shipped order) or `orderNumber` (it is then marked shipped). A body that does
 not fit gets a 400 with the reason.
+
+## Sending orders to Shiprocket
+
+Settings → Courier updates → "Send orders to Shiprocket". The merchant enters a Shiprocket **API
+user** (Shiprocket → Settings → API → API Users; its email must differ from their own login). We
+sign in once to prove it, store the login encrypted (`ShippingAccount.credentialsEnc`, covered by
+`rotate-encryption-key.ts`) and never show it again.
+
+- Every confirmed order (paid, or cash on delivery confirmed) is queued in `ShippingPush` and sent
+  by a job every 15 s to `POST /orders/create/adhoc`, with our order number as `order_id`. That is
+  the id Shiprocket's tracking webhook reports, so the order is later marked shipped by itself.
+- With "Send every confirmed order automatically" off, the order page has a "Send to Shiprocket"
+  button; the same button retries a failed order.
+- Shiprocket returns the existing order when the same `order_id` comes twice, so a retry never
+  makes a duplicate.
+- Down or busy: retried after 1, 5, 30 and 120 minutes. Refused (bad address, unknown pickup
+  address): "Not sent" with Shiprocket's reason, on the order page and its timeline. Login no
+  longer accepted: the settings page says so and asks to connect again.
+- Only Indian addresses with a 6-digit PIN and a 10-digit mobile are sent. COD orders go as `COD`
+  with the amount to collect; parcel weight is the products' weight, else the default set here.
+- `SHIPROCKET_API_URL` (optional env) points the client at Shiprocket's sandbox or a local
+  stand-in while testing. Unset in production.
+
+Code: `apps/api/src/shipping/`. Tests: `apps/api/test/shipping-account.e2e.test.ts` (fake
+Shiprocket). Not yet run against a real Shiprocket account: the owner's account is new and its
+KYC is pending, so it was checked against the documented API and a local stand-in only.
+
+## Order page
+
+The order page shows an "Order progress" tracker (placed → confirmed/paid → shipped → out for
+delivery → delivered) with buttons for the next step, and the orders list shows COD orders as
+"Confirmed" or "Not confirmed".
 
 ## Not built yet
 

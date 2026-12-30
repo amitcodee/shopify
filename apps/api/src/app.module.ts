@@ -21,6 +21,7 @@ import { GiftCardsModule } from './gift-cards/gift-cards.module.js';
 import { DeveloperModule } from './webhooks/developer.js';
 import { WebhooksCoreModule } from './webhooks/webhooks.service.js';
 import { WhatsappModule } from './whatsapp/whatsapp.module.js';
+import { ShippingModule } from './shipping/shipping.module.js';
 import { HealthModule } from './health/health.module.js';
 import { OnlineStoreModule } from './online-store/online-store.module.js';
 import { PlatformAdminModule } from './platform/platform-admin.module.js';
@@ -62,6 +63,7 @@ export class AppModule {
         AuditModule,
         WebhooksCoreModule,
         WhatsappModule,
+        ShippingModule,
         PlatformCoreModule,
         EmailModule,
         StorageModule,

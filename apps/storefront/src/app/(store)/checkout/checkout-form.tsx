@@ -480,7 +480,9 @@ export function CheckoutForm({
                 Shipping method
               </legend>
               {preview.shippingOptions.length === 0 ? (
-                <p className="text-sm text-red-700">We don’t ship to this country yet.</p>
+                <p className="text-sm text-red-700">
+                  No delivery option is available for this address yet.
+                </p>
               ) : (
                 preview.shippingOptions.map((option) => (
                   <label

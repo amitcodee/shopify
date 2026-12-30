@@ -22,6 +22,7 @@ import {
   type OrderEmailData,
 } from '../outbox/templates.js';
 import type { DisputeUpdate } from '../payments/payment-provider.js';
+import { ShippingNotifier } from '../shipping/shipping-notifier.js';
 import { WhatsappNotifier } from '../whatsapp/whatsapp-notifier.js';
 import { StoreUrls } from './store-urls.js';
 import { TaxInvoiceIssuer } from './tax-invoices.js';
@@ -85,6 +86,7 @@ export class OrderLifecycle {
     private readonly invoices: TaxInvoiceIssuer,
     private readonly media: MediaUrls,
     private readonly whatsapp: WhatsappNotifier,
+    private readonly shipping: ShippingNotifier,
   ) {}
 
   /**
@@ -1156,5 +1158,6 @@ export class OrderLifecycle {
       merchantNewOrderEmail(store.contactEmail, data, this.urls.adminOrderUrl(storeId, order.id)),
     );
     await this.whatsapp.notify(tx, storeId, order.id, 'order_confirmed');
+    await this.shipping.orderConfirmed(tx, storeId, order.id);
   }
 }

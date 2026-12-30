@@ -4,6 +4,7 @@ import {
   minorToDecimalString,
   type OrderDetail,
   type OrderInvoiceState,
+  type ShippingOrderInfo,
   type WhatsappOrderInfo,
 } from '@repo/contracts';
 import Link from 'next/link';
@@ -36,8 +37,10 @@ import {
   refundAction,
   sandboxDisputeAction,
 } from '../actions';
-import { FinancialBadge, FulfillmentBadge, OrderStatusBadge } from '../badges';
+import { CodBadge, FinancialBadge, OrderStatusBadge, ShippingStageBadge } from '../badges';
 import { ReturnsCard } from '../returns-card';
+import { OrderProgress, type ProgressAction, type ProgressStep } from './order-progress';
+import { ShippingCard } from './shipping-card';
 import { WhatsappCard } from './whatsapp-card';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -63,6 +66,9 @@ export default async function OrderPage({
   const whatsapp = await api<WhatsappOrderInfo>(
     `/admin/stores/${storeId}/whatsapp/orders/${orderId}`,
   ).catch(() => null);
+  const shipping = await api<ShippingOrderInfo>(
+    `/admin/stores/${storeId}/shipping-account/orders/${orderId}`,
+  ).catch(() => null);
   const money = (n: number) => formatMoney(n, order.currency);
   const canWrite = store.permissions.includes('orders:write');
   const sandboxPaid = order.payments.some((p) => p.provider === 'mock' && p.status === 'SUCCEEDED');
@@ -72,6 +78,66 @@ export default async function OrderPage({
     order.fulfillments.length > 0 &&
     order.fulfillments.every((f) => f.deliveryStatus === 'RETURNED');
 
+  // The latest shipment tells where the order is.
+  const shipment = order.fulfillments.at(-1) ?? null;
+  const stage = shipment?.deliveryStatus ?? null;
+  const confirmed = order.status !== 'PENDING_PAYMENT';
+  const eventAt = (...types: string[]) => {
+    const event = order.events.findLast((e) => types.includes(e.type));
+    return event ? formatDateTime(event.createdAt) : null;
+  };
+  const progress: ProgressStep[] = [
+    { label: 'Order placed', when: formatDateTime(order.createdAt), done: true },
+    {
+      label: order.cashOnDelivery ? 'Confirmed' : 'Paid',
+      when: confirmed ? eventAt('cod_confirmed', 'paid') : null,
+      done: confirmed,
+    },
+    {
+      label: 'Shipped',
+      when: shipment ? formatDateTime(shipment.createdAt) : null,
+      done: Boolean(shipment),
+    },
+    {
+      label: 'Out for delivery',
+      when:
+        stage === 'OUT_FOR_DELIVERY' || stage === 'DELIVERED'
+          ? eventAt('delivery_out_for_delivery')
+          : null,
+      done: stage === 'OUT_FOR_DELIVERY' || stage === 'DELIVERED',
+    },
+    {
+      label: 'Delivered',
+      when: shipment?.deliveredAt ? formatDateTime(shipment.deliveredAt) : null,
+      done: stage === 'DELIVERED',
+    },
+  ];
+  const step = (label: string, to: 'OUT_FOR_DELIVERY' | 'DELIVERED', primary: boolean) =>
+    shipment
+      ? [{ label, primary, action: deliveryAction.bind(null, storeId, orderId, shipment.id, to) }]
+      : [];
+  const progressActions: ProgressAction[] =
+    !canWrite || order.status !== 'OPEN'
+      ? []
+      : stage === 'IN_TRANSIT'
+        ? [
+            ...step('Mark out for delivery', 'OUT_FOR_DELIVERY', true),
+            ...step('Mark delivered', 'DELIVERED', false),
+          ]
+        : stage === 'OUT_FOR_DELIVERY'
+          ? step('Mark delivered', 'DELIVERED', true)
+          : [];
+  const progressNote =
+    order.status !== 'OPEN'
+      ? null
+      : !confirmed
+        ? 'Waiting for the customer to confirm the order.'
+        : !shipment
+          ? 'Next: mark the order as shipped below. With courier updates set up, this happens by itself when the courier picks up the parcel.'
+          : stage === 'IN_TRANSIT' || stage === 'OUT_FOR_DELIVERY'
+            ? 'Your courier updates this by itself when courier updates are set up. The customer is told on each step.'
+            : null;
+
   return (
     <>
       <PageHeader
@@ -80,10 +146,13 @@ export default async function OrderPage({
         back={{ href: `/s/${storeId}/orders`, label: 'Orders' }}
         meta={
           <>
-            <OrderStatusBadge status={order.status} />
+            <OrderStatusBadge status={order.status} cashOnDelivery={order.cashOnDelivery} />
             <FinancialBadge status={order.financialStatus} />
-            <FulfillmentBadge status={order.fulfillmentStatus} />
-            {order.cashOnDelivery ? <Badge tone="blue">Cash on delivery</Badge> : null}
+            {order.cashOnDelivery ? <CodBadge status={order.status} /> : null}
+            <ShippingStageBadge
+              fulfillmentStatus={order.fulfillmentStatus}
+              deliveryStatus={shipment?.deliveryStatus ?? null}
+            />
           </>
         }
         actions={
@@ -118,6 +187,18 @@ export default async function OrderPage({
       ) : null}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
+          {order.status === 'CANCELLED' ? null : (
+            <OrderProgress
+              steps={progress}
+              actions={progressActions}
+              note={progressNote}
+              problem={
+                stage === 'RETURNED'
+                  ? 'The courier returned this parcel to you (RTO). Cancel the order below to put the items back in stock.'
+                  : null
+              }
+            />
+          )}
           <Card title="Items" flush>
             <Table head={['Product', 'SKU', 'Price', 'Qty', 'Total']} numeric={[2, 3, 4]} bare>
               {order.lines.map((l) => (
@@ -464,6 +545,14 @@ export default async function OrderPage({
               </>
             ) : null}
           </Card>
+          {shipping?.provider ? (
+            <ShippingCard
+              storeId={storeId}
+              orderId={orderId}
+              info={shipping}
+              canSend={store.permissions.includes('orders:write')}
+            />
+          ) : null}
           {whatsapp?.available ? (
             <WhatsappCard
               storeId={storeId}

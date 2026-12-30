@@ -5,6 +5,7 @@ import {
   type CourierLink,
   type CourierOverview,
   type CourierProvider,
+  type ShippingStatus,
 } from '@repo/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -15,6 +16,7 @@ import { getStore } from '@/lib/session';
 import { ConfirmButton } from '../../confirm-button';
 import { removeCourierAction, saveCourierSettingsAction } from './actions';
 import { SecretPanel } from './secret-panel';
+import { ShippingAccountCard } from './shipping-card';
 
 const RESULT: Record<CourierEvent['result'], { label: string; tone: BadgeTone }> = {
   applied: { label: 'Order updated', tone: 'green' },
@@ -67,10 +69,9 @@ function ShiprocketSteps() {
         &ldquo;Recent updates&rdquo; here as &ldquo;No matching order&rdquo;, which is expected.
       </li>
       <li>
-        When you create the order in Shiprocket, use your store&apos;s order number (for example{' '}
-        <strong>1004</strong>) as the Order ID. Then the order is marked shipped here by itself. If
-        you use another ID, mark the order shipped here with the AWB number and the later updates
-        will still arrive.
+        Orders sent to Shiprocket from here already carry your store&apos;s order number, so they
+        are marked shipped by themselves. If you type an order into Shiprocket by hand, use the
+        order number (for example <strong>1004</strong>) as the Order ID.
       </li>
     </Steps>
   );
@@ -203,11 +204,13 @@ export default async function CourierUpdatesSettings({
   const store = await getStore(storeId);
   const canEdit = store.permissions.includes('settings:write');
   const overview = await api<CourierOverview>(`/admin/stores/${storeId}/courier-updates`);
+  const shipping = await api<ShippingStatus>(`/admin/stores/${storeId}/shipping-account`);
   const linkOf = (provider: CourierProvider) =>
     overview.links.find((l) => l.provider === provider) ?? null;
 
   return (
     <div className="space-y-6">
+      <ShippingAccountCard storeId={storeId} status={shipping} canEdit={canEdit} />
       {COURIER_PROVIDERS.map((provider) => (
         <ProviderCard
           key={provider}

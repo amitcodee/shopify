@@ -18,6 +18,7 @@ function jobs() {
     refunds: { syncDue: vi.fn().mockResolvedValue(0) },
     marketing: { sendDue: vi.fn().mockResolvedValue(0) },
     whatsapp: { deliverDue: vi.fn().mockResolvedValue(0) },
+    shipping: { deliverDue: vi.fn().mockResolvedValue(0) },
   };
   const env = { RUN_JOBS: 'true', NODE_ENV: 'test' } as unknown as Env;
   type Deps = ConstructorParameters<typeof JobsService>;
@@ -34,6 +35,7 @@ function jobs() {
     s.refunds as unknown as Deps[9],
     s.marketing as unknown as Deps[10],
     s.whatsapp as unknown as Deps[11],
+    s.shipping as unknown as Deps[12],
   );
   return { service, s };
 }

@@ -25,6 +25,7 @@ async function main(): Promise<void> {
     gateways: 0,
     aiKeys: 0,
     totp: 0,
+    shippingAccounts: 0,
     storefrontPasswords: 0,
     webhooks: 0,
     failed: 0,
@@ -43,6 +44,23 @@ async function main(): Promise<void> {
       } catch {
         counts.failed++;
         console.error(`Could not re-encrypt store gateway ${row.id}`);
+      }
+    }
+    for (const row of await db.shippingAccount.findMany({
+      select: { id: true, credentialsEnc: true, tokenEnc: true },
+    })) {
+      try {
+        await db.shippingAccount.update({
+          where: { id: row.id },
+          data: {
+            credentialsEnc: reseal(row.credentialsEnc),
+            tokenEnc: row.tokenEnc ? reseal(row.tokenEnc) : null,
+          },
+        });
+        counts.shippingAccounts++;
+      } catch {
+        counts.failed++;
+        console.error(`Could not re-encrypt shipping account ${row.id}`);
       }
     }
     for (const row of await db.storeAiConnection.findMany({

@@ -116,6 +116,11 @@ const envSchema = z
      */
     OPENWA_URL: z.url().optional(),
     /**
+     * Where Shiprocket's API is. Only set it to point at Shiprocket's sandbox or a local stand-in
+     * while testing; unset = the real service.
+     */
+    SHIPROCKET_API_URL: z.url().optional(),
+    /**
      * An admin or operator API key of that gateway (it creates one session per store). With only
      * one of the two set the feature stays off; a half-set optional feature must never stop the
      * API from starting.

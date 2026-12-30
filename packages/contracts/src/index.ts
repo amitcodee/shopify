@@ -50,3 +50,4 @@ export * from './tags.js';
 export * from './platform-marketing.js';
 export * from './whatsapp-updates.js';
 export * from './courier-updates.js';
+export * from './shipping-accounts.js';

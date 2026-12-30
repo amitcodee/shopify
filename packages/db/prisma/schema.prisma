@@ -196,6 +196,8 @@ model Store {
   shortLinks       OrderShortLink[]
   courierLinks     CourierLink[]
   courierEvents    CourierEvent[]
+  shippingAccounts ShippingAccount[]
+  shippingPushes   ShippingPush[]
   paymentAccount   PaymentAccount?
 
   platformAccess PlatformStoreAccess[]
@@ -920,6 +922,7 @@ model Order {
   events           OrderEvent[]
   whatsappMessages WhatsappMessage[]
   shortLinks       OrderShortLink[]
+  shippingPushes   ShippingPush[]
   draftOrders      DraftOrder[]
   giftCard         GiftCard?         @relation(fields: [storeId, giftCardId], references: [storeId, id])
   returns          Return[]
@@ -1363,6 +1366,67 @@ model WhatsappMessage {
   @@index([status, nextAttemptAt])
   @@index([storeId, createdAt])
   @@index([orderId, kind])
+}
+
+/// The store's account with a shipping service (Shiprocket): paid orders are sent there so the
+/// merchant ships them without retyping. The login is AES-256-GCM encrypted with
+/// APP_ENCRYPTION_KEY, never returned or logged.
+model ShippingAccount {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  storeId            String    @db.Uuid
+  /// A @repo/contracts SHIPPING_PROVIDERS value.
+  provider           String
+  credentialsEnc     String
+  /// Masked login for display.
+  accountHint        String
+  /// The service's session token (encrypted) and when to stop trusting it.
+  tokenEnc           String?
+  tokenExpiresAt     DateTime?
+  /// The pickup address at the service that orders ship from (its name there).
+  pickupLocation     String?
+  /// Send every confirmed order on its own; off: only from the order page.
+  autoPush           Boolean   @default(true)
+  /// Parcel size and weight used when the products do not say.
+  defaultWeightGrams Int       @default(500)
+  lengthCm           Int       @default(15)
+  breadthCm          Int       @default(10)
+  heightCm           Int       @default(10)
+  /// Why sending stopped working (wrong password, no pickup address), for the merchant.
+  problem            String?
+  verifiedAt         DateTime
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, provider])
+}
+
+/// One order on its way to the shipping service: a queue while PENDING, then the record of what
+/// the service answered.
+model ShippingPush {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  storeId            String    @db.Uuid
+  orderId            String    @db.Uuid
+  provider           String
+  /// PENDING, SENT or FAILED.
+  status             String    @default("PENDING")
+  manual             Boolean   @default(false)
+  attempts           Int       @default(0)
+  nextAttemptAt      DateTime  @default(now())
+  lastError          String?
+  /// The service's own ids for the order and its shipment.
+  externalOrderId    String?
+  externalShipmentId String?
+  createdAt          DateTime  @default(now())
+  sentAt             DateTime?
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+
+  @@unique([orderId, provider])
+  @@index([status, nextAttemptAt])
+  @@index([storeId, createdAt])
 }
 
 /// A store's webhook for parcel status updates from a courier or shipping tool: the tool posts

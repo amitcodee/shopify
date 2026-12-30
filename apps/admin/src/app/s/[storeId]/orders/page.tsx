@@ -21,7 +21,7 @@ import {
   ViewTabs,
 } from '@/components/ui';
 import { api } from '@/lib/api';
-import { FinancialBadge, FulfillmentBadge, OrderStatusBadge } from './badges';
+import { CodBadge, FinancialBadge, FulfillmentBadge, OrderStatusBadge } from './badges';
 import { ORDER_VIEWS } from './views';
 import { guide } from '@/lib/storefront';
 import { OrdersNav } from './orders-nav';
@@ -203,9 +203,9 @@ export default async function OrdersPage({
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-1.5">
-                    <OrderStatusBadge status={o.status} />
+                    <OrderStatusBadge status={o.status} cashOnDelivery={o.cashOnDelivery} />
                     <FinancialBadge status={o.financialStatus} />
-                    {o.cashOnDelivery ? <Badge>COD</Badge> : null}
+                    {o.cashOnDelivery ? <CodBadge status={o.status} /> : null}
                     <FulfillmentBadge status={o.fulfillmentStatus} />
                   </span>
                 </Link>
@@ -239,7 +239,7 @@ export default async function OrdersPage({
                       >
                         #{o.number}
                       </Link>{' '}
-                      <OrderStatusBadge status={o.status} />
+                      <OrderStatusBadge status={o.status} cashOnDelivery={o.cashOnDelivery} />
                     </Td>
                     <Td className="whitespace-nowrap text-slate-500">
                       {formatDateTime(o.createdAt)}
@@ -259,7 +259,7 @@ export default async function OrdersPage({
                     <Td>
                       <span className="flex flex-wrap gap-1">
                         <FinancialBadge status={o.financialStatus} />
-                        {o.cashOnDelivery ? <Badge>COD</Badge> : null}
+                        {o.cashOnDelivery ? <CodBadge status={o.status} /> : null}
                       </span>
                     </Td>
                     <Td>
