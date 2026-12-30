@@ -29,10 +29,14 @@ export class ShortLinkController {
     const link = await this.tenantDb.run(shop.id, (tx) =>
       tx.orderShortLink.findFirst({
         where: { code, storeId: shop.id },
-        select: { orderId: true, purpose: true },
+        select: { orderId: true, draftOrderId: true, purpose: true },
       }),
     );
     if (!link) throw new NotFoundException('Link not found.');
+    if (link.draftOrderId) {
+      return { path: `/invoices/${this.urls.draftInvoiceToken(link.draftOrderId)}` };
+    }
+    if (!link.orderId) throw new NotFoundException('Link not found.');
     return {
       path:
         link.purpose === 'confirm'

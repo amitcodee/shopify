@@ -87,3 +87,12 @@ WhatsApp Business API.
 `apps/api/test/whatsapp.e2e.test.ts` covers the flow with an in-memory gateway. For a real run,
 start OpenWA (`ALLOW_DEV_API_KEY=true` gives the key `dev-admin-key`), set the two variables in
 `apps/api/.env` and restart the API.
+
+## Draft order invoices
+
+"Send invoice" on a draft order emails the pay link and, when the store has WhatsApp linked (Pro,
+paid) and the draft's address has a mobile number, also sends it on WhatsApp: heading, items,
+amount to pay, the merchant's note and one short link (`/o/<code>`, an `OrderShortLink` row with
+`draftOrderId` and purpose `invoice`) that opens the invoice's pay page. Stored as a
+`WhatsappMessage` of kind `invoice` with no order. The draft form has a "Mobile number" field for
+this. Sending again reuses the same short link.

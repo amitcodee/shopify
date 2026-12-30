@@ -17,7 +17,16 @@ import {
   toFormState,
 } from '@/lib/form';
 
-const ADDRESS_FIELDS = ['name', 'line1', 'line2', 'city', 'region', 'postalCode', 'country'];
+const ADDRESS_FIELDS = [
+  'name',
+  'line1',
+  'line2',
+  'city',
+  'region',
+  'postalCode',
+  'country',
+  'phone',
+];
 
 class FieldError extends Error {
   constructor(
@@ -78,6 +87,7 @@ function draftBody(formData: FormData, rows: number, currency: string): DraftOrd
           country: address('country'),
           ...(address('line2') ? { line2: address('line2') } : {}),
           ...(address('region') ? { region: address('region') } : {}),
+          ...(address('phone') ? { phone: address('phone') } : {}),
         }
       : null,
     shipping: shippingTitle

@@ -32,9 +32,9 @@ const STATUS: Record<WhatsappMessage['status'], { label: string; tone: BadgeTone
 };
 
 function kindLabel(kind: string): string {
-  return kind === 'test'
-    ? 'Test message'
-    : (WHATSAPP_MESSAGE_LABELS[kind as WhatsappMessageKind] ?? kind);
+  if (kind === 'test') return 'Test message';
+  if (kind === 'invoice') return 'Invoice to pay';
+  return WHATSAPP_MESSAGE_LABELS[kind as WhatsappMessageKind] ?? kind;
 }
 
 export default async function WhatsappSettings({

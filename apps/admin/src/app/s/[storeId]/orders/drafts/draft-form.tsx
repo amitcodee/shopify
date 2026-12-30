@@ -159,6 +159,14 @@ export function DraftForm({
                   maxLength={2}
                 />
               </div>
+              <Field
+                name="shippingAddress.phone"
+                label="Mobile number"
+                type="tel"
+                defaultValue={a?.phone}
+                maxLength={30}
+                hint="For the courier, and for the invoice on WhatsApp when WhatsApp is connected."
+              />
               <div className="grid grid-cols-2 gap-3">
                 <Field
                   name="buyerGstin"

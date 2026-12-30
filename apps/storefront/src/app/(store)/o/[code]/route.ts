@@ -13,7 +13,7 @@ export async function GET(
   if (/^[A-Za-z0-9]{6,32}$/.test(code)) {
     try {
       const { path } = await sf<{ path: string }>(`/short-links/${code}`);
-      if (path.startsWith('/orders/')) location = path;
+      if (path.startsWith('/orders/') || path.startsWith('/invoices/')) location = path;
     } catch {
       location = '/';
     }

@@ -160,3 +160,38 @@ export function whatsappPreview(
 export function whatsappTestText(storeName: string): string {
   return `This is a test message from *${plain(storeName)}*. WhatsApp order updates are working.`;
 }
+
+export interface WhatsappInvoiceFacts {
+  storeName: string;
+  customerName: string | null;
+  number: number;
+  currency: string;
+  total: number;
+  lines: { title: string; quantity: number }[];
+  /** The merchant's own note for this customer, if any. */
+  note: string | null;
+  payUrl: string;
+}
+
+/** The message for a draft order's invoice: what was ordered, the amount, one link to pay. */
+export function whatsappInvoiceText(facts: WhatsappInvoiceFacts): string {
+  const first = facts.customerName ? plain(facts.customerName).split(/\s+/)[0] : '';
+  const shown = facts.lines.slice(0, MAX_LINES).map((l) => `• ${plain(l.title)} × ${l.quantity}`);
+  const more = facts.lines.length - shown.length;
+  const note = facts.note ? plain(facts.note).slice(0, 300) : '';
+  return [
+    '🧾 *Your invoice*',
+    '',
+    `${first ? `Hi ${first},` : 'Hi,'} here is your order from *${plain(facts.storeName)}*.`,
+    '',
+    `🧾 *Invoice #D${facts.number}*`,
+    ...shown,
+    ...(more > 0 ? [`• and ${more} more`] : []),
+    '',
+    `💰 To pay: *${money(facts.total, facts.currency)}*`,
+    ...(note ? ['', note] : []),
+    '',
+    '👉 Pay securely here:',
+    facts.payUrl,
+  ].join('\n');
+}

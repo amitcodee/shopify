@@ -45,6 +45,14 @@ export class StoreUrls {
     return `${orderId}.${mac}`;
   }
 
+  /** Draft order invoice link token: `<draftId>.<HMAC>`. */
+  draftInvoiceToken(draftId: string): string {
+    const mac = createHmac('sha256', this.env.STOREFRONT_SHARED_SECRET)
+      .update(`draft-invoice:${draftId}`)
+      .digest('base64url');
+    return `${draftId}.${mac}`;
+  }
+
   /** Cash-on-delivery confirmation link token (sent only to the shopper's email). */
   codConfirmationToken(orderId: string): string {
     const mac = createHmac('sha256', this.env.STOREFRONT_SHARED_SECRET)

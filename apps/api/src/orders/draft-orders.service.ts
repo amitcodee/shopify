@@ -25,6 +25,7 @@ import type { DraftOrder, Prisma, TenantTx } from '@repo/db';
 import { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import { CheckoutService } from '../checkout/checkout.service.js';
+import { WhatsappNotifier } from '../whatsapp/whatsapp-notifier.js';
 import { allocate, priceCart } from '../checkout/pricing.js';
 import { TaxRules } from '../commerce/commerce-rules.js';
 import type { AuthUser, RequestMeta } from '../common/request.js';
@@ -61,6 +62,7 @@ export class DraftOrdersService {
     private readonly limits: PlanLimits,
     private readonly paymentAccounts: PaymentAccountsService,
     private readonly checkout: CheckoutService,
+    private readonly whatsapp: WhatsappNotifier,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -165,7 +167,7 @@ export class DraftOrdersService {
     });
   }
 
-  /** Emails the customer a link to pay the draft online. */
+  /** Sends the customer a link to pay the draft online: by email, and on WhatsApp when linked. */
   sendInvoice(
     storeId: string,
     id: string,
@@ -206,6 +208,33 @@ export class DraftOrdersService {
           payUrl: `${origin}/invoices/${this.invoiceToken(draft.id)}`,
         }),
       );
+      // The same invoice on WhatsApp, when the store has it linked and the draft has a mobile.
+      const address = addressSchema.safeParse(draft.shippingAddress);
+      const customer = draft.customerId
+        ? await tx.customer.findFirst({
+            where: { id: draft.customerId, storeId },
+            select: { phone: true },
+          })
+        : null;
+      const whatsapp = await this.whatsapp.invoice(
+        tx,
+        storeId,
+        {
+          id: draft.id,
+          number: draft.number,
+          currency: draft.currency,
+          total: draft.total,
+          customerName: address.success ? address.data.name : null,
+          phone: (address.success ? address.data.phone : null) ?? customer?.phone ?? null,
+          lines: storedLines.parse(draft.lines).map((l) => ({
+            title: l.title,
+            quantity: l.quantity,
+            productId: l.productId ?? null,
+            variantId: l.variantId ?? null,
+          })),
+        },
+        { origin, storeName: store.name, note: message || null, actorUserId: actor.id },
+      );
       const updated = await tx.draftOrder.update({
         where: { id: draft.id },
         data: { status: 'INVOICE_SENT', invoiceSentAt: new Date() },
@@ -217,7 +246,7 @@ export class DraftOrdersService {
         action: 'draft_order.invoice_sent',
         entityType: 'draft_order',
         entityId: id,
-        data: { to: draft.email },
+        data: { to: draft.email, whatsapp: whatsapp.queued },
         meta,
       });
       return this.toDto(updated);

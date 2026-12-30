@@ -9,7 +9,7 @@ import {
 import type { PrismaClient, StoreWhatsappLink, TenantTx } from '@repo/db';
 import { lineImageKey, lineImageUrls } from '../orders/line-images.js';
 import { StoreUrls } from '../orders/store-urls.js';
-import { whatsappOrderText, whatsappPreview } from './whatsapp-texts.js';
+import { whatsappInvoiceText, whatsappOrderText, whatsappPreview } from './whatsapp-texts.js';
 
 const CASH_ON_DELIVERY = 'cod';
 
@@ -238,6 +238,75 @@ export class WhatsappNotifier {
         previewTitle: preview?.title ?? null,
         manual: by.manual,
         actorUserId: by.actorUserId,
+      },
+      select: { id: true },
+    });
+    return { queued: true, messageId: message.id, phone };
+  }
+
+  /**
+   * The invoice of a draft order, sent because the merchant pressed "Send invoice". Quietly does
+   * nothing when WhatsApp is not linked, not in the plan, or the draft has no mobile number.
+   */
+  async invoice(
+    tx: TenantTx,
+    storeId: string,
+    draft: {
+      id: string;
+      number: number;
+      currency: string;
+      total: number;
+      customerName: string | null;
+      phone: string | null;
+      lines: {
+        title: string;
+        quantity: number;
+        productId: string | null;
+        variantId: string | null;
+      }[];
+    },
+    options: { origin: string; storeName: string; note: string | null; actorUserId: string | null },
+  ): Promise<NotifyResult> {
+    const link = await tx.storeWhatsappLink.findUnique({ where: { storeId } });
+    if (!link || !link.phone) return { queued: false, reason: 'not_linked' };
+    if ((await whatsappAccess(tx, storeId)) !== 'ok')
+      return { queued: false, reason: 'not_in_plan' };
+    const phone = whatsappRecipient(draft.phone);
+    if (!phone) return { queued: false, reason: 'no_phone' };
+
+    const existing = await tx.orderShortLink.findFirst({
+      where: { storeId, draftOrderId: draft.id, purpose: 'invoice' },
+      select: { code: true },
+    });
+    const code =
+      existing?.code ??
+      (
+        await tx.orderShortLink.create({
+          data: { storeId, draftOrderId: draft.id, purpose: 'invoice', code: randomCode() },
+          select: { code: true },
+        })
+      ).code;
+    const payUrl = `${options.origin}/o/${code}`;
+    const message = await tx.whatsappMessage.create({
+      data: {
+        storeId,
+        kind: 'invoice',
+        phone,
+        body: whatsappInvoiceText({
+          storeName: options.storeName,
+          customerName: draft.customerName,
+          number: draft.number,
+          currency: draft.currency,
+          total: draft.total,
+          lines: draft.lines,
+          note: options.note,
+          payUrl,
+        }),
+        imageKey: await firstLineImageKey(tx, draft.lines),
+        previewUrl: payUrl,
+        previewTitle: `Tap to pay invoice #D${draft.number}`,
+        manual: true,
+        actorUserId: options.actorUserId,
       },
       select: { id: true },
     });

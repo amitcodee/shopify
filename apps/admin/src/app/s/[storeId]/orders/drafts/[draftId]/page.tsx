@@ -75,8 +75,8 @@ export default async function DraftPage({
                 title="Send invoice"
                 description={
                   draft.invoiceSentAt
-                    ? `Last sent ${formatDateTime(draft.invoiceSentAt)}. Sending again emails a fresh copy.`
-                    : 'Email the customer a secure link to pay online.'
+                    ? `Last sent ${formatDateTime(draft.invoiceSentAt)}. Sending again sends a fresh copy.`
+                    : 'Sends the customer a secure link to pay online: by email, and on WhatsApp too when WhatsApp is connected and the address has a mobile number.'
                 }
               >
                 <ActionForm action={sendInvoiceAction.bind(null, storeId, draftId)}>

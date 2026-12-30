@@ -845,9 +845,10 @@ model DraftOrder {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
-  store    Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customer Customer? @relation(fields: [storeId, customerId], references: [storeId, id])
-  order    Order?    @relation(fields: [storeId, orderId], references: [storeId, id])
+  store      Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer   Customer?        @relation(fields: [storeId, customerId], references: [storeId, id])
+  order      Order?           @relation(fields: [storeId, orderId], references: [storeId, id])
+  shortLinks OrderShortLink[]
 
   @@unique([storeId, id])
   @@unique([storeId, number])
@@ -1478,18 +1479,22 @@ model CourierEvent {
 /// Short links to an order's pages (`/o/<code>`), for places where the long signed link reads
 /// badly, such as a WhatsApp message. The code is the secret, like the long token it stands for.
 model OrderShortLink {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  storeId   String   @db.Uuid
-  orderId   String   @db.Uuid
-  /// "status" (order status page) or "confirm" (cash on delivery confirmation).
-  purpose   String
-  code      String   @unique
-  createdAt DateTime @default(now())
+  id           String   @id @default(uuid(7)) @db.Uuid
+  storeId      String   @db.Uuid
+  orderId      String?  @db.Uuid
+  /// The draft order whose invoice the link opens (purpose "invoice").
+  draftOrderId String?  @db.Uuid
+  /// "status" (order status page), "confirm" (cash on delivery confirmation) or "invoice".
+  purpose      String
+  code         String   @unique
+  createdAt    DateTime @default(now())
 
-  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+  store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order      Order?      @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+  draftOrder DraftOrder? @relation(fields: [storeId, draftOrderId], references: [storeId, id], onDelete: Cascade)
 
   @@unique([orderId, purpose])
+  @@unique([draftOrderId, purpose])
   @@index([storeId])
 }
 

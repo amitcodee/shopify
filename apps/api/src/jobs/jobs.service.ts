@@ -11,6 +11,7 @@ import { reportError } from '../common/error-reporting.js';
 import { ENV, type Env, shouldRunJobs } from '../config/env.js';
 import { OrderLifecycle } from '../orders/order-lifecycle.service.js';
 import { OutboxProcessor } from '../outbox/outbox.service.js';
+import { PaymentSyncService } from '../payments/payment-sync.service.js';
 import { RefundSyncService } from '../payments/refund-sync.service.js';
 import { MarketingService } from '../platform/marketing.service.js';
 import { ShippingAccountsService } from '../shipping/shipping-accounts.service.js';
@@ -48,6 +49,7 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly marketing: MarketingService,
     private readonly whatsapp: WhatsappService,
     private readonly shipping: ShippingAccountsService,
+    private readonly payments: PaymentSyncService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -57,6 +59,8 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
     // One message per store per run: a slow, steady pace keeps the stores' numbers safe.
     this.every('whatsapp', 5_000, () => this.whatsapp.deliverDue());
     this.every('shipping-orders', 15_000, () => this.shipping.deliverDue());
+    // Before orders expire: a paid order whose webhook never came must not be cancelled.
+    this.every('payment-status', 30_000, () => this.payments.syncDue());
     this.every('expire-orders', 60_000, () => this.lifecycle.expireStaleOrders());
     this.every('checkout-recovery', 5 * 60_000, () => this.recovery.sendDue());
     this.every('review-requests', 60 * 60_000, () => this.reviewRequests.sendDue());

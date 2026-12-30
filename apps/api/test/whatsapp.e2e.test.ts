@@ -12,6 +12,7 @@ import { WhatsappService } from '../src/whatsapp/whatsapp.service.js';
 import {
   createStore,
   createTestApp,
+  enablePayments,
   registerCustomer,
   resetDatabase,
   signup,
@@ -548,6 +549,81 @@ describe('WhatsApp order updates', () => {
       .set(unlinked.auth)
       .send({ kind: 'order_confirmed' })
       .expect(409);
+  });
+
+  it('sends a draft order invoice on WhatsApp too, with a short link to the pay page', async () => {
+    const { store, auth, admin, sf, link } = await codStore();
+    await enablePayments(ctx, store.id, auth.Authorization.replace('Bearer ', ''));
+    await link();
+    const variant = await ctx.platform.productVariant.findFirstOrThrow({
+      where: { storeId: store.id },
+    });
+    const body = {
+      email: 'ravi@example.com',
+      lines: [{ variantId: variant.id, quantity: 1 }],
+      shippingAddress: {
+        name: 'Ravi Kumar',
+        line1: '12 Mall Road',
+        city: 'Jalandhar',
+        postalCode: '144001',
+        country: 'IN',
+        phone: '98765 12345',
+      },
+    };
+    const draft = await ctx.http().post(`${admin}/draft-orders`).set(auth).send(body).expect(201);
+    await ctx
+      .http()
+      .post(`${admin}/draft-orders/${draft.body.id}/send-invoice`)
+      .set(auth)
+      .send({ message: 'Thanks for calling *us*.' })
+      .expect(200);
+    await drain();
+
+    expect(gateway.sent).toHaveLength(1);
+    const message = gateway.sent[0]!;
+    expect(message.phone).toBe('919876512345');
+    expect(message.text.split('\n')[0]).toBe('🧾 *Your invoice*');
+    expect(message.text).toContain(`Invoice #D${draft.body.number}`);
+    expect(message.text).toContain('• Lamp × 1');
+    expect(message.text).toContain('To pay: *₹500.00*');
+    // The merchant's note goes in without its formatting marks.
+    expect(message.text).toContain('Thanks for calling us.');
+    const url = /https?:\/\/\S+\/o\/([A-Za-z0-9]{10})$/.exec(message.text);
+    expect(url, message.text).not.toBeNull();
+    expect(message.preview).toEqual({
+      url: url![0],
+      title: `Tap to pay invoice #D${draft.body.number}`,
+    });
+    // The short link opens this draft's real pay page.
+    const target = await sf('get', `/short-links/${url![1]}`).expect(200);
+    expect(target.body.path).toMatch(/^\/invoices\/[0-9a-f-]{36}\./);
+    const page = await sf('get', target.body.path as string).expect(200);
+    expect(page.body).toMatchObject({ number: draft.body.number, total: 50000 });
+
+    // Sending again reuses the same short link; a draft without a mobile sends email only.
+    await ctx
+      .http()
+      .post(`${admin}/draft-orders/${draft.body.id}/send-invoice`)
+      .set(auth)
+      .send({})
+      .expect(200);
+    await drain();
+    expect(gateway.sent[1]!.text).toContain(url![0]);
+    const { phone: _phone, ...noPhone } = body.shippingAddress;
+    const silent = await ctx
+      .http()
+      .post(`${admin}/draft-orders`)
+      .set(auth)
+      .send({ ...body, shippingAddress: noPhone })
+      .expect(201);
+    await ctx
+      .http()
+      .post(`${admin}/draft-orders/${silent.body.id}/send-invoice`)
+      .set(auth)
+      .send({})
+      .expect(200);
+    await drain();
+    expect(gateway.sent).toHaveLength(2);
   });
 
   it('sends a test message, gives a pairing code and disconnects', async () => {

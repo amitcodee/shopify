@@ -71,6 +71,18 @@ export interface StoreGatewayAdapter extends PaymentProvider {
   completeReturn?(input: GatewayReturn): Promise<WebhookOutcome>;
   /** Asks the gateway where a refund it accepted as pending stands now. */
   refundStatus?(refund: RefundLookup): Promise<RefundState>;
+  /**
+   * Asks the gateway whether a payment that is still pending here was paid: the safety net for
+   * a webhook that is not set up or never arrived. Null when the gateway has nothing to say yet.
+   */
+  paymentStatus?(payment: PaymentLookup): Promise<WebhookOutcome | null>;
+}
+
+export interface PaymentLookup {
+  /** What createPayment() returned as providerRef. */
+  providerRef: string;
+  amount: number;
+  currency: string;
 }
 
 export type RefundState = 'SUCCEEDED' | 'FAILED' | 'PENDING';
@@ -112,6 +124,11 @@ export function decimalAmount(amount: number, currency: string): string {
 /** A decimal string back to minor units, without float rounding drift. */
 export function minorAmount(value: unknown, currency: string): number {
   return Math.round(Number(value) * 10 ** currencyDigits(currency));
+}
+
+/** A gateway field as text: only strings and numbers count. */
+function textOf(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -160,6 +177,39 @@ class OwnRazorpay implements StoreGatewayAdapter {
     return this.inner.refund({ ...request_, reverseTransfer: false });
   }
 
+  /** The payment link itself says whether it was paid, and by which payment. */
+  async paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    const link = await this.client.request<{
+      id: string;
+      status?: string;
+      amount_paid?: number;
+      currency?: string;
+      payments?: { payment_id?: string; status?: string }[] | null;
+    }>('GET', `/v1/payment_links/${encodeURIComponent(payment.providerRef)}`);
+    const type = `razorpay.link.${link.status ?? 'unknown'}`;
+    if (link.status === 'paid') {
+      const paid = link.payments?.find((p) => p.status === 'captured') ?? link.payments?.[0];
+      return {
+        kind: 'payment_succeeded',
+        eventId: `check:${link.id}:paid`,
+        type,
+        providerRef: link.id,
+        providerPaymentId: paid?.payment_id ?? null,
+        amount: link.amount_paid ?? 0,
+        currency: (link.currency ?? payment.currency).toUpperCase(),
+      };
+    }
+    if (link.status === 'cancelled' || link.status === 'expired') {
+      return {
+        kind: 'payment_failed',
+        eventId: `check:${link.id}:${link.status}`,
+        type,
+        providerRef: link.id,
+      };
+    }
+    return null;
+  }
+
   async refundStatus(refund: RefundLookup): Promise<RefundState> {
     const found = await this.client.request<{ status?: string }>(
       'GET',
@@ -205,6 +255,34 @@ class OwnStripe implements StoreGatewayAdapter {
 
   refund(request_: RefundRequest): Promise<RefundResult> {
     return this.inner.refund({ ...request_, reverseTransfer: false });
+  }
+
+  /** The Checkout Session says whether it was paid. */
+  async paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    const session = await this.stripe.checkout.sessions.retrieve(payment.providerRef);
+    if (session.payment_status === 'paid') {
+      return {
+        kind: 'payment_succeeded',
+        eventId: `check:${session.id}:paid`,
+        type: 'stripe.session.paid',
+        providerRef: session.id,
+        providerPaymentId:
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : (session.payment_intent?.id ?? null),
+        amount: session.amount_total ?? 0,
+        currency: (session.currency ?? '').toUpperCase(),
+      };
+    }
+    if (session.status === 'expired') {
+      return {
+        kind: 'payment_failed',
+        eventId: `check:${session.id}:expired`,
+        type: 'stripe.session.expired',
+        providerRef: session.id,
+      };
+    }
+    return null;
   }
 
   async refundStatus(refund: RefundLookup): Promise<RefundState> {
@@ -395,6 +473,28 @@ export class PayuAdapter implements StoreGatewayAdapter {
     return { providerRef: body.request_id ?? token, status: 'PENDING' };
   }
 
+  /** verify_payment by our txnid: PayU's own record of the transaction. */
+  async paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    const response = await this.command('verify_payment', payment.providerRef);
+    if (!response.ok) throw new Error(`PayU answered ${response.status}`);
+    const body = (await response.json()) as {
+      transaction_details?: Record<string, Record<string, unknown> | undefined>;
+    };
+    const found = body.transaction_details?.[payment.providerRef];
+    const status = textOf(found?.status).toLowerCase();
+    if (!found || status !== 'success') return null;
+    const paymentId = textOf(found.mihpayid) || null;
+    return {
+      kind: 'payment_succeeded',
+      eventId: `${paymentId ?? payment.providerRef}:success`,
+      type: 'payu.verify.success',
+      providerRef: payment.providerRef,
+      providerPaymentId: paymentId,
+      amount: minorAmount(found.transaction_amount ?? found.amt ?? 0, 'INR'),
+      currency: 'INR',
+    };
+  }
+
   /** check_action_status by the request id PayU gave the refund. */
   async refundStatus(refund: RefundLookup): Promise<RefundState> {
     const response = await this.command('check_action_status', refund.refundRef);
@@ -511,6 +611,45 @@ export class CashfreeAdapter implements StoreGatewayAdapter {
       return { kind: 'payment_failed', eventId, type, providerRef: data.link_id };
     }
     return { kind: 'ignored', eventId, type };
+  }
+
+  /** The payment link says whether it was paid; its paid order is what refunds go against. */
+  async paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    const id = encodeURIComponent(payment.providerRef);
+    const response = await this.call('GET', `/links/${id}`);
+    if (!response.ok) throw new Error(`Cashfree answered ${response.status}`);
+    const link = (await response.json()) as {
+      link_status?: string;
+      link_amount_paid?: number;
+      link_currency?: string;
+    };
+    const type = `cashfree.link.${(link.link_status ?? 'unknown').toLowerCase()}`;
+    if (link.link_status === 'PAID') {
+      const orders = await this.call('GET', `/links/${id}/orders`);
+      const list: unknown = orders.ok ? await orders.json() : [];
+      const paid = (
+        Array.isArray(list) ? (list as { order_id?: string; order_status?: string }[]) : []
+      ).find((o) => o.order_status === 'PAID');
+      const currency = (link.link_currency ?? payment.currency).toUpperCase();
+      return {
+        kind: 'payment_succeeded',
+        eventId: `check:${payment.providerRef}:paid`,
+        type,
+        providerRef: payment.providerRef,
+        providerPaymentId: paid?.order_id ?? null,
+        amount: minorAmount(link.link_amount_paid ?? 0, currency),
+        currency,
+      };
+    }
+    if (link.link_status === 'EXPIRED' || link.link_status === 'CANCELLED') {
+      return {
+        kind: 'payment_failed',
+        eventId: `check:${payment.providerRef}:${link.link_status.toLowerCase()}`,
+        type,
+        providerRef: payment.providerRef,
+      };
+    }
+    return null;
   }
 
   async refund(refund: RefundRequest): Promise<RefundResult> {
@@ -678,6 +817,11 @@ export class PaypalAdapter implements StoreGatewayAdapter {
       };
     }
     return { kind: 'ignored', eventId: `order:${order.id}:${order.status}`, type };
+  }
+
+  /** Same as the shopper's return: an approved order is captured, a completed one is paid. */
+  paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    return this.completeReturn({ query: { token: payment.providerRef }, rawBody: undefined });
   }
 
   async refund(refund: RefundRequest): Promise<RefundResult> {
@@ -856,6 +1000,10 @@ export class PhonepeAdapter implements StoreGatewayAdapter {
       `/checkout/v2/order/${encodeURIComponent(reference)}/status`,
     );
     return this.outcome(reference, status, 'phonepe.return');
+  }
+
+  paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    return this.completeReturn({ query: { reference: payment.providerRef }, rawBody: undefined });
   }
 
   async refund(refund: RefundRequest): Promise<RefundResult> {
@@ -1083,6 +1231,10 @@ export class PaytmAdapter implements StoreGatewayAdapter {
     );
   }
 
+  paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    return this.completeReturn({ query: { reference: payment.providerRef }, rawBody: undefined });
+  }
+
   async refund(refund: RefundRequest): Promise<RefundResult> {
     if (!refund.providerPaymentId) throw new Error('Missing Paytm transaction id for refund');
     const refId = createHash('sha256').update(refund.idempotencyKey).digest('hex').slice(0, 40);
@@ -1280,6 +1432,42 @@ export class EasebuzzAdapter implements StoreGatewayAdapter {
 
   completeReturn(input: GatewayReturn): Promise<WebhookOutcome> {
     return Promise.resolve(this.outcome(input.rawBody));
+  }
+
+  /** Transaction API v2.1 (key|txnid|salt): Easebuzz's own record of the transaction. */
+  async paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    const response = await request(this.ctx, `${this.dashboardHost}/transaction/v2.1/retrieve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: new URLSearchParams({
+        key: this.key,
+        txnid: payment.providerRef,
+        hash: this.sha512([this.key, payment.providerRef, this.salt]),
+      }).toString(),
+    });
+    if (!response.ok) throw new Error(`Easebuzz answered ${response.status}`);
+    const body = (await response.json()) as { status?: boolean; msg?: unknown };
+    const entries = (Array.isArray(body.msg) ? body.msg : [body.msg]) as (
+      Record<string, unknown> | undefined
+    )[];
+    const found = entries.find(
+      (e) =>
+        e &&
+        typeof e === 'object' &&
+        e.txnid === payment.providerRef &&
+        textOf(e.status).toLowerCase() === 'success',
+    );
+    if (!body.status || !found) return null;
+    const paymentId = textOf(found.easepayid) || null;
+    return {
+      kind: 'payment_succeeded',
+      eventId: `${paymentId ?? payment.providerRef}:success`,
+      type: 'easebuzz.retrieve.success',
+      providerRef: payment.providerRef,
+      providerPaymentId: paymentId,
+      amount: minorAmount(found.amount ?? 0, 'INR'),
+      currency: 'INR',
+    };
   }
 
   /** Refund API v2: key|merchant_refund_id|easebuzz_id|refund_amount|salt. */
@@ -1502,6 +1690,33 @@ export class CcavenueAdapter implements StoreGatewayAdapter {
       return Promise.resolve({ kind: 'payment_failed', eventId, type, providerRef: reference });
     }
     return Promise.resolve({ kind: 'ignored', eventId, type });
+  }
+
+  /** orderStatusTracker by our order number (CCAvenue only answers whitelisted server IPs). */
+  async paymentStatus(payment: PaymentLookup): Promise<WebhookOutcome | null> {
+    const found = await this.api<{
+      status?: number | string;
+      order_status?: string;
+      order_no?: string;
+      reference_no?: number | string;
+      order_amt?: number | string;
+      order_currncy?: string;
+    }>('orderStatusTracker', { order_no: payment.providerRef });
+    const status = (found.order_status ?? '').toLowerCase();
+    // A captured order reads "Shipped" (auto-confirmed) or "Successful".
+    if (Number(found.status) !== 0 || found.order_no !== payment.providerRef) return null;
+    if (status !== 'shipped' && status !== 'successful') return null;
+    const currency = (found.order_currncy ?? payment.currency).toUpperCase();
+    const trackingId = found.reference_no ? String(found.reference_no) : null;
+    return {
+      kind: 'payment_succeeded',
+      eventId: `${trackingId ?? payment.providerRef}:success`,
+      type: 'ccavenue.status.success',
+      providerRef: payment.providerRef,
+      providerPaymentId: trackingId,
+      amount: minorAmount(found.order_amt ?? 0, currency),
+      currency,
+    };
   }
 
   async refund(refund: RefundRequest): Promise<RefundResult> {

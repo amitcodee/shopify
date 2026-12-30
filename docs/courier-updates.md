@@ -90,6 +90,17 @@ Code: `apps/api/src/shipping/`. Tests: `apps/api/test/shipping-account.e2e.test.
 Shiprocket). Not yet run against a real Shiprocket account: the owner's account is new and its
 KYC is pending, so it was checked against the documented API and a local stand-in only.
 
+## Payments that never reported back
+
+Not courier work, but found in the same pass: a merchant's own gateway (Razorpay, Stripe, PayU,
+Cashfree, PayPal, PhonePe, Paytm, Easebuzz, CCAvenue) only marked an order paid from its webhook
+or the shopper's return. With no webhook set at the gateway the money was taken and the order
+stayed "awaiting payment". `PaymentSyncService` now asks the gateway about each pending payment
+(job every 30 s, payments 45 s to 24 h old) through `adapter.paymentStatus`, and a "paid" answer
+goes through the same path as the webhook. Only a clear "paid" with the right amount is acted on.
+The Easebuzz and CCAvenue lookups follow their documented APIs and are not verified against a
+live account; CCAvenue's answers only whitelisted server IPs.
+
 ## Order page
 
 The order page shows an "Order progress" tracker (placed → confirmed/paid → shipped → out for
