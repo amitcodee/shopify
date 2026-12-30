@@ -143,6 +143,14 @@ function listWhere(storeId: string, query: OrderListQuery): Prisma.OrderWhereInp
 }
 
 /** Caches the store row and storefront origin across the orders of one bulk run. */
+/** Who did it: a staff member, or nobody (`id: null`) when a courier update did. */
+type Actor = { id: string | null };
+
+/** The store as the shipment code needs it, for an update that no signed-in person made. */
+function courierStore(storeId: string): StoreContext {
+  return { id: storeId, role: 'OWNER', permissions: [], currency: '' };
+}
+
 type OriginMemo = { value?: { shop: Store; origin: string } };
 
 @Injectable()
@@ -600,7 +608,7 @@ export class OrdersService {
     store: StoreContext,
     orderId: string,
     input: z.output<typeof fulfillInputSchema>,
-    actor: AuthUser,
+    actor: Actor,
     meta: RequestMeta,
     memo: OriginMemo = {},
   ): Promise<void> {
@@ -652,6 +660,54 @@ export class OrdersService {
       );
       await this.whatsapp.notify(tx, store.id, orderId, 'shipped');
     }
+  }
+
+  /**
+   * A courier reported that it has the parcel: the order becomes fulfilled with this tracking,
+   * as if the merchant had done it. The caller checked that the order is open and unfulfilled.
+   */
+  async fulfillByCourier(
+    tx: TenantTx,
+    storeId: string,
+    orderId: string,
+    input: z.output<typeof fulfillInputSchema>,
+  ): Promise<string> {
+    await this.fulfillInTx(
+      tx,
+      courierStore(storeId),
+      orderId,
+      input,
+      { id: null },
+      {
+        ipAddress: null,
+        userAgent: 'courier update',
+      },
+    );
+    const shipment = await tx.fulfillment.findFirstOrThrow({
+      where: { orderId, storeId },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    return shipment.id;
+  }
+
+  /** A courier reported where the parcel is. True when the shipment changed. */
+  deliveryByCourier(
+    tx: TenantTx,
+    storeId: string,
+    orderId: string,
+    fulfillmentId: string,
+    input: z.output<typeof deliveryUpdateInputSchema>,
+  ): Promise<boolean> {
+    return this.updateDeliveryInTx(
+      tx,
+      courierStore(storeId),
+      orderId,
+      fulfillmentId,
+      input,
+      { id: null },
+      { ipAddress: null, userAgent: 'courier update' },
+    );
   }
 
   /** The merchant has the cash for a cash-on-delivery order. */
@@ -706,7 +762,7 @@ export class OrdersService {
     orderId: string,
     fulfillmentId: string,
     input: z.output<typeof deliveryUpdateInputSchema>,
-    actor: AuthUser,
+    actor: Actor,
     meta: RequestMeta,
     memo: OriginMemo = {},
   ): Promise<boolean> {

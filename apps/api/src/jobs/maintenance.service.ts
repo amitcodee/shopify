@@ -47,6 +47,7 @@ export class MaintenanceService {
       rateLimits,
       deliveries,
       whatsappMessages,
+      courierEvents,
     ] = await Promise.all([
       this.db.session.deleteMany({ where: { expiresAt: { lt: now } } }),
       this.db.customerSession.deleteMany({ where: { expiresAt: { lt: now } } }),
@@ -78,6 +79,7 @@ export class MaintenanceService {
       this.db.whatsappMessage.deleteMany({
         where: { status: { not: 'PENDING' }, createdAt: { lt: daysAgo(30) } },
       }),
+      this.db.courierEvent.deleteMany({ where: { createdAt: { lt: daysAgo(30) } } }),
     ]);
     const result = {
       sessions: sessions.count,
@@ -91,6 +93,7 @@ export class MaintenanceService {
       rateLimitBuckets: rateLimits.count,
       webhookDeliveries: deliveries.count,
       whatsappMessages: whatsappMessages.count,
+      courierEvents: courierEvents.count,
     };
     this.logger.log(`Cleanup: ${JSON.stringify(result)}`);
     return result;

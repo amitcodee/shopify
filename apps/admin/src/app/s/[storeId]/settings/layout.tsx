@@ -64,6 +64,11 @@ function sections(): Record<string, SectionIntroItem> {
       body: 'Tax rates by country or region, whether your prices include tax, and your GSTIN for GST tax invoices on every paid order.',
       help: help('shipping-and-taxes', 'How taxes work'),
     },
+    '/courier-updates': {
+      icon: 'truck',
+      title: 'Courier updates',
+      body: 'Let your courier tell the store where each parcel is, so orders move to shipped, out for delivery and delivered on their own and customers hear about it.',
+    },
     '/whatsapp': {
       icon: 'mobile',
       title: 'WhatsApp order updates',

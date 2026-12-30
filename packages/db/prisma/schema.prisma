@@ -194,6 +194,8 @@ model Store {
   whatsappLink     StoreWhatsappLink?
   whatsappMessages WhatsappMessage[]
   shortLinks       OrderShortLink[]
+  courierLinks     CourierLink[]
+  courierEvents    CourierEvent[]
   paymentAccount   PaymentAccount?
 
   platformAccess PlatformStoreAccess[]
@@ -1293,6 +1295,7 @@ model Fulfillment {
 
   @@index([orderId])
   @@index([storeId, deliveryStatus])
+  @@index([storeId, trackingNumber])
 }
 
 enum DeliveryStatus {
@@ -1360,6 +1363,52 @@ model WhatsappMessage {
   @@index([status, nextAttemptAt])
   @@index([storeId, createdAt])
   @@index([orderId, kind])
+}
+
+/// A store's webhook for parcel status updates from a courier or shipping tool: the tool posts
+/// to `/webhooks/courier/<id>` with the token, and orders move to shipped, out for delivery and
+/// delivered on their own. Only the token's hash is stored.
+model CourierLink {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  storeId        String    @db.Uuid
+  /// A @repo/contracts COURIER_PROVIDERS value.
+  provider       String
+  tokenHash      String
+  /// Last characters of the token, to tell the merchant which one is in use.
+  tokenHint      String
+  enabled        Boolean   @default(true)
+  /// Email and WhatsApp the shopper on each update, as a manual update would.
+  notifyCustomer Boolean   @default(true)
+  /// Mark an unfulfilled order as shipped when the courier reports its order number.
+  autoFulfill    Boolean   @default(true)
+  lastEventAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, provider])
+}
+
+/// What the courier webhooks reported and what was done with it (kept 30 days).
+model CourierEvent {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  storeId        String   @db.Uuid
+  provider       String
+  orderId        String?  @db.Uuid
+  orderNumber    Int?
+  trackingNumber String?
+  courier        String?
+  /// The status in the courier's words.
+  rawStatus      String?
+  /// What it means here: SHIPPED or a DeliveryStatus, null when it means nothing for the order.
+  status         String?
+  /// A @repo/contracts COURIER_EVENT_RESULTS value.
+  result         String
+  createdAt      DateTime @default(now())
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
 }
 
 /// Short links to an order's pages (`/o/<code>`), for places where the long signed link reads

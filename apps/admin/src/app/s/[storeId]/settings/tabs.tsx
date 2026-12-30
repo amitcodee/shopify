@@ -80,6 +80,14 @@ const TABS: Tab[] = [
     permission: 'settings:read',
   },
   {
+    label: 'Courier updates',
+    path: '/courier-updates',
+    icon: 'truck',
+    description: 'Automatic delivery status',
+    group: 'Checkout',
+    permission: 'settings:read',
+  },
+  {
     label: 'WhatsApp',
     path: '/whatsapp',
     icon: 'mobile',

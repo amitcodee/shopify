@@ -25,6 +25,11 @@ import { DraftOrdersService } from '../orders/draft-orders.service.js';
 import { OrdersController } from '../orders/orders.controller.js';
 import { OrdersService } from '../orders/orders.service.js';
 import {
+  CourierUpdatesController,
+  CourierWebhookController,
+} from '../courier/courier-updates.controller.js';
+import { CourierUpdatesService } from '../courier/courier-updates.service.js';
+import {
   ProductReviewsService,
   ReviewsController,
   StorefrontRecentReviewsController,
@@ -78,6 +83,8 @@ import { DeveloperModule } from '../webhooks/developer.js';
     SegmentsController,
     CustomerPrivacyController,
     AnalyticsController,
+    CourierUpdatesController,
+    CourierWebhookController,
   ],
   providers: [
     CheckoutService,
@@ -98,6 +105,7 @@ import { DeveloperModule } from '../webhooks/developer.js';
     RefundSyncService,
     CustomerPrivacyService,
     MaintenanceService,
+    CourierUpdatesService,
   ],
 })
 export class CommerceModule {}
