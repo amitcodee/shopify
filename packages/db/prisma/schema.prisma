@@ -193,6 +193,7 @@ model Store {
   aiConnection     StoreAiConnection?
   whatsappLink     StoreWhatsappLink?
   whatsappMessages WhatsappMessage[]
+  shortLinks       OrderShortLink[]
   paymentAccount   PaymentAccount?
 
   platformAccess PlatformStoreAccess[]
@@ -916,6 +917,7 @@ model Order {
   fulfillments     Fulfillment[]
   events           OrderEvent[]
   whatsappMessages WhatsappMessage[]
+  shortLinks       OrderShortLink[]
   draftOrders      DraftOrder[]
   giftCard         GiftCard?         @relation(fields: [storeId, giftCardId], references: [storeId, id])
   returns          Return[]
@@ -1344,6 +1346,11 @@ model WhatsappMessage {
   nextAttemptAt DateTime  @default(now())
   lastError     String?
   gatewayId     String?
+  /// The link shown as a tappable card under the text, and the card's title.
+  previewUrl    String?
+  previewTitle  String?
+  /// Storage key of the product photo sent with the message (the text is its caption).
+  imageKey      String?
   createdAt     DateTime  @default(now())
   sentAt        DateTime?
 
@@ -1353,6 +1360,24 @@ model WhatsappMessage {
   @@index([status, nextAttemptAt])
   @@index([storeId, createdAt])
   @@index([orderId, kind])
+}
+
+/// Short links to an order's pages (`/o/<code>`), for places where the long signed link reads
+/// badly, such as a WhatsApp message. The code is the secret, like the long token it stands for.
+model OrderShortLink {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  storeId   String   @db.Uuid
+  orderId   String   @db.Uuid
+  /// "status" (order status page) or "confirm" (cash on delivery confirmation).
+  purpose   String
+  code      String   @unique
+  createdAt DateTime @default(now())
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+
+  @@unique([orderId, purpose])
+  @@index([storeId])
 }
 
 /// Append-only order timeline.

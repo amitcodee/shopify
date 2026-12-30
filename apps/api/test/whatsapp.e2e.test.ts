@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/require-await -- the in-memory gateway has nothing to await */
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   GatewayError,
@@ -23,7 +24,16 @@ import {
 class FakeGateway implements WhatsappGateway {
   configured = true;
   sessions = new Map<string, GatewaySession & { name: string }>();
-  sent: { sessionId: string; phone: string; text: string; key: string }[] = [];
+  sent: {
+    sessionId: string;
+    phone: string;
+    text: string;
+    key: string;
+    preview: { url: string; title: string } | null;
+    image?: { data: Buffer; mimetype: string };
+  }[] = [];
+  /** Set to make the gateway refuse photos, as it does for one it cannot read. */
+  refusePhotos = false;
   removed: string[] = [];
   /** Thrown by the next sends, when set. */
   failWith: GatewayError | null = null;
@@ -32,6 +42,7 @@ class FakeGateway implements WhatsappGateway {
   reset(): void {
     this.sessions.clear();
     this.sent = [];
+    this.refusePhotos = false;
     this.removed = [];
     this.failWith = null;
     this.started = 0;
@@ -92,12 +103,34 @@ class FakeGateway implements WhatsappGateway {
     this.sessions.delete(sessionId);
   }
 
-  async sendText(sessionId: string, phone: string, text: string, key: string) {
+  async sendText(
+    sessionId: string,
+    phone: string,
+    text: string,
+    key: string,
+    preview?: { url: string; title: string } | null,
+  ) {
     if (this.failWith) throw this.failWith;
     if (this.sessions.get(sessionId)?.status !== 'ready') {
       throw new GatewayError('not_ready', 'Session is not active');
     }
-    this.sent.push({ sessionId, phone, text, key });
+    this.sent.push({ sessionId, phone, text, key, preview: preview ?? null });
+    return { messageId: `wa-${this.sent.length}` };
+  }
+
+  async sendImage(
+    sessionId: string,
+    phone: string,
+    image: { data: Buffer; mimetype: string },
+    caption: string,
+    key: string,
+  ) {
+    if (this.failWith) throw this.failWith;
+    if (this.sessions.get(sessionId)?.status !== 'ready') {
+      throw new GatewayError('not_ready', 'Session is not active');
+    }
+    if (this.refusePhotos) throw new GatewayError('rejected', 'Unsupported media');
+    this.sent.push({ sessionId, phone, text: caption, key, preview: null, image });
     return { messageId: `wa-${this.sent.length}` };
   }
 }
@@ -216,7 +249,7 @@ describe('WhatsApp order updates', () => {
       return row.sessionId;
     }
 
-    return { store, auth, admin, placeOrder, link };
+    return { store, auth, admin, sf, placeOrder, link };
   }
 
   it('links a number by QR, then sends the confirmation, shipping and delivery messages on its own', async () => {
@@ -236,8 +269,11 @@ describe('WhatsApp order updates', () => {
     expect(gateway.sent[0]).toMatchObject({ sessionId, phone: `91${phone}` });
     expect(gateway.sent[0]!.text).toContain(`Order #${row.number}`);
     expect(gateway.sent[0]!.text).toContain('Lamp × 2');
-    expect(gateway.sent[0]!.text).toContain('(cash on delivery)');
-    expect(gateway.sent[0]!.text).toMatch(/Order status: http.+\/orders\//);
+    expect(gateway.sent[0]!.text).toContain('Payment: Cash on delivery');
+    // The link stands alone on the last line, short enough to read.
+    expect(gateway.sent[0]!.text).toMatch(/\nhttps?:\/\/[^\s/]+\/o\/[A-Za-z0-9]{10}$/);
+    // No photo on the product: plain text with a card for the link.
+    expect(gateway.sent[0]!.image).toBeUndefined();
 
     await ctx
       .http()
@@ -269,10 +305,10 @@ describe('WhatsApp order updates', () => {
     }
     await drain();
     expect(gateway.sent.map((m) => m.text.split('\n')[0])).toEqual([
-      expect.stringContaining('It is confirmed'),
-      expect.stringContaining('has been shipped'),
-      expect.stringContaining('out for delivery'),
-      expect.stringContaining('has been delivered'),
+      expect.stringContaining('Order confirmed'),
+      expect.stringContaining('on the way'),
+      expect.stringContaining('Out for delivery'),
+      expect.stringContaining('Delivered'),
     ]);
     // Every send carries its own idempotency key (the message id).
     expect(new Set(gateway.sent.map((m) => m.key)).size).toBe(4);
@@ -331,7 +367,7 @@ describe('WhatsApp order updates', () => {
     expect(sent.body.messages).toMatchObject([{ status: 'PENDING', manual: true }]);
     await drain();
     expect(gateway.sent).toHaveLength(1);
-    expect(gateway.sent[0]!.text).toContain('It is confirmed');
+    expect(gateway.sent[0]!.text).toContain('Order confirmed');
   });
 
   it('asks cash-on-delivery shoppers to confirm on WhatsApp, with the confirmation link', async () => {
@@ -341,7 +377,84 @@ describe('WhatsApp order updates', () => {
     expect(row.status).toBe('PENDING_PAYMENT');
     await drain();
     expect(gateway.sent).toHaveLength(1);
-    expect(gateway.sent[0]!.text).toMatch(/Please confirm it here.+\/orders\/confirm\//);
+    expect(gateway.sent[0]!.text).toMatch(/Tap to confirm.+\n\S+\/o\/[A-Za-z0-9]{10}$/m);
+  });
+
+  it('puts a short link in the message that leads to the order page, with a card to tap', async () => {
+    const { store, sf, placeOrder, link } = await codStore({ requireConfirmation: true });
+    await link();
+    const { row } = await placeOrder();
+    await drain();
+    const confirm = gateway.sent[0]!;
+    const confirmUrl = /https?:\/\/\S+\/o\/([A-Za-z0-9]{10})/.exec(confirm.text);
+    expect(confirmUrl).not.toBeNull();
+    // The whole link is short enough to read in a chat.
+    expect(confirmUrl![0].length).toBeLessThan(60);
+    expect(confirm.preview).toEqual({
+      url: confirmUrl![0],
+      title: `Tap to confirm order #${row.number}`,
+    });
+    const target = await sf('get', `/short-links/${confirmUrl![1]}`).expect(200);
+    expect(target.body.path).toMatch(/^\/orders\/confirm\/[0-9a-f-]{36}\./);
+    // The page behind the link is the real confirmation page of this order.
+    const page = await sf('get', target.body.path as string).expect(200);
+    expect(page.body).toMatchObject({ state: 'pending', order: { number: row.number } });
+
+    // Confirming sends the order confirmation, whose short link is the status page.
+    await sf('post', target.body.path as string).expect(200);
+    await drain();
+    const confirmed = gateway.sent[1]!;
+    const statusCode = /\/o\/([A-Za-z0-9]{10})/.exec(confirmed.text)![1]!;
+    expect(statusCode).not.toBe(confirmUrl![1]);
+    expect(confirmed.preview?.title).toBe(`Tap to see order #${row.number}`);
+    const status = await sf('get', `/short-links/${statusCode}`).expect(200);
+    await sf('get', status.body.path as string).expect(200);
+
+    // A code is the same every time, unknown codes and other stores get nothing.
+    expect(await ctx.platform.orderShortLink.count({ where: { storeId: store.id } })).toBe(2);
+    await sf('get', '/short-links/AAAAAAAAAA').expect(404);
+    await sf('get', '/short-links/..%2Forders').expect(404);
+    const other = await codStore();
+    await other.sf('get', `/short-links/${statusCode}`).expect(404);
+  });
+
+  it('sends the product photo with the message as its caption, and the words alone when the photo is refused', async () => {
+    const { store, auth, admin, placeOrder, link } = await codStore();
+    const product = await ctx.platform.product.findFirstOrThrow({ where: { storeId: store.id } });
+    const png = await sharp({
+      create: { width: 900, height: 700, channels: 3, background: '#cc8844' },
+    })
+      .png()
+      .toBuffer();
+    await ctx
+      .http()
+      .post(`${admin}/products/${product.id}/images`)
+      .set(auth)
+      .attach('files', png, { filename: 'lamp.png', contentType: 'image/png' })
+      .expect(201);
+    await link();
+
+    await placeOrder();
+    await drain();
+    expect(gateway.sent).toHaveLength(1);
+    const withPhoto = gateway.sent[0]!;
+    expect(withPhoto.text).toContain('Order confirmed');
+    expect(withPhoto.text.length).toBeLessThanOrEqual(1024);
+    // A JPEG (WhatsApp shows WebP as a sticker), no bigger than a phone needs.
+    expect(withPhoto.image?.mimetype).toBe('image/jpeg');
+    const meta = await sharp(withPhoto.image!.data).metadata();
+    expect(meta.format).toBe('jpeg');
+    expect(Math.max(meta.width, meta.height)).toBeLessThanOrEqual(800);
+
+    gateway.refusePhotos = true;
+    await placeOrder();
+    await drain();
+    expect(gateway.sent).toHaveLength(2);
+    expect(gateway.sent[1]!.image).toBeUndefined();
+    expect(gateway.sent[1]!.text).toContain('Order confirmed');
+    expect(gateway.sent[1]!.preview?.title).toMatch(/^Tap to see order #/);
+    const rows = await ctx.platform.whatsappMessage.findMany({ where: { storeId: store.id } });
+    expect(rows.map((r) => r.status)).toEqual(['SENT', 'SENT']);
   });
 
   it('tells the shopper when the store cancels the order', async () => {

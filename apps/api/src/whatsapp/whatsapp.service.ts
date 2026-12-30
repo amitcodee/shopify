@@ -21,7 +21,12 @@ import {
   addressSchema,
   whatsappRecipient,
 } from '@repo/contracts';
-import type { PrismaClient, StoreWhatsappLink } from '@repo/db';
+import type {
+  PrismaClient,
+  StoreWhatsappLink,
+  WhatsappMessage as WhatsappMessageRow,
+} from '@repo/db';
+import sharp from 'sharp';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser, RequestMeta } from '../common/request.js';
 import { PLATFORM_DB, TenantDb } from '../database/database.module.js';
@@ -33,6 +38,7 @@ import {
   type WhatsappGateway,
 } from './openwa-gateway.js';
 import { PlanFeatureError } from '../platform/plans.service.js';
+import { MEDIA_KEY, OBJECT_STORAGE, type ObjectStorage } from '../storage/storage.js';
 import { WhatsappNotifier, whatsappAccess, whatsappKindsFor } from './whatsapp-notifier.js';
 import { whatsappTestText } from './whatsapp-texts.js';
 
@@ -44,6 +50,10 @@ const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000];
 const SAME_STORE_DELAY_MS = 4_000;
 /** Manual sends and tests a store may queue in an hour (unofficial clients get banned for bursts). */
 const HOURLY_MANUAL_LIMIT = 60;
+/** WhatsApp's limit for the words under a photo. */
+const CAPTION_MAX = 1024;
+/** Longest side of the photo sent: sharp on a phone, small to upload. */
+const PHOTO_WIDTH = 800;
 
 function linkState(status: GatewaySessionStatus): WhatsappLinkState {
   switch (status) {
@@ -103,6 +113,7 @@ export class WhatsappService {
     private readonly notifier: WhatsappNotifier,
     @Inject(PLATFORM_DB) private readonly platformDb: PrismaClient,
     @Inject(WHATSAPP_GATEWAY) private readonly gateway: WhatsappGateway,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
   private row(storeId: string): Promise<StoreWhatsappLink | null> {
@@ -557,6 +568,63 @@ export class WhatsappService {
     return sent;
   }
 
+  /**
+   * Sends one queued message: as the caption of its product photo when it has one, else (or when
+   * the photo cannot be read or WhatsApp will not take it) as text with a card for its link.
+   */
+  private async send(
+    sessionId: string,
+    message: WhatsappMessageRow,
+  ): Promise<{ messageId: string | null }> {
+    const photo =
+      message.imageKey && message.body.length <= CAPTION_MAX
+        ? await this.photo(message.imageKey)
+        : null;
+    if (photo) {
+      try {
+        return await this.gateway.sendImage(
+          sessionId,
+          message.phone,
+          { data: photo, mimetype: 'image/jpeg' },
+          message.body,
+          `${message.id}:photo`,
+        );
+      } catch (error) {
+        if (!(error instanceof GatewayError) || error.kind !== 'rejected') throw error;
+      }
+    }
+    return this.gateway.sendText(
+      sessionId,
+      message.phone,
+      message.body,
+      message.id,
+      message.previewUrl && message.previewTitle
+        ? { url: message.previewUrl, title: message.previewTitle }
+        : null,
+    );
+  }
+
+  /** The stored photo as a JPEG WhatsApp shows in the chat (it shows WebP only as a sticker). */
+  private async photo(key: string): Promise<Buffer | null> {
+    if (!MEDIA_KEY.test(key)) return null;
+    try {
+      const stored = await this.storage.get(key);
+      if (!stored) return null;
+      return await sharp(stored)
+        .resize({
+          width: PHOTO_WIDTH,
+          height: PHOTO_WIDTH,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality: 82 })
+        .toBuffer();
+    } catch {
+      return null;
+    }
+  }
+
   private async deliver(id: string): Promise<void> {
     const message = await this.platformDb.whatsappMessage.findUnique({ where: { id } });
     if (!message || message.status !== 'PENDING') return;
@@ -569,7 +637,7 @@ export class WhatsappService {
     }
     const attempts = message.attempts + 1;
     try {
-      const result = await this.gateway.sendText(link.sessionId, message.phone, message.body, id);
+      const result = await this.send(link.sessionId, message);
       await this.platformDb.whatsappMessage.update({
         where: { id },
         data: {

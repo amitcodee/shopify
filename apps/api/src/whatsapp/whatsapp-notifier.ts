@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
   addressSchema,
@@ -6,8 +7,9 @@ import {
   whatsappRecipient,
 } from '@repo/contracts';
 import type { PrismaClient, StoreWhatsappLink, TenantTx } from '@repo/db';
+import { lineImageKey, lineImageUrls } from '../orders/line-images.js';
 import { StoreUrls } from '../orders/store-urls.js';
-import { whatsappOrderText } from './whatsapp-texts.js';
+import { whatsappOrderText, whatsappPreview } from './whatsapp-texts.js';
 
 const CASH_ON_DELIVERY = 'cod';
 
@@ -80,6 +82,56 @@ export function whatsappKindsFor(order: OrderState): WhatsappMessageKind[] {
  * change sends nothing). Does nothing for stores without a linked number. Global, like the
  * webhook emitter, so the order code can call it from anywhere.
  */
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+const CODE_LENGTH = 10;
+
+/** WhatsApp shows photos about this wide in a chat; the nearest stored copy at least this big. */
+const PHOTO_MIN_WIDTH = 600;
+
+/** Storage key of the photo of the first product in the order that has one, else null. */
+async function firstLineImageKey(
+  tx: TenantTx,
+  lines: { productId: string | null; variantId: string | null }[],
+): Promise<string | null> {
+  // `lineImageUrls` builds URLs from keys; here the keys themselves are wanted.
+  const keys = await lineImageUrls(tx, { url: (key: string) => key }, lines, PHOTO_MIN_WIDTH);
+  for (const line of lines) {
+    const key = keys.get(lineImageKey(line));
+    if (key) return key;
+  }
+  return null;
+}
+
+export type OrderShortLinkPurpose = 'status' | 'confirm';
+
+function randomCode(): string {
+  let code = '';
+  for (let i = 0; i < CODE_LENGTH; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  return code;
+}
+
+/**
+ * The short code of an order's page, made on first use and the same afterwards. Ten random
+ * characters without look-alikes (about 58 bits): the code is the secret, like the long token.
+ */
+export async function orderShortCode(
+  tx: TenantTx,
+  storeId: string,
+  orderId: string,
+  purpose: OrderShortLinkPurpose,
+): Promise<string> {
+  const existing = await tx.orderShortLink.findUnique({
+    where: { orderId_purpose: { orderId, purpose } },
+    select: { code: true },
+  });
+  if (existing) return existing.code;
+  const created = await tx.orderShortLink.create({
+    data: { storeId, orderId, purpose, code: randomCode() },
+    select: { code: true },
+  });
+  return created.code;
+}
+
 @Injectable()
 export class WhatsappNotifier {
   constructor(private readonly urls: StoreUrls) {}
@@ -120,7 +172,10 @@ export class WhatsappNotifier {
     const order = await tx.order.findFirst({
       where: { id: orderId, storeId },
       include: {
-        lines: { select: { title: true, quantity: true }, orderBy: { id: 'asc' } },
+        lines: {
+          select: { title: true, quantity: true, productId: true, variantId: true },
+          orderBy: { id: 'asc' },
+        },
         fulfillments: { orderBy: { createdAt: 'desc' }, take: 1 },
         customer: { select: { phone: true } },
       },
@@ -150,6 +205,13 @@ export class WhatsappNotifier {
     });
     const origin = this.urls.storefrontOrigin(store.subdomain, primary?.hostname);
     const shipment = order.fulfillments[0];
+    // Short links: the long signed ones fill half a WhatsApp message.
+    const statusUrl = `${origin}/o/${await orderShortCode(tx, storeId, order.id, 'status')}`;
+    const confirmUrl =
+      kind === 'cod_confirm'
+        ? `${origin}/o/${await orderShortCode(tx, storeId, order.id, 'confirm')}`
+        : undefined;
+    const preview = whatsappPreview(kind, order.number, { statusUrl, confirmUrl });
     const body = whatsappOrderText(kind, {
       storeName: store.name,
       customerName: address.success ? address.data.name : null,
@@ -158,8 +220,8 @@ export class WhatsappNotifier {
       total: order.total,
       cashOnDelivery: order.paymentProvider === CASH_ON_DELIVERY,
       lines: order.lines,
-      statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
-      confirmUrl: `${origin}/orders/confirm/${this.urls.codConfirmationToken(order.id)}`,
+      statusUrl,
+      confirmUrl,
       trackingCompany: shipment?.trackingCompany,
       trackingNumber: shipment?.trackingNumber,
       trackingUrl: shipment?.trackingUrl,
@@ -171,6 +233,9 @@ export class WhatsappNotifier {
         kind,
         phone,
         body,
+        imageKey: await firstLineImageKey(tx, order.lines),
+        previewUrl: preview?.url ?? null,
+        previewTitle: preview?.title ?? null,
         manual: by.manual,
         actorUserId: by.actorUserId,
       },

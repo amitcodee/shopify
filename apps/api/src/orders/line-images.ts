@@ -13,7 +13,7 @@ interface LineRef {
  */
 export async function lineImageUrls(
   tx: TenantTx,
-  media: MediaUrls,
+  media: Pick<MediaUrls, 'url'>,
   lines: LineRef[],
   minWidth = 160,
 ): Promise<Map<string, string>> {

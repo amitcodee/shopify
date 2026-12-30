@@ -58,17 +58,40 @@ export interface WhatsappGateway {
   pairingCode(sessionId: string, phone: string): Promise<string>;
   /** Unlinks the device from the phone and forgets the session. Never throws. */
   removeSession(sessionId: string): Promise<void>;
-  /** `idempotencyKey` makes a retried send safe: the gateway sends it once. */
+  /**
+   * `idempotencyKey` makes a retried send safe: the gateway sends it once. `preview` asks for a
+   * tappable card for a link in the text; a gateway that cannot build one sends the plain text.
+   */
   sendText(
     sessionId: string,
     phone: string,
     text: string,
     idempotencyKey: string,
+    preview?: LinkPreview | null,
+  ): Promise<{ messageId: string | null }>;
+  /**
+   * A photo with `caption` under it. Throws `rejected` when the gateway will not take the photo
+   * (too big, unreadable): the caller then sends the words alone.
+   */
+  sendImage(
+    sessionId: string,
+    phone: string,
+    image: { data: Buffer; mimetype: string },
+    caption: string,
+    idempotencyKey: string,
   ): Promise<{ messageId: string | null }>;
 }
 export const WHATSAPP_GATEWAY = Symbol('WHATSAPP_GATEWAY');
 
+/** A link of the message, shown as a card with this title. */
+export interface LinkPreview {
+  url: string;
+  title: string;
+}
+
 const TIMEOUT_MS = 20_000;
+/** Uploading a photo to WhatsApp takes longer than a line of text. */
+const IMAGE_TIMEOUT_MS = 45_000;
 /** Starting a session launches the WhatsApp client and can take a while. */
 const START_TIMEOUT_MS = 60_000;
 
@@ -227,15 +250,55 @@ export class OpenwaGateway implements WhatsappGateway {
     phone: string,
     message: string,
     idempotencyKey: string,
+    preview?: LinkPreview | null,
+  ): Promise<{ messageId: string | null }> {
+    const path = `/sessions/${encodeURIComponent(sessionId)}/messages/send-text`;
+    const chatId = `${phone}@c.us`;
+    let { status, body } = await this.call('POST', path, {
+      body: {
+        chatId,
+        text: message,
+        ...(preview ? { customLinkPreview: { url: preview.url, title: preview.title } } : {}),
+      },
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+    // Only one of the gateway's engines builds preview cards (the other answers 501), and a
+    // refused card must not cost the shopper the message: send the plain text instead.
+    if (preview && (status === 501 || (status === 400 && /preview/i.test(errorMessage(body))))) {
+      ({ status, body } = await this.call('POST', path, {
+        body: { chatId, text: message },
+        headers: { 'Idempotency-Key': `${idempotencyKey}:plain` },
+      }));
+    }
+    if (status !== 201 && status !== 200) this.fail(status, body);
+    return { messageId: text((body as { messageId?: unknown } | null)?.messageId) };
+  }
+
+  async sendImage(
+    sessionId: string,
+    phone: string,
+    image: { data: Buffer; mimetype: string },
+    caption: string,
+    idempotencyKey: string,
   ): Promise<{ messageId: string | null }> {
     const { status, body } = await this.call(
       'POST',
-      `/sessions/${encodeURIComponent(sessionId)}/messages/send-text`,
+      `/sessions/${encodeURIComponent(sessionId)}/messages/send-image`,
       {
-        body: { chatId: `${phone}@c.us`, text: message },
+        body: {
+          chatId: `${phone}@c.us`,
+          base64: image.data.toString('base64'),
+          mimetype: image.mimetype,
+          caption,
+        },
         headers: { 'Idempotency-Key': idempotencyKey },
+        timeoutMs: IMAGE_TIMEOUT_MS,
       },
     );
+    // The photo itself was refused; that is not a reason to retry it for an hour.
+    if (status === 413 || status === 415 || status === 422 || status === 501) {
+      throw new GatewayError('rejected', errorMessage(body));
+    }
     if (status !== 201 && status !== 200) this.fail(status, body);
     return { messageId: text((body as { messageId?: unknown } | null)?.messageId) };
   }

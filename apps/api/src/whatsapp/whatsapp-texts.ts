@@ -39,63 +39,121 @@ function items(facts: WhatsappOrderFacts): string[] {
   return more > 0 ? [...shown, `• and ${more} more`] : shown;
 }
 
+/** Bold order line with what was bought under it. */
+function summary(facts: WhatsappOrderFacts): string[] {
+  return [`🧾 *Order #${facts.orderNumber}*`, ...items(facts)];
+}
+
 /**
- * The plain-text message for one order event. Short on purpose, with one link: the order status
- * page (or the confirmation link for cash on delivery).
+ * The message for one order event, in WhatsApp's own formatting: a bold heading, the order, then
+ * one short link on its own line (easy to tap). Sent as the caption of the product photo when the
+ * order has one, so it stays under WhatsApp's 1024 characters for captions.
  */
 export function whatsappOrderText(kind: WhatsappMessageKind, facts: WhatsappOrderFacts): string {
   const store = `*${plain(facts.storeName)}*`;
-  const order = `Order #${facts.orderNumber}`;
   const total = money(facts.total, facts.currency);
   switch (kind) {
     case 'order_confirmed':
       return [
-        `${greeting(facts)} thank you for your order at ${store}. It is confirmed.`,
+        '✅ *Order confirmed*',
         '',
-        order,
-        ...items(facts),
-        `Total: ${total}${facts.cashOnDelivery ? ' (cash on delivery)' : ''}`,
+        `${greeting(facts)} thank you for shopping at ${store}.`,
         '',
-        `Order status: ${facts.statusUrl}`,
+        ...summary(facts),
+        '',
+        `💰 Total: *${total}*`,
+        ...(facts.cashOnDelivery ? ['💵 Payment: Cash on delivery'] : []),
+        '',
+        'We will message you when it ships.',
+        '',
+        '👉 See your order:',
+        facts.statusUrl,
       ].join('\n');
     case 'cod_confirm':
       return [
+        '🛍️ *Please confirm your order*',
+        '',
         `${greeting(facts)} we got your cash on delivery order at ${store}.`,
         '',
-        order,
-        `Total: ${total}`,
+        ...summary(facts),
         '',
-        `Please confirm it here so we can pack it: ${facts.confirmUrl ?? facts.statusUrl}`,
-        'Orders that are not confirmed are cancelled automatically.',
+        `💰 Total: *${total}* (pay on delivery)`,
+        '',
+        '👉 Tap to confirm, so we can pack it:',
+        facts.confirmUrl ?? facts.statusUrl,
+        '',
+        '_Orders that are not confirmed are cancelled automatically._',
       ].join('\n');
     case 'shipped': {
       const tracking = [
         facts.trackingCompany ? `Courier: ${plain(facts.trackingCompany)}` : null,
         facts.trackingNumber ? `Tracking number: ${plain(facts.trackingNumber)}` : null,
-        facts.trackingUrl ? `Track it: ${facts.trackingUrl}` : null,
+        facts.trackingUrl ? `Courier tracking: ${facts.trackingUrl}` : null,
       ].filter((line): line is string => line !== null);
       return [
-        `${greeting(facts)} your order #${facts.orderNumber} from ${store} has been shipped.`,
+        '🚚 *Your order is on the way*',
+        '',
+        `${greeting(facts)} order *#${facts.orderNumber}* from ${store} has been shipped.`,
         ...(tracking.length > 0 ? ['', ...tracking] : []),
         '',
-        `Order status: ${facts.statusUrl}`,
+        '👉 Track your order:',
+        facts.statusUrl,
       ].join('\n');
     }
     case 'out_for_delivery':
       return [
-        `${greeting(facts)} your order #${facts.orderNumber} from ${store} is out for delivery today.`,
-        ...(facts.cashOnDelivery ? [`Please keep ${total} ready to pay on delivery.`] : []),
+        '📦 *Out for delivery today*',
         '',
-        `Order status: ${facts.statusUrl}`,
+        `${greeting(facts)} order *#${facts.orderNumber}* from ${store} is out for delivery today.`,
+        ...(facts.cashOnDelivery
+          ? ['', `💵 Please keep *${total}* ready to pay on delivery.`]
+          : []),
+        '',
+        '👉 See your order:',
+        facts.statusUrl,
       ].join('\n');
     case 'delivered':
       return [
-        `${greeting(facts)} your order #${facts.orderNumber} from ${store} has been delivered. Thank you for shopping with us.`,
+        '🎉 *Delivered*',
         '',
-        `Order details: ${facts.statusUrl}`,
+        `${greeting(facts)} order *#${facts.orderNumber}* from ${store} has been delivered. Thank you for shopping with us.`,
+        '',
+        '👉 Order details:',
+        facts.statusUrl,
       ].join('\n');
     case 'cancelled':
-      return `${greeting(facts)} your order #${facts.orderNumber} at ${store} has been cancelled. If you did not ask for this, reply to this message.`;
+      return [
+        '❌ *Order cancelled*',
+        '',
+        `${greeting(facts)} order *#${facts.orderNumber}* at ${store} has been cancelled. If you did not ask for this, reply to this message.`,
+      ].join('\n');
+  }
+}
+
+/**
+ * The card WhatsApp shows under the text for the message's link: tapping it opens the page, so
+ * the shopper does not have to hit the small link. Null for messages without a link.
+ */
+export function whatsappPreview(
+  kind: WhatsappMessageKind,
+  orderNumber: number,
+  urls: { statusUrl: string; confirmUrl?: string },
+): { url: string; title: string } | null {
+  switch (kind) {
+    case 'cod_confirm':
+      return {
+        url: urls.confirmUrl ?? urls.statusUrl,
+        title: `Tap to confirm order #${orderNumber}`,
+      };
+    case 'order_confirmed':
+    case 'out_for_delivery':
+      return { url: urls.statusUrl, title: `Tap to see order #${orderNumber}` };
+    case 'shipped':
+      return { url: urls.statusUrl, title: `Tap to track order #${orderNumber}` };
+    case 'delivered':
+      return { url: urls.statusUrl, title: `Order #${orderNumber} details` };
+    case 'cancelled':
+      return null;
   }
 }
 

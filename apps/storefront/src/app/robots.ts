@@ -9,7 +9,16 @@ export const dynamic = 'force-dynamic';
 /** Shopper-specific pages (carts, checkout, accounts, order and invoice links) stay unindexed. */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const shop = await getShop();
-  const disallow = ['/cart', '/checkout', '/account', '/orders/', '/invoices/', '/search', '/api/'];
+  const disallow = [
+    '/cart',
+    '/checkout',
+    '/account',
+    '/orders/',
+    '/o/',
+    '/invoices/',
+    '/search',
+    '/api/',
+  ];
   const platform = !shop && isRootHost(await requestHost());
   return {
     // The marketing site welcomes AI assistants and answer engines by name (see /llms.txt).

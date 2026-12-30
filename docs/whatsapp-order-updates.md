@@ -24,6 +24,19 @@ it can always remove the link.
   job sends them (`WhatsappService.deliverDue`, every 5 s, one message per store per run).
   Failed sends are retried after 1, 5, 15 and 60 minutes, then marked "Not sent". The order
   timeline shows every result. Message history is kept 30 days.
+- Links in messages are short: `https://<store>/o/<10 characters>` (`OrderShortLink`, one per
+  order and page). The storefront route `/o/[code]` redirects to the long signed order page. The
+  code is the secret, like the token it stands for.
+- Each message with a link also asks the gateway for a link card ("Tap to track order #1042")
+  under the text; tapping the card opens the page. Only the `baileys` engine builds the card; on
+  `whatsapp-web.js` the gateway refuses it and the plain text is sent instead.
+- When the first product of the order has a photo, the message goes as that photo with the text
+  as its caption (the API turns the stored WebP into a JPEG of at most 800 px; WhatsApp shows
+  WebP only as a sticker). A photo and a link card cannot be in one message, so the card is used
+  only for messages without a photo, and when WhatsApp refuses the photo.
+- Real WhatsApp buttons are not possible here: they exist only in the official Business API with
+  approved templates. OpenWA has no call to send them, and unofficial button messages are the
+  kind WhatsApp drops or bans for.
 - Emails are not replaced. WhatsApp is an extra channel.
 
 ## Limits to know (be honest with merchants)
