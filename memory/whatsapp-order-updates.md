@@ -1,11 +1,11 @@
 ---
 name: whatsapp-order-updates
-description: WhatsApp order updates through a platform OpenWA gateway — built on branch feat/whatsapp-openwa (2026-12-30), not committed, not deployed
+description: WhatsApp order updates through a platform OpenWA gateway — built on branch feat/whatsapp-openwa (2026-12-30), committed locally, not pushed or deployed
 metadata:
   type: project
 ---
 
-**2026-12-30:** the user asked for per-merchant WhatsApp (link own number, order confirmation and shipping messages, automatic or manual) using https://github.com/rmyndharis/OpenWA. Built on branch `feat/whatsapp-openwa`; left uncommitted for the user to review.
+**2026-12-30:** the user asked for per-merchant WhatsApp (link own number, order confirmation and shipping messages, automatic or manual) using https://github.com/rmyndharis/OpenWA. Built on branch `feat/whatsapp-openwa` (commit 89950bb, local only, not pushed, not merged to master).
 
 - Design: one platform-run OpenWA gateway (`OPENWA_URL` + `OPENWA_API_KEY` on API and worker; unset = feature off), one gateway session per store (`store-<storeId>`). Tables `StoreWhatsappLink`, `WhatsappMessage` (own queue, job every 5 s, one message per store per run, retries 1/5/15/60 min). Code in `apps/api/src/whatsapp/`, admin at Settings → WhatsApp and a card on the order page. Details: `docs/whatsapp-order-updates.md`.
 - OpenWA is an **unofficial** WhatsApp client (whatsapp-web.js / Baileys). Numbers can be restricted or banned, and every order message to a new customer is a "cold" first message. Never describe it as the official WhatsApp Business API in product or marketing copy; the settings page says this plainly. Emails stay on as the reliable channel.
