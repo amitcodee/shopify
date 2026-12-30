@@ -52,6 +52,7 @@ describe('Public plans', () => {
           'integrations',
           'premium_templates',
           'custom_themes',
+          'whatsapp_updates',
         ],
       },
     ]);

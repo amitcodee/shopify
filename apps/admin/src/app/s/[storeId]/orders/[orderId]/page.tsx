@@ -4,6 +4,7 @@ import {
   minorToDecimalString,
   type OrderDetail,
   type OrderInvoiceState,
+  type WhatsappOrderInfo,
 } from '@repo/contracts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -37,6 +38,7 @@ import {
 } from '../actions';
 import { FinancialBadge, FulfillmentBadge, OrderStatusBadge } from '../badges';
 import { ReturnsCard } from '../returns-card';
+import { WhatsappCard } from './whatsapp-card';
 
 const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
 
@@ -56,6 +58,10 @@ export default async function OrderPage({
   }
   const invoice = await api<OrderInvoiceState>(
     `/admin/stores/${storeId}/orders/${orderId}/invoice`,
+  ).catch(() => null);
+  // Shown only where the platform runs a WhatsApp gateway; never breaks the order page.
+  const whatsapp = await api<WhatsappOrderInfo>(
+    `/admin/stores/${storeId}/whatsapp/orders/${orderId}`,
   ).catch(() => null);
   const money = (n: number) => formatMoney(n, order.currency);
   const canWrite = store.permissions.includes('orders:write');
@@ -458,6 +464,14 @@ export default async function OrderPage({
               </>
             ) : null}
           </Card>
+          {whatsapp?.available ? (
+            <WhatsappCard
+              storeId={storeId}
+              orderId={orderId}
+              info={whatsapp}
+              canSend={store.permissions.includes('orders:write')}
+            />
+          ) : null}
           {order.fulfillments.length > 0 ? (
             <Card title="Shipments">
               <ul className="divide-y divide-slate-100">

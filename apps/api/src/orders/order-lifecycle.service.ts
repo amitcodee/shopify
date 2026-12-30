@@ -22,6 +22,7 @@ import {
   type OrderEmailData,
 } from '../outbox/templates.js';
 import type { DisputeUpdate } from '../payments/payment-provider.js';
+import { WhatsappNotifier } from '../whatsapp/whatsapp-notifier.js';
 import { StoreUrls } from './store-urls.js';
 import { TaxInvoiceIssuer } from './tax-invoices.js';
 
@@ -83,6 +84,7 @@ export class OrderLifecycle {
     @Inject(PLATFORM_DB) private readonly platformDb: PrismaClient,
     private readonly invoices: TaxInvoiceIssuer,
     private readonly media: MediaUrls,
+    private readonly whatsapp: WhatsappNotifier,
   ) {}
 
   /**
@@ -793,6 +795,7 @@ export class OrderLifecycle {
       'cod_confirmation_sent',
       `Cash on delivery: waiting for ${order.email} to confirm the order by email.`,
     );
+    await this.whatsapp.notify(tx, storeId, order.id, 'cod_confirm');
   }
 
   /** The shopper clicked the confirmation link. Returns the order id, or null when not valid. */
@@ -1128,6 +1131,7 @@ export class OrderLifecycle {
         adminUrl: this.urls.adminOrderUrl(storeId, order.id),
       }),
     );
+    await this.whatsapp.notify(tx, storeId, order.id, 'cancelled');
   }
 
   private async sendOrderEmails(
@@ -1151,5 +1155,6 @@ export class OrderLifecycle {
       storeId,
       merchantNewOrderEmail(store.contactEmail, data, this.urls.adminOrderUrl(storeId, order.id)),
     );
+    await this.whatsapp.notify(tx, storeId, order.id, 'order_confirmed');
   }
 }

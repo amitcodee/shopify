@@ -161,37 +161,39 @@ model Store {
   createdAt                   DateTime    @default(now())
   updatedAt                   DateTime    @updatedAt
 
-  merchant       Merchant              @relation(fields: [merchantId], references: [id])
-  members        StoreMember[]
-  invitations    StoreInvitation[]
-  products       Product[]
-  collections    Collection[]
-  carts          Cart[]
-  customers      Customer[]
-  orders         Order[]
-  domains        Domain[]
-  shippingZones  ShippingZone[]
-  taxRates       TaxRate[]
-  discounts      DiscountCode[]
-  pages          Page[]
-  policies       StorePolicy[]
-  menus          Menu[]
-  draftOrders    DraftOrder[]
-  giftCards      GiftCard[]
-  apiTokens      ApiToken[]
-  blogPosts      BlogPost[]
-  segments       CustomerSegment[]
-  locations      Location[]
-  suppliers      Supplier[]
-  purchaseOrders PurchaseOrder[]
-  invoices       OrderInvoice[]
-  creditNotes    CreditNote[]
-  productReviews ProductReview[]
-  webhooks       WebhookSubscription[]
-  subscription   Subscription?
-  storeGateways  StoreGateway[]
-  aiConnection   StoreAiConnection?
-  paymentAccount PaymentAccount?
+  merchant         Merchant              @relation(fields: [merchantId], references: [id])
+  members          StoreMember[]
+  invitations      StoreInvitation[]
+  products         Product[]
+  collections      Collection[]
+  carts            Cart[]
+  customers        Customer[]
+  orders           Order[]
+  domains          Domain[]
+  shippingZones    ShippingZone[]
+  taxRates         TaxRate[]
+  discounts        DiscountCode[]
+  pages            Page[]
+  policies         StorePolicy[]
+  menus            Menu[]
+  draftOrders      DraftOrder[]
+  giftCards        GiftCard[]
+  apiTokens        ApiToken[]
+  blogPosts        BlogPost[]
+  segments         CustomerSegment[]
+  locations        Location[]
+  suppliers        Supplier[]
+  purchaseOrders   PurchaseOrder[]
+  invoices         OrderInvoice[]
+  creditNotes      CreditNote[]
+  productReviews   ProductReview[]
+  webhooks         WebhookSubscription[]
+  subscription     Subscription?
+  storeGateways    StoreGateway[]
+  aiConnection     StoreAiConnection?
+  whatsappLink     StoreWhatsappLink?
+  whatsappMessages WhatsappMessage[]
+  paymentAccount   PaymentAccount?
 
   platformAccess PlatformStoreAccess[]
   supportTickets SupportTicket[]
@@ -905,20 +907,21 @@ model Order {
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
-  store        Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customer     Customer?       @relation(fields: [storeId, customerId], references: [storeId, id])
-  lines        OrderLine[]
-  payments     Payment[]
-  refunds      Refund[]
-  disputes     Dispute[]
-  fulfillments Fulfillment[]
-  events       OrderEvent[]
-  draftOrders  DraftOrder[]
-  giftCard     GiftCard?       @relation(fields: [storeId, giftCardId], references: [storeId, id])
-  returns      Return[]
-  invoice      OrderInvoice?
-  creditNotes  CreditNote[]
-  reviews      ProductReview[]
+  store            Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer         Customer?         @relation(fields: [storeId, customerId], references: [storeId, id])
+  lines            OrderLine[]
+  payments         Payment[]
+  refunds          Refund[]
+  disputes         Dispute[]
+  fulfillments     Fulfillment[]
+  events           OrderEvent[]
+  whatsappMessages WhatsappMessage[]
+  draftOrders      DraftOrder[]
+  giftCard         GiftCard?         @relation(fields: [storeId, giftCardId], references: [storeId, id])
+  returns          Return[]
+  invoice          OrderInvoice?
+  creditNotes      CreditNote[]
+  reviews          ProductReview[]
 
   @@unique([storeId, id])
   @@unique([storeId, number])
@@ -1296,6 +1299,60 @@ enum DeliveryStatus {
   DELIVERED
   /// Returned to origin: the courier brought it back (refused, unreachable, COD not paid).
   RETURNED
+}
+
+/// The store's own WhatsApp number, linked through the platform's OpenWA gateway (one gateway
+/// session per store). Holds no secret: the gateway keeps the WhatsApp credentials.
+model StoreWhatsappLink {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  storeId          String    @unique @db.Uuid
+  /// The gateway's session id.
+  sessionId        String
+  /// Last state seen at the gateway (see @repo/contracts WHATSAPP_LINK_STATES).
+  state            String    @default("connecting")
+  /// The linked number, digits with country code.
+  phone            String?
+  problem          String?
+  autoOrderConfirm Boolean   @default(true)
+  autoCodConfirm   Boolean   @default(true)
+  autoShipped      Boolean   @default(true)
+  autoDelivery     Boolean   @default(true)
+  autoCancelled    Boolean   @default(true)
+  connectedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+}
+
+/// WhatsApp messages to shoppers: a queue while PENDING, then the store's sending history
+/// (kept 30 days).
+model WhatsappMessage {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  storeId       String    @db.Uuid
+  orderId       String?   @db.Uuid
+  /// A @repo/contracts WHATSAPP_MESSAGE_KINDS value, or "test".
+  kind          String
+  /// Recipient, digits with country code.
+  phone         String
+  body          String
+  /// PENDING, SENT or FAILED.
+  status        String    @default("PENDING")
+  manual        Boolean   @default(false)
+  actorUserId   String?   @db.Uuid
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lastError     String?
+  gatewayId     String?
+  createdAt     DateTime  @default(now())
+  sentAt        DateTime?
+
+  store Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order Order? @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([storeId, createdAt])
+  @@index([orderId, kind])
 }
 
 /// Append-only order timeline.

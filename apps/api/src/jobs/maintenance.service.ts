@@ -46,6 +46,7 @@ export class MaintenanceService {
       domains,
       rateLimits,
       deliveries,
+      whatsappMessages,
     ] = await Promise.all([
       this.db.session.deleteMany({ where: { expiresAt: { lt: now } } }),
       this.db.customerSession.deleteMany({ where: { expiresAt: { lt: now } } }),
@@ -73,6 +74,10 @@ export class MaintenanceService {
       this.db.webhookDelivery.deleteMany({
         where: { status: { not: 'PENDING' }, createdAt: { lt: daysAgo(30) } },
       }),
+      // WhatsApp history (message text holds order data) is kept for 30 days too.
+      this.db.whatsappMessage.deleteMany({
+        where: { status: { not: 'PENDING' }, createdAt: { lt: daysAgo(30) } },
+      }),
     ]);
     const result = {
       sessions: sessions.count,
@@ -85,6 +90,7 @@ export class MaintenanceService {
       unverifiedDomains: domains.count,
       rateLimitBuckets: rateLimits.count,
       webhookDeliveries: deliveries.count,
+      whatsappMessages: whatsappMessages.count,
     };
     this.logger.log(`Cleanup: ${JSON.stringify(result)}`);
     return result;

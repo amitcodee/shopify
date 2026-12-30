@@ -36,6 +36,7 @@ import { PAYMENT_PROVIDERS, type PaymentProvider } from '../payments/payment-pro
 import { GiftCardLedger } from '../gift-cards/gift-card-ledger.js';
 import { StoreGatewaysService } from '../payments/store-gateways/store-gateways.service.js';
 import { WebhookEmitter } from '../webhooks/webhooks.service.js';
+import { WhatsappNotifier } from '../whatsapp/whatsapp-notifier.js';
 import {
   CASH_ON_DELIVERY,
   GIFT_CARD_PAYMENT,
@@ -156,6 +157,7 @@ export class OrdersService {
     @Inject(PAYMENT_PROVIDERS) private readonly providers: Map<string, PaymentProvider>,
     private readonly storeGateways: StoreGatewaysService,
     private readonly urls: StoreUrls,
+    private readonly whatsapp: WhatsappNotifier,
   ) {}
 
   async list(storeId: string, query: OrderListQuery): Promise<Paginated<OrderListItem>> {
@@ -648,6 +650,7 @@ export class OrdersService {
           brand: this.lifecycle.emailBrand(shop, origin),
         }),
       );
+      await this.whatsapp.notify(tx, store.id, orderId, 'shipped');
     }
   }
 
@@ -759,6 +762,12 @@ export class OrdersService {
           statusUrl: `${origin}/orders/${this.urls.orderAccessToken(order.id)}`,
           brand: this.lifecycle.emailBrand(shop, origin),
         }),
+      );
+      await this.whatsapp.notify(
+        tx,
+        store.id,
+        orderId,
+        input.status === 'DELIVERED' ? 'delivered' : 'out_for_delivery',
       );
     }
     return true;
@@ -978,6 +987,7 @@ export class OrdersService {
           orderNumber: cancelled.number,
         }),
       );
+      await this.whatsapp.notify(tx, store.id, orderId, 'cancelled');
     });
     return this.get(store.id, orderId);
   }

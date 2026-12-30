@@ -13,6 +13,7 @@ import { OrderLifecycle } from '../orders/order-lifecycle.service.js';
 import { OutboxProcessor } from '../outbox/outbox.service.js';
 import { RefundSyncService } from '../payments/refund-sync.service.js';
 import { MarketingService } from '../platform/marketing.service.js';
+import { WhatsappService } from '../whatsapp/whatsapp.service.js';
 import { BillingService } from '../platform/billing.service.js';
 import { StoreClosureService } from '../stores/store-closure.service.js';
 import { WebhooksService } from '../webhooks/webhooks.service.js';
@@ -44,12 +45,15 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly reviewRequests: ReviewRequestsService,
     private readonly refunds: RefundSyncService,
     private readonly marketing: MarketingService,
+    private readonly whatsapp: WhatsappService,
   ) {}
 
   onApplicationBootstrap(): void {
     if (!shouldRunJobs(this.env)) return;
     this.every('outbox', 2_000, () => this.outbox.processBatch());
     this.every('webhooks', 5_000, () => this.webhooks.deliverDue());
+    // One message per store per run: a slow, steady pace keeps the stores' numbers safe.
+    this.every('whatsapp', 5_000, () => this.whatsapp.deliverDue());
     this.every('expire-orders', 60_000, () => this.lifecycle.expireStaleOrders());
     this.every('checkout-recovery', 5 * 60_000, () => this.recovery.sendDue());
     this.every('review-requests', 60 * 60_000, () => this.reviewRequests.sendDue());
@@ -74,7 +78,7 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
       FIRST_RUN_DELAY_MS,
     );
     this.logger.log(
-      'Background jobs started (outbox, failed-outbox alert, webhooks, unpaid order expiry, checkout recovery, review requests, refund status, marketing, billing, closed-store erasure)',
+      'Background jobs started (outbox, failed-outbox alert, webhooks, WhatsApp messages, unpaid order expiry, checkout recovery, review requests, refund status, marketing, billing, closed-store erasure)',
     );
   }
 

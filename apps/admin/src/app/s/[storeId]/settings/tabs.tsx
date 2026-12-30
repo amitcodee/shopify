@@ -80,6 +80,14 @@ const TABS: Tab[] = [
     permission: 'settings:read',
   },
   {
+    label: 'WhatsApp',
+    path: '/whatsapp',
+    icon: 'mobile',
+    description: 'Order updates to customers',
+    group: 'Checkout',
+    permission: 'settings:read',
+  },
+  {
     label: 'Taxes',
     path: '/taxes',
     icon: 'percent',

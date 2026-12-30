@@ -32,6 +32,12 @@ export const PLAN_FEATURES = [
     label: 'Design your own themes',
     description: 'Build and save your own themes from blocks in the theme editor.',
   },
+  {
+    key: 'whatsapp_updates',
+    label: 'WhatsApp order updates',
+    description:
+      "Order confirmations and shipping updates from the merchant's own WhatsApp number (paid subscriptions only, not during the trial).",
+  },
 ] as const;
 export const planFeatureSchema = z.enum([
   'developer_api',
@@ -39,6 +45,7 @@ export const planFeatureSchema = z.enum([
   'integrations',
   'premium_templates',
   'custom_themes',
+  'whatsapp_updates',
 ]);
 export type PlanFeature = z.infer<typeof planFeatureSchema>;
 

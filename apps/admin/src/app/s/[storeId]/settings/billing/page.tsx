@@ -318,6 +318,11 @@ export default async function BillingPage({
                 ) : (
                   <li className="text-slate-500">✕ Design your own themes</li>
                 )}
+                {p.features.includes('whatsapp_updates') ? (
+                  <li>✓ WhatsApp order updates from your own number (after your first payment)</li>
+                ) : (
+                  <li className="text-slate-500">✕ WhatsApp order updates</li>
+                )}
                 <li>✓ {limitText(p.maxProducts, 'products')}</li>
                 <li>✓ {limitText(p.maxStaff, 'staff accounts')}</li>
                 <li>✓ {limitText(p.maxOrdersPerMonth, 'orders a month')}</li>

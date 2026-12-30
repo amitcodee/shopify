@@ -43,6 +43,7 @@ const SECRET_KEYS = [
   'POSTMARK_SERVER_TOKEN',
   'SMTP_PASSWORD',
   'ANTHROPIC_API_KEY',
+  'OPENWA_API_KEY',
   'S3_SECRET_ACCESS_KEY',
 ] as const;
 
@@ -109,6 +110,13 @@ const envSchema = z
     /** Enables the theme editor's AI design assistant (Claude). Unset: the assistant is off. */
     ANTHROPIC_API_KEY: z.string().min(10).optional(),
     /** Claude model for the AI design assistant. */
+    /**
+     * WhatsApp order updates: the platform's own OpenWA gateway (https://github.com/rmyndharis/OpenWA),
+     * reached on the private network. Unset = the feature is off for every store.
+     */
+    OPENWA_URL: z.url().optional(),
+    /** An admin or operator API key of that gateway (it creates one session per store). */
+    OPENWA_API_KEY: z.string().min(1).optional(),
     THEME_AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
     /** Ask AI calls a store may make per day on the platform's key (its own model is not capped). */
     THEME_AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(10_000).default(30),
@@ -322,6 +330,13 @@ const envSchema = z
         code: 'custom',
         path: ['S3_BUCKET'],
         message: 'STORAGE_DRIVER=s3 needs S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY',
+      });
+    }
+    if (Boolean(env.OPENWA_URL) !== Boolean(env.OPENWA_API_KEY)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['OPENWA_URL'],
+        message: 'OPENWA_URL and OPENWA_API_KEY go together',
       });
     }
     if (env.EMAIL_TRANSPORT === 'postmark' && !env.POSTMARK_SERVER_TOKEN) {
