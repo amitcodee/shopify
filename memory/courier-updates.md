@@ -24,4 +24,6 @@ metadata:
 - The Easebuzz and CCAvenue payment lookups are written from their documented APIs and not verified against a live account. Say so if asked.
 - The owner wants the Shiprocket flow tested locally against Shiprocket's Sandbox before relying on it live. Needs the owner to switch Sandbox on and type the sandbox login themselves.
 
+**2026-12-30 (late night):** the payment check was proven live: the owner paid draft invoice order #1007 on their own Stripe test keys and it turned Paid within a minute, with the WhatsApp confirmation. The owner then asked that the shopper see "paid" straight after paying, so the order page now asks the gateway at once and refreshes itself while pending (a5649e4, deployed). That instant check is not yet confirmed with a real payment.
+
 Related: [[whatsapp-order-updates]], [[production-audit-2026-12]].
