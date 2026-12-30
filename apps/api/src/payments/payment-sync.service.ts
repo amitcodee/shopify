@@ -10,6 +10,26 @@ const ASK_AFTER_MS = 45_000;
 /** After a day an unpaid order has expired; nothing left to ask. */
 const GIVE_UP_AFTER_MS = 24 * 60 * 60_000;
 const BATCH = 25;
+/** A shopper reloading the order page does not make us ask the gateway more often than this. */
+const ASK_AGAIN_AFTER_MS = 4_000;
+
+const PAYMENT_FIELDS = {
+  id: true,
+  storeId: true,
+  provider: true,
+  providerRef: true,
+  amount: true,
+  currency: true,
+} as const;
+
+interface PendingPayment {
+  id: string;
+  storeId: string;
+  provider: string;
+  providerRef: string;
+  amount: number;
+  currency: string;
+}
 
 /**
  * Asks merchants' own gateways about payments that are still pending here. A merchant who has
@@ -41,43 +61,67 @@ export class PaymentSyncService {
       },
       orderBy: { updatedAt: 'asc' },
       take: BATCH,
-      select: {
-        id: true,
-        storeId: true,
-        provider: true,
-        providerRef: true,
-        amount: true,
-        currency: true,
-      },
+      select: PAYMENT_FIELDS,
     });
     let changed = 0;
     for (const payment of payments) {
-      // Touch it so the next run starts with the ones not asked about longest.
-      await this.db.payment.update({ where: { id: payment.id }, data: { updatedAt: now } });
-      const gateway = parseOwnProviderName(payment.provider);
-      if (!gateway) continue;
-      try {
-        const adapter = await this.gateways.adapterFor(payment.storeId, gateway);
-        if (!adapter?.paymentStatus) continue;
-        const outcome = await adapter.paymentStatus({
-          providerRef: payment.providerRef,
-          amount: payment.amount,
-          currency: payment.currency,
-        });
-        // Only a clear "paid" is acted on: an unpaid order simply runs out of time as before.
-        if (outcome?.kind !== 'payment_succeeded') continue;
-        if (outcome.amount !== payment.amount || outcome.currency !== payment.currency) {
-          this.logger.warn(
-            `Payment ${payment.id}: the gateway reports ${outcome.amount} ${outcome.currency}, expected ${payment.amount} ${payment.currency}; left pending.`,
-          );
-          continue;
-        }
-        await this.webhooks.applyStoreGateway(payment.storeId, gateway, outcome);
-        changed++;
-      } catch (error) {
-        this.logger.warn(`Payment ${payment.id}: status check failed: ${String(error)}`);
-      }
+      if (await this.check(payment, now)) changed++;
     }
     return changed;
+  }
+
+  /**
+   * Asks right away about one order, for the shopper who has just come back from the gateway's
+   * page and is looking at the order: they should see "paid" at once, not a minute later. Asked
+   * at most once every few seconds per payment, however often the page is opened.
+   */
+  async syncOrder(storeId: string, orderNumber: number, now = new Date()): Promise<boolean> {
+    const payments = await this.db.payment.findMany({
+      where: {
+        storeId,
+        status: 'PENDING',
+        provider: { startsWith: 'own_' },
+        updatedAt: { lt: new Date(now.getTime() - ASK_AGAIN_AFTER_MS) },
+        order: { storeId, number: orderNumber, status: 'PENDING_PAYMENT' },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 3,
+      select: PAYMENT_FIELDS,
+    });
+    let changed = false;
+    for (const payment of payments) {
+      if (await this.check(payment, now)) changed = true;
+    }
+    return changed;
+  }
+
+  /** Asks the gateway about one payment; true when it turned out paid and was applied. */
+  private async check(payment: PendingPayment, now: Date): Promise<boolean> {
+    // Touch it so the next run starts with the ones not asked about longest.
+    await this.db.payment.update({ where: { id: payment.id }, data: { updatedAt: now } });
+    const gateway = parseOwnProviderName(payment.provider);
+    if (!gateway) return false;
+    try {
+      const adapter = await this.gateways.adapterFor(payment.storeId, gateway);
+      if (!adapter?.paymentStatus) return false;
+      const outcome = await adapter.paymentStatus({
+        providerRef: payment.providerRef,
+        amount: payment.amount,
+        currency: payment.currency,
+      });
+      // Only a clear "paid" is acted on: an unpaid order simply runs out of time as before.
+      if (outcome?.kind !== 'payment_succeeded') return false;
+      if (outcome.amount !== payment.amount || outcome.currency !== payment.currency) {
+        this.logger.warn(
+          `Payment ${payment.id}: the gateway reports ${outcome.amount} ${outcome.currency}, expected ${payment.amount} ${payment.currency}; left pending.`,
+        );
+        return false;
+      }
+      await this.webhooks.applyStoreGateway(payment.storeId, gateway, outcome);
+      return true;
+    } catch (error) {
+      this.logger.warn(`Payment ${payment.id}: status check failed: ${String(error)}`);
+      return false;
+    }
   }
 }

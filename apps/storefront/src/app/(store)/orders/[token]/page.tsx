@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CancelOrder } from '@/components/cancel-order';
 import { OrderView } from '@/components/order-view';
+import { PaymentWatch } from '@/components/payment-watch';
 import { isNotFound, sf } from '@/lib/api';
 import { cancelByLinkAction } from './actions';
 
@@ -56,6 +57,7 @@ export default async function OrderStatusPage({
           </p>
         </div>
       ) : null}
+      {order.status === 'PENDING_PAYMENT' && !order.cashOnDelivery ? <PaymentWatch /> : null}
       {invoice ? (
         <p className="mb-6 text-sm text-zinc-600">
           GST tax invoice {invoice.number}:{' '}

@@ -79,6 +79,24 @@ describe('PaymentSyncService', () => {
     }
   });
 
+  it('asks at once about the order a shopper is looking at, without the waiting time', async () => {
+    const { service, webhooks, db } = setup(paid());
+    expect(await service.syncOrder('s1', 1007)).toBe(true);
+    expect(webhooks.applyStoreGateway).toHaveBeenCalledWith('s1', 'stripe', paid());
+    const where = db.payment.findMany.mock.calls[0]![0].where;
+    expect(where).toMatchObject({
+      storeId: 's1',
+      status: 'PENDING',
+      order: { storeId: 's1', number: 1007, status: 'PENDING_PAYMENT' },
+    });
+    // No minimum age, but not more often than every few seconds.
+    expect(where.createdAt).toBeUndefined();
+    expect(where.updatedAt.lt).toBeInstanceOf(Date);
+
+    const unpaid = setup(null);
+    expect(await unpaid.service.syncOrder('s1', 1007)).toBe(false);
+  });
+
   it('skips gateways that cannot be asked', async () => {
     const { service, gateways, webhooks } = setup(paid());
     gateways.adapterFor.mockResolvedValue({});

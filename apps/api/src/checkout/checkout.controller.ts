@@ -40,6 +40,7 @@ import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { CustomerAuthService } from '../customers/customer-auth.service.js';
 import { MockPaymentProvider, MOCK_SIGNATURE_HEADER } from '../payments/mock-payment.provider.js';
 import { PAYMENT_PROVIDERS, type PaymentProvider } from '../payments/payment-provider.js';
+import { PaymentSyncService } from '../payments/payment-sync.service.js';
 import { PaymentWebhooksService } from '../payments/payment-webhooks.service.js';
 import {
   AllowLockedStore,
@@ -70,6 +71,7 @@ export class CheckoutController {
     private readonly checkout: CheckoutService,
     private readonly customers: CustomerAuthService,
     private readonly webhooks: PaymentWebhooksService,
+    private readonly paymentSync: PaymentSyncService,
     @Inject(PAYMENT_PROVIDERS) private readonly providers: Map<string, PaymentProvider>,
   ) {}
 
@@ -150,8 +152,15 @@ export class CheckoutController {
 
   @AllowLockedStore()
   @Get('orders/:token')
-  order(@CurrentShop() shop: ShopContext, @Param('token') token: string): Promise<PublicOrder> {
-    return this.checkout.publicOrder(shop, token.slice(0, 200));
+  async order(
+    @CurrentShop() shop: ShopContext,
+    @Param('token') token: string,
+  ): Promise<PublicOrder> {
+    const order = await this.checkout.publicOrder(shop, token.slice(0, 200));
+    if (order.status !== 'PENDING_PAYMENT' || order.cashOnDelivery) return order;
+    // Back from the gateway's page: ask it now, so the shopper sees "paid" straight away.
+    const paid = await this.paymentSync.syncOrder(shop.id, order.number).catch(() => false);
+    return paid ? this.checkout.publicOrder(shop, token.slice(0, 200)) : order;
   }
 
   @AllowLockedStore()
