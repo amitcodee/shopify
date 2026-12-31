@@ -129,6 +129,30 @@ export async function setCustomerToken(token: string, expiresAt: string): Promis
   });
 }
 
+/**
+ * Set when this browser signs up. With it, the emailed link confirms the account using the
+ * password already chosen; without it the link asks for one.
+ */
+const SIGNUP_CLAIM_COOKIE = 'signup_claim';
+
+export async function getSignupClaim(): Promise<string | null> {
+  return (await cookies()).get(SIGNUP_CLAIM_COOKIE)?.value ?? null;
+}
+
+export async function setSignupClaim(claim: string): Promise<void> {
+  (await cookies()).set(SIGNUP_CLAIM_COOKIE, claim, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/account',
+    maxAge: 24 * 60 * 60,
+  });
+}
+
+export async function clearSignupClaim(): Promise<void> {
+  (await cookies()).set(SIGNUP_CLAIM_COOKIE, '', { path: '/account', maxAge: 0 });
+}
+
 export async function clearCustomerToken(): Promise<void> {
   (await cookies()).delete(CUSTOMER_COOKIE);
 }

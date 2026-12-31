@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
   ConflictException,
   HttpException,
@@ -52,13 +52,28 @@ export class CustomerAuthService {
     host: string,
     input: z.output<typeof customerRegisterInputSchema>,
   ): Promise<CustomerRegisterResult> {
+    const taken = await this.tenantDb.run(shop.id, (tx) =>
+      tx.customer.findUnique({
+        where: { storeId_email: { storeId: shop.id, email: input.email } },
+        select: { passwordHash: true },
+      }),
+    );
+    const conflict = 'An account with this email already exists. Sign in instead.';
+    if (taken?.passwordHash) throw new ConflictException(conflict);
+    // The chosen password waits on the emailed link, next to a claim only this browser holds.
+    // Opening the link here confirms the account with that password. Anyone else opening it
+    // (the real owner of an address somebody typed) has no claim and chooses their own, so a
+    // stranger's password can never end up on the account.
+    const claim = randomBytes(32).toString('base64url');
+    const chosen = {
+      passwordHash: await this.passwords.hash(input.password),
+      claimHash: hashToken(claim),
+    };
     return this.tenantDb.run(shop.id, async (tx) => {
       const existing = await tx.customer.findUnique({
         where: { storeId_email: { storeId: shop.id, email: input.email } },
       });
-      if (existing?.passwordHash) {
-        throw new ConflictException('An account with this email already exists. Sign in instead.');
-      }
+      if (existing?.passwordHash) throw new ConflictException(conflict);
       if (existing) {
         // Guest checkout record: prove email ownership before attaching a password and orders.
         // Nothing from this form is written to a record that has orders (a guest of the store):
@@ -69,19 +84,15 @@ export class CustomerAuthService {
           !existing.name &&
           !existing.phone &&
           (await tx.order.count({ where: { storeId: shop.id, customerId: existing.id } })) === 0;
-        await this.sendLink(
-          tx,
-          shop,
-          host,
-          existing,
-          'ACTIVATE',
-          signUpOnly ? { name: input.name, phone: input.phone ?? null } : undefined,
-        );
-        return { status: 'activation_sent' as const };
+        await this.sendLink(tx, shop, host, existing, 'ACTIVATE', {
+          ...chosen,
+          ...(signUpOnly ? { name: input.name, phone: input.phone ?? null } : {}),
+        });
+        return { status: 'activation_sent' as const, claim };
       }
       // New email: same rule. Orders are matched to accounts by email, so an account that never
       // proved its address could collect a real owner's later guest orders (SEC-01). The account
-      // starts without a password; the emailed link sets it and signs the customer in.
+      // starts without a password; the emailed link applies it and signs the customer in.
       // Name and phone wait on the link too, so an unproven sign-up leaves only the email.
       const customer = await tx.customer.create({
         data: {
@@ -91,10 +102,11 @@ export class CustomerAuthService {
         },
       });
       await this.sendLink(tx, shop, host, customer, 'ACTIVATE', {
+        ...chosen,
         name: input.name,
         phone: input.phone ?? null,
       });
-      return { status: 'activation_sent' as const };
+      return { status: 'activation_sent' as const, claim };
     });
   }
 
@@ -184,36 +196,71 @@ export class CustomerAuthService {
     );
     if (!live) throw new NotFoundException('This link is invalid or has expired.');
     const passwordHash = await this.passwords.hash(password);
+    return this.tenantDb.run(shop.id, (tx) => this.useLink(tx, shop, purpose, token, passwordHash));
+  }
+
+  /**
+   * Confirms a sign-up without asking for the password again: the emailed link was opened in
+   * the browser that signed up (it holds the claim), so the password chosen there applies.
+   * Returns null when this browser did not make the sign-up; the link then asks for a password.
+   */
+  async verifyEmail(
+    shop: ShopContext,
+    token: string,
+    claim: string,
+  ): Promise<CustomerSession | null> {
     return this.tenantDb.run(shop.id, async (tx) => {
       const record = await tx.customerToken.findFirst({
-        where: { storeId: shop.id, tokenHash: hashToken(token), purpose },
-        include: { customer: true },
+        where: { storeId: shop.id, tokenHash: hashToken(token), purpose: 'ACTIVATE' },
+        select: { usedAt: true, expiresAt: true, pending: true },
       });
       if (!record || record.usedAt || record.expiresAt <= new Date()) {
         throw new NotFoundException('This link is invalid or has expired.');
       }
-      // Conditional claim: two concurrent uses of one link cannot both succeed.
-      const claimed = await tx.customerToken.updateMany({
-        where: { id: record.id, usedAt: null },
-        data: { usedAt: new Date() },
-      });
-      if (claimed.count === 0) throw new NotFoundException('This link is invalid or has expired.');
-      await tx.customerSession.deleteMany({
-        where: { customerId: record.customerId, storeId: shop.id },
-      });
-      // Details from the sign-up form apply now that the link proved the address, and only
-      // where the record has none yet.
-      const pending = (record.pending ?? {}) as { name?: string | null; phone?: string | null };
-      const customer = await tx.customer.update({
-        where: { id: record.customerId },
-        data: {
-          passwordHash,
-          ...(!record.customer.name && pending.name ? { name: pending.name } : {}),
-          ...(!record.customer.phone && pending.phone ? { phone: pending.phone } : {}),
-        },
-      });
-      return this.createSession(tx, shop.id, customer);
+      const pending = (record.pending ?? {}) as { passwordHash?: string; claimHash?: string };
+      if (!pending.passwordHash || !pending.claimHash) return null;
+      const given = Buffer.from(hashToken(claim));
+      const expected = Buffer.from(pending.claimHash);
+      if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+      return this.useLink(tx, shop, 'ACTIVATE', token, pending.passwordHash);
     });
+  }
+
+  private async useLink(
+    tx: TenantTx,
+    shop: ShopContext,
+    purpose: 'ACTIVATE' | 'RESET_PASSWORD',
+    token: string,
+    passwordHash: string,
+  ): Promise<CustomerSession> {
+    const record = await tx.customerToken.findFirst({
+      where: { storeId: shop.id, tokenHash: hashToken(token), purpose },
+      include: { customer: true },
+    });
+    if (!record || record.usedAt || record.expiresAt <= new Date()) {
+      throw new NotFoundException('This link is invalid or has expired.');
+    }
+    // Conditional claim: two concurrent uses of one link cannot both succeed.
+    const claimed = await tx.customerToken.updateMany({
+      where: { id: record.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    if (claimed.count === 0) throw new NotFoundException('This link is invalid or has expired.');
+    await tx.customerSession.deleteMany({
+      where: { customerId: record.customerId, storeId: shop.id },
+    });
+    // Details from the sign-up form apply now that the link proved the address, and only
+    // where the record has none yet.
+    const pending = (record.pending ?? {}) as { name?: string | null; phone?: string | null };
+    const customer = await tx.customer.update({
+      where: { id: record.customerId },
+      data: {
+        passwordHash,
+        ...(!record.customer.name && pending.name ? { name: pending.name } : {}),
+        ...(!record.customer.phone && pending.phone ? { phone: pending.phone } : {}),
+      },
+    });
+    return this.createSession(tx, shop.id, customer);
   }
 
   /**
@@ -352,7 +399,12 @@ export class CustomerAuthService {
     host: string,
     customer: Customer,
     purpose: 'ACTIVATE' | 'RESET_PASSWORD',
-    pending?: { name: string | null; phone: string | null },
+    pending?: {
+      name?: string | null;
+      phone?: string | null;
+      passwordHash?: string;
+      claimHash?: string;
+    },
   ): Promise<void> {
     const token = randomBytes(32).toString('base64url');
     await tx.customerToken.updateMany({

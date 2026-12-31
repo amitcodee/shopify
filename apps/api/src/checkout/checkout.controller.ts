@@ -23,6 +23,7 @@ import {
   customerEmailInputSchema,
   customerLoginInputSchema,
   customerRegisterInputSchema,
+  customerVerifyInputSchema,
   customerTokenInputSchema,
   type CustomerAccount,
   type CustomerRegisterResult,
@@ -227,6 +228,19 @@ export class CheckoutController {
     @Body(new ZodPipe(customerTokenInputSchema)) body: z.output<typeof customerTokenInputSchema>,
   ): Promise<CustomerSession> {
     return this.customers.completeLink(shop, 'ACTIVATE', body.token, body.password);
+  }
+
+  /** `needsPassword`: this browser did not make the sign-up, so the link must set a password. */
+  @Post('customers/verify')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiZodBody(customerVerifyInputSchema)
+  async verify(
+    @CurrentShop() shop: ShopContext,
+    @Body(new ZodPipe(customerVerifyInputSchema)) body: z.output<typeof customerVerifyInputSchema>,
+  ): Promise<CustomerSession | { needsPassword: true }> {
+    const session = await this.customers.verifyEmail(shop, body.token, body.claim);
+    return session ?? { needsPassword: true };
   }
 
   @Post('customers/reset')

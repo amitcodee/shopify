@@ -1,10 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { FollowRedirect } from '@/components/follow-redirect';
 import { type FormResult, Notice, Submit, TextField } from '@/components/form';
-import { completeLinkAction, forgotPasswordAction, loginAction, registerAction } from './actions';
+import {
+  completeLinkAction,
+  forgotPasswordAction,
+  loginAction,
+  registerAction,
+  verifyEmailAction,
+} from './actions';
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState(loginAction, undefined);
@@ -119,6 +125,57 @@ export function ForgotForm() {
       <TextField label="Email" name="email" type="email" autoComplete="email" required />
       <Submit>Send reset link</Submit>
     </form>
+  );
+}
+
+/**
+ * The emailed sign-up link. In the browser that signed up it confirms the address by itself
+ * (the password was chosen on the sign-up form); anywhere else it asks for a password.
+ */
+export function ConfirmEmail({ token, signedUpHere }: { token: string; signedUpHere: boolean }) {
+  const [state, setState] = useState<Awaited<ReturnType<typeof verifyEmailAction>>>(
+    signedUpHere ? {} : { needsPassword: true },
+  );
+  const started = useRef(false);
+  useEffect(() => {
+    if (!signedUpHere || started.current) return;
+    started.current = true;
+    verifyEmailAction(token).then(setState, () =>
+      setState({ error: 'Something went wrong. Reload the page to try again.' }),
+    );
+  }, [signedUpHere, token]);
+
+  if (state.needsPassword) {
+    return (
+      <div className="space-y-5">
+        <p className="text-center text-sm text-zinc-600">
+          Choose a password to finish setting up your account.
+        </p>
+        <SetPasswordForm purpose="activate" token={token} />
+      </div>
+    );
+  }
+  if (state.error) {
+    return (
+      <div className="space-y-5">
+        <Notice result={{ error: state.error }} />
+        <p className="text-center text-sm text-zinc-600">
+          <Link
+            href="/account/register"
+            className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-current"
+          >
+            Sign up again
+          </Link>{' '}
+          to get a new link.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <p role="status" className="text-center text-sm text-zinc-600">
+      <FollowRedirect to={state.redirectTo} />
+      {state.redirectTo ? 'Email confirmed. Signing you in…' : 'Confirming your email…'}
+    </p>
   );
 }
 

@@ -47,6 +47,12 @@ export const customerTokenInputSchema = z.strictObject({
   password: passwordSchema,
 });
 
+/** Confirms a sign-up from the browser that made it: the emailed token plus that browser's claim. */
+export const customerVerifyInputSchema = z.strictObject({
+  token: z.string().min(10).max(200),
+  claim: z.string().min(10).max(200),
+});
+
 export const customerEmailInputSchema = z.strictObject({ email: emailSchema });
 
 export const customerSessionSchema = z.object({
@@ -58,8 +64,12 @@ export type CustomerSession = z.infer<typeof customerSessionSchema>;
 
 export const customerRegisterResultSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('created'), session: customerSessionSchema }),
-  /** A guest record already exists: an activation link was emailed instead (prevents takeover). */
-  z.object({ status: z.literal('activation_sent') }),
+  /**
+   * A link was emailed to prove the address (prevents takeover). `claim` stays in the browser
+   * that signed up: with it, opening the link confirms the account with the password already
+   * chosen. Without it (another device, or someone else's sign-up) the link asks for a password.
+   */
+  z.object({ status: z.literal('activation_sent'), claim: z.string() }),
 ]);
 export type CustomerRegisterResult = z.infer<typeof customerRegisterResultSchema>;
 

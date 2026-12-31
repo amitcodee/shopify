@@ -1,16 +1,14 @@
-import { SetPasswordForm } from '../../forms';
+import { getSignupClaim } from '@/lib/shop';
 import { AuthCard } from '../../auth-card';
+import { ConfirmEmail } from '../../forms';
 
-export const metadata = { title: 'Activate account', robots: { index: false } };
+export const metadata = { title: 'Confirm your email', robots: { index: false } };
 
 export default async function ActivatePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   return (
-    <AuthCard
-      title="Activate your account"
-      intro="Choose a password to finish setting up your account."
-    >
-      <SetPasswordForm purpose="activate" token={token} />
+    <AuthCard title="Confirm your email">
+      <ConfirmEmail token={token} signedUpHere={(await getSignupClaim()) !== null} />
     </AuthCard>
   );
 }

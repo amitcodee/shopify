@@ -6,7 +6,13 @@
 import type { CustomerRegisterResult, CustomerSession } from '@repo/contracts';
 import type { FormResult } from '@/components/form';
 import { sf, StorefrontApiError } from '@/lib/api';
-import { getCustomerToken, setCustomerToken } from '@/lib/shop';
+import {
+  clearSignupClaim,
+  getCustomerToken,
+  getSignupClaim,
+  setCustomerToken,
+  setSignupClaim,
+} from '@/lib/shop';
 import { revalidatePath } from 'next/cache';
 
 function str(formData: FormData, key: string): string {
@@ -70,9 +76,10 @@ export async function registerAction(_: FormResult, formData: FormData): Promise
   }
   if (result.status === 'activation_sent') {
     // Same message for a new email and for one with past guest orders: it must not reveal which.
+    await setSignupClaim(result.claim);
     return {
       success:
-        'Almost done: we sent you an email. Open the link in it to confirm your address and set your password.',
+        'Your account is ready. We sent you an email: open the link in it on this device to confirm your address, and you are signed in. Your password is already saved.',
     };
   }
   await setCustomerToken(result.session.token, result.session.expiresAt);
@@ -105,6 +112,31 @@ export async function completeLinkAction(
     await setCustomerToken(session.token, session.expiresAt);
   } catch (error) {
     return toResult(error);
+  }
+  return { redirectTo: '/account' };
+}
+
+/**
+ * Opening the emailed link in the browser that signed up: confirms the address and signs in
+ * with the password chosen on the sign-up form. `needsPassword` when this browser did not sign
+ * up (another device), so the page asks for a password instead.
+ */
+export async function verifyEmailAction(
+  token: string,
+): Promise<{ redirectTo?: string; needsPassword?: boolean; error?: string }> {
+  const claim = await getSignupClaim();
+  if (!claim) return { needsPassword: true };
+  try {
+    const result = await sf<CustomerSession | { needsPassword: true }>('/customers/verify', {
+      method: 'POST',
+      body: { token, claim },
+    });
+    if ('needsPassword' in result) return { needsPassword: true };
+    await setCustomerToken(result.token, result.expiresAt);
+    await clearSignupClaim();
+  } catch (error) {
+    if (!(error instanceof StorefrontApiError)) throw error;
+    return { error: error.message };
   }
   return { redirectTo: '/account' };
 }

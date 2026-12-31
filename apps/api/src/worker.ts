@@ -15,6 +15,9 @@ import { loadEnv } from './config/env.js';
 /** Touched every 30 seconds; read by the worker's container health check. */
 const WORKER_HEARTBEAT_FILE = join(tmpdir(), 'worker-heartbeat');
 
+/** How long a stopping worker waits for open connections to close before it exits anyway. */
+const STOP_WITHIN_MS = 3_000;
+
 async function bootstrap(): Promise<void> {
   if (existsSync('.env')) process.loadEnvFile('.env');
   const env = loadEnv({ ...process.env, RUN_JOBS: 'true' });
@@ -22,7 +25,20 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.createApplicationContext(AppModule.register(env), {
     logger: new ConsoleLogger({ json: env.NODE_ENV === 'production' }),
   });
-  app.enableShutdownHooks();
+  // Stop at once when the container is told to (a deploy): close what can be closed, but never
+  // wait on a job that is still running. Jobs are safe to cut short and pick up again, and a
+  // worker that ignored the signal kept the whole site down for 30 extra seconds per deploy.
+  let stopping = false;
+  const stop = (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    Logger.log(`Worker stopping (${signal})`, 'Worker');
+    const done = () => process.exit(0);
+    setTimeout(done, STOP_WITHIN_MS).unref();
+    void app.close().then(done, done);
+  };
+  process.once('SIGTERM', () => stop('SIGTERM'));
+  process.once('SIGINT', () => stop('SIGINT'));
   Logger.log('Worker running', 'Worker');
   // Keep the process alive (jobs run on unref'd timers) and prove the event loop is not stuck:
   // the container health check fails once this file is older than two minutes.

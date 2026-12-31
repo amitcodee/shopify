@@ -426,10 +426,10 @@ export function customerLinkEmail(
 ): EmailMessage {
   const activate = data.purpose === 'ACTIVATE';
   const subject = activate
-    ? `Activate your ${data.storeName} account`
+    ? `Confirm your email for ${data.storeName}`
     : `Reset your ${data.storeName} password`;
   const intro = activate
-    ? 'Finish creating your account by choosing a password.'
+    ? 'Confirm your email address to finish creating your account. Open this link on the device you signed up on and you are signed in straight away.'
     : 'Someone asked to reset your password. If it was you, choose a new one below.';
   return {
     to,
@@ -438,7 +438,7 @@ export function customerLinkEmail(
     text: `${intro}\n\n${data.url}\n\nThis link expires in 24 hours. If you did not request this, ignore this email.`,
     html: layout(
       data.storeName,
-      `${heading(activate ? 'Activate your account' : 'Reset your password')}<p style="margin:0;color:#374151">${intro}</p>${button(activate ? 'Activate account' : 'Reset password', data.url)}<p style="margin:0;font-size:13px;color:${MUTED}">This link expires in 24 hours. If you did not ask for this, you can ignore this email.</p>`,
+      `${heading(activate ? 'Confirm your email' : 'Reset your password')}<p style="margin:0;color:#374151">${intro}</p>${button(activate ? 'Confirm email' : 'Reset password', data.url)}<p style="margin:0;font-size:13px;color:${MUTED}">This link expires in 24 hours. If you did not ask for this, you can ignore this email.</p>`,
     ),
   };
 }

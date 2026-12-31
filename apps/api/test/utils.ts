@@ -196,13 +196,13 @@ export async function registerCustomer(
   const registered = await sf('post', '/customers/register')
     .send({ phone: '9876543210', ...input })
     .expect(201);
-  expect(registered.body).toEqual({ status: 'activation_sent' });
+  expect(registered.body).toMatchObject({ status: 'activation_sent' });
   const app = ctx.app as INestApplication;
   const outbox = app.get(OutboxProcessor);
   const mailbox = app.get<MemoryEmailSender>(EMAIL_SENDER);
   while ((await outbox.processBatch()) > 0);
   const message = mailbox.sent.findLast(
-    (m) => m.to === input.email && m.subject.startsWith('Activate your'),
+    (m) => m.to === input.email && m.subject.startsWith('Confirm your email'),
   );
   const token = /\/account\/activate\/([\w-]+)/.exec(message?.text ?? '')?.[1];
   if (!token) throw new Error(`No activation email for ${input.email}`);

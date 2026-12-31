@@ -577,6 +577,64 @@ describe('Checkout, payments & orders', () => {
       .expect(403);
   });
 
+  it('sign-up keeps the chosen password: the emailed link only confirms the address', async () => {
+    const { sf } = await setup();
+    const linkFor = async (email: string) => {
+      await outbox.processBatch();
+      const message = mailbox.sent.findLast(
+        (m) => m.to === email && m.subject.startsWith('Confirm your email'),
+      );
+      return /\/account\/activate\/([\w-]+)/.exec(message?.text ?? '')?.[1] ?? '';
+    };
+    const signUp = await sf('post', '/customers/register')
+      .send({
+        name: 'Nina',
+        email: 'nina@example.com',
+        password: 'nina-password-123',
+        phone: '9876543210',
+      })
+      .expect(201);
+    const token = await linkFor('nina@example.com');
+    // Not usable before the link is opened.
+    await sf('post', '/customers/login')
+      .send({ email: 'nina@example.com', password: 'nina-password-123' })
+      .expect(401);
+    // Another browser (no claim, or a wrong one) is asked for a password; the link stays valid.
+    const other = await sf('post', '/customers/verify')
+      .send({ token, claim: 'someone-elses-claim' })
+      .expect(200);
+    expect(other.body).toEqual({ needsPassword: true });
+    // The browser that signed up: one click, signed in, password as chosen on the form.
+    const verified = await sf('post', '/customers/verify')
+      .send({ token, claim: signUp.body.claim })
+      .expect(200);
+    const me = await sf('get', '/customers/me', { customer: verified.body.token }).expect(200);
+    expect(me.body).toMatchObject({ email: 'nina@example.com', name: 'Nina' });
+    await sf('post', '/customers/login')
+      .send({ email: 'nina@example.com', password: 'nina-password-123' })
+      .expect(200);
+    // Single use.
+    await sf('post', '/customers/verify').send({ token, claim: signUp.body.claim }).expect(404);
+
+    // Someone types an address that is not theirs: the owner opening the link (no claim) sets
+    // their own password, and the stranger's password never works.
+    await sf('post', '/customers/register')
+      .send({
+        name: 'Mallory',
+        email: 'owner@example.com',
+        password: 'mallory-password-1',
+        phone: '9876543210',
+      })
+      .expect(201);
+    const ownerToken = await linkFor('owner@example.com');
+    await sf('post', '/customers/activate')
+      .send({ token: ownerToken, password: 'owner-password-123' })
+      .expect(200);
+    await sf('post', '/customers/login')
+      .send({ email: 'owner@example.com', password: 'mallory-password-1' })
+      .expect(401);
+  });
+
   it('customer accounts: register, sign in, see own orders; guests must verify email first', async () => {
     const { sf, variantId, host } = await setup();
     // SEC-01: registering a brand-new email gives no session and no usable password until the
@@ -589,7 +647,7 @@ describe('Checkout, payments & orders', () => {
         phone: '9876543210',
       })
       .expect(201);
-    expect(squatted.body).toEqual({ status: 'activation_sent' });
+    expect(squatted.body).toEqual({ status: 'activation_sent', claim: expect.any(String) });
     await sf('post', '/customers/login')
       .send({ email: 'victim@example.com', password: 'mallory-password-1' })
       .expect(401);
@@ -671,7 +729,7 @@ describe('Checkout, payments & orders', () => {
         phone: '9876543210',
       })
       .expect(201);
-    expect(claim.body).toEqual({ status: 'activation_sent' });
+    expect(claim.body).toEqual({ status: 'activation_sent', claim: expect.any(String) });
     await sf('post', '/customers/login')
       .send({ email: 'ada@example.com', password: 'mallory-password-1' })
       .expect(401);
@@ -683,7 +741,7 @@ describe('Checkout, payments & orders', () => {
 
     await outbox.processBatch();
     const activation = mailbox.sent.find(
-      (m) => m.to === 'ada@example.com' && m.subject.startsWith('Activate your'),
+      (m) => m.to === 'ada@example.com' && m.subject.startsWith('Confirm your email'),
     );
     const link = /\/account\/activate\/([\w-]+)/.exec(activation?.text ?? '')?.[1] ?? '';
     expect(activation?.text).toContain(`http://${host}/account/activate/`);
